@@ -71,7 +71,55 @@ const studioMotion=(()=>{
   opening=null
   modal.classList?.remove?.('motionDialog')
  }
+ let pagerTween=null
+ function dayIndicator(marker,count){
+  const g=window.gsap
+  if(!g?.utils||!marker)return ()=>{}
+  const state={position:0}
+  const limit=g.utils.clamp(0,count-1)
+  // Scale the prototype's 20 / 30 / 40 / 20 widths to a 10px resting dot.
+  function paint(){
+   const fraction=state.position%1
+   const stretch=fraction<.5?fraction:fraction<.75?2*fraction-.5:4*(1-fraction)
+   marker.style.transform='translateX('+(state.position*100)+'%)'
+   marker.style.setProperty('--inset',(5-5*stretch)+'px')
+  }
+  marker.parentElement.classList.add('hasWorm')
+  return (index,drag=0)=>{
+   pagerTween?.kill()
+   pagerTween=null
+   const target=limit(index+g.utils.clamp(-1,1,drag))
+   if(reduce.matches||drag||target===state.position){
+    state.position=reduce.matches?index:target
+    paint()
+    return
+   }
+   pagerTween=g.to(state,{position:target,duration:g.utils.clamp(.18,.42,.3*Math.abs(target-state.position)),
+    ease:'power2.out',onUpdate:paint})
+  }
+ }
+ let dayTween=null
+ function clearDay(){
+  dayTween?.revert()
+  dayTween=null
+ }
+ function dayShift(node,mode,value){
+  clearDay()
+  const g=window.gsap
+  if(reduce.matches||!g?.utils||!node)return 0
+  if(mode==='drag'){
+   const x=g.utils.clamp(-56,56,value)
+   dayTween=g.set(node,{x,opacity:1-Math.abs(x)/240})
+   return x
+  }
+  const offset=mode==='enter'?value*g.utils.clamp(36,64,node.clientWidth*.15):value
+  dayTween=g.fromTo(node,{x:offset,opacity:mode==='enter' ? .55 : 1-Math.abs(offset)/240},
+   {x:0,opacity:1,duration:mode==='enter' ? .28 : .2,ease,clearProps:'transform,opacity'})
+ }
  function cancelExit(){
+  pagerTween?.kill()
+  pagerTween=null
+  clearDay()
   if(!closing)return
   const pending=closing
   closing=null
@@ -121,12 +169,14 @@ const studioMotion=(()=>{
  modal.addEventListener?.('cancel',e=>{e.preventDefault();dismiss()})
  reduce.addEventListener('change',()=>{
   if(!reduce.matches)return
+  pagerTween?.progress(1)
+  clearDay()
   stop()
   iconTween?.revert()
   iconTween=null
   if(closing){cancelExit();modal.close()}
   resetDialog()
  })
- return {enter,dismiss,cancelExit}
+ return {enter,dismiss,cancelExit,dayShift,dayIndicator}
 })()
 

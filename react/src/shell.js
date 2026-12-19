@@ -1,5 +1,12 @@
 function esc(s){return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')}
-function pop(title,body){studioMotion.cancelExit();modal.className='';modal.scrollTop=0;modal.innerHTML='<div class="flex"><h2 id="dialogTitle">'+title+'</h2><button aria-label="關閉" onclick="studioMotion.dismiss()">✕</button></div>'+body;if(!modal.open)modal.showModal()}
+function pop(title,body,tags=null){
+ studioMotion.cancelExit()
+ modal.className=''
+ modal.scrollTop=0
+ const labels=tags===null?'':'<div class="dayTags">'+tags+'</div>'
+ modal.innerHTML='<div class="flex"><h2 id="dialogTitle">'+title+'</h2><button aria-label="關閉" onclick="studioMotion.dismiss()">✕</button>'+labels+'</div>'+body
+ if(!modal.open)modal.showModal()
+}
 const narrow=matchMedia('(max-width:760px)')
 let menuMotion=null
 const menuPreference=matchMedia('(prefers-reduced-motion: reduce)')

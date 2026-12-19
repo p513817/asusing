@@ -41,6 +41,13 @@ try {
           errors.push(response.url())
       })
       await page.goto(url, { waitUntil: 'domcontentloaded' })
+      async function checkCenteredDialog() {
+        await page.waitForFunction(() => {
+          const box = document.querySelector('dialog[open]').getBoundingClientRect()
+          return box.left > 0 && box.top > 0 && Math.abs(box.left + box.right - innerWidth) < 2 &&
+            Math.abs(box.top + box.bottom - innerHeight) < 2
+        })
+      }
       const form = page.locator('form:visible').filter({ has: page.locator('input[type=password]') }).first()
       await form.locator('input:not([type=password]):not([type=hidden])').first().fill(admin ? config.admin.user : config.demoUser)
       if (!admin) {
@@ -64,6 +71,9 @@ try {
         assert.match(await page.locator('#welcomeNote').innerText(), /嗨，/)
         await page.locator('#welcomeNote .welcomeLesson').click()
         await page.locator('dialog[open] #dialogTitle .cardTitle').waitFor()
+        await page.locator('dialog[open] .dayTags .tagPair').waitFor()
+        assert.equal(await page.locator('dialog[open] .dayPager').count(), 0)
+        await checkCenteredDialog()
         await page.keyboard.press('Escape')
         await page.locator('dialog[open]').waitFor({state:'hidden'})
       }
@@ -205,7 +215,7 @@ try {
         await page.locator('.monthFrame .day.active').first().click()
         const sheet = page.locator('dialog[open]')
         await sheet.waitFor()
-        await page.waitForFunction(() => Math.abs(document.querySelector('dialog[open]').getBoundingClientRect().bottom - innerHeight) < 2)
+        await checkCenteredDialog()
         await sheet.getByRole('button', { name: '關閉', exact: true }).first().click()
         await sheet.waitFor({ state: 'hidden' })
       }

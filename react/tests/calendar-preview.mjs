@@ -29,15 +29,62 @@ try {
   await page.screenshot({path: join(output,'month.png')})
   await day.click()
   const sheet = page.locator('dialog[open]')
-  const title = sheet.locator('.calendarEvent > h3')
-  const next = sheet.locator('.dayPager button').last()
+  async function checkCentered(){
+    const box = await sheet.boundingBox()
+    const {width,height} = page.viewportSize()
+    assert.ok(box.x >= 15 && box.y >= 15)
+    assert.ok(Math.abs(box.x + box.width / 2 - width / 2) < 1)
+    assert.ok(Math.abs(box.y + box.height / 2 - height / 2) < 1)
+  }
+  await checkCentered()
+  const title = sheet.locator('#dialogTitle')
+  const dots = sheet.locator('.dayPager button')
+  const next = dots.nth(1)
+  assert.equal(await dots.count(), 3)
+  await sheet.locator('.dayTags .tagPair').waitFor()
   assert.equal(await title.innerText(), '晨間暖聲')
   await page.screenshot({path: join(output,'details.png')})
+  assert.match(await sheet.locator('.detailMeta').innerText(), /2026\/12\/25/)
+  const content = sheet.locator('.dayContent')
+  const pager = sheet.locator('.dayPager')
+  async function checkExternalDots(){
+    const card = await sheet.boundingBox(), bar = await pager.boundingBox()
+    assert.ok(bar.y >= card.y + card.height + 8)
+    assert.ok(bar.y + bar.height <= page.viewportSize().height)
+    assert.ok(Math.abs(bar.x + bar.width/2 - page.viewportSize().width/2) < 1)
+  }
+  await checkExternalDots()
+  const worm = pager.locator('.dayWorm')
+  async function checkIndicator(index){
+    const button = await dots.nth(index).boundingBox()
+    const marker = await worm.boundingBox()
+    assert.ok(Math.abs(marker.x - button.x) < 1)
+    assert.equal(await worm.evaluate(el=>el.style.getPropertyValue('--inset')),'5px')
+  }
+  await checkIndicator(0)
+  const top = (await title.boundingBox()).y
+  const bottom = (await pager.boundingBox()).y
+  const body = await content.boundingBox()
+  assert.ok(top < body.y && body.y + body.height <= bottom + 1)
   await next.click()
+  assert.equal((await title.boundingBox()).y, top)
+  assert.equal((await pager.boundingBox()).y, bottom)
   assert.equal(await title.innerText(), '午後合唱排練')
+  await page.setViewportSize({width:390,height:360})
+  await checkCentered()
+  await checkExternalDots()
+  const fixedPositions = async () => [(await title.boundingBox()).y, (await pager.boundingBox()).y]
+  const beforeScroll = await fixedPositions()
+  assert.ok(await content.evaluate(el => {
+    el.scrollTop = el.scrollHeight
+    return el.scrollTop > 0
+  }))
+  assert.deepEqual(await fixedPositions(), beforeScroll)
+  await page.setViewportSize({width:390,height:844})
+  await content.evaluate(el => { el.scrollTop = 0 })
   const client = await page.context().newCDPSession(page)
   async function swipe(from,to){
-    const {y} = await title.boundingBox()
+    const {y} = await content.boundingBox()
     for(const x of [from, (from+to)/2, to]){
       await client.send('Input.dispatchTouchEvent',{type:x===from?'touchStart':'touchMove',touchPoints:[{x,y:y+8}]})
     }
@@ -45,10 +92,34 @@ try {
   }
   await swipe(300,80)
   assert.equal(await title.innerText(), '冬日小唱會')
-  assert.ok(await next.isDisabled())
+  assert.equal(await dots.last().getAttribute('aria-current'), 'true')
+  await checkIndicator(2)
   await page.screenshot({path: join(output,'evening.png')})
   await swipe(80,300)
   assert.equal(await title.innerText(), '午後合唱排練')
+  assert.equal(await content.locator('section').evaluate(el=>getComputedStyle(el).transform),'none')
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  const point = await content.boundingBox()
+  const y = point.y + 16
+  await page.mouse.move(180,y)
+  await page.mouse.down()
+  await page.mouse.move(156,y,{steps:3})
+  const dragged = await worm.boundingBox()
+  assert.ok(dragged.x > (await next.boundingBox()).x)
+  assert.ok(await worm.evaluate(el=>parseFloat(el.style.getPropertyValue('--inset')) < 5))
+  const moving = content.locator('section')
+  assert.notEqual(await moving.evaluate(el=>getComputedStyle(el).transform),'none')
+  await page.mouse.up()
+  await page.waitForFunction(()=>getComputedStyle(document.querySelector('.dayContent section')).transform==='none')
+  await checkExternalDots()
+  await checkIndicator(1)
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('ArrowLeft')
+  await page.waitForFunction(()=>document.querySelector('.dayWorm').style.getPropertyValue('--inset')==='5px')
+  await checkIndicator(1)
+  await swipe(300,80)
+  await swipe(80,300)
+  await page.emulateMedia({reducedMotion:'reduce'})
   await next.focus()
   await page.keyboard.press('ArrowRight')
   await page.keyboard.press('ArrowLeft')
@@ -74,9 +145,25 @@ try {
   assert.equal(await title.innerText(), '課前暖聲')
   await next.click()
   await sheet.locator('.dayContent .card').waitFor()
-  assert.ok(await next.isDisabled())
+  assert.notEqual(await title.innerText(), '課前暖聲')
+  assert.equal(await next.getAttribute('aria-current'), 'true')
   await page.keyboard.press('Escape')
   await sheet.waitFor({state:'hidden'})
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.evaluate(()=>{
+    for(const event of shows)if(event[0]==='2026-12-25'&&event[1]!=='晨間暖聲')event[10]=true
+  })
+  for(const width of [390,1440]){
+    await page.setViewportSize({width,height:844})
+    await day.click()
+    await sheet.locator('.dayTags .tagPair').waitFor()
+    assert.equal(await title.innerText(),'晨間暖聲')
+    assert.equal(await pager.count(),0)
+    await checkCentered()
+    await sheet.screenshot({path:join(output,'single-'+width+'.png')})
+    await page.keyboard.press('Escape')
+    await sheet.waitFor({state:'hidden'})
+  }
 } finally {
   await browser.close()
 }

@@ -663,7 +663,6 @@ body.expanded #shade{opacity:1;pointer-events:auto}
 }
 
 .calendarEvent{margin-top:16px}
-.calendarEvent>h3{font-size:24px;margin:8px 0}
 .calendarEvent .info h3{font-size:16px;color:var(--red);margin:0}
 .calendarEvent .eventVote{margin-top:20px;border-top:1px solid var(--line);padding:16px 0 0}
 
