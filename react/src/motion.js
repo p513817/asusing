@@ -134,7 +134,7 @@ const studioMotion=(()=>{
    opening=window.gsap.timeline()
    opening.from(modal,editor
     ?{xPercent:100,duration:.34,ease}
-    :{opacity:0,y:compact.matches?20:8,duration:.18,ease})
+    :{opacity:0,scale:.975,duration:.2,ease})
    const bars=modal.querySelectorAll('.bar div')
    if(bars.length)opening.from(bars,{scaleX:0,transformOrigin:'left',duration:.45,ease},.11)
   }catch{resetDialog()}
@@ -151,8 +151,7 @@ const studioMotion=(()=>{
    try{
     opening?.pause()
     const editor=modal.classList.contains('editor')
-    const sheet=compact.matches&&!editor
-    pending.tween=window.gsap.to(modal,{opacity:0,x:editor?40:0,y:editor?0:sheet?20:8,
+    pending.tween=window.gsap.to(modal,{opacity:0,x:editor?40:0,scale:editor?1:.985,
      duration:editor ? .15 : .12,ease:'power2.in',onComplete:()=>{
       if(closing!==pending)return
       modal.close()
@@ -163,7 +162,7 @@ const studioMotion=(()=>{
    }catch{cancelExit();resetDialog()}
   }
   if(!modal.animate){modal.close();return}
-  const exit=closing=modal.animate([{opacity:1,transform:'none'},{opacity:0,transform:modal.classList.contains('editor')?'translateX(36px)':'translateY(6px) scale(.99)'}],{duration:motionTime("quick")*1000,easing:'ease-in'})
+  const exit=closing=modal.animate([{opacity:1,transform:'none'},{opacity:0,transform:modal.classList.contains('editor')?'translateX(36px)':'scale(.985)'}],{duration:motionTime("quick")*1000,easing:'ease-in'})
   exit.onfinish=()=>{if(exit===closing){closing=null;modal.close()}}
  }
  modal.addEventListener?.('cancel',e=>{e.preventDefault();dismiss()})

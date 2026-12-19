@@ -52,8 +52,16 @@ button:not(:disabled),input,textarea,select{
 #app .flowSummary button:focus-visible{outline:3px solid var(--ring)}
 #app .day:focus-visible{outline-offset:-3px}
 #app #rail{overscroll-behavior-inline:contain}
-dialog{box-shadow:0 18px 68px #1c342a2e}
-dialog::backdrop{background:#152f2963}
+dialog{box-shadow:0 24px 72px #0b211d47,0 4px 16px #0b211d1f}
+dialog::backdrop{background:rgb(14 30 27 / 50%)}
+/* Keep the blur on stationary page layers while the dialog animates. */
+@media(forced-colors:none){
+ body:has(>dialog[open]) > :is(#app,#side,header){filter:blur(4px)}
+}
+@media(prefers-reduced-transparency:reduce){
+ body:has(>dialog[open]) > :is(#app,#side,header){filter:none}
+ dialog::backdrop{background:rgb(14 30 27 / 65%)}
+}
 dialog>.flex:first-child button[aria-label="關閉"]{
  display:grid;place-items:center;min-width:44px;min-height:44px;
  border-radius:50%;background:radial-gradient(circle,#274f460e 52%,transparent 54%)

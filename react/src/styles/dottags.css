@@ -54,7 +54,6 @@ p{color:#51635a;margin:6px 0 16px}
 .day em{font:600 13px sans-serif;margin-top:4px}
 .today{outline:2px solid var(--red);outline-offset:-2px}
 dialog{background:var(--paper);color:inherit;border:none;padding:28px;border-radius:22px;width:min(510px,94%);max-height:90dvh}
-dialog::backdrop{background:#16352f85}
 label{display:block;margin:14px 0}
 input:not([type=checkbox],[type=radio]),textarea,select{width:100%;border:1px solid #bfcbbf;background:white;padding:10px;border-radius:9px}
 input{accent-color:var(--ink)}
