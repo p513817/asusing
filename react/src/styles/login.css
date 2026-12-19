@@ -25,7 +25,7 @@ body.signedOut>header{display:none}
 #sign svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.7}
 #revealPass[aria-pressed=false] .slash{display:none}
 #signError{color:#a02c17;font-size:14px;min-height:30px;padding-top:3px}
-#sign .signSubmit{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;background:#ae391f;color:#fff;border-radius:12px;min-height:52px;font-size:17px;font-weight:bold;letter-spacing:.09em}
+#sign .signSubmit{width:100%;background:#ae391f;color:#fff;border-radius:12px;min-height:52px;font-size:17px;font-weight:bold;letter-spacing:.09em}
 #sign .signSubmit:hover{background:#902f19}
 .demoHint{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;margin-top:24px;color:#586b60;font-size:14px}
 .demoHint span{border-left:1px solid #ccc8b9;padding-left:12px}

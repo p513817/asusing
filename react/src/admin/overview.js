@@ -32,8 +32,8 @@ function dashboard(){
  const todo=forms.reduce((n,i)=>n+missing(i).length,0)
  const metrics=[['在籍學員',db.groups.flat().filter(u=>!db.off.includes(u)).length,8,'共 '+db.groups.length+' 組'],['近期課程',coming.length,7,'查看課表'],['待確認請假',pendingLeaves().length,10,'查看紀錄'],['未填回覆',todo,9,'共 '+forms.length+' 份進行中']]
  return adminHeading('管理總覽',btn('學員視角','previewMember()')+btn('發布公告','edit()')+btn('＋ 新增課程','build()','btn'))+
- '<div class="metrics">'+metrics.map(([t,n,p,h])=>btn(t+'<strong>'+n+'</strong><small>'+h+'　↗</small>','go('+p+')')).join('')+'</div>'+
- '<div class="barTop"><h3>近期課程</h3>'+btn('全部課程 →','go(7)')+'</div>'+courseTable(coming.slice(0,5),true)+
+ '<div class="metrics">'+metrics.map(([t,n,p,h])=>btn(t+'<strong>'+n+'</strong><small>'+h+'</small>','go('+p+')')).join('')+'</div>'+
+ '<div class="barTop"><h3>近期課程</h3>'+btn('全部課程','go(7)')+'</div>'+courseTable(coming.slice(0,5),true)+
  '<div class="pair"><section class="card"><h3>表單追蹤</h3>'+forms.slice(0,4).map(i=>btn(esc(db.courses[i][1])+'<meter aria-label="已填比例" min="0" max="'+Math.max(1,enrolled(i).length)+'" value="'+Math.max(0,enrolled(i).length-missing(i).length)+'"></meter><b>待填 '+missing(i).length+'</b>','survey('+i+')','row')).join('')+'</section><section class="card"><h3>最近公告</h3>'+rows(3)+'</section></div>'
 }
 function courseTable(list,short=false){

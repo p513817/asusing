@@ -6,7 +6,7 @@ function resourceField([name='',url=''] = []){
 }
 function resourceList(i){
  const list=(meta(i).links||[]).filter(x=>linkSafe(x[1]))
- return list.length?'<h3>課程資源</h3>'+list.map(([n,url])=>'<a class="resourceLink" target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+esc(n)+' ↗</a>').join(''):''
+ return list.length?'<h3>課程資源</h3>'+list.map(([n,url])=>'<a class="resourceLink" target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+esc(n)+'</a>').join(''):''
 }
 function readResources(f){
  const urls=f.getAll('resourceUrl')

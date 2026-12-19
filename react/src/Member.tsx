@@ -34,7 +34,7 @@ export function SignIn({art,hint,login}:Login){
           </button>
         </div>
         <div id="signError" role="alert">{error}</div>
-        <button type="submit" className="signSubmit">登入<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12H21M14 5L21 12L14 19"/></svg></button>
+        <button type="submit" className="signSubmit">登入</button>
       </form>
       <div className="demoHint">示範版<span>{hint?'帳號與密碼皆為 '+hint:'請使用示範帳號'}</span></div>
     </div></div>
@@ -76,7 +76,7 @@ export function LessonCard({c,near}:{c:Lesson;near:boolean}){
       {c.form&&<div>{c.form}</div>}
     </div>
     <div className="gigLinks"><button className="gigRow lesson" onClick={c.open} aria-haspopup="dialog">
-      <strong>查看課程</strong><span>{c.absent&&'已請假 · '}{c.past?'已結束':c.live?'上課中':near?'最近一堂':'未開始'}　›</span>
+      <strong>查看課程</strong><span>{c.absent&&'已請假 · '}{c.past?'已結束':c.live?'上課中':near?'最近一堂':'未開始'}</span>
     </button></div>
   </article>
 }

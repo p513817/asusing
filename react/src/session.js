@@ -6,7 +6,7 @@ function signFields(){
  <div class="passwordBox"><input id="loginPass" name="pass" required type="password" autocomplete="current-password" placeholder="請輸入密碼" aria-describedby="signError">
  <button id="revealPass" type="button" aria-label="顯示密碼" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3.5"/><path class="slash" d="M3 3L21 21"/></svg></button></div>
  <div id="signError" role="alert"></div>
- <button type="submit" class="signSubmit">登入<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12H21M14 5L21 12L14 19"/></svg></button></form>`
+ <button type="submit" class="signSubmit">登入</button></form>`
 }
 function account(){
  if(db.signedOut){$('loginUser').focus?.();return}
@@ -67,7 +67,7 @@ function authenticate(u,p){
   const note=$('welcomeNote'),i=nearest()
   if(note?.showPopover){
    note.innerHTML='<strong>嗨，'+esc(memberName(db.user))+'！</strong><button aria-label="關閉問候" popovertarget="welcomeNote" popovertargetaction="hide">✕</button>'+
-    (i<0?'<p>目前沒有下一堂課</p>':btn('下一堂課 · '+esc(db.courses[i][0])+' 19:00<br><b>'+esc(db.courses[i][1])+' ›</b>',"$('welcomeNote').hidePopover();course("+i+")",'welcomeLesson'))
+    (i<0?'<p>目前沒有下一堂課</p>':btn('下一堂課 · '+esc(db.courses[i][0])+' 19:00<br><b>'+esc(db.courses[i][1])+'</b>',"$('welcomeNote').hidePopover();course("+i+")",'welcomeLesson'))
    note.showPopover()
   }
  }

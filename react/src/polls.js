@@ -7,7 +7,7 @@ function eventVote(i){
 }
 function pollGroup(title,ids,desc){
  ids.sort((a,b)=>{const x=deadlineFor(a),y=deadlineFor(b);return !x||!y?Number(!!y)-Number(!!x):(desc?-1:1)*x.localeCompare(y)})
- return '<section class="pollGroup"><h3>'+title+'<span class="tag">'+ids.length+'</span><small>'+(desc?'截止日由新到舊':'最早截止優先')+'</small></h3><div class="pollList">'+(ids.map(i=>'<button onclick="openPoll('+i+')"><small>'+(deadlineFor(i)?deadlineFor(i).replaceAll('-','/')+(ended(i)?' 已截止':' 截止'):'無期限')+'</small><strong>'+esc(db.polls[i][0])+'</strong><span>'+actionFor(i)+' →</span></button>').join('')||'<p>目前沒有符合的投票。</p>')+'</div></section>'
+ return '<section class="pollGroup"><h3>'+title+'<span class="tag">'+ids.length+'</span><small>'+(desc?'截止日由新到舊':'最早截止優先')+'</small></h3><div class="pollList">'+(ids.map(i=>'<button onclick="openPoll('+i+')"><small>'+(deadlineFor(i)?deadlineFor(i).replaceAll('-','/')+(ended(i)?' 已截止':' 截止'):'無期限')+'</small><strong>'+esc(db.polls[i][0])+'</strong><span>'+actionFor(i)+'</span></button>').join('')||'<p>目前沒有符合的投票。</p>')+'</div></section>'
 }
 function polls(){
  const ids=db.polls.map((_,i)=>i).filter(canPoll),open=ids.filter(i=>!voted(i)&&!ended(i)),past=ids.filter(i=>!voted(i)&&ended(i))

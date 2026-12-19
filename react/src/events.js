@@ -44,11 +44,11 @@ function filterEvents(k){
  app.querySelector?.('.eventTabs [aria-pressed="true"]')?.focus?.({preventScroll:true})
 }
 function gigIcon(key){
- const paths={date:'M4 5H20V21H4ZM8 3V7M16 3V7M4 10H20M8 15H10M14 15H16',pin:'M19 10Q19 15 12 22Q5 15 5 10A7 7 0 1 1 19 10ZM15 10A3 3 0 1 1 9 10A3 3 0 1 1 15 10',check:'M4 12L10 18L20 6',song:'M9 17V6L20 3V15M9 17A3.5 3 0 1 1 2 17A3.5 3 0 1 1 9 17M20 15A3.5 3 0 1 1 13 15A3.5 3 0 1 1 20 15',vote:'M4 4H20V20H4ZM8 12L11 15L16 9',next:'M9 5L16 12L9 19',prev:'M15 5L8 12L15 19'}
+ const paths={date:'M4 5H20V21H4ZM8 3V7M16 3V7M4 10H20M8 15H10M14 15H16',pin:'M19 10Q19 15 12 22Q5 15 5 10A7 7 0 1 1 19 10ZM15 10A3 3 0 1 1 9 10A3 3 0 1 1 15 10',check:'M4 12L10 18L20 6',song:'M9 17V6L20 3V15M9 17A3.5 3 0 1 1 2 17A3.5 3 0 1 1 9 17M20 15A3.5 3 0 1 1 13 15A3.5 3 0 1 1 20 15',vote:'M4 4H20V20H4ZM8 12L11 15L16 9',prev:'M15 5L8 12L15 19'}
  return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[key]+'"/></svg>'
 }
 function gigRow(icon,title,caption,run){
- return '<button class="gigRow" onclick="'+run+'">'+gigIcon(icon)+'<strong>'+esc(title)+'</strong><span>'+esc(caption)+'</span>'+gigIcon('next')+'</button>'
+ return '<button class="gigRow" onclick="'+run+'">'+gigIcon(icon)+'<strong>'+esc(title)+'</strong><span>'+esc(caption)+'</span></button>'
 }
 function gigDetails(s,related){
  const i=shows.indexOf(s),p=s[3],joined=enrolledShow(s),phase=showPhase(s)
