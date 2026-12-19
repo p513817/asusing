@@ -1,7 +1,9 @@
-.gigHead{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px;margin-bottom:10px}
-#app .gigHead h2{margin:0;letter-spacing:.06em}
+#app .tabTitle{
+  position:absolute;width:1px;height:1px;padding:0;margin:0;overflow:hidden;
+  clip-path:inset(50%);white-space:nowrap
+}
 .gigInfo svg,.gigRow svg{width:19px;height:19px;flex:none}
-#app .eventTabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;padding:3px;max-width:360px;border:1px solid #384c4024;background:#eae8df;border-radius:15px;margin-bottom:15px}
+#app .eventTabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;padding:3px;width:100%;border:1px solid #384c4024;background:#eae8df;border-radius:15px;margin-bottom:15px}
 #app .eventTabs button{border-radius:11px;min-height:44px;padding:4px 0;display:flex;align-items:center;justify-content:center;gap:5px;font-size:14px;color:#445851;letter-spacing:0}
 #app .eventTabs span{font-size:12px;line-height:20px;min-width:20px;border-radius:10px;background:#304a4310}
 #app .eventTabs [aria-pressed=true]{background:#305952;color:#fffdf6;box-shadow:0 2px 4px #21463f23}
@@ -38,16 +40,14 @@
 @media(max-width:860px){
  #rail{align-items:flex-start}
  #rail article{align-self:flex-start}
- #app .eventTabs{max-width:none}
 }
 @media(max-width:365px){
  #app .eventTabs button{font-size:13px;gap:2px}
  .gigRow{gap:5px}
  .gigInfo>div{font-size:13px}
- #app .gigHead h2{font-size:20px}
 }
 @media(prefers-reduced-motion:no-preference){
- #app.fresh:not(.sequenced)>.gigHead,#app.fresh:not(.sequenced)>.eventTabs{animation:none}
+ #app.fresh:not(.sequenced)>.eventTabs{animation:none}
 }
 #rail .onlineCard .poster.solo{background:#456570}
 #rail .onlineCard .poster:after{content:none}

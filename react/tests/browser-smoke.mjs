@@ -109,14 +109,17 @@ try {
         }
         await text.evaluate((el, value) => { el.textContent = value }, original)
       }
-      async function checkTabTitle(name) {
+      async function checkTabs(name) {
         const title = page.getByRole('heading', { name, exact: true, level: 2 })
         await title.waitFor()
-        assert.equal(await title.evaluate(el => getComputedStyle(el).clipPath !== 'none'), width <= 760)
+        assert.equal(await title.evaluate(el => getComputedStyle(el).clipPath !== 'none'), true)
+        const tabs = await page.locator('.eventTabs').boundingBox()
+        const rail = await page.locator('#rail').boundingBox()
+        assert.ok(Math.abs(tabs.x - rail.x) < 1 && Math.abs(tabs.width - rail.width) < 1)
       }
       if (!admin) {
         await navigate('我的課程')
-        await checkTabTitle('我的課程')
+        await checkTabs('我的課程')
         await checkDeck()
         const lesson = page.locator('.lesson').first()
         await lesson.waitFor()
@@ -235,7 +238,7 @@ try {
       await month.waitFor({ state: 'hidden' })
       await page.locator('#app,main').filter({ hasText: /活動/ }).first().waitFor({ state: 'visible' })
       if (!admin) {
-        await checkTabTitle('社團活動')
+        await checkTabs('社團活動')
         await checkDeck()
         const tabs = page.locator('.eventTabs button')
         const dots = page.locator('.eventDots button')
