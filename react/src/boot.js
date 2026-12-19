@@ -18,3 +18,13 @@ function refreshSchedule(){
 }
 setInterval(refreshSchedule,15000)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshSchedule()})
+
+// Keep native scrolling and show the compact indicator only during interaction.
+const compactScroll=matchMedia('(max-width:760px)')
+let scrollIdle
+app.addEventListener?.('scroll',()=>{
+ if(!compactScroll.matches)return
+ app.classList.add('scrolling')
+ clearTimeout(scrollIdle)
+ scrollIdle=setTimeout(()=>app.classList.remove('scrolling'),750)
+},{passive:true})

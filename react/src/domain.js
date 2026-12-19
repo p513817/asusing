@@ -27,7 +27,6 @@ function resetDemo(){
  },'確認重設')
 }
 
-let summaryFrame=0
 function agendaCourses(date){
  return db.courses.flatMap(([d],i)=>d===date&&canCourse(i)?[i]:[])
 }
@@ -53,30 +52,4 @@ function dashboardLinks(){
   ['待投票',polls.length+' 項',polls.length?()=>openPoll(polls[0]):null],
   ['待填表單',forms.length+' 份',forms.length?()=>survey(forms[0]):null]
  ]
-}
-function syncWorkflow(){
- if(!window.requestAnimationFrame||!app.nodeType)return
- window.cancelAnimationFrame(summaryFrame)
- const previous=app.querySelector('[data-flow-panel]')
- previous?.remove()
- if(db.signedOut||page!==0||auth)return
- summaryFrame=window.requestAnimationFrame(()=>{
-  const anchor=app.querySelector('.hero')
-  if(!anchor)return
-  const panel=document.createElement('section')
-  panel.dataset.flowPanel=''
-  panel.className='flowSummary'
-  panel.setAttribute('aria-label','課程與待辦摘要')
-  for(const [label,value,run] of dashboardLinks()){
-   const item=document.createElement(run?'button':'span')
-   item.textContent=label
-   const strong=document.createElement('strong')
-   strong.textContent=value
-   item.append(strong)
-   if(run)item.onclick=run
-   panel.append(item)
-  }
-  anchor.after(panel)
-  if(app.classList.contains('fresh')||app.classList.contains('loginArrival'))flowAnimate(panel)
- })
 }

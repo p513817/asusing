@@ -1,8 +1,6 @@
 .gigHead{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px;margin-bottom:10px}
 #app .gigHead h2{margin:0;letter-spacing:.06em}
-.gigHead .switcher{gap:1px;font-size:14px;font-variant-numeric:tabular-nums;color:#435c58}
-.gigHead .switcher button{width:44px;height:44px;display:grid;place-items:center;border:0}
-.gigHead svg,.gigInfo svg,.gigRow svg{width:19px;height:19px;flex:none}
+.gigInfo svg,.gigRow svg{width:19px;height:19px;flex:none}
 #app .eventTabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;padding:3px;max-width:360px;border:1px solid #384c4024;background:#eae8df;border-radius:15px;margin-bottom:15px}
 #app .eventTabs button{border-radius:11px;min-height:44px;padding:4px 0;display:flex;align-items:center;justify-content:center;gap:5px;font-size:14px;color:#445851;letter-spacing:0}
 #app .eventTabs span{font-size:12px;line-height:20px;min-width:20px;border-radius:10px;background:#304a4310}
@@ -64,3 +62,40 @@
 
 .gigInfo .gigRegister:empty{display:none}
 
+
+.eventDots{display:none}
+@media(max-width:860px){
+ .eventDots{display:flex;flex-wrap:wrap;justify-content:center}
+ .eventDots button{display:grid;place-items:center;width:44px;height:44px;border:0;padding:0;background:transparent;border-radius:50%}
+ .eventDots button::before{content:"";width:8px;height:8px;border-radius:8px;background:#858d83}
+ .eventDots button[aria-current]::before{width:22px;background:#305953}
+ .eventDots button:focus-visible{outline:2px solid #305953;outline-offset:-4px}
+}
+
+#rail .poster h2{margin:0 0 8px}
+#rail .courseCard .poster{background:var(--green,#305953);color:var(--paper)}
+#rail .courseCard .poster:after{content:none}
+#rail .courseCard .poster :is(h2,div){max-width:100%}
+#rail .courseCard .gigLinks{margin-top:auto}
+#rail .lesson{grid-template-columns:1fr auto;margin:0;background:transparent;border:0;border-top:1px solid var(--line);padding:9px 0}
+#rail .lesson strong{margin:0;font-size:15px}
+@media(max-width:860px){
+ body:not(.signedOut)>#app:has(>.eventDots){display:flex;flex-direction:column;padding-bottom:0}
+ #app:has(>.eventDots)>*{flex-shrink:0}
+ #app>.eventDots{position:sticky;bottom:0;margin-top:auto;background:#f3f4ee;z-index:2}
+}
+#dialogTitle:has(.cardTitle){min-width:0;flex:1}
+#modal>.flex:has(.cardTitle){flex-wrap:nowrap}
+.cardTitle{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;container-type:inline-size;line-height:1.4;padding-block:8px;margin-block:-8px}
+.cardTitle:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+@media(prefers-reduced-motion:no-preference){
+ .cardTitle:is(:hover,:focus)>span{display:block;width:max-content;animation:readTitle 4s .35s linear forwards}
+}
+@keyframes readTitle{to{transform:translateX(min(0px,100cqw - 100%))}}
+@media(prefers-reduced-motion:reduce){
+ .cardTitle{white-space:normal;overflow-wrap:anywhere}
+}
+#welcomeNote{position:fixed;inset:calc(72px + env(safe-area-inset-top)) 4% auto auto;margin:0;width:min(340px,92vw);padding:12px 18px;border-radius:18px;background:var(--paper);color:inherit;border:1px solid var(--line);box-shadow:0 10px 32px #30281824;overflow-wrap:anywhere}
+#welcomeNote:popover-open{display:grid;grid-template-columns:1fr 44px;align-items:center}
+#welcomeNote button{min-height:44px}
+#welcomeNote :is(p,.welcomeLesson){grid-column:1/-1;border-top:1px solid var(--line);text-align:left;border-radius:0;padding:12px 0 4px;color:#305953;line-height:1.7}

@@ -66,8 +66,7 @@ input{accent-color:var(--ink)}
 .poster{background:#1f4a42;color:#ffe8bb;padding:26px;border-radius:16px;position:relative;overflow:hidden}
 .poster:after{content:'♫';position:absolute;font:180px Georgia;right:6%;top:-50px;transform:rotate(16deg);opacity:.24}
 .poster h2{font-size:38px}
-.muted,footer{font-size:14px;color:#53685f}
-footer{padding:15px 0 32px;border-top:1px solid var(--line)}
+.muted{font-size:14px;color:#53685f}
 .danger{color:var(--red)}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin:13px 0}
 .selected{background:var(--ink);color:white}
@@ -107,7 +106,6 @@ nav{order:3;overflow:auto;width:100%}
 h2{font-size:22px}
 .flex{flex-wrap:wrap}
 .card .flex{gap:8px}
-footer{font-size:12px}
 }
 
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}
@@ -347,11 +345,8 @@ button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 
 .duet .card{margin:0;border:none;background:transparent;padding:20px 5%}
 
-.switcher{display:flex;gap:8px;align-items:center;white-space:nowrap}
 
-.switcher button{width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:50%;font-size:22px}
 
-.switcher button:enabled:hover{background:var(--mint)}
 
 .ballot .option{display:flex;align-items:center;margin:8px 0;min-height:46px}
 
@@ -370,8 +365,6 @@ button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 @media(max-width:760px){.roster,.ballots{grid-template-columns:1fr}
 .duet article{flex-basis:91%}
 .duet{gap:10px}
-.switcher{gap:4px}
-.switcher button{width:40px}
 .duet .poster h2{font-size:23px}
 .duet .poster:after{opacity:.22}
 .duet .coffee svg{right:0;width:25%}
@@ -546,8 +539,7 @@ body.expanded #side{display:block}
 
 .pollList p{padding:0 20px;color:#506b72}
 
-@media(min-width:861px){.switcher{display:none}
-}
+
 
 @media(max-width:860px){.duet article{flex-basis:100%}
 .duet{gap:12px}

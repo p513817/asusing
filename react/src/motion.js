@@ -22,7 +22,6 @@ const studioMotion=(()=>{
   timeline=null
  }
  function enter(){
-  syncWorkflow()
   const next=[db.signedOut,auth,page,db.user,page===3?eventTab:''].join('/')
   const arrival=route.startsWith('true/')&&!db.signedOut
   const changed=next!==route

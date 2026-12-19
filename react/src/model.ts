@@ -7,11 +7,11 @@ export type Lesson = Tag & {
 }
 export type Login = {kind:'login'; art:string; hint:string; login:(user:string,pass:string)=>string}
 export type Home = {
-  kind:'home'; name:string; scope:Scope; art:string; next:Lesson|null; all:Action
+  kind:'home'; summary:[string,string,Action|null][]; all:Action
   tasks:{title:string; label:string; due:string; action:Action}[]
   news:{date:string; category:string; title:string; open:Action}[]
 }
-export type Courses = {kind:'courses'; user:string; group:string; lessons:Lesson[]}
+export type Courses = {kind:'courses'; lessons:Lesson[]; goTo:Events['goTo']; keyDown:Events['keyDown']; stop:Action}
 export type Calendar = {
   kind:'calendar'; months:string[]; offset:number; index:number; today:number
   openNearest:Action; choose:(day:number)=>void; change:(month:number)=>void; bind:Action
@@ -19,7 +19,7 @@ export type Calendar = {
 }
 export type Events = {
   kind:'events'; tab:number; counts:number[]; cards:string
-  filter:(tab:number)=>void; slide:(step:number)=>void; sync:Action
+  filter:(tab:number)=>void; goTo:(index:number)=>void
   keyDown:(event:React.KeyboardEvent<HTMLDivElement>)=>void
 }
 export type View = Login | Home | Courses | Calendar | Events | {kind:'admin';html:string}

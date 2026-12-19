@@ -71,7 +71,7 @@ check(tags([tag,tag])===tags([tag])+tags([tag]),'two visible labels')
 check(tags([tag,tag,tag]).includes('>+2<')&&tags([tag,tag,tag]).split('calPill').length===5,'compact count with full desktop tags')
 for(const u of ['Demo01','Demo15','Demo17','Demo19','DemoStaff']){
  login(u)
- if(!auth){check(($('nav').innerHTML.match(/<button/g)||[]).length===4,'four tabs');check(!home().includes('class="tile"'),'no shortcuts');check(home().includes('查看課程'),'course action');check(home().includes('待辦事項'),'tasks')}
+ if(!auth){check(($('nav').innerHTML.match(/<button/g)||[]).length===4,'four tabs');check(!home().includes('class="tile"'),'no shortcuts');check(home().includes('最近課程')&&!home().includes('hero welcome'),'compact dashboard');check(home().includes('待辦事項'),'tasks')}
  for(const p of (auth?[6,1,7,8,2,3,9,4,10,5,11]:[0,1,7,3])){
  go(p);check(app.innerHTML.length>20,u+' page '+p)
  }
@@ -196,11 +196,11 @@ Date.now=originalNow;filterEvents(0)
 check(app.innerHTML.includes('gigRow')&&app.innerHTML.includes('2026/12/25')&&!app.innerHTML.includes('12.25'),'compact cards')
 Object.assign($('rail'),{children:[{},{}],scrollWidth:692,clientWidth:340,scrollLeft:352})
 signup(1)
-check($('eventNo').textContent==='2 / 2'&&$('nextEvent').disabled&&app.innerHTML.includes('class="withdraw"'),'registration on card two')
+check(eventIndex()===1&&app.innerHTML.includes('class="withdraw"'),'registration on card two')
 signup(1)
-check($('rail').scrollLeft===352&&!$('prevEvent').disabled,'withdraw on card two')
+check($('rail').scrollLeft===352&&eventIndex()===1,'withdraw on card two')
 $('rail').scrollLeft=0;restoreRail(352)
-check(eventIndex()===1&&$('eventNo').textContent==='2 / 2','song and poll scroll restoration')
+check(eventIndex()===1&&$('rail').scrollLeft===352,'song and poll scroll restoration')
 go(0);signup(0);check(homework().some(j=>j.label==='填寫歌曲'&&j.title===shows[0][1]),'song task added')
 db.songs.push({day:shows[0][0],user:db.user,title:'Test',artist:''})
 check(!homework().some(j=>j.label==='填寫歌曲'&&j.title===shows[0][1]),'song task removed')

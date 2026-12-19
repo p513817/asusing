@@ -53,12 +53,84 @@ try {
       await form.locator('input[type=password]').fill(admin ? config.admin.password : config.demoUser)
       await form.getByRole('button', { name: /登入/ }).click()
       await form.waitFor({ state: 'hidden' })
+      assert.equal(await page.locator('body > footer').count(), 0)
+      if (!admin) {
+        await page.locator('#welcomeNote:popover-open').waitFor()
+        assert.match(await page.locator('#welcomeNote').innerText(), /嗨，/)
+        await page.locator('#welcomeNote .welcomeLesson').click()
+        await page.locator('dialog[open] #dialogTitle .cardTitle').waitFor()
+        await page.keyboard.press('Escape')
+        await page.locator('dialog[open]').waitFor({state:'hidden'})
+      }
+      const shell = () => page.evaluate(() => {
+        const bounds = selector => {
+          const {top, bottom} = document.querySelector(selector).getBoundingClientRect()
+          return [top, bottom]
+        }
+        return [window.scrollY, bounds('header'), bounds('#side')]
+      })
+      const initialShell = await shell()
+      const main = page.locator('#app')
+      await main.evaluate(el => { el.scrollTop = el.scrollHeight })
+      assert.deepEqual(await shell(), initialShell)
+      if (width === 390 && !admin) {
+        assert.equal(initialShell[2][1], 844)
+        assert.equal(await main.evaluate(el => el.getBoundingClientRect().bottom), initialShell[2][0])
+      }
       async function navigate(label) {
         const link = page.locator('#nav,nav').getByText(label, { exact: true }).first()
         const menu = page.locator('#mobile:visible')
         if (admin && await menu.count() && await menu.getAttribute('aria-expanded') !== 'true')
           await menu.click()
         await link.click()
+        assert.equal(await main.evaluate(el => el.scrollTop), 0)
+      }
+      async function checkDeck() {
+        if (width === 390) {
+          const bottom = await page.locator('.eventDots').evaluate(el => el.getBoundingClientRect().bottom)
+          assert.ok(Math.abs(bottom - initialShell[2][0]) < 1)
+        }
+        const title = page.locator('#rail .cardTitle').first()
+        const text = title.locator('span')
+        const original = await text.textContent()
+        await text.evaluate(el => { el.textContent = '超長標題測試'.repeat(10) })
+        if (width === 390) await title.tap()
+        else await title.hover()
+        if (reducedMotion === 'reduce') {
+          assert.equal(await title.evaluate(el => getComputedStyle(el).whiteSpace), 'normal')
+        } else {
+          assert.equal(await title.evaluate(el => getComputedStyle(el).textOverflow), 'ellipsis')
+          await page.waitForFunction(el => el.getBoundingClientRect().left < el.parentElement.getBoundingClientRect().left - 1, await text.elementHandle())
+        }
+        await text.evaluate((el, value) => { el.textContent = value }, original)
+      }
+      async function checkTabTitle(name) {
+        const title = page.getByRole('heading', { name, exact: true, level: 2 })
+        await title.waitFor()
+        assert.equal(await title.evaluate(el => getComputedStyle(el).clipPath !== 'none'), width <= 760)
+      }
+      if (!admin) {
+        await navigate('我的課程')
+        await checkTabTitle('我的課程')
+        await checkDeck()
+        const lesson = page.locator('.lesson').first()
+        await lesson.waitFor()
+        assert.ok(await main.evaluate(el => Math.abs(el.getBoundingClientRect().right - innerWidth) < 1))
+        const before = await lesson.evaluate(el => el.getBoundingClientRect().right)
+        assert.ok(before < width - 10)
+        if (width === 390) {
+          await main.evaluate(el => { el.style.maxHeight = '240px'; el.scrollTop = 100 })
+          await page.locator('#app.scrolling').waitFor({state:'attached'})
+          await page.locator('#app.scrolling').waitFor({state:'detached'})
+          await main.evaluate(el => { el.style.maxHeight = '' })
+          await page.locator('.eventDots button').last().click()
+          await page.locator('.eventDots button:last-child[aria-current=true]').waitFor()
+          await page.locator('.eventTabs button').last().click()
+          await page.locator('.eventDots button:first-child[aria-current=true]').waitFor()
+          await page.locator('.eventTabs button').first().click()
+          assert.equal(await lesson.evaluate(el => el.getBoundingClientRect().right), before)
+          assert.deepEqual(await shell(), initialShell)
+        }
       }
       if (admin) {
         await page.getByRole('button', { name: '學員視角', exact: true }).click()
@@ -143,17 +215,38 @@ try {
         await page.keyboard.press('Escape')
         await page.locator('dialog[open]').waitFor({ state: 'hidden' })
         await page.locator('#nav button').first().click()
-        await page.locator('.hero').waitFor()
-        assert.equal(await page.locator('.hero svg').first().evaluate(svg =>
-          svg.getAnimations({subtree:true}).some(a => a.effect.getTiming().iterations === Infinity)), false)
+        await page.locator('.flowSummary').waitFor()
+        assert.equal(await page.locator('#app .hero,dialog[open]').count(), 0)
+        const lesson = page.locator('.flowSummary > button:first-child')
+        if (await lesson.count()) {
+          await lesson.click()
+          await page.locator('dialog[open] .courseDetails').waitFor()
+          assert.equal(await page.locator('#dialogTitle .cardTitle').count(), 1)
+          await page.keyboard.press('Escape')
+          await page.locator('dialog[open]').waitFor({state:'hidden'})
+        }
       }
       await navigate(admin ? '活動管理' : '活動')
       await month.waitFor({ state: 'hidden' })
       await page.locator('#app,main').filter({ hasText: /活動/ }).first().waitFor({ state: 'visible' })
       if (!admin) {
+        await checkTabTitle('社團活動')
+        await checkDeck()
         const tabs = page.locator('.eventTabs button')
+        const dots = page.locator('.eventDots button')
+        const cards = page.locator('#rail article')
+        assert.equal(await dots.count(), await cards.count())
+        assert.equal(await dots.first().isVisible(), width <= 860)
+        if (width <= 860) {
+          await dots.last().click()
+          await page.locator('.eventDots button:last-child[aria-current=true]').waitFor()
+          await page.locator('#rail').press('ArrowLeft')
+          await page.locator('.eventDots button:nth-last-child(2)[aria-current=true]').waitFor()
+        }
         await tabs.last().click()
+        if (await cards.count() < 2) assert.equal(await dots.count(), 0)
         await tabs.first().click()
+        assert.equal(await dots.first().getAttribute('aria-current'), 'true')
         assert.equal(await tabs.first().getAttribute('aria-pressed'), 'true')
         assert.equal(await page.locator('#nav [aria-current=page]').count(), 1)
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)

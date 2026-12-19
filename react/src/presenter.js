@@ -12,9 +12,7 @@ function lessonInfo(i){
   open:()=>course(i)}
 }
 function homeModel(){
- const n=nearest()
- return {kind:'home',name:memberName(db.user),scope:scopeInfo(myClass()),art:$('art').innerHTML,
-  next:n<0?null:lessonInfo(n),tasks:homework(),all:allNotices,
+ return {kind:'home',summary:dashboardLinks(),tasks:homework(),all:allNotices,
   news:db.news.slice(0,3).map(([date,category,title],i)=>({date,category,title,open:()=>notice(i)}))}
 }
 function calendarModel(){
@@ -41,7 +39,7 @@ function eventModel(){
  const tab=eventTab??(!groups[0].length&&groups[1].length?1:0)
  return {kind:'events',tab,counts:groups.map(g=>g.length),filter:filterEvents,
   cards:groups[tab].map(row=>row.show?liveCard(row.show):onlineCard(row.item)).join(''),
-  slide:slideEvent,sync:syncRail,keyDown:railKey}
+  goTo:slideEvent,keyDown:railKey}
 }
 function currentView(){
  if(db.signedOut)return {kind:'login',art:$('art').innerHTML,login:authenticate,
@@ -49,7 +47,7 @@ function currentView(){
  if(page===1)return calendarModel()
  if(auth)return {kind:'admin',html:(adminPages[page]||polls)()}
  if(page===3)return eventModel()
- if(page===7)return {kind:'courses',user:db.user,group:myClass()?groupLabel(myClass()):'',
+ if(page===7)return {kind:'courses',goTo:slideEvent,keyDown:railKey,stop:()=>railMotion?.stop(),
   lessons:db.courses.map((_,i)=>i).filter(canCourse).map(lessonInfo).sort((a,b)=>a.date.localeCompare(b.date))}
  return homeModel()
 }

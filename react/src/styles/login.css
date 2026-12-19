@@ -1,6 +1,6 @@
-body.signedOut{padding:0;min-height:100vh;background:radial-gradient(ellipse at 14% 95%,#dbe7df88,transparent 54%),radial-gradient(ellipse at 90% 5%,#ffe3c377,transparent 50%),#f9f6ee}
-body.signedOut>header,body.signedOut>footer{display:none}
-.signedOut #app{width:min(1120px,92%);min-height:100vh;min-height:100svh;margin:auto;padding:32px 0;display:grid;align-items:center}
+body.signedOut{padding:0;background:radial-gradient(ellipse at 14% 95%,#dbe7df88,transparent 54%),radial-gradient(ellipse at 90% 5%,#ffe3c377,transparent 50%),#f9f6ee}
+body.signedOut>header{display:none}
+.signedOut #app{width:min(1120px,92%);margin:auto;padding:32px 0;display:grid;align-items:center}
 #app .boarding{display:grid;grid-template-columns:55% 45%;overflow:hidden;border:1px solid #57321821;border-radius:24px;box-shadow:0 24px 65px #59361912,0 4px 12px #50342108;background:#fffdf7;animation:none}
 .vista{position:relative;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(#fff3d9,#ffdbb4 44%);overflow:hidden}
 .vista .mast{padding:clamp(32px,4vw,58px) 9% 12px;position:relative;z-index:1}

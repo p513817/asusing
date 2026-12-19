@@ -1,5 +1,5 @@
 import {useState} from 'react'
-import type {Scope,Login,Home,Courses,Lesson} from './model'
+import type {Scope,Login,Home,Lesson} from './model'
 
 function Badge({scope}:{scope:Scope}){
   return <span className={'scope tone'+scope.tone}>{scope.name}</span>
@@ -45,13 +45,12 @@ export function SignIn({art,hint,login}:Login){
 function Scene({art}:{art:string}){
   return <div className="scene" dangerouslySetInnerHTML={{__html:art}}/>
 }
-export function Dashboard({art,name,scope,next,tasks,news,all}:Home){
+export function Dashboard({summary,tasks,news,all}:Home){
   return <>
-    <section className="hero welcome">
-      <Scene art={art}/>
-      <div className="greet"><h1>嗨，{name}！</h1><Badge scope={scope}/></div>
-      {next?<><p>{next.absent?'已請假':next.live?'上課中':'下一堂課'}　{short(next.date)}（{weekday(next.date)}）19:00</p>
-        <h3>{next.title}</h3><button className="btn" onClick={next.open}>查看課程</button></>:<p>目前沒有預定課程</p>}
+    <section className="flowSummary" aria-label="課程與待辦摘要">
+      {summary.map(([label,value,run])=>run
+        ? <button key={label} type="button" onClick={run}>{label}<strong>{value}</strong></button>
+        : <span key={label}>{label}<strong>{value}</strong></span>)}
     </section>
     {!!tasks.length&&<section className="tasks"><h2>待辦事項 <span>{tasks.length}</span></h2>
       {tasks.map((job,i)=><button key={i} className="job" onClick={job.action}>
@@ -65,25 +64,19 @@ export function Dashboard({art,name,scope,next,tasks,news,all}:Home){
     </section>}
   </>
 }
-export function CourseList({user,group,lessons}:Courses){
-  const upcoming=lessons.filter(c=>!c.past)
-  function block(title:string,list:Lesson[]){
-    return <section className="lessons"><h3>{title} <small>{list.length} 堂</small></h3>
-      {!list.length&&<p>目前沒有{title}。</p>}
-      {list.map(c=>{
-        const near=c.date===upcoming[0]?.date
-        return <button key={c.i} className={'lesson'+(near?' soon':'')} onClick={c.open} aria-haspopup="dialog">
-          <span className="when">{c.date.replaceAll('-','/')}（{weekday(c.date)}）<small>19:00 – 21:00</small></span>
-          <span className="subject"><span className="tagPair">
-            <em className={'pill '+(c.type==='大班課'?'large':'small')}>{c.type}</em><Badge scope={c.scope}/>
-          </span><strong>{c.title}</strong>{c.form&&<small className="formflag">{c.form}</small>}
-            <small>{c.teacher} · {c.room} 音樂教室</small></span>
-          <span className="progress">{c.absent&&'已請假 · '}{c.past?'已結束':c.live?'上課中':near?'最近一堂':'未開始'}　›</span>
-        </button>
-      })}
-    </section>
-  }
-  return <><h2>我的課程</h2><div className="summary">{user}　·　{group&&group+' 及'}全社課程　共 {lessons.length} 堂</div>
-    {block('近期課程',upcoming)}{block('歷史課程',lessons.filter(c=>c.past).reverse())}</>
+export function LessonCard({c,near}:{c:Lesson;near:boolean}){
+  return <article className="courseCard">
+    <div className="poster solo">
+      <h2><span className="cardTitle" tabIndex={0}><span>{c.title}</span></span></h2>
+      <div><em className={'pill '+(c.type==='大班課'?'large':'small')}>{c.type}</em><Badge scope={c.scope}/></div>
+    </div>
+    <div className="gigInfo">
+      <div>{c.date.replaceAll('-','/')}（{weekday(c.date)}）19:00 – 21:00</div>
+      <div>{c.teacher} · {c.room} 音樂教室</div>
+      {c.form&&<div>{c.form}</div>}
+    </div>
+    <div className="gigLinks"><button className="gigRow lesson" onClick={c.open} aria-haspopup="dialog">
+      <strong>查看課程</strong><span>{c.absent&&'已請假 · '}{c.past?'已結束':c.live?'上課中':near?'最近一堂':'未開始'}　›</span>
+    </button></div>
+  </article>
 }
-

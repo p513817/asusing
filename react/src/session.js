@@ -63,6 +63,14 @@ function authenticate(u,p){
  save()
  go(auth?6:0)
  if(initialLogin)loginNotes.play()
+ if(!auth&&!db.signedOut){
+  const note=$('welcomeNote'),i=nearest()
+  if(note?.showPopover){
+   note.innerHTML='<strong>嗨，'+esc(memberName(db.user))+'！</strong><button aria-label="關閉問候" popovertarget="welcomeNote" popovertargetaction="hide">✕</button>'+
+    (i<0?'<p>目前沒有下一堂課</p>':btn('下一堂課 · '+esc(db.courses[i][0])+' 19:00<br><b>'+esc(db.courses[i][1])+' ›</b>',"$('welcomeNote').hidePopover();course("+i+")",'welcomeLesson'))
+   note.showPopover()
+  }
+ }
  return ''
 }
 

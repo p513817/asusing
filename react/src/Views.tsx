@@ -1,6 +1,6 @@
 import {useLayoutEffect,useRef,useState} from 'react'
-import type {Screen,View,Events,Calendar,Tag} from './model'
-import {CourseList,Dashboard,SignIn} from './Member'
+import type {Screen,View,Events,Courses,Calendar,Tag} from './model'
+import {LessonCard,Dashboard,SignIn} from './Member'
 
 export function Navigation({links}:Screen){
   return <>{links.map(link=><button key={link.id} title={link.label} onClick={link.open}
@@ -70,7 +70,19 @@ function Month({months,index,today,offset,days,openNearest,choose,change,bind}:C
     <div className="monthKey"><span>已過期或請假截止</span></div>
   </>
 }
-function Activities({tab,counts,cards,filter,slide,keyDown}:Events){
+function CourseList({lessons,goTo,keyDown,stop}:Courses){
+  const groups=[lessons.filter(c=>!c.past),lessons.filter(c=>c.past).reverse()]
+  const [tab,setTab]=useState(groups[0].length?0:1)
+  return <CardDeck kind="courses" tab={tab} counts={groups.map(g=>g.length)}
+    filter={i=>{stop();setTab(i)}} goTo={goTo} keyDown={keyDown}>
+    {groups[tab].map(c=><LessonCard key={c.i} c={c} near={c.date===groups[0][0]?.date}/>)}
+  </CardDeck>
+}
+type Deck=Events | (Omit<Events,'kind'|'cards'> & {kind:'courses';children:React.ReactNode})
+function CardDeck(props:Deck){
+  const {tab,counts,filter,goTo,keyDown}=props
+  const label=props.kind==='courses'?'課程':'活動'
+  const cards=props.kind==='events'?props.cards:props.children
   const rail=useRef<HTMLDivElement>(null)
   const [position,setPosition]=useState(0)
   const count=counts[tab]
@@ -88,16 +100,17 @@ function Activities({tab,counts,cards,filter,slide,keyDown}:Events){
   },[tab])
   useLayoutEffect(update,[cards,count])
   return <>
-    <div className="gigHead"><h2>社團活動</h2>{count>1&&<div className="switcher">
-      <button id="prevEvent" disabled={position<=0} aria-label="上一個活動" onClick={()=>slide(-1)}><Arrow direction="prev"/></button>
-      <span aria-live="polite" id="eventNo">{(position+1)+" / "+count}</span>
-      <button id="nextEvent" disabled={position>=count-1} aria-label="下一個活動" onClick={()=>slide(1)}><Arrow direction="next"/></button>
-    </div>}</div>
-    <div className="eventTabs" role="group" aria-label="活動狀態">
-      {['近期活動','歷史活動'].map((label,i)=><button key={i} aria-pressed={tab===i} onClick={()=>{if(tab!==i)filter(i)}}>{label} <span>{counts[i]}</span></button>)}
+    <div className="gigHead"><h2 className="tabTitle">{props.kind==='courses'?'我的課程':'社團活動'}</h2></div>
+    <div className="eventTabs" role="group" aria-label={label+'狀態'}>
+      {['近期','歷史'].map((period,i)=><button key={i} aria-pressed={tab===i} onClick={()=>{if(tab!==i)filter(i)}}>{period+label} <span>{counts[i]}</span></button>)}
     </div>
-    {count?<div className="duet" id="rail" tabIndex={0} ref={rail} aria-label="活動卡片" onScroll={update} onKeyDown={keyDown}
-      dangerouslySetInnerHTML={{__html:cards}}/>:<p className="eventEmpty">{tab?'目前沒有歷史活動':'近期沒有活動'}</p>}
+    {count?<div className="duet" id="rail" tabIndex={0} ref={rail} aria-label={label+'卡片'} onScroll={update} onKeyDown={keyDown}
+      {...(props.kind==='events'?{dangerouslySetInnerHTML:{__html:props.cards}}:{children:props.children})}/>:<p className="eventEmpty">{(tab?'目前沒有歷史':'近期沒有')+label}</p>}
+    {count>1&&<div className="eventDots" role="group" aria-label={'切換'+label}>
+      {Array.from({length:count},(_,i)=><button key={i} type="button" aria-controls="rail"
+        aria-label={`第${i+1}個${label}，共${count}個`} aria-current={position===i?'true':undefined}
+        onClick={()=>goTo(i)}/>)}
+    </div>}
   </>
 }
 export function Page({view}:{view:View}){
@@ -106,7 +119,7 @@ export function Page({view}:{view:View}){
     case 'home':return <Dashboard {...view}/>
     case 'courses':return <CourseList {...view}/>
     case 'calendar':return <Month key={view.index} {...view}/>
-    case 'events':return <Activities {...view}/>
+    case 'events':return <CardDeck {...view}/>
     case 'admin':return null
   }
 }

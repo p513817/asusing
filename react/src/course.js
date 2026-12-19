@@ -1,3 +1,6 @@
+function cardTitle(text){
+ return '<span class="cardTitle" tabindex="0"><span>'+esc(text)+'</span></span>'
+}
 function swapType(i){
  if(!auth)return
  const prior=db.courses[i][2]
@@ -9,7 +12,7 @@ function swapType(i){
  render();course(i)
 }
 function course(i){if(!canCourse(i))return;let [d,t]=db.courses[i],deadline=new Date(Date.parse(d)-86400000).toISOString().slice(0,10)
-pop('課程規劃','<section class="courseDetails">'+courseTags(i)+(auth?'<button onclick="swapType('+i+')">改為'+(courseType(i)==='大班課'?'小班課':'大班課')+'</button>':'')+'<h3>'+esc(t)+'</h3><p>'+d+'　19:00 – 21:00</p><p>'+esc(meta(i).teacher||demoConfig.teacher)+'　·　'+(room(i))+' 音樂教室</p>'+surveyBtn(i)+resourceList(i)+'<b>上課大綱</b><p>'+esc(outline(i))+'</p><b>回家作業</b><p>'+esc(meta(i).practice||demoConfig.practice)+'</p><a download="練習單.txt" href="data:text/plain;charset=utf-8,'+encodeURIComponent(t+'\n'+outline(i))+'">↓ 下載練習單</a><p>請假截止　'+deadline+' 12:00</p>'+(auth?'':db.leave[db.user+':'+i]?'<p role="status">請假已送出 · '+(db.review[db.user+':'+i]?'管理員已確認':'等待管理員確認')+'</p><button onclick="cancelLeave('+i+')">撤回請假</button>':leaveClosed(d)?'<span class="tag">已截止</span>':'<button class="btn" onclick="leaveForm('+i+')">申請請假</button>')+'</section>')}
+ pop(cardTitle(t),'<section class="courseDetails">'+courseTags(i)+(auth?'<button onclick="swapType('+i+')">改為'+(courseType(i)==='大班課'?'小班課':'大班課')+'</button>':'')+'<p>'+d+'　19:00 – 21:00</p><p>'+esc(meta(i).teacher||demoConfig.teacher)+'　·　'+(room(i))+' 音樂教室</p>'+surveyBtn(i)+resourceList(i)+'<b>上課大綱</b><p>'+esc(outline(i))+'</p><b>回家作業</b><p>'+esc(meta(i).practice||demoConfig.practice)+'</p><a download="練習單.txt" href="data:text/plain;charset=utf-8,'+encodeURIComponent(t+'\n'+outline(i))+'">↓ 下載練習單</a><p>請假截止　'+deadline+' 12:00</p>'+(auth?'':db.leave[db.user+':'+i]?'<p role="status">請假已送出 · '+(db.review[db.user+':'+i]?'管理員已確認':'等待管理員確認')+'</p><button onclick="cancelLeave('+i+')">撤回請假</button>':leaveClosed(d)?'<span class="tag">已截止</span>':'<button class="btn" onclick="leaveForm('+i+')">申請請假</button>')+'</section>')}
 function leaveSummary(i){
  const [date,title]=db.courses[i]
  return '<h3>'+esc(title)+'</h3><p>'+esc(date)+'　19:00 – 21:00 · '+esc(db.user)+'</p>'
