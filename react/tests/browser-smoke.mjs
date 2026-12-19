@@ -84,6 +84,20 @@ try {
       await navigate('行事曆')
       const month = page.locator('#chooseMonth')
       await month.selectOption('0')
+      const controls = page.locator('#agendaControls')
+      await controls.waitFor()
+      assert.equal(await controls.locator('select').count(), 0)
+      assert.ok(await controls.evaluate(el => el.offsetHeight <= 48), 'calendar controls fit one row')
+      const pill = page.locator('.calendar:not(.monthLeaving) .calPill:visible').first()
+      await pill.waitFor()
+      assert.ok(await pill.evaluate(el => {
+        const label = [...el.children].find(child => child.getClientRects().length)
+        const offset = label.getBoundingClientRect().left - el.getBoundingClientRect().left
+        const style = getComputedStyle(el)
+        const dot = getComputedStyle(el, '::before')
+        const prefix = dot.display === 'none' || dot.content === 'none' ? 0 : parseFloat(dot.width) + parseFloat(style.columnGap)
+        return Math.abs(offset - parseFloat(style.paddingLeft) - prefix) < 1
+      }), 'calendar labels start at the left padding')
       const before = await month.inputValue()
       await page.locator('#nextMonth').click()
       await page.waitForFunction(value => document.querySelector('#chooseMonth')?.value === value, String(Number(before) + 1))
@@ -114,6 +128,24 @@ try {
         await page.waitForFunction(() => Math.abs(document.querySelector('dialog[open]').getBoundingClientRect().bottom - innerHeight) < 2)
         await sheet.getByRole('button', { name: '關閉', exact: true }).first().click()
         await sheet.waitFor({ state: 'hidden' })
+      }
+      if (!admin) {
+        await page.waitForFunction(() => !document.querySelector('.monthLeaving'))
+        const date = page.locator('.monthFrame .day.active').first()
+        await date.scrollIntoViewIfNeeded()
+        await date.hover()
+        await page.mouse.down()
+        await page.waitForTimeout(100)
+        assert.equal(await date.evaluate(el => getComputedStyle(el).scale !== 'none'), reducedMotion !== 'reduce')
+        await page.mouse.up()
+        assert.equal(await page.locator('.day.picked,.day[aria-pressed]').count(), 0)
+        await page.locator('dialog[open]').waitFor()
+        await page.keyboard.press('Escape')
+        await page.locator('dialog[open]').waitFor({ state: 'hidden' })
+        await page.locator('#nav button').first().click()
+        await page.locator('.hero').waitFor()
+        assert.equal(await page.locator('.hero svg').first().evaluate(svg =>
+          svg.getAnimations({subtree:true}).some(a => a.effect.getTiming().iterations === Infinity)), false)
       }
       await navigate(admin ? '活動管理' : '活動')
       await month.waitFor({ state: 'hidden' })

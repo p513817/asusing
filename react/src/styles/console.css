@@ -56,20 +56,12 @@ dialog.editor h2{margin:0;font-size:23px}
 #app .flowSummary button:hover{background:#fff1e3;border-color:#cc957d}
 .flowActions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 16px}
 .flowActions button,.flowActions select,#courseTable button,#desk [data-resume],.flowEmpty button{min-height:44px;min-width:44px}
-#agendaControls :is(button,select){padding:8px 13px;border-radius:12px;color:#25564c;border:1px solid #d9cbb7;background:#fffaf1;font:inherit}
-#agendaControls small{margin-left:auto;color:#62564a}
-#app .monthFrame .day.flowFiltered :is(.calPill,.calMore,.calRest){display:none}
-#app .day.flowFiltered:not(.flowMuted)::after{content:attr(data-filtered-label);font-size:12px;line-height:1.5;padding:2px 4px;border-radius:6px;background:#f9e3d3;color:#85321e;overflow-wrap:anywhere}
-#app .day.flowMuted:not(.picked){background:transparent;box-shadow:none;border-color:#e8e2d8}
 #lessonPreview,#draftStatus:not(:empty),.flowEmpty{display:block;padding:10px 14px;background:#eef2e8;border-radius:10px;color:#27554c}
 #draftStatus:empty{display:none}
 #app :is(.flowSummary,.flowActions,.flowEmpty) :focus-visible,#desk [data-resume]:focus-visible{outline:3px solid #25695d;outline-offset:2px}
 @media(max-width:600px){
  #app .flowSummary>*{padding:10px 6px;font-size:13px;justify-items:center}
  #app .flowSummary strong{font-size:16px}
- #agendaControls{gap:8px}
- #agendaControls small{margin-left:0}
- #app .day.flowFiltered:not(.flowMuted)::after{padding:2px}
 }
 .leaveActions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px}
 .leaveActions button,.sheet .leaveReview,.leaveArchive summary{min-height:44px;padding:10px 14px}

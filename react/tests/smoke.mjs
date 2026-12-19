@@ -42,6 +42,15 @@ check(sorted.polls[sorted.events[0][3]][0]===demoData.polls[0].title,'stable pol
 const empty=loadState({...fixture,courses:[],events:[],polls:[],announcements:[]},null)
 check(!empty.courses.length&&!empty.events.length&&!empty.polls.length&&!empty.news.length,'empty data stays empty')
 check(loadState(fixture,empty)===empty,'saved edits take precedence')
+const oldDemo=initialData(demoData)
+oldDemo.eventSeed=true
+oldDemo.events.splice(3,2,['2026-12-26','Custom'])
+oldDemo.rsvp[3]=['Demo01']
+const updated=loadState(demoData,oldDemo)
+check(updated.events.filter(e=>e[0]==='2026-12-25').length===3,'add two demo events')
+check(updated.events[3][1]==='Custom'&&updated.rsvp[3][0]==='Demo01','keep existing event indices')
+updated.events[4][1]='Renamed'
+check(loadState(demoData,updated).events.length===6,'do not re-add renamed events')
 const legacy=initialData(demoData)
 delete legacy.dataVersion
 legacy.polls[0].length=4
@@ -59,7 +68,7 @@ const tags=window.studio.tags
 check(tags([tag]).includes('中文 A')&&tags([tag]).includes('>小班<'),'responsive small class')
 check(tags([{...tag,type:'大班課'},{...tag,type:'活動'}]).includes('>大班<'),'responsive type labels')
 check(tags([tag,tag])===tags([tag])+tags([tag]),'two visible labels')
-check(tags([tag,tag,tag]).includes('>+2<')&&tags([tag,tag,tag]).split('calPill').length===4,'compact count with full desktop tags')
+check(tags([tag,tag,tag]).includes('>+2<')&&tags([tag,tag,tag]).split('calPill').length===5,'compact count with full desktop tags')
 for(const u of ['Demo01','Demo15','Demo17','Demo19','DemoStaff']){
  login(u)
  if(!auth){check(($('nav').innerHTML.match(/<button/g)||[]).length===4,'four tabs');check(!home().includes('class="tile"'),'no shortcuts');check(home().includes('查看課程'),'course action');check(home().includes('待辦事項'),'tasks')}
@@ -106,15 +115,15 @@ toggleStudents(true);submit({});login('Ada');check(myClass()==='en','enabled log
 login('DemoStaff');newPoll();submit({q:'new vote',scope:'jp',opts:'yes\nno',max:1,end:'2027-01-05'})
 login('Demo01');check(!canPoll(3),'poll visibility')
 login('Demo19');check(canPoll(3),'poll access')
-signup(3);check(db.rsvp[3].includes('Demo19'),'registration')
-signup(3);check(!db.rsvp[3].length,'withdraw')
+signup(demoData.events.length);check(db.rsvp[demoData.events.length].includes('Demo19'),'registration')
+signup(demoData.events.length);check(!db.rsvp[demoData.events.length].length,'withdraw')
 login('DemoStaff')
 build(-1,false,true)
 $('questions').children=[{querySelector:s=>({value:({'.qt':'選擇一項','.qk':'單選','textarea':'甲\n乙'})[s],checked:true})}]
 submit({title:'活動調查',day:'2026-12-18',scope:'jp',kind:'小班課',plan:'',once:'on'})
 const fid=db.courses.length-1
 check(meta(fid).standalone&&!canCourse(fid),'standalone isolation')
-eventEdit(3);submit({d:'2027-01-12',a:'18:00',b:'19:00',name:'new',scope:'jp',where:'test',desc:'test',related:String(fid)})
+eventEdit(demoData.events.length);submit({d:'2027-01-12',a:'18:00',b:'19:00',name:'new',scope:'jp',where:'test',desc:'test',related:String(fid)})
 login('Demo19');check(events().includes('survey('+fid+')'),'linked survey')
 check(!onlineItems().some(t=>t.run==='survey('+fid+')'),'no separate linked survey')
 survey(fid);submit({a0:['甲']});check(answerOf(fid).values[0][0]==='甲','standalone submission')

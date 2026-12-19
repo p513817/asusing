@@ -143,3 +143,28 @@ dialog>.flex:first-child button[aria-label="關閉"]{
 @media(prefers-reduced-transparency:reduce){
  body:not(.staffMode):not(.signedOut) #side{background:var(--surface);backdrop-filter:none;-webkit-backdrop-filter:none}
 }
+
+/* Keep calendar scrolling between the persistent shell controls. */
+body:has(> #app > .monthBar){
+ display:flex;flex-direction:column;height:100dvh;overflow:hidden;padding-bottom:0
+}
+body:has(> #app > .monthBar) > :is(header,footer){
+ flex:none;margin-block:0
+}
+body:has(> #app > .monthBar) > footer{padding-block:6px}
+body > #app:has(> .monthBar){
+ flex:1 1 0;min-height:0;margin-block:0;padding-block:6px 14px;
+ overflow-y:auto;overscroll-behavior-y:contain;scrollbar-width:thin;scrollbar-color:#819289 transparent
+}
+@supports selector(::-webkit-scrollbar){
+ @media(forced-colors:none){
+  body > #app:has(> .monthBar){scrollbar-width:auto;scrollbar-color:auto}
+  #app:has(> .monthBar)::-webkit-scrollbar{width:7px}
+  #app:has(> .monthBar)::-webkit-scrollbar-thumb{border-left:3px solid transparent;background:#819289 padding-box;border-radius:8px}
+ }
+}
+@media(max-width:760px){
+ body:not(.staffMode):not(.signedOut):has(> #app > .monthBar) #side{
+  position:relative;inset:auto;order:1;flex:none;width:100%
+ }
+}

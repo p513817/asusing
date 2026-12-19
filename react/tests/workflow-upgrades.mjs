@@ -46,10 +46,7 @@ check(db.courses.length===4&&db.courses[0][0]==='2026-12-23','copy')
 auth=false
 db.courses[1][3]='B'
 check(!agendaCourses('2026-12-29').length,'group restriction')
-agendaType='活動'
-check(!agendaCourses('2026-12-23').length,'events only')
-agendaType='小班課'
-check(agendaCourses('2026-12-23')[0]===0,'class filter')
+check(agendaCourses('2026-12-23')[0]===0,'visible course')
 const shows=[['2027-01-03','Concert','A',null,null,null,'19:00']]
 const visibleShows=()=>shows,showPhase=()=>1,hasSong=()=>false,$=id=>id==='rail'?null:({desk:form,draftStatus:status,resources:{},questions:{}})[id],restoreRail=()=>{},pop=(t,b)=>opened=t+b,btn=label=>label
 signup(0)

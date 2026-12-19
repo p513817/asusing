@@ -47,8 +47,10 @@ flowchart TD
 - `src/index.tsx` 掛載 React，透過 `window.studio.paint` 接收畫面模型。後台仍會插入 HTML 字串。保留插畫模板、事件函式與腳本順序，動態文字須適當轉義。
 - `ClubServices.create(provider)` 組合登入、課程、活動、狀態與草稿服務。登入與儲存委派給 provider。課程篩選和活動排序仍在本機執行。
 - `ClubProvider` 目前是同步介面，包含 `signIn`、`reservedUser`、`load`、`save`、`reset` 和 `drafts`。多個管理表單仍先修改 `db`，再保存整份狀態。
-- 公開版使用 `asusing_public_demo_v1`。本機原始示範資料和鍵值可能不同，以所在版本的 `seed.js` 為準。重新載入要再次登入，資料不會跨裝置同步。草稿只保留在目前分頁的工作階段。
+- 展示版使用 `asusing_public_demo_v1`。本機原始示範資料和鍵值可能不同，以所在版本的 `seed.js` 為準。重新載入要再次登入，資料不會跨裝置同步。草稿只保留在目前分頁的工作階段。
 - 展示帳號與前端角色檢查無法保護真實資料。切勿將正式憑證或社員名單打包進前端。
+
+Mock 歌單以 `eventIndex` 關聯活動，與報名共用活動陣列索引。活動只追加或標記刪除，不重排。載入舊歌單時依原始日期補上索引，找不到的紀錄保留為 -1。一般示範資料的 `eventSeed` 升為 2，舊資料只在尾端補入缺少的兩場活動。舊預覽網址參數 `?demo=multi-day` 仍使用獨立的 `asusing_public_demo_v1_multi_day` 資料鍵。
 
 ## 3. Firebase 目標架構（尚未實作）
 

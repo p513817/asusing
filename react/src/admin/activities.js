@@ -5,15 +5,15 @@ function participants(i){
  if(!auth)return
  pop('報名名單','<p>'+((db.rsvp[i]||[]).map(u=>esc(memberName(u))).join('、')||'尚無報名')+'</p>'+btn('匯出歌單','csvSongs('+i+')'))
 }
-function csvSongs(i){csv('活動歌單',[['填寫人','歌曲','原唱'],...db.songs.filter(r=>r.day===shows[i][0]).map(r=>[r.user,r.title,r.artist])])}
+function csvSongs(i){csv('活動歌單',[['填寫人','歌曲','原唱'],...db.songs.filter(r=>songFor(r,shows[i])).map(r=>[r.user,r.title,r.artist])])}
 function removeShow(i){ask('刪除活動','活動及其投票將不再顯示。',()=>{shows[i][10]=true})}
 function eventEdit(i=-1){
  if(!auth)return
  const s=shows[i]||[taipeiDay(),'','all',null,2,'CLUB LIVE','19:00','21:00']
  panel(i<0?'新增活動':'編輯活動',field('名稱','name',s[1],'text','required maxlength="40"')+field('日期','d',s[0],'date','required min="'+demoConfig.calendar.start+'" max="'+demoConfig.calendar.end+'"')+field('開始','a',s[6],'time','required')+field('結束','b',s[7],'time','required')+picker(s[2])+'<label>連結獨立表單<select name="related"><option value="">不連結</option>'+ids().filter(k=>meta(k).standalone).map(k=>'<option value="'+k+'" '+(s[11]===k?'selected':'')+'>'+esc(db.courses[k][1])+'</option>').join('')+'</select></label>'+field('地點','where',s[8]||'')+'<label>說明<textarea name="desc">'+esc(s[9]||'')+'</textarea></label>',f=>{
  const d=f.get('d'),a=f.get('a'),b=f.get('b'),name=f.get('name').trim()
- if(!name||a>=b||shows.some((x,k)=>k!==i&&x[0]===d))return fail('請確認名稱、起訖時間。每個日期僅可建立一場活動。')
- if(i>=0)for(const r of db.songs)if(r.day===s[0])r.day=d
+ if(!name||a>=b)return fail('請確認名稱、起訖時間。')
+ if(i>=0)for(const r of db.songs)if(songFor(r,s))r.day=d
  shows[i<0?shows.length:i]=[d,name,f.get('scope'),s[3],s[4],s[5],a,b,f.get('where'),f.get('desc'),false,f.get('related')===''?null:+f.get('related')];commit()
  })
 }

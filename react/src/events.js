@@ -9,7 +9,10 @@ function showPhaseAt(s,now){
  return now<timestamp(s[7])?0:2
 }
 function enrolledShow(s){return !!db.rsvp[shows.indexOf(s)]?.includes(db.user)}
-function hasSong(s){return db.songs.some(r=>r.day===s[0]&&r.user===db.user)}
+function songFor(row,event){
+ return row.eventIndex==null?row.day===event[0]:shows[row.eventIndex]===event
+}
+function hasSong(s){return db.songs.some(r=>songFor(r,s)&&r.user===db.user)}
 function linkedVisible(i){
  const links=shows.filter(s=>s[11]===i)
  return !links.length||visibleShows().some(s=>s[11]===i)
@@ -49,7 +52,7 @@ function gigRow(icon,title,caption,run){
 }
 function gigDetails(s,related){
  const i=shows.indexOf(s),p=s[3],joined=enrolledShow(s),phase=showPhase(s)
- const count=db.songs.filter(r=>r.day===s[0]).length
+ const count=db.songs.filter(r=>songFor(r,s)).length
  const when=s[0].replaceAll('-','/')+'（'+'日一二三四五六'[new Date(s[0]).getUTCDay()]+'）'
  const status=joined?'<strong>'+gigIcon('check')+'已報名</strong>':phase===2?'':'<span>報名已截止</span>'
  const registration=!auth&&phase===1?(joined?status+'<button class="withdraw" onclick="signup('+i+')">取消報名</button>':'<button class="joinGig" onclick="signup('+i+')">我要報名</button>'):status
@@ -87,16 +90,16 @@ function liveCard(s){
 }
 function songs(i,index=-1,note=''){
  const s=shows[i];if(!s||s[10]||!allowed(s[2]))return
- const mine=r=>showPhase(s)!==2&&r&&r.day===s[0]&&r.user===db.user&&!auth
+ const mine=r=>showPhase(s)!==2&&r&&songFor(r,s)&&r.user===db.user&&!auth
  const item=db.songs[index];if(index>=0&&!mine(item))return
- const rows=db.songs.map((r,k)=>r.day!==s[0]?'':'<tr><td>'+esc(r.user)+'</td><td>'+esc(r.title)+'</td><td>'+esc(r.artist||'—')+'</td><td>'+(mine(r)?'<button onclick="songs('+i+','+k+')">修改</button>':'')+'</td></tr>').join('')
+ const rows=db.songs.map((r,k)=>!songFor(r,s)?'':'<tr><td>'+esc(r.user)+'</td><td>'+esc(r.title)+'</td><td>'+esc(r.artist||'—')+'</td><td>'+(mine(r)?'<button onclick="songs('+i+','+k+')">修改</button>':'')+'</td></tr>').join('')
  pop('活動歌單',badge(s[2])+' '+esc(s[1])+'<p role="status">'+note+'</p><table class="songs"><thead><tr><th>填寫人</th><th>歌曲</th><th>原唱</th><th></th></tr></thead><tbody>'+ (rows||'<tr><td colspan="4">還沒有人填歌</td></tr>')+'</tbody></table>'+(auth||showPhase(s)===2?'':'<form id="songForm"><label>歌曲名稱<input name="title" required maxlength="80" value="'+esc(item?.title||'')+'" placeholder="例如 小幸運"></label><label>原唱（選填）<input name="artist" maxlength="60" value="'+esc(item?.artist||'')+'" placeholder="例如 田馥甄"></label><button class="btn">'+(item?'儲存修改':'加入歌單')+'</button>'+(item?'<button type="button" onclick="songs('+i+')">取消</button>':'')+'<p id="songMsg" role="alert"></p></form>'))
  if(auth||showPhase(s)===2)return
  $('songForm').onsubmit=e=>{
  e.preventDefault();if(showPhase(s)===2){$('songMsg').textContent='活動已結束，歌單已關閉。';return}
  const data=new FormData(e.target),title=data.get('title').trim(),artist=data.get('artist').trim()
  if(!title||db.songs.some((r,k)=>mine(r)&&k!==index&&r.title.toLowerCase()===title.toLowerCase())){$('songMsg').textContent=title?'你已填過這首歌曲。':'請填寫歌曲名稱。';return}
- const row={day:s[0],user:db.user,title,artist}
+ const row={eventIndex:i,day:s[0],user:db.user,title,artist}
  if(index<0)db.songs.push(row);else db.songs[index]=row
  const stored=save(),pos=$('rail')?.scrollLeft||0;render()
  restoreRail(pos)

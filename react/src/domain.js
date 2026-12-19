@@ -27,37 +27,17 @@ function resetDemo(){
  },'確認重設')
 }
 
-let agendaType='',agendaFrame=0
+let summaryFrame=0
 function agendaCourses(date){
- return db.courses.flatMap(([d],i)=>d===date&&canCourse(i)&&(!agendaType||courseType(i)===agendaType)?[i]:[])
+ return db.courses.flatMap(([d],i)=>d===date&&canCourse(i)?[i]:[])
 }
-function applyAgenda(){
- const controls=$('agendaControls')
- if(!controls)return
- const cells=app.querySelectorAll('.monthFrame > .calendar:not(.monthLeaving) .day')
- let matches=0
- const events=visibleShows()
- cells.forEach((cell,index)=>{
-  const date=month(m)+'-'+String(index+1).padStart(2,'0')
-  const lessons=agendaCourses(date)
-  const acts=agendaType&&agendaType!=='活動'?[]:events.filter(s=>s[0]===date)
-  const total=lessons.length+acts.length
-  matches+=total
-  const summary=agendaType&&total?agendaType+(total>1?' ×'+total:''):''
-  cell.classList.toggle('flowFiltered',!!agendaType)
-  cell.classList.toggle('flowMuted',!!agendaType&&!total)
-  if(agendaType){
-   cell.dataset.filteredLabel=summary
-   if(cell.dataset.fullLabel===undefined)cell.dataset.fullLabel=cell.getAttribute('aria-label')||date
-   cell.setAttribute('aria-label',date+' '+(summary||'沒有符合項目'))
-  }else if(cell.dataset.fullLabel!==undefined){
-   cell.setAttribute('aria-label',cell.dataset.fullLabel)
-   delete cell.dataset.fullLabel
-   delete cell.dataset.filteredLabel
-  }
- })
- controls.querySelector('select').value=agendaType
- controls.querySelector('small').textContent=matches?'本月 '+matches+' 筆':'本月沒有符合項目'
+function openNearest(){
+ const i=nearest()
+ if(i<0)return flowNotice('目前沒有即將上課的課程。')
+ day=db.courses[i][0]
+ m=monthIndex(day)
+ render()
+ course(i)
 }
 function dashboardLinks(){
  const nearestId=nearest()
@@ -76,49 +56,27 @@ function dashboardLinks(){
 }
 function syncWorkflow(){
  if(!window.requestAnimationFrame||!app.nodeType)return
- window.cancelAnimationFrame(agendaFrame)
- if(page!==1||db.signedOut)agendaType=''
- agendaFrame=window.requestAnimationFrame(()=>{
-  app.querySelectorAll('[data-flow-panel]').forEach(el=>el.remove())
-  if(db.signedOut)return
-  const calendarView=page===1
-  const anchor=app.querySelector(calendarView?'.monthBar':'.hero')
-  if(!anchor||!calendarView&&(page!==0||auth))return
+ window.cancelAnimationFrame(summaryFrame)
+ const previous=app.querySelector('[data-flow-panel]')
+ previous?.remove()
+ if(db.signedOut||page!==0||auth)return
+ summaryFrame=window.requestAnimationFrame(()=>{
+  const anchor=app.querySelector('.hero')
+  if(!anchor)return
   const panel=document.createElement('section')
   panel.dataset.flowPanel=''
-  if(calendarView){
-   panel.id='agendaControls'
-   panel.className='flowActions'
-   panel.innerHTML='<select aria-label="篩選行事曆"><option value="">全部類型</option><option>小班課</option><option>大班課</option><option>活動</option></select><button type="button">最近課程</button><small role="status"></small>'
-   panel.querySelector('select').onchange=e=>{
-    agendaType=e.target.value;applyAgenda();flowAnimate(panel.querySelector('small'))
-   }
-   panel.querySelector('button').onclick=()=>{
-    const i=nearest()
-    if(i<0)return flowNotice('目前沒有即將上課的課程。')
-    agendaType=''
-    const date=db.courses[i][0]
-    m=monthIndex(date)
-    day=date
-    render()
-    course(i)
-   }
-  }else{
-   panel.className='flowSummary'
-   panel.setAttribute('aria-label','課程與待辦摘要')
-   for(const [label,value,run] of dashboardLinks()){
-    const item=document.createElement(run?'button':'span')
-    item.textContent=label
-    const strong=document.createElement('strong')
-    strong.textContent=value
-    item.append(strong)
-    if(run)item.onclick=run
-    panel.append(item)
-   }
+  panel.className='flowSummary'
+  panel.setAttribute('aria-label','課程與待辦摘要')
+  for(const [label,value,run] of dashboardLinks()){
+   const item=document.createElement(run?'button':'span')
+   item.textContent=label
+   const strong=document.createElement('strong')
+   strong.textContent=value
+   item.append(strong)
+   if(run)item.onclick=run
+   panel.append(item)
   }
   anchor.after(panel)
-  if(calendarView)applyAgenda()
-  else if(app.classList.contains('fresh')||app.classList.contains('loginArrival'))flowAnimate(panel)
+  if(app.classList.contains('fresh')||app.classList.contains('loginArrival'))flowAnimate(panel)
  })
 }
-

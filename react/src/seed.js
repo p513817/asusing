@@ -1,4 +1,5 @@
-const $=id=>document.getElementById(id),app=$('app'),modal=$('modal'),names=['首頁','行事曆','分組','活動','投票','公告欄'],key='asusing_public_demo_v1'
+const multiDayDemo=typeof location!=='undefined'&&/(?:^|[?&])demo=multi-day(?:&|$)/.test(location.search)
+const $=id=>document.getElementById(id),app=$('app'),modal=$('modal'),names=['首頁','行事曆','分組','活動','投票','公告欄'],key='asusing_public_demo_v1'+(multiDayDemo?'_multi_day':'')
 function initialData(source){
  const {groups,courses,events,polls,announcements,term}=source
  const index=new Map(polls.map((p,i)=>[p.id,i]))
@@ -11,13 +12,24 @@ function initialData(source){
   courses:rows,details,news:announcements.map(n=>[n.date,n.category,n.title,n.body,!!n.pinned]),
   polls:polls.map(p=>[p.title,p.max,p.options,p.counts||p.options.map(()=>0),p.deadline||'',p.group||'all',p.label||p.title,p.participants||0]),
   events:events.map(s=>[s.date,s.title,s.group,s.poll==null?null:index.get(s.poll),s.style??2,s.subtitle||'',s.start,s.end,s.place||'',s.description||'']),
-  votes:{},leave:{},songs:[],serial:1,eventGroups:{},nick:[],answers:[],retired:[],off:[],review:{},rsvp:{},classSetup:true,eventSeed:true,dataVersion:1}
+  votes:{},leave:{},songs:[],serial:1,eventGroups:{},nick:[],answers:[],retired:[],off:[],review:{},rsvp:{},classSetup:true,eventSeed:2,dataVersion:1}
+}
+function addDemoEvents(source,state){
+ if(state.eventSeed===2)return state
+ // Append only. Registrations and songs reference existing array positions.
+ const additions=source.events.filter(event=>event.seedVersion===2)
+ const rows=initialData({...source,events:additions,courses:[]}).events
+ for(const row of rows){
+  if(!state.events.some(item=>item[0]===row[0]&&item[1]===row[1]))state.events.push(row)
+ }
+ state.eventSeed=2
+ return state
 }
 function loadState(source,saved){
- if(saved?.dataVersion===1&&Array.isArray(saved.groups)&&Array.isArray(saved.courses))return saved
+ if(saved?.dataVersion===1&&Array.isArray(saved.groups)&&Array.isArray(saved.courses))return addDemoEvents(source,saved)
  const base=initialData(source)
  if(!saved||!Array.isArray(saved.groups)||!Array.isArray(saved.courses))return base
- const merged={...base,...saved}
+ const merged={...base,...saved,eventSeed:saved.eventSeed}
  // Older exports left some fixture fields implicit. Complete matching rows only.
  merged.details={...(saved.details||{})}
  merged.courses.forEach((row,i)=>{
@@ -32,10 +44,12 @@ function loadState(source,saved){
   if(match)for(const k of [4,5,6,7])row[k]??=match[k]
  })
  merged.dataVersion=1
- return merged
+ return addDemoEvents(source,merged)
 }
 const services=ClubServices.create(ClubServices.mockProvider(key,demoConfig.admin,()=>localStorage,()=>sessionStorage))
 let db=loadState(JSON.parse(JSON.stringify(demoData)),services.state.load())
+// Legacy songs had a unique event date. Resolve it before any edits or additions.
+for(const song of db.songs)if(song.eventIndex==null) song.eventIndex=db.events.findIndex(event=>event[0]===song.day)
 const taipeiDay=()=>new Date(Date.now()+28800000).toISOString().slice(0,10)
 const [firstYear,firstMonth]=demoConfig.calendar.start.split('-').map(Number)
 const monthIndex=d=>(+d.slice(0,4)-firstYear)*12+Number(d.slice(5,7))-firstMonth

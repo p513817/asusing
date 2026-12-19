@@ -13,8 +13,8 @@ export type Home = {
 }
 export type Courses = {kind:'courses'; user:string; group:string; lessons:Lesson[]}
 export type Calendar = {
-  kind:'calendar'; months:string[]; offset:number; index:number; today:number; selected:string
-  choose:(day:number)=>void; change:(month:number)=>void; bind:Action
+  kind:'calendar'; months:string[]; offset:number; index:number; today:number
+  openNearest:Action; choose:(day:number)=>void; change:(month:number)=>void; bind:Action
   days:{num:number; date:string; tags:Tag[]; nearest:boolean; today:boolean; expired:boolean; closed:boolean}[]
 }
 export type Events = {

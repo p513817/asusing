@@ -34,7 +34,7 @@ function calendarModel(){
  })
  return {kind:'calendar',months:Array.from({length:finalMonth+1},(_,i)=>monthName(i)),
   offset:new Date(firstYear,firstMonth-1+m,1).getDay(),index:m,today:monthIndex(today),
-  days,selected:day,choose:chooseDay,change,bind:bindMonth}
+  days,openNearest,choose:chooseDay,change,bind:bindMonth}
 }
 function eventModel(){
  const groups=activityGroups()
