@@ -1,0 +1,21 @@
+.paginationDots{
+ --dot-step:44px;position:relative;display:flex;width:max-content;max-width:100%;margin-inline:auto;
+ overflow-x:auto;touch-action:pan-x pinch-zoom;color:var(--pagination-active,#193f39)
+}
+.paginationDots button{
+ color:inherit;
+ display:grid;place-items:center;flex:0 0 var(--dot-step);height:44px;padding:0;
+ border:0;border-radius:50%;background:transparent
+}
+.paginationDots button::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--pagination-idle,#778981)}
+.paginationDots button:focus-visible{outline:2px solid currentColor;outline-offset:-4px}
+.paginationWorm{
+ display:grid;place-items:center;position:absolute;inset:0 auto 0 0;width:var(--dot-step);pointer-events:none
+}
+.paginationWorm::before{
+ content:"";width:20px;height:10px;background:currentColor;clip-path:inset(0 var(--inset,5px) round 5px)
+}
+@media(forced-colors:active){
+ .paginationWorm{display:none}
+ .paginationDots button[aria-current]{outline:2px solid Highlight;outline-offset:-6px}
+}

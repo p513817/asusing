@@ -55,7 +55,7 @@ try {
     assert.ok(Math.abs(bar.x + bar.width/2 - page.viewportSize().width/2) < 1)
   }
   await checkExternalDots()
-  const worm = pager.locator('.dayWorm')
+  const worm = pager.locator('.paginationWorm')
   async function checkIndicator(index){
     const button = await dots.nth(index).boundingBox()
     const marker = await worm.boundingBox()
@@ -120,7 +120,7 @@ try {
   await checkIndicator(1)
   await page.keyboard.press('ArrowRight')
   await page.keyboard.press('ArrowLeft')
-  await page.waitForFunction(()=>document.querySelector('.dayWorm').style.getPropertyValue('--inset')==='5px')
+  await page.waitForFunction(()=>document.querySelector('.paginationWorm').style.getPropertyValue('--inset')==='5px')
   await checkIndicator(1)
   await swipe(300,80)
   await swipe(80,300)

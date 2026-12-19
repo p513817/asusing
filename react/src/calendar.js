@@ -63,12 +63,13 @@ function chooseDay(j){
  openDaySlides(items)
 }
 function openDaySlides(items){
- const buttons=items.length===1?'':items.map((item,i)=>'<button type="button" aria-label="第 '+(i+1)+' 筆，共 '+items.length+' 筆，'+esc(item.title)+'"></button>').join('')
+ const pagination=items.length>1?'<div class="dayPager" role="group" aria-label="切換行程"></div>':''
  pop(cardTitle(items[0].title),'<div class="daySlides" role="group" aria-label="當日行程">'+
-  '<div class="dayContent"></div>'+(buttons?'<div class="dayPager eventDots" role="group" aria-label="切換行程">'+buttons+'<span class="dayWorm" aria-hidden="true"></span></div>':'')+'</div>','')
+  '<div class="dayContent"></div>'+pagination+'</div>','')
  const root=modal.querySelector('.daySlides')
- const dots=root.querySelectorAll('.dayPager button'),content=root.querySelector('.dayContent')
- const indicate=studioMotion.dayIndicator(root.querySelector('.dayWorm'),dots.length)
+ const host=root.querySelector('.dayPager'),content=root.querySelector('.dayContent')
+ const labels=items.map((item,i)=>'第 '+(i+1)+' 筆，共 '+items.length+' 筆，'+item.title)
+ const pager=host&&studioMotion.mountDayPager(host,labels,i=>{if(i!==current)display(i)})
  const heading=modal.querySelector('#dialogTitle')
  heading.setAttribute('aria-live','polite')
  const tags=modal.querySelector('.dayTags')
@@ -83,19 +84,13 @@ function openDaySlides(items){
   content.innerHTML=item.body()
   tags.replaceChildren(content.querySelector('.tagPair'))
   content.scrollTop=0
-  if(!dots.length)return
-  indicate(index)
+  if(!pager)return
   if(direction)studioMotion.dayShift(content.firstElementChild,'enter',direction)
-  dots.forEach((dot,i)=>{
-   if(i===index)dot.setAttribute('aria-current','true')
-   else dot.removeAttribute('aria-current')
-  })
-  if(focused)dots[index].focus({preventScroll:true})
-  dots[index].scrollIntoView({block:'nearest',inline:'nearest'})
+  pager.update(index,index,!!direction)
+  if(focused)pager.focus()
  }
  display(0)
- if(!dots.length)return
- dots.forEach((dot,i)=>dot.onclick=()=>{if(i!==current)display(i)})
+ if(!pager)return
  root.onpointerdown=e=>{
   swiped=false
   if(e.target.closest('.dayPager'))return
@@ -110,12 +105,12 @@ function openDaySlides(items){
    root.setPointerCapture(e.pointerId)
   }
   const edge=dx>0?current===0:current===items.length-1
-  indicate(current,-dx/root.clientWidth)
+  pager.update(current,current-Math.max(-1,Math.min(1,dx/root.clientWidth)))
   start.offset=studioMotion.dayShift(content.firstElementChild,'drag',dx*(edge ? .12 : .4))
  }
  function snapBack(){
   if(start?.dragging){
-   indicate(current)
+   pager.update(current,current,true)
    studioMotion.dayShift(content.firstElementChild,'return',start.offset)
   }
   start=null
@@ -140,5 +135,5 @@ function openDaySlides(items){
   e.preventDefault()
   display(current+(e.key==='ArrowLeft'?-1:1))
  }
- dots[0].focus({preventScroll:true})
+ pager.focus()
 }

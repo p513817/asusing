@@ -61,12 +61,8 @@
 
 .eventDots{display:none}
 @media(max-width:860px){
- .eventDots{display:flex;flex-wrap:wrap;justify-content:center}
+ .eventDots{display:block}
 }
-.eventDots button{display:grid;place-items:center;width:44px;height:44px;border:0;padding:0;background:transparent;border-radius:50%}
- .eventDots button::before{content:"";width:8px;height:8px;border-radius:8px;background:#858d83}
- .eventDots button[aria-current]::before{width:22px;background:#305953}
- .eventDots button:focus-visible{outline:2px solid #305953;outline-offset:-4px}
 
 #rail .poster h2{margin:0 0 8px}
 #rail .courseCard .poster{background:var(--green,#305953);color:var(--paper)}
@@ -78,7 +74,7 @@
 @media(max-width:860px){
  body:not(.signedOut)>#app:has(>.eventDots){display:flex;flex-direction:column;padding-bottom:0}
  #app:has(>.eventDots)>*{flex-shrink:0}
- #app>.eventDots{position:sticky;bottom:0;margin-top:auto;background:#f3f4ee;z-index:2}
+ #app>.eventDots{position:sticky;bottom:0;margin-top:auto;padding-block:8px;z-index:2}
 }
 #dialogTitle:has(.cardTitle){min-width:0;flex:1}
 #modal>.flex:has(.cardTitle){flex-wrap:nowrap}

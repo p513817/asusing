@@ -71,7 +71,7 @@ npm.cmd run dev
 
 - src/index.tsx 管理 React 掛載與舊管理畫面的切換。src/model.ts 定義畫面資料，src/presenter.js 從現有紀錄建立畫面模型。
 - src/Member.tsx 負責登入、首頁及課程。src/Views.tsx 負責導覽、月份格線及活動分頁。src/shell.html 保存原版 SVG 插畫與頁面骨架。
-- src/styles/scrollbars.css 統一原生捲軸外觀，手機捲動提示由 src/boot.js 管理。src/styles/system.css 集中共用色彩、圓角、觸控尺寸、焦點、動態時間與減少動態效果。src/motion.js、month-motion.js、login-notes.js 管理轉場、換月及音符。
+- src/PaginationDots.ts 和 src/styles/pagination-dots.css 提供課程、活動與行事曆彈窗共用的分頁點。src/styles/scrollbars.css 統一原生捲軸外觀，手機捲動提示由 src/boot.js 管理。src/styles/system.css 集中共用色彩、圓角、觸控尺寸、焦點、動態時間與減少動態效果。src/motion.js、month-motion.js、login-notes.js 管理轉場、換月及音符。
 - src/admin、src/session.js、src/events.js、src/questionnaire.js 等保留舊版業務流程。scripts/demo.mjs 依相依順序合併這些傳統腳本，讓原有事件仍可運作。請修改原始檔，避免直接修改 dist。
 - SPEC.md 保存原有功能規格。建置和執行方式以本 README 為準。
 

@@ -210,10 +210,6 @@ dialog:has(>.daySlides,>.courseDetails)>.flex:first-child button[aria-label]{col
 dialog:has(>.daySlides,>.courseDetails)>.flex :focus-visible{outline-color:white}
 .dayTags{grid-column:1/-1}
 .dayTags .tagPair{gap:8px}
-dialog .dayTags .tagPair :is(.pill,.scope){
- background:#ffffff18;color:#e9f5ef;font-weight:500;border-radius:8px;padding:3px 10px
-}
-dialog .dayTags .tagPair .pill{background:#193f39;color:#effaf4}
 dialog .dayContent>.calendarEvent,dialog .dayContent .calendarEvent .info,dialog .dayContent>.card{margin:0;padding:0;background:none;border:none;box-shadow:none}
 @media(max-width:760px){
  dialog[open]:has(>.daySlides,>.courseDetails){inset:0;margin:auto;width:min(510px,100% - 32px)}

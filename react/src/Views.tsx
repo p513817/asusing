@@ -1,3 +1,4 @@
+import {mountPaginationDots} from './PaginationDots'
 import {useLayoutEffect,useRef,useState} from 'react'
 import type {Screen,View,Events,Courses,Calendar,Tag} from './model'
 import {LessonCard,Dashboard,SignIn} from './Member'
@@ -84,20 +85,31 @@ function CardDeck(props:Deck){
   const label=props.kind==='courses'?'課程':'活動'
   const cards=props.kind==='events'?props.cards:props.children
   const rail=useRef<HTMLDivElement>(null)
-  const [position,setPosition]=useState(0)
+  const dotsHost=useRef<HTMLDivElement>(null)
+  const dots=useRef<ReturnType<typeof mountPaginationDots>|null>(null)
   const count=counts[tab]
   function update(){
     const node=rail.current
     if(!node)return
     const width=node.scrollWidth-node.clientWidth
     const progress=width>0?Math.max(0,Math.min(1,node.scrollLeft/width)):0
-    setPosition(Math.round(progress*Math.max(0,count-1)))
+    const position=progress*(count-1)
+    dots.current?.update(Math.round(position),position)
   }
   useLayoutEffect(()=>{
     const node=rail.current
     if(node)node.scrollLeft=0
-    setPosition(0)
+    dots.current?.update(0)
   },[tab])
+  useLayoutEffect(()=>{
+    if(!dotsHost.current)return
+    const labels=Array.from({length:count},(_,i)=>'第'+(i+1)+'個'+label+'，共'+count+'個')
+    const pager=mountPaginationDots(dotsHost.current,labels,goTo,'rail')
+    dots.current=pager
+    const observer=new ResizeObserver(update)
+    if(rail.current)observer.observe(rail.current)
+    return ()=>{observer.disconnect();pager.destroy();dots.current=null}
+  },[count,label,goTo])
   useLayoutEffect(update,[cards,count])
   return <>
     <h2 className="tabTitle">{props.kind==='courses'?'我的課程':'社團活動'}</h2>
@@ -106,11 +118,7 @@ function CardDeck(props:Deck){
     </div>
     {count?<div className="duet" id="rail" tabIndex={0} ref={rail} aria-label={label+'卡片'} onScroll={update} onKeyDown={keyDown}
       {...(props.kind==='events'?{dangerouslySetInnerHTML:{__html:props.cards}}:{children:props.children})}/>:<p className="eventEmpty">{(tab?'目前沒有歷史':'近期沒有')+label}</p>}
-    {count>1&&<div className="eventDots" role="group" aria-label={'切換'+label}>
-      {Array.from({length:count},(_,i)=><button key={i} type="button" aria-controls="rail"
-        aria-label={`第${i+1}個${label}，共${count}個`} aria-current={position===i?'true':undefined}
-        onClick={()=>goTo(i)}/>)}
-    </div>}
+    {count>1&&<div ref={dotsHost} className="eventDots" role="group" aria-label={'切換'+label}/>}
   </>
 }
 export function Page({view}:{view:View}){

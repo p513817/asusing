@@ -15,7 +15,7 @@ header .wrap{min-height:84px}
 .brand i{display:inline-grid;place-items:center;background:var(--red);color:white;border-radius:60% 48% 55% 42%;width:39px;height:39px;margin-right:8px}
 nav{gap:5px}
 nav button{font-size:15px;white-space:nowrap}
-nav .on,.tag{background:var(--mint);font-weight:bold}
+nav .on{background:var(--mint);font-weight:bold}
 .avatar{border:1px solid #cdd8cd;border-radius:30px;font-size:14px}
 .avatar b{background:var(--gold);border-radius:50%;padding:4px 8px;margin-right:6px}
 
@@ -151,9 +151,14 @@ h2{letter-spacing:.08em}
 .row{padding:19px 0}
 .row strong{font-weight:500}
 .row time{font-size:16px}
-.tag{border-radius:4px;font-weight:500}
-.row:nth-of-type(3n+1) .tag{background:#f7e2d6;color:#863720}
-.row:nth-of-type(3n) .tag{background:#e1ecf0;color:#244c60}
+:root{--tag-ink:#214a40;--tag-soft:#e3eee8;--tag-strong:#d1e5dc}
+.tag,.scope,.pill{border-radius:8px;color:var(--tag-ink);background:var(--tag-soft);font-weight:500}
+.pill{background:var(--tag-strong)}
+:is(.poster,.dayTags) :is(.pill,.scope){
+ margin:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;
+ color:#e9f5ef;background:#456b63;padding:3px 10px;line-height:1.5;letter-spacing:0;font-weight:500
+}
+:is(.poster,.dayTags) .pill{background:#193f39;color:#effaf4}
 .card,dialog,.poster,.day,.option{border-radius:8px}
 .card{background:#fffefa}
 .grid+.cols section:last-child .card{background:#eaf0e6;border:0;border-left:4px solid #618271}
@@ -555,13 +560,7 @@ body.expanded #side{display:block}
 
 
 
-.pill,.calendar .day em.pill{display:inline-block;font-size:13px;font-weight:600;font-style:normal;line-height:1.5;white-space:nowrap;letter-spacing:0;border-radius:999px;padding:2px 10px}
-
-.pill.large{color:#913217;background:#ffdfcc}
-
-.pill.small{color:#28505b;background:#d8e9ed}
-
-.pill.event{color:#704705;background:#ffedb5}
+.pill,.calendar .day em.pill{display:inline-block;font-size:13px;font-weight:600;font-style:normal;line-height:1.5;white-space:nowrap;letter-spacing:0;padding:2px 10px}
 
 .day.expired .pill{color:#555;background:#deded9}
 
@@ -665,10 +664,7 @@ body.expanded #shade{opacity:1;pointer-events:auto}
 .calendarEvent .info h3{font-size:16px;color:var(--red);margin:0}
 .calendarEvent .eventVote{margin-top:20px;border-top:1px solid var(--line);padding:16px 0 0}
 
-.scope{display:inline-block;background:#f9e8bb;color:#684423;border-radius:30px;padding:3px 11px;font-size:13px;letter-spacing:.04em;margin:0 5px;white-space:nowrap}
-
-.scope.A{background:#ffddc8;color:#883619}
-.scope.B{background:#d9ebef;color:#244d5a}
+.scope{display:inline-block;padding:3px 11px;font-size:13px;letter-spacing:.04em;margin:0 5px;white-space:nowrap}
 
 .duet .poster.solo{background:#506b72;color:#fff8e7}
 
@@ -752,28 +748,9 @@ body.expanded #shade{opacity:1;pointer-events:auto}
 
 .lesson .formflag{color:var(--red)}
 
-.scope.jp{background:#f8dfdf;color:#883719}
-.scope.en{background:#dbe9da;color:#274c45}
-
-.scope.tone0{background:#ffdfcd;color:#8e3517}
-
-.scope.tone1{background:#d9eaf7;color:#255474}
-
-.scope.tone2{background:#dcebdc;color:#2c593f}
-
-.scope.tone3{background:#eee2f6;color:#654181}
-
-.scope.tone4{background:#f8dfea;color:#843653}
-
-.scope.tone5{background:#d4efed;color:#215c59}
-
-.scope.tone6{background:#e7e5fb;color:#483c81}
-
 .tagPair{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center;max-width:100%;vertical-align:middle}
 
 .tagPair .scope,.tagPair .pill{margin:0;max-width:100%;overflow-wrap:anywhere;white-space:normal;letter-spacing:0;line-height:1.5;font-size:13px;padding:3px 9px}
-
-.tagPair .pill.small{background:#e7e7dc;color:#464d41}
 
 .calendar .tagPair{margin-top:5px}
 
@@ -790,11 +767,7 @@ body.expanded #shade{opacity:1;pointer-events:auto}
 
 .calendar .day{container-type:inline-size;min-width:0}
 
-.calPill{--dot:#85632d;width:100%;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;margin-top:5px;padding:4px 7px;border-radius:18px;max-width:100%;font-size:12px;line-height:1.45;letter-spacing:0;background:#e0ebea;color:#304c4b}
-
-.calPill.large{background:#f9e2d1;color:#753a24}
-
-.calPill.event{background:#f8eabd;color:#694c15}
+.calPill{--dot:#85632d;width:100%;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;margin-top:5px;padding:4px 7px;border-radius:18px;max-width:100%;font-size:12px;line-height:1.45;letter-spacing:0;background:var(--tag-soft);color:var(--tag-ink)}
 
 .calPill.tone0{--dot:#c45b2b}
 .calPill.tone1{--dot:#336c9d}

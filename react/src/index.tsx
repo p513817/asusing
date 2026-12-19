@@ -1,3 +1,4 @@
+import {mountPaginationDots} from './PaginationDots'
 import {createRoot,type Root} from 'react-dom/client'
 import {flushSync} from 'react-dom'
 import {gsap} from 'gsap'
@@ -26,5 +27,5 @@ function paint(screen:Screen){
     content?.render(<Page view={view}/>)
   })
 }
-Object.assign(window,{gsap,studio:{paint}})
+Object.assign(window,{gsap,studio:{paint,mountPaginationDots}})
 

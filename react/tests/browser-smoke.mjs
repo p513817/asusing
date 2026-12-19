@@ -102,6 +102,28 @@ try {
       }
       async function checkDeck() {
         if (width === 390) {
+          const marker = page.locator('.eventDots .paginationWorm')
+          await marker.waitFor()
+          const rail = page.locator('#rail')
+          const start = (await marker.boundingBox()).x
+          await rail.evaluate(el=>{
+            el.style.scrollSnapType='none'
+            el.style.scrollBehavior='auto'
+            el.scrollLeft=(el.scrollWidth-el.clientWidth)/(el.children.length-1)*.4
+          })
+          if(reducedMotion==='reduce'){
+            await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))
+            assert.equal((await marker.boundingBox()).x,start)
+          }else{
+            await page.waitForFunction(()=>parseFloat(document.querySelector('.paginationWorm').style.getPropertyValue('--inset'))<5)
+            assert.ok((await marker.boundingBox()).x>start)
+          }
+          await rail.evaluate(el=>{
+            el.scrollLeft=0
+            el.style.scrollSnapType=''
+            el.style.scrollBehavior=''
+          })
+          await page.waitForFunction(()=>document.querySelector('.paginationWorm').style.getPropertyValue('--inset')==='5px')
           const bottom = await page.locator('.eventDots').evaluate(el => el.getBoundingClientRect().bottom)
           assert.ok(Math.abs(bottom - initialShell[2][0]) < 1)
         }
@@ -142,7 +164,7 @@ try {
           await page.locator('#app.scrolling').waitFor({state:'detached'})
           await main.evaluate(el => { el.style.maxHeight = '' })
           await page.locator('.eventDots button').last().click()
-          await page.locator('.eventDots button:last-child[aria-current=true]').waitFor()
+          await page.locator('.eventDots button:last-of-type[aria-current=true]').waitFor()
           await page.locator('.eventTabs button').last().click()
           await page.locator('.eventDots button:first-child[aria-current=true]').waitFor()
           await page.locator('.eventTabs button').first().click()
@@ -257,9 +279,9 @@ try {
         assert.equal(await dots.first().isVisible(), width <= 860)
         if (width <= 860) {
           await dots.last().click()
-          await page.locator('.eventDots button:last-child[aria-current=true]').waitFor()
+          await page.locator('.eventDots button:last-of-type[aria-current=true]').waitFor()
           await page.locator('#rail').press('ArrowLeft')
-          await page.locator('.eventDots button:nth-last-child(2)[aria-current=true]').waitFor()
+          await page.locator('.eventDots button:nth-last-of-type(2)[aria-current=true]').waitFor()
         }
         await tabs.last().click()
         if (await cards.count() < 2) assert.equal(await dots.count(), 0)

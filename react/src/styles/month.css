@@ -34,9 +34,9 @@
 .monthFrame .calendar .day.nearest{border-color:#b43e22;box-shadow:inset 0 0 0 1px #b43e22}
 .monthFrame .day:focus-visible{outline:2px solid #30594f;outline-offset:-3px}
 .monthFrame .calPill{justify-content:flex-start;text-align:left;border-radius:5px;font-weight:600;line-height:1.45}
-.monthFrame .calPill.small{background:#dbecea;color:#214e50}
-.monthFrame .calPill.large{background:#fbe0cf;color:#81341f}
-.monthFrame .calPill.event{background:#f9e9b7;color:#66490e}
+.monthFrame .calPill.small{background:var(--tag-soft);color:var(--tag-ink)}
+.monthFrame .calPill.large{background:var(--tag-strong);color:var(--tag-ink)}
+.monthFrame .calPill.event{background:#c1dacf;color:var(--tag-ink)}
 .monthFrame .calPill.mixed{background:#e7eae6;color:#394e47}
 .monthFrame .expired .calPill{background:#e3e2df;color:#646360}
 .monthKey{color:#636b63;font-size:12px;margin:12px 0 0}
@@ -58,21 +58,7 @@
 
 .daySlides{display:flex;flex-direction:column;flex:1;min-height:0;touch-action:pan-y pinch-zoom}
 .daySlides .dayPager{
- --dot-step:44px;
- position:absolute;top:calc(100% + 10px);left:50%;transform:translateX(-50%);max-width:100%;
- display:flex;overflow-x:auto;flex-wrap:nowrap;touch-action:pan-x pinch-zoom;border-radius:24px;
- background:#203f39;box-shadow:0 4px 16px #14292126
-}
-.daySlides .dayPager button{flex:0 0 var(--dot-step)}
-.daySlides .dayPager button::before{background:#afc3bb}
-.daySlides .dayPager button[aria-current]::before{background:#fffdf6}
-.daySlides .dayPager button:focus-visible{outline-color:#fffdf6}
-.dayWorm{display:none}
-.dayPager.hasWorm button[aria-current]::before{width:8px;background:#afc3bb}
-.dayPager.hasWorm .dayWorm{
- display:grid;place-items:center;position:absolute;inset:0 auto 0 0;width:var(--dot-step);pointer-events:none
-}
-.dayWorm::before{
- content:"";width:20px;height:10px;background:#fffdf6;clip-path:inset(0 var(--inset,5px) round 5px)
+ --pagination-active:#fffdf6;--pagination-idle:#c6d7d1;
+ position:absolute;top:calc(100% + 10px);left:50%;transform:translateX(-50%);width:max-content;max-width:100%
 }
 .dayContent{flex:1;touch-action:pan-y pinch-zoom;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere;padding:18px 22px;scroll-padding:8px}
