@@ -18,7 +18,8 @@ function defaultRoom(i){return meta(i).place||demoConfig.groupDefaults?.[db.cour
 function room(i){return esc(defaultRoom(i))}
 function nearest(){return services.courses.nearest(db.courses,canCourse,endTime,Date.now())}
 let page=0,m=Math.max(0,Math.min(finalMonth,monthIndex(taipeiDay()))),day=taipeiDay(),auth=false,activeGroup=-1
-function save(){return services.state.save(db)}
+let staffPreview=null
+function save(){return staffPreview!==null||services.state.save(db)}
 function resetDemo(){
  panel('重設示範','此瀏覽器的示範資料會被清除。',()=>{
   if(!services.state.reset())return fail('無法清除示範資料，請檢查瀏覽器儲存設定。')

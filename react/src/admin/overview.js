@@ -10,9 +10,9 @@ function field(label,name,value='',type='text',extra=''){
  return '<label>'+label+'<input type="'+type+'" name="'+name+'" value="'+esc(value)+'" '+extra+'></label>'
 }
 function picker(g){return '<label>適用群組<select name="scope">'+scopeOpts(g)+'</select></label>'}
-function ask(title,body,fn){
+function ask(title,body,fn,label='確認'){
  if(!auth)return
- panel(title,'<p>'+esc(body)+'</p>',()=>{if(auth){fn();commit()}},'確認')
+ panel(title,'<p>'+esc(body)+'</p>',()=>{if(auth){fn();commit()}},label)
 }
 function csv(name,rows){
  if(!auth)return
@@ -31,7 +31,7 @@ function dashboard(){
  const forms=ids().filter(i=>questions(i).length&&!formClosed(i)&&!meta(i).cancel)
  const todo=forms.reduce((n,i)=>n+missing(i).length,0)
  const metrics=[['在籍學員',db.groups.flat().filter(u=>!db.off.includes(u)).length,8,'共 '+db.groups.length+' 組'],['近期課程',coming.length,7,'查看課表'],['待確認請假',pendingLeaves().length,10,'查看紀錄'],['未填回覆',todo,9,'共 '+forms.length+' 份進行中']]
- return adminHeading('管理總覽',btn('學員視角','auth=false;go(0)')+btn('發布公告','edit()')+btn('＋ 新增課程','build()','btn'))+
+ return adminHeading('管理總覽',btn('學員視角','previewMember()')+btn('發布公告','edit()')+btn('＋ 新增課程','build()','btn'))+
  '<div class="metrics">'+metrics.map(([t,n,p,h])=>btn(t+'<strong>'+n+'</strong><small>'+h+'　↗</small>','go('+p+')')).join('')+'</div>'+
  '<div class="barTop"><h3>近期課程</h3>'+btn('全部課程 →','go(7)')+'</div>'+courseTable(coming.slice(0,5),true)+
  '<div class="pair"><section class="card"><h3>表單追蹤</h3>'+forms.slice(0,4).map(i=>btn(esc(db.courses[i][1])+'<meter aria-label="已填比例" min="0" max="'+Math.max(1,enrolled(i).length)+'" value="'+Math.max(0,enrolled(i).length-missing(i).length)+'"></meter><b>待填 '+missing(i).length+'</b>','survey('+i+')','row')).join('')+'</section><section class="card"><h3>最近公告</h3>'+rows(3)+'</section></div>'
@@ -47,6 +47,7 @@ function lessonAdmin(){
  return adminHeading('課程管理',btn('批次排課','build(-1,false,false,true)')+btn('＋ 新增課程','build()','btn'))+'<div class="filters"><input id="query" aria-label="搜尋課程" placeholder="搜尋課程名稱" oninput="filterCourses()"><select id="groupFilter" aria-label="篩選群組" onchange="filterCourses()"><option value="">所有群組</option>'+scopeOpts('')+'</select><select id="statusFilter" aria-label="篩選狀態" onchange="filterCourses()"><option value="">所有狀態</option><option>未結束</option><option>已結束</option><option>已取消</option></select><select id="kindFilter" aria-label="課程類型" onchange="filterCourses()"><option value="">所有類型</option><option>大班課</option><option>小班課</option></select></div><div id="courseTable">'+courseTable(ids().filter(canCourse))+'</div>'
 }
 function filterCourses(){
+ adminFilters.courses=courseFilterIds.map(id=>$(id).value)
  const q=$('query').value.trim().toLowerCase(),g=$('groupFilter').value,state=$('statusFilter').value,k=$('kindFilter').value
  $('courseTable').innerHTML=courseTable(ids().filter(i=>{const [d,t,,scope]=db.courses[i];return !meta(i).standalone&&t.toLowerCase().includes(q)&&(!g||g===(scope||'all'))&&(!k||courseType(i)===k)&&(!state||state===(meta(i).cancel?'已取消':endTime(d)>Date.now()?'未結束':'已結束'))}))
 }
@@ -76,27 +77,75 @@ function moveLesson(i){
  },'確認改期')
 }
 function settings(){
- return adminHeading('系統設定')+'<section class="card"><h3>'+esc(db.term)+'</h3>'+btn('修改學期名稱','termEdit()')+btn('以學員視角查看','auth=false;go(0)')+btn('切換帳號','account()')+btn('重設示範','resetDemo()')+'<p>本機示範資料只存於此瀏覽器。請勿填寫真實個資。</p></section>'
+ return adminHeading('系統設定')+'<section class="card"><h3>'+esc(db.term)+'</h3>'+btn('修改學期名稱','termEdit()')+btn('以學員視角查看','previewMember()')+btn('切換帳號','account()')+btn('重設示範','resetDemo()')+'<p>本機示範資料只存於此瀏覽器。請勿填寫真實個資。</p></section>'
 }
 function termEdit(){if(auth)panel('學期名稱',field('名稱','term',db.term,'text','required maxlength="30"'),f=>{db.term=f.get('term').trim()||db.term;commit()})}
 function students(){
  const users=db.groups.flat()
  return adminHeading('學員管理',btn('匯出 CSV','exportMembers()')+btn('＋ 批次新增','bulkAdd()','btn'))+
- '<div class="tools"><input type="search" placeholder="搜尋姓名、帳號或班別" aria-label="搜尋學員" oninput="findStudents(this.value)">'+btn('批次編輯','batchEdit()','bulkEdit')+btn('停用／啟用','toggleStudents()')+btn('刪除已選','removeStudents()')+btn('全選／取消','selectMembers()')+'<span id="selection"></span></div>'+
- table(['選取','學員','帳號','分組','狀態','角色'],users.map((u,i)=>{const j=db.groups.findIndex(g=>g.includes(u));return ['<input type="checkbox" class="pick" aria-label="選取 '+esc(u)+'" value="'+esc(u)+'" onchange="memberCount()">',esc(memberName(u)),esc(u),badge(db.codes[j]),db.off.includes(u)?'停用':'啟用',db.groups[j][0]===u?'班長':btn('設為班長','leader('+i+')')]}))
+ '<div class="tools memberSearch"><input id="memberQuery" type="search" placeholder="搜尋姓名、帳號或班別" aria-label="搜尋學員" oninput="findStudents(this.value)">'+btn('全選結果','selectMembers()','selectVisible')+'</div>'+
+ '<p id="memberEmpty" class="flowEmpty" hidden>沒有符合的學員。'+btn('清除搜尋','clearMemberSearch()')+'</p>'+
+ table(['選取','學員','帳號','分組','狀態','角色'],users.map((u,i)=>{const j=db.groups.findIndex(g=>g.includes(u));return ['<label class="pickTarget"><input type="checkbox" class="pick" aria-label="選取 '+esc(u)+'" value="'+esc(u)+'" onchange="memberCount()"></label>',esc(memberName(u)),esc(u),badge(db.codes[j]),db.off.includes(u)?'停用':'啟用',db.groups[j][0]===u?'班長':btn('設為班長','leader('+i+')')]}))+
+ '<section id="memberActions" hidden aria-label="已選學員操作"><div class="selectionHead"><strong id="selection" role="status"></strong>'+
+ btn('取消選取','clearMembers()')+'</div><div class="selectionTools">'+
+ btn('編輯','batchEdit()','btn')+'<button id="enableMembers" onclick="toggleStudents(true)">啟用</button>'+
+ '<button id="disableMembers" onclick="toggleStudents(false)">停用</button>'+
+ btn('移除','removeStudents()','removeSelected')+'</div></section>'
 }
 function selected(){return [...document.querySelectorAll('.pick:checked')].map(x=>x.value)}
-function memberCount(){$('selection').textContent='已選 '+selected().length+' 人'}
-function selectMembers(){const all=[...document.querySelectorAll('tr:not([hidden]) .pick')],check=all.some(x=>!x.checked);all.forEach(x=>x.checked=check);memberCount()}
-function leader(i){const u=db.groups.flat()[i],g=db.groups.find(a=>a.includes(u));ask('更換班長',memberName(u),()=>{g.splice(g.indexOf(u),1);g.unshift(u)})}
-function toggleStudents(){
- const a=selected();if(!a.length)return pop('請先勾選學員','')
- const enable=a.every(u=>db.off.includes(u))
- ask(enable?'啟用學員':'停用學員',a.join('、'),()=>{db.off=enable?db.off.filter(u=>!a.includes(u)):[...new Set(db.off.concat(a))]})
+function memberCount(){
+ const bar=$('memberActions')
+ if(!bar)return
+ const picks=[...app.querySelectorAll('.pick')]
+ const marked=picks.filter(x=>x.checked),visible=picks.filter(x=>!x.closest('tr').hidden)
+ const hidden=marked.filter(x=>x.closest('tr').hidden).length
+ const disabled=marked.filter(x=>db.off.includes(x.value)).length
+ const all=app.querySelector('.selectVisible')
+ all.disabled=!visible.length
+ all.textContent=visible.length&&visible.every(x=>x.checked)?'取消全選結果':'全選結果'
+ $('selection').textContent='已選 '+marked.length+' 人'+(hidden?'（含未顯示 '+hidden+' 人）':'')
+ $('enableMembers').disabled=!disabled
+ $('disableMembers').disabled=disabled===marked.length
+ const opening=bar.hidden&&marked.length>0
+ bar.hidden=!marked.length
+ if(opening)flowAnimate(bar)
+}
+function clearMembers(){
+ for(const el of app.querySelectorAll('.pick'))el.checked=false
+ memberCount()
+ $('memberQuery').focus({preventScroll:true})
+}
+function selectMembers(){
+ const all=[...app.querySelectorAll('tr:not([hidden]) .pick')],check=all.some(x=>!x.checked)
+ all.forEach(x=>x.checked=check)
+ memberCount()
+}
+function leader(i){
+ const u=db.groups.flat()[i]
+ ask('更換班長',memberName(u),()=>{
+  const g=db.groups.find(a=>a.includes(u))
+  g.splice(g.indexOf(u),1);g.unshift(u)
+ })
+}
+function toggleStudents(enable){
+ if(!auth)return
+ const users=selected()
+ if(!users.length)return
+ const targets=users.filter(u=>db.off.includes(u)===enable)
+ if(!targets.length)return
+ const action=enable?'啟用':'停用'
+ ask(action+' '+targets.length+' 位學員',targets.map(u=>memberName(u)+' ('+u+')').join('、'),()=>{
+  db.off=enable?db.off.filter(u=>!targets.includes(u)):[...new Set(db.off.concat(targets))]
+ },action)
 }
 function removeStudents(){
- const a=selected();if(!a.length)return pop('請先勾選學員','')
- ask('移除學員並保留歷史紀錄',a.join('、'),()=>{db.retired.push(...a);db.groups=db.groups.map(g=>g.filter(u=>!a.includes(u)))})
+ if(!auth)return
+ const a=selected()
+ if(!a.length)return
+ ask('移除 '+a.length+' 位學員','將保留歷史紀錄。移除後無法重新使用原帳號。'+a.join('、'),()=>{
+  db.retired.push(...a)
+  db.groups=db.groups.map(g=>g.filter(u=>!a.includes(u)))
+ },'確認移除')
 }
 function exportMembers(){csv('社員名單',[['帳號','姓名','群組','狀態'],...db.groups.flatMap((g,i)=>g.map(u=>[u,memberName(u),db.labels[i],db.off.includes(u)?'停用':'啟用']))])}
 function leaveAdmin(){
@@ -135,12 +184,19 @@ function reviewLeave(button){
  ;(app.querySelector('.leaveReview')||$('leaveQueue')).focus()
 }
 
+function clearMemberSearch(){
+ $('memberQuery').value=''
+ findStudents('')
+ $('memberQuery').focus()
+}
 function findStudents(q){
- for(const tr of document.querySelectorAll('.sheet tbody tr')){
- tr.hidden=!tr.textContent.toLowerCase().includes(q.trim().toLowerCase())
- const el=tr.querySelector('.pick')
- if(tr.hidden&&el)el.checked=false
+ adminFilters.member=q
+ let matches=0
+ for(const tr of app.querySelectorAll('.sheet tbody tr')){
+  const fields=Array.from(tr.cells).slice(1,4).map(cell=>cell.textContent)
+  tr.hidden=!fields.join(' ').toLowerCase().includes(q.trim().toLowerCase())
+  if(!tr.hidden)matches++
  }
+ $('memberEmpty').hidden=matches>0||!q.trim()
  memberCount()
 }
-

@@ -46,16 +46,44 @@ function fail(t){
  err.scrollIntoView?.({block:'nearest'})
  flowAnimate(err)
 }
+// Preserve the shared events array used by the calendar and activity modules.
+function restoreClubState(serialized){
+ const state=JSON.parse(serialized)
+ shows.splice(0,shows.length,...state.events)
+ state.events=shows
+ Object.assign(db,state)
+}
+let pendingAdminEdit=null
+function runAdminEdit(change){
+ const original={data:JSON.stringify(db),group:activeGroup}
+ pendingAdminEdit=original
+ try{change()}finally{pendingAdminEdit=null}
+}
 function commit(msg){
- const ok=save();modal.close();render()
- if(!ok)pop('儲存提醒','目前瀏覽器不支援儲存，重新整理將會遺失變更。')
- else flowNotice(msg||'變更已儲存')
+ if(!save()){
+  if(pendingAdminEdit){
+   restoreClubState(pendingAdminEdit.data)
+   activeGroup=pendingAdminEdit.group
+   const warning='儲存失敗，原有資料已保留。請再試一次。'
+   if(modal.open&&$('err'))return fail(warning)
+   return flowNotice(warning,true)
+  }
+  modal.close();render()
+  return pop('儲存提醒','目前瀏覽器不支援儲存，重新整理將會遺失變更。')
+ }
+ modal.close();render()
+ flowNotice(msg||'變更已儲存')
 }
 function panel(title,body,submit,button='儲存'){
- pop(title,'<form id="desk">'+body+'<p id="err" role="alert" class="feedback"></p><button class="btn">'+button+'</button></form>')
+ pop(title,'<form id="desk">'+body+'<div class="editorFooter"><p id="err" role="alert" class="feedback"></p><button class="btn" type="submit">'+button+'</button></div></form>')
  modal.scrollTop=0
  if(auth)modal.className="editor"
- $('desk').onsubmit=e=>{e.preventDefault();submit(new FormData(e.target))}
+ $('desk').onsubmit=e=>{
+  e.preventDefault()
+  const data=new FormData(e.target)
+  if(auth)runAdminEdit(()=>submit(data))
+  else submit(data)
+ }
 }
 function manageGroup(i=-1,remove=false){
  if(!auth)return

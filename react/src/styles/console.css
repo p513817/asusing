@@ -80,4 +80,27 @@ dialog.editor h2{margin:0;font-size:23px}
 #reviewStatus:not(:empty){padding:10px 0;color:#24574b}
 .ballot .option:has(input:disabled){color:#69635c;background:#f4f1eb;cursor:default}
 .ballot .option:focus-within,.leaveActions button:focus-visible,.leaveReview:focus-visible,.leaveArchive summary:focus-visible{outline:2px solid #24574b;outline-offset:3px}
-
+.memberSearch input{flex:1 1 160px;min-width:0}
+.memberSearch button,.pickTarget,#previewBanner button,#memberActions button{min-height:44px}
+.sheet .pickTarget{display:inline-flex;align-items:center;justify-content:center;min-width:44px;margin:0;cursor:pointer;scroll-margin-bottom:138px}
+.sheet .pickTarget input{width:19px;height:19px;margin:0;accent-color:var(--red)}
+.sheet tr:has(.pick:checked){background:#faede1}
+#memberActions[hidden],#memberEmpty[hidden],.staffMode .sheet tr[hidden]{display:none!important}
+#memberActions,#previewBanner,.selectionHead,.selectionTools{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#memberActions,#previewBanner{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 14px;color:var(--ink)}
+#memberActions{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:4;box-shadow:0 6px 24px #48372920;flex-wrap:wrap;margin:12px auto;max-width:780px}
+#memberActions button{padding:6px 12px;border-radius:10px}
+#memberActions button:disabled,.selectVisible:disabled{opacity:.45;cursor:default}
+#memberActions .removeSelected{color:#a43923}
+#previewBanner{margin:12px auto;font-size:14px;flex-wrap:wrap}
+dialog.editor #desk .editorFooter{position:sticky;bottom:0;z-index:2;background:var(--paper);border-top:1px solid var(--line);padding:12px 0 calc(12px + env(safe-area-inset-bottom));margin-top:16px}
+.editorFooter .feedback:empty{display:none}
+dialog.editor .editorFooter .btn{width:100%;min-height:46px}
+dialog.editor #desk :is(input,textarea,select){scroll-margin-block:86px 112px}
+@media(max-width:760px){
+ #memberActions{padding:4px 8px 8px;gap:2px;font-size:14px}
+ #memberActions button{padding:4px;font-size:14px;white-space:nowrap}
+ .selectionHead{width:100%}
+ .selectionTools{width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+ #previewBanner{padding:6px 10px;font-size:13px}
+}

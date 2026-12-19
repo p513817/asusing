@@ -1,4 +1,13 @@
-function swapType(i){if(!auth)return;db.courses[i][2]=courseType(i)==='大班課'?'小班課':'大班課';save();render();course(i)}
+function swapType(i){
+ if(!auth)return
+ const prior=db.courses[i][2]
+ db.courses[i][2]=courseType(i)==='大班課'?'小班課':'大班課'
+ if(!save()){
+  db.courses[i][2]=prior
+  return pop('儲存失敗','課程類型未變更。'+btn('返回課程','course('+i+')','btn'))
+ }
+ render();course(i)
+}
 function course(i){if(!canCourse(i))return;let [d,t]=db.courses[i],deadline=new Date(Date.parse(d)-86400000).toISOString().slice(0,10)
 pop('課程規劃',courseTags(i)+(auth?'<button onclick="swapType('+i+')">改為'+(courseType(i)==='大班課'?'小班課':'大班課')+'</button>':'')+'<p>'+d+'　19:00 – 21:00</p><h3>'+esc(t)+'</h3>'+surveyBtn(i)+resourceList(i)+'<p>'+esc(meta(i).teacher||demoConfig.teacher)+'　·　'+(room(i))+' 音樂教室</p><b>上課大綱</b><p>'+esc(outline(i))+'</p><b>回家作業</b><p>'+esc(meta(i).practice||demoConfig.practice)+'</p><a download="練習單.txt" href="data:text/plain;charset=utf-8,'+encodeURIComponent(t+'\n'+outline(i))+'">↓ 下載練習單</a><p>請假截止　'+deadline+' 12:00</p>'+(auth?'':db.leave[db.user+':'+i]?'<p role="status">請假已送出 · '+(db.review[db.user+':'+i]?'管理員已確認':'等待管理員確認')+'</p><button onclick="cancelLeave('+i+')">撤回請假</button>':leaveClosed(d)?'<span class="tag">已截止</span>':'<button class="btn" onclick="leaveForm('+i+')">申請請假</button>'))}
 function leaveSummary(i){

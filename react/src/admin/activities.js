@@ -37,7 +37,7 @@ function eventIntro(s){
 function bulletins(){
  return adminHeading('公告管理',btn('＋ 發布公告','edit()','btn'))+table(['日期','標題','操作'],db.news.map(([d,k,t,b,p],i)=>[d,esc(t),btn(p?'取消置頂':'置頂','pin('+i+')')+btn('編輯','edit(false,'+i+')')+btn('刪除','dropNews('+i+')')]))
 }
-function pin(i){if(auth){db.news[i][4]=!db.news[i][4];orderNews();commit()}}
+function pin(i){if(auth)runAdminEdit(()=>{db.news[i][4]=!db.news[i][4];orderNews();commit()})}
 function orderNews(){db.news.sort((a,b)=>Number(!!b[4])-Number(!!a[4]))}
 function dropNews(i){ask('刪除公告',db.news[i][2],()=>db.news.splice(i,1))}
 function edit(c=false,i=-1){

@@ -89,8 +89,20 @@ bulkAdd();submit({group:'4',names:'Ada,小艾\nBen,小班'})
 check(db.groups[4].length===2,'bulk')
 picks.push({value:'Ada'},{value:'Ben'});batchEdit();submit({dest:'2',n0:'小艾',n1:'小班'})
 check(db.groups[2].includes('Ada'),'move')
-toggleStudents();submit({});login('Ada');check(auth,'disabled login')
-toggleStudents();submit({});login('Ada');check(myClass()==='en','enabled login')
+const priorTerm=db.term,priorPage=page
+previewMember()
+check(!auth&&page===0,'open member preview')
+db.term='preview-only';save()
+check(services.state.load().term===priorTerm,'preview does not persist')
+returnToAdmin()
+check(auth&&page===priorPage&&db.term===priorTerm&&shows===db.events,'restore admin view')
+const write=localStorage.setItem
+localStorage.setItem=()=>{throw Error('storage unavailable')}
+toggleStudents(false);submit({})
+check(modal.open&&!db.off.includes('Ada')&&$('err').textContent.includes('儲存失敗'),'failed edit can retry')
+localStorage.setItem=write
+submit({});login('Ada');check(auth,'disabled login')
+toggleStudents(true);submit({});login('Ada');check(myClass()==='en','enabled login')
 login('DemoStaff');newPoll();submit({q:'new vote',scope:'jp',opts:'yes\nno',max:1,end:'2027-01-05'})
 login('Demo01');check(!canPoll(3),'poll visibility')
 login('Demo19');check(canPoll(3),'poll access')

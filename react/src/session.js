@@ -29,9 +29,34 @@ function bindSign(){
  $('signError').textContent=authenticate(u,p)
  }
 }
+function previewMember(){
+ if(!auth||db.signedOut||staffPreview)return
+ const available=db.groups.flat().filter(u=>!db.off.includes(u)&&!db.retired.includes(u))
+ if(!available.length)return flowNotice('目前沒有可預覽的啟用學員。',true)
+ staffPreview={state:JSON.stringify(db),page,month:m,day,group:activeGroup}
+ db.user=available.includes(db.user)?db.user:available[0]
+ auth=false;activeGroup=-1;eventTab=null
+ go(0)
+}
+function endMemberPreview(){
+ if(!staffPreview)return
+ const saved=staffPreview
+ staffPreview=null
+ restoreClubState(saved.state)
+ m=saved.month;day=saved.day;activeGroup=saved.group;eventTab=null
+ return saved.page
+}
+function returnToAdmin(){
+ if(!staffPreview||db.signedOut)return
+ const destination=endMemberPreview()
+ auth=true
+ go(destination)
+}
 function authenticate(u,p){
  const identity=services.auth.login(db,u,p)
  if(!identity)return '帳號或密碼不正確，請重新輸入。'
+ endMemberPreview()
+ clearAdminFilters()
  const initialLogin=db.signedOut
  auth=identity.role==='admin';activeGroup=-1;eventTab=null;db.signedOut=false
  if(!auth)db.user=identity.user
@@ -61,6 +86,8 @@ function leaveHistory(){
  }).join('')||'<p>目前沒有請假紀錄。</p>')
 }
 function signOut(){
+ endMemberPreview()
+ clearAdminFilters()
  if(document.body.classList.contains('expanded'))toggleSide(false);auth=false;db.signedOut=true;activeGroup=-1;page=0;save();modal.close();render()
 }
 
