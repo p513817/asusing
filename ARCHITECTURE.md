@@ -1,0 +1,106 @@
+# ASUSING 歌唱社系統架構
+
+更新日期 2026-12-19 · 現況基準 `2dc6942` · 專案根目錄下的 `react/` 是唯一維護版本。除特別註明外，下列程式路徑皆相對於 `react/`。
+
+## 1. 快速判斷目前狀態
+
+| 項目 | 已實作 | 規劃中 |
+| --- | --- | --- |
+| 介面 | React 19、TypeScript、既有 JavaScript、GSAP 3 | 逐步移除畫面直接修改資料的操作 |
+| 登入 | Mock 帳密、學員與管理員角色 | Firebase Authentication、Google 登入、社員白名單 |
+| 資料 | 記憶體狀態、localStorage、sessionStorage | Cloud Firestore、Security Rules、多人同步 |
+| 教材 | 課程可附多組資源名稱與網址 | YouTube 影片、Google Drive 教材連結 |
+| 發布 | esbuild 產生靜態檔，可在本機預覽 | Firebase Hosting、GitHub Actions 自動部署 |
+
+目前沒有 Firebase SDK、正式後端或已啟用的 Firebase 模式。選擇 Firebase 的主要考量是社團可能長期低流量，希望降低閒置維運負擔。免費額度與計費條件需在實際上線前重新核對。
+
+## 2. 現行資料流
+
+```mermaid
+flowchart TD
+  Seed["seed.js 載入示範資料與既有紀錄"] --> State["記憶體中的 db"]
+  State --> Presenter["presenter.js 建立畫面模型"]
+  Presenter --> UI["React 學員介面與既有後台"]
+  UI --> Actions["登入、課程、活動與表單操作"]
+  Actions --> Services["services/index.ts"]
+  Actions --> State
+  Services --> Mock["mockProvider.ts"]
+  Mock --> Local["localStorage 保存示範狀態"]
+  Mock --> Tab["sessionStorage 保存編輯草稿"]
+```
+
+| 要處理的任務 | 優先閱讀 |
+| --- | --- |
+| 啟動、資料遷移、登入狀態 | `src/seed.js`、`src/boot.js`、`src/session.js` |
+| 畫面與導覽 | `src/index.tsx`、`src/Member.tsx`、`src/Views.tsx`、`src/model.ts`、`src/presenter.js` |
+| 權限與儲存 | `src/providers/contract.ts`、`src/providers/mockProvider.ts`、`src/services/index.ts` |
+| 登入、課程與活動邏輯 | `src/services/authService.ts`、`courseService.ts`、`activityService.ts` |
+| 課程、請假、分組 | `src/course.js`、`src/calendar.js`、`src/groups.js`、`src/admin/overview.js` |
+| 報名、歌單、問卷、投票 | `src/events.js`、`src/questionnaire.js`、`src/polls.js`、`src/admin/` |
+| 動效與樣式 | `src/motion.js`、`src/month-motion.js`、`src/login-notes.js`、`src/styles/` |
+| 建置與示範資料 | `scripts/build.mjs`、`scripts/services.mjs`、`data/demo.json`、`data/settings.json` |
+
+### 模組邊界
+
+- `src/index.tsx` 掛載 React，透過 `window.studio.paint` 接收畫面模型。後台仍會插入 HTML 字串。保留插畫模板、事件函式與腳本順序，動態文字須適當轉義。
+- `ClubServices.create(provider)` 組合登入、課程、活動、狀態與草稿服務。登入與儲存委派給 provider。課程篩選和活動排序仍在本機執行。
+- `ClubProvider` 目前是同步介面，包含 `signIn`、`reservedUser`、`load`、`save`、`reset` 和 `drafts`。多個管理表單仍先修改 `db`，再保存整份狀態。
+- 公開版使用 `asusing_public_demo_v1`。本機原始示範資料和鍵值可能不同，以所在版本的 `seed.js` 為準。重新載入要再次登入，資料不會跨裝置同步。草稿只保留在目前分頁的工作階段。
+- 展示帳號與前端角色檢查無法保護真實資料。切勿將正式憑證或社員名單打包進前端。
+
+## 3. Firebase 目標架構（尚未實作）
+
+```mermaid
+flowchart TD
+  UI["React 與 GSAP"] --> Services["非同步服務層"]
+  Services --> Local["Mock 開發與測試"]
+  Services --> Firebase["Firebase Provider"]
+  Firebase --> Auth["Google 登入"]
+  Firebase --> Rules["Firestore Security Rules"]
+  Auth --> Rules
+  Rules --> DB["Cloud Firestore"]
+```
+
+正式版建議以 Firebase UID 識別社員，先驗證 Google 身分，再核對已授權的社員資格、停用狀態、角色與群組。尚未加入社團的人只能看到申請或聯絡提示。首位管理員由可信任的管理流程建立，使用者不得自行授予角色。
+
+### 建議資料模型
+
+以下為設計草案，現行資料仍在瀏覽器。將陣列索引轉成穩定文件 ID，保留課程、投票、報名與回覆間的關聯。
+
+| 建議集合或文件路徑 | 資料與寫入原則 |
+| --- | --- |
+| `members/{uid}`、`groups/{groupId}` | 社員狀態、角色及分組由管理端維護，學員僅讀授權資訊 |
+| `courses/{courseId}`、`announcements/{id}` | 課程、教材與公告依群組授權，管理員維護 |
+| `courses/{courseId}/leaves/{uid}` | 本人申請與撤回，僅管理員能確認，限制原因及聯絡方式的讀取 |
+| `events/{eventId}`、`registrations/{uid}` 子集合 | 活動與報名分開保存，報名文件歸本人所有，歌單依活動 ID 關聯 |
+| `polls/{pollId}/votes/{uid}` | 每人一份，檢查截止時間與選項數，限制讀取他人選票 |
+| `forms/{formId}/responses/{uid}` | 依問卷設定限制提交及修改，管理員查詢結果 |
+
+- Firestore 規則預設拒絕，依身分、群組、欄位及操作逐項開放。查詢也需符合規則。截止時間由可信任時間判斷，介面以台北時間顯示。
+- 同時報名、重複送出與額度限制應以交易、原子寫入或可信任後端處理。統計資料與個別回覆分離。使用 UID 的回覆仍可追溯，隱藏姓名不等於匿名。
+- 教材先用外部連結，另行設定 Drive 和影片的分享權限。暫不依賴 Firebase Storage。若需直接上傳，先評估計費與檔案存取規則。
+
+## 4. 建議遷移順序
+
+1. 新增非同步服務契約，讓 Mock 和 Firebase 共用操作語意。拆分請假、投票、表單等直接寫入 `db` 的流程，處理載入、重試與失敗還原。
+2. 加入 `src/providers/firebaseProvider.ts` 和 Firebase 初始化模組。保留 Mock 模式，明確指定執行環境，正式版設定錯誤時停止登入，避免自動退回示範權限。
+3. 建立登入、白名單與資料規則，使用 Emulator 驗證未登入、非社員、停用、跨組、本人和管理員。先通過拒絕存取案例，再導入任何真實資料。
+4. 依序移轉課程與公告、活動與請假、投票與問卷。逐筆操作資料，避免將整份 `db` 上傳覆蓋其他人的變更。切換帳號時解除監聽並清除上一位使用者的畫面狀態。
+5. 在獨立測試環境驗證多人並行、重新登入、手機與桌面流程。確認後再設定 Firebase Hosting 和 GitHub Actions。正式部署憑證只放在受管環境。
+
+## 5. 建置與驗收
+
+從儲存庫根目錄開始，使用 Node.js 22 以上版本。
+
+```sh
+cd react
+npm ci
+npm test
+npm run build
+npm run preview
+```
+
+- `npm test` 包含 TypeScript 檢查、服務測試、模擬畫面、請假投票與流程回歸。瀏覽器測試另依 [React README](react/README.md) 執行。
+- 驗收重點為登入與登出、切換角色、分組可見性、換月、請假與撤回、報名填歌、投票、草稿還原及儲存失敗。保留富士山列車視覺，支援減少動態效果。
+- 部署時提供完整的 `react/dist/`，含 `index.html`、`ui.js`、`club.js`。只開啟 HTML 預覽可能只看到頁首和頁尾。
+- 其他規格見 [功能規格](react/SPEC.md)。若文件與程式不一致，先核對所用分支、建置腳本與測試，再更新文件。
