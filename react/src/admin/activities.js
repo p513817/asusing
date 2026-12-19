@@ -1,0 +1,68 @@
+function eventAdmin(){
+ return adminHeading('活動管理',btn('＋ 建立活動','eventEdit()','btn'))+table(['日期','活動','群組','報名','操作'],shows.flatMap((s,i)=>s[10]?[]:[[s[0],esc(s[1]),badge(s[2]),(db.rsvp[i]||[]).length,btn('編輯','eventEdit('+i+')')+btn('歌單','songs('+i+')')+btn('名單','participants('+i+')')+btn('刪除','removeShow('+i+')')]]))
+}
+function participants(i){
+ if(!auth)return
+ pop('報名名單','<p>'+((db.rsvp[i]||[]).map(u=>esc(memberName(u))).join('、')||'尚無報名')+'</p>'+btn('匯出歌單','csvSongs('+i+')'))
+}
+function csvSongs(i){csv('活動歌單',[['填寫人','歌曲','原唱'],...db.songs.filter(r=>r.day===shows[i][0]).map(r=>[r.user,r.title,r.artist])])}
+function removeShow(i){ask('刪除活動','活動及其投票將不再顯示。',()=>{shows[i][10]=true})}
+function eventEdit(i=-1){
+ if(!auth)return
+ const s=shows[i]||[taipeiDay(),'','all',null,2,'CLUB LIVE','19:00','21:00']
+ panel(i<0?'新增活動':'編輯活動',field('名稱','name',s[1],'text','required maxlength="40"')+field('日期','d',s[0],'date','required min="'+demoConfig.calendar.start+'" max="'+demoConfig.calendar.end+'"')+field('開始','a',s[6],'time','required')+field('結束','b',s[7],'time','required')+picker(s[2])+'<label>連結獨立表單<select name="related"><option value="">不連結</option>'+ids().filter(k=>meta(k).standalone).map(k=>'<option value="'+k+'" '+(s[11]===k?'selected':'')+'>'+esc(db.courses[k][1])+'</option>').join('')+'</select></label>'+field('地點','where',s[8]||'')+'<label>說明<textarea name="desc">'+esc(s[9]||'')+'</textarea></label>',f=>{
+ const d=f.get('d'),a=f.get('a'),b=f.get('b'),name=f.get('name').trim()
+ if(!name||a>=b||shows.some((x,k)=>k!==i&&x[0]===d))return fail('請確認名稱、起訖時間。每個日期僅可建立一場活動。')
+ if(i>=0)for(const r of db.songs)if(r.day===s[0])r.day=d
+ shows[i<0?shows.length:i]=[d,name,f.get('scope'),s[3],s[4],s[5],a,b,f.get('where'),f.get('desc'),false,f.get('related')===''?null:+f.get('related')];commit()
+ })
+}
+function signup(i){
+ const s=shows[i];if(auth||!visibleShows().includes(s))return
+ if(showPhase(s)!==1){render();return pop('報名已截止','活動已開始，無法再變更報名狀態。')}
+ const list=db.rsvp[i]??=[]
+ const wasJoined=list.includes(db.user),before=list.slice()
+ if(wasJoined)list.splice(list.indexOf(db.user),1)
+ else list.push(db.user)
+ if(!save()){
+  db.rsvp[i]=before
+  return pop('無法儲存','報名狀態沒有變更，請再試一次。')
+ }
+ const pos=$('rail')?.scrollLeft
+ modal.close();render();restoreRail(pos)
+ if(!wasJoined&&!hasSong(s)){
+  pop('報名成功','<h3>'+esc(s[1])+'</h3><p>'+esc(s[0])+' · '+esc(s[6])+'</p><p>現在可以填寫歌曲，也能稍後從首頁待辦繼續。</p><div class="flowActions">'+
+   btn('稍後填寫','studioMotion.dismiss()')+btn('填寫歌曲','songs('+i+')','btn')+'</div>')
+ }else flowNotice(wasJoined?'已取消報名':'報名成功')
+}
+function eventIntro(s){
+ const i=shows.indexOf(s),live=showPhase(s)===1
+ return '<div class="info"><h3>'+esc(s[9]||'歡迎參加')+'</h3><p>'+s[0]+'　'+s[6]+' – '+s[7]+'<br>'+esc(s[8]||'地點待定')+'</p>'+(!auth&&live?btn(db.rsvp[i]?.includes(db.user)?'已報名 · 取消報名':'我要報名','signup('+i+')','btn'):enrolledShow(s)?'已報名':'報名已截止')+'</div>'
+}
+function bulletins(){
+ return adminHeading('公告管理',btn('＋ 發布公告','edit()','btn'))+table(['日期','標題','操作'],db.news.map(([d,k,t,b,p],i)=>[d,esc(t),btn(p?'取消置頂':'置頂','pin('+i+')')+btn('編輯','edit(false,'+i+')')+btn('刪除','dropNews('+i+')')]))
+}
+function pin(i){if(auth){db.news[i][4]=!db.news[i][4];orderNews();commit()}}
+function orderNews(){db.news.sort((a,b)=>Number(!!b[4])-Number(!!a[4]))}
+function dropNews(i){ask('刪除公告',db.news[i][2],()=>db.news.splice(i,1))}
+function edit(c=false,i=-1){
+ if(!auth)return
+ const n=db.news[i]||['','公告','','',false]
+ panel('公告內容',field('標題','t',n[2],'text','required maxlength="60"')+'<label>內容<textarea required name="b">'+esc(n[3])+'</textarea></label>',f=>{
+ const t=f.get('t').trim(),b=f.get('b').trim()
+ if(!t||!b)return fail('請填寫標題及內容')
+ const row=[taipeiDay().slice(5).replace('-','/'),n[1],t,b,n[4]]
+ if(i<0)db.news.unshift(row);else db.news[i]=row
+ orderNews();commit()
+ })
+}
+
+function newPoll(){
+ if(!auth)return
+ panel('新增投票',field('問題','q','','text','required')+picker('all')+'<label>選項，每行一個<textarea required name="opts"></textarea></label>'+field('可選項數','max',1,'number','required min="1"')+field('截止日','end',taipeiDay(),'date','required min="'+taipeiDay()+'"'),f=>{
+ const opts=f.get('opts').split(/\r?\n/).map(x=>x.trim()).filter(Boolean),n=+f.get('max'),t=f.get('q').trim()
+ if(!t||opts.length<2||new Set(opts).size!==opts.length||n>opts.length)return fail('請至少提供兩個不同選項，並確認可選數量。')
+ db.polls.push([t,n,opts,opts.map(()=>0),f.get('end'),f.get('scope')]);commit()
+ })
+}
+

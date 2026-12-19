@@ -1,0 +1,70 @@
+function swapType(i){if(!auth)return;db.courses[i][2]=courseType(i)==='大班課'?'小班課':'大班課';save();render();course(i)}
+function course(i){if(!canCourse(i))return;let [d,t]=db.courses[i],deadline=new Date(Date.parse(d)-86400000).toISOString().slice(0,10)
+pop('課程規劃',courseTags(i)+(auth?'<button onclick="swapType('+i+')">改為'+(courseType(i)==='大班課'?'小班課':'大班課')+'</button>':'')+'<p>'+d+'　19:00 – 21:00</p><h3>'+esc(t)+'</h3>'+surveyBtn(i)+resourceList(i)+'<p>'+esc(meta(i).teacher||demoConfig.teacher)+'　·　'+(room(i))+' 音樂教室</p><b>上課大綱</b><p>'+esc(outline(i))+'</p><b>回家作業</b><p>'+esc(meta(i).practice||demoConfig.practice)+'</p><a download="練習單.txt" href="data:text/plain;charset=utf-8,'+encodeURIComponent(t+'\n'+outline(i))+'">↓ 下載練習單</a><p>請假截止　'+deadline+' 12:00</p>'+(auth?'':db.leave[db.user+':'+i]?'<p role="status">請假已送出 · '+(db.review[db.user+':'+i]?'管理員已確認':'等待管理員確認')+'</p><button onclick="cancelLeave('+i+')">撤回請假</button>':leaveClosed(d)?'<span class="tag">已截止</span>':'<button class="btn" onclick="leaveForm('+i+')">申請請假</button>'))}
+function leaveSummary(i){
+ const [date,title]=db.courses[i]
+ return '<h3>'+esc(title)+'</h3><p>'+esc(date)+'　19:00 – 21:00 · '+esc(db.user)+'</p>'
+}
+function leaveForm(i){
+ if(auth||!canCourse(i))return
+ if(leaveClosed(db.courses[i][0])||db.leave[db.user+':'+i])return course(i)
+ const user=db.user
+ pop('申請請假',leaveSummary(i)+
+  '<form id="lf"><label>請假原因<textarea required maxlength="500" name="why" placeholder="例如出差"></textarea></label>'+
+  '<label>代課同學聯絡方式<input required name="contact" placeholder="例如 Amy / LINE demo"></label>'+
+  '<p>僅供試用，請勿輸入真實個資。</p><p id="leaveError" role="alert"></p>'+
+  '<div class="leaveActions"><button type="button" onclick="course('+i+')">返回課程</button><button class="btn">確認送出</button></div></form>')
+ $('lf').elements?.namedItem('why')?.focus()
+ $('lf').onsubmit=e=>{
+  e.preventDefault()
+  if(auth||db.user!==user||!canCourse(i))return
+  const k=user+':'+i,form=e.target
+  const fail=msg=>{$('leaveError').textContent=msg}
+  if(db.leave[k])return course(i)
+  if(leaveClosed(db.courses[i][0]))return fail('已超過請假截止時間，請聯絡管理員。')
+  const data=new FormData(form),values=[]
+  for(const [name,label] of [['why','請假原因'],['contact','代課同學聯絡方式']]){
+   const value=String(data.get(name)??'').trim()
+   if(!value){
+    fail('請填寫'+label+'。')
+    form.elements?.namedItem(name)?.focus()
+    return
+   }
+   values.push(value)
+  }
+  const previous=db.review[k]
+  delete db.review[k]
+  db.leave[k]=[user,i,...values]
+  if(!save()){
+   delete db.leave[k]
+   if(previous!==undefined)db.review[k]=previous
+   return fail('瀏覽器無法儲存，已保留填寫內容，請再試一次。')
+  }
+  render()
+  course(i)
+ }
+}
+function cancelLeave(i){
+ if(auth||!canCourse(i))return
+ const k=db.user+':'+i,entry=db.leave[k]
+ if(!entry)return course(i)
+ const warning=leaveClosed(db.courses[i][0])?'已過請假截止時間，撤回後無法再次申請。':'撤回後，這筆請假紀錄將會移除。'
+ pop('撤回請假？',leaveSummary(i)+'<p>'+warning+'</p><p id="withdrawError" role="alert"></p>'+
+  '<div class="leaveActions"><button class="btn" onclick="course('+i+')">保留請假</button><button id="withdrawLeave">確認撤回</button></div>')
+ $('withdrawLeave').previousElementSibling?.focus()
+ $('withdrawLeave').onclick=()=>{
+  if(auth||!canCourse(i)||k!==db.user+':'+i||db.leave[k]!==entry)return
+  const review=db.review[k]
+  delete db.leave[k]
+  delete db.review[k]
+  if(!save()){
+   db.leave[k]=entry
+   if(review!==undefined)db.review[k]=review
+   $('withdrawError').textContent='撤回失敗，原請假紀錄仍保留，請再試一次。'
+   return
+  }
+  render()
+  course(i)
+ }
+}
+

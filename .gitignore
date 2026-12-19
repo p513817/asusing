@@ -155,3 +155,14 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# Local archives, legacy projects and exported previews
+/.local-archive/
+/asusing-studio/
+/*.html
+/react/dist/
+/react/node_modules/
+**/.openai/
+**/.env*
+**/playwright-report/
+**/test-results/

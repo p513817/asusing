@@ -1,0 +1,327 @@
+{
+  "term": "2026 冬季班",
+  "groups": [
+    {
+      "id": "A",
+      "label": "中文 A",
+      "members": [
+        "Demo01",
+        "Demo02",
+        "Demo03",
+        "Demo04",
+        "Demo05",
+        "Demo06",
+        "Demo07",
+        "Demo08"
+      ]
+    },
+    {
+      "id": "B",
+      "label": "中文 B",
+      "members": [
+        "Demo09",
+        "Demo10",
+        "Demo11",
+        "Demo12",
+        "Demo13",
+        "Demo14",
+        "Demo15",
+        "Demo16"
+      ]
+    },
+    {
+      "id": "en",
+      "label": "英文",
+      "members": [
+        "Demo17",
+        "Demo18"
+      ]
+    },
+    {
+      "id": "jp",
+      "label": "日文",
+      "members": [
+        "Demo19",
+        "Demo20"
+      ]
+    }
+  ],
+  "courses": [
+    {
+      "date": "2026-12-10",
+      "title": "呼吸與氣息控制",
+      "type": "小班課",
+      "group": "A"
+    },
+    {
+      "date": "2026-12-17",
+      "title": "咬字與節奏練習",
+      "type": "小班課",
+      "group": "A"
+    },
+    {
+      "date": "2026-12-23",
+      "title": "和聲練習與舞台走位",
+      "type": "大班課",
+      "group": "all",
+      "plan": null,
+      "questions": [
+        {
+          "title": "你想加強哪個部分？",
+          "kind": "單選",
+          "opts": [
+            "音準",
+            "節奏",
+            "情感表達"
+          ],
+          "must": true
+        },
+        {
+          "title": "可以參加哪些練習？",
+          "kind": "複選",
+          "opts": [
+            "暖聲",
+            "合唱",
+            "獨唱"
+          ],
+          "must": true
+        },
+        {
+          "title": "想練習的歌曲或給老師的留言",
+          "kind": "簡答",
+          "opts": [],
+          "must": false
+        }
+      ],
+      "resources": [
+        [
+          "節拍器 · 練習拍點",
+          "https://www.musicca.com/metronome"
+        ]
+      ],
+      "room": "302"
+    },
+    {
+      "date": "2026-12-30",
+      "title": "年末自由選曲",
+      "type": "小班課",
+      "group": "A"
+    },
+    {
+      "date": "2027-01-06",
+      "title": "共鳴與聲音位置",
+      "type": "小班課",
+      "group": "A"
+    },
+    {
+      "date": "2026-12-10",
+      "title": "音準與聽唱訓練",
+      "type": "小班課",
+      "group": "B"
+    },
+    {
+      "date": "2026-12-17",
+      "title": "二聲部合唱與和聲",
+      "type": "小班課",
+      "group": "B"
+    },
+    {
+      "date": "2026-12-30",
+      "title": "舞台表情與走位",
+      "type": "小班課",
+      "group": "B"
+    },
+    {
+      "date": "2027-01-06",
+      "title": "轉音與真假音切換",
+      "type": "小班課",
+      "group": "B"
+    },
+    {
+      "date": "2026-12-21",
+      "title": "英文歌唱練習",
+      "type": "小班課",
+      "group": "en",
+      "plan": "連音與重音 → 英文歌詞分段演唱",
+      "questions": [
+        {
+          "title": "你想加強哪個部分？",
+          "kind": "單選",
+          "opts": [
+            "音準",
+            "節奏",
+            "情感表達"
+          ],
+          "must": true
+        },
+        {
+          "title": "可以參加哪些練習？",
+          "kind": "複選",
+          "opts": [
+            "暖聲",
+            "合唱",
+            "獨唱"
+          ],
+          "must": true
+        },
+        {
+          "title": "想練習的歌曲或給老師的留言",
+          "kind": "簡答",
+          "opts": [],
+          "must": false
+        }
+      ]
+    },
+    {
+      "date": "2026-12-21",
+      "title": "日文歌唱練習",
+      "type": "小班課",
+      "group": "jp",
+      "plan": "假名與拍點 → 長音與促音練唱",
+      "questions": [
+        {
+          "title": "你想加強哪個部分？",
+          "kind": "單選",
+          "opts": [
+            "音準",
+            "節奏",
+            "情感表達"
+          ],
+          "must": true
+        },
+        {
+          "title": "可以參加哪些練習？",
+          "kind": "複選",
+          "opts": [
+            "暖聲",
+            "合唱",
+            "獨唱"
+          ],
+          "must": true
+        },
+        {
+          "title": "想練習的歌曲或給老師的留言",
+          "kind": "簡答",
+          "opts": [],
+          "must": false
+        }
+      ]
+    }
+  ],
+  "announcements": [
+    {
+      "date": "12/16",
+      "category": "活動",
+      "title": "冬日小唱會｜開放安可曲票選",
+      "body": "每人可選兩首歌，快來選出你想跟大家一起唱的安可曲！"
+    },
+    {
+      "date": "12/14",
+      "category": "課程",
+      "title": "12/23 合班練習，教室調整至 302",
+      "body": "本週全社合班，請提前十分鐘到場，記得帶上歌詞。"
+    },
+    {
+      "date": "12/10",
+      "category": "社務",
+      "title": "冬季班分組名單已公布",
+      "body": "請點選右上角個人資訊，查看我的班級。"
+    }
+  ],
+  "polls": [
+    {
+      "id": "encore",
+      "label": "安可曲票選",
+      "title": "小唱會，你想聽哪兩首安可曲？",
+      "max": 2,
+      "options": [
+        "小幸運",
+        "晴天",
+        "旅行的意義",
+        "刻在我心底的名字"
+      ],
+      "counts": [
+        7,
+        9,
+        3,
+        2
+      ],
+      "participants": 11,
+      "deadline": "2026-12-22"
+    },
+    {
+      "id": "next-course",
+      "label": "下期課程調查",
+      "title": "下期想加開哪一堂課？",
+      "max": 1,
+      "options": [
+        "舞台肢體",
+        "高音訓練",
+        "自彈自唱"
+      ],
+      "counts": [
+        5,
+        4,
+        2
+      ],
+      "participants": 11,
+      "deadline": "2026-12-22"
+    },
+    {
+      "id": "acoustic",
+      "label": "開場曲風票選",
+      "title": "木吉他午茶場，想聽哪種曲風？",
+      "max": 1,
+      "options": [
+        "日系民謠",
+        "華語經典",
+        "爵士小品"
+      ],
+      "counts": [
+        5,
+        4,
+        2
+      ],
+      "participants": 11,
+      "deadline": "2027-01-06"
+    }
+  ],
+  "events": [
+    {
+      "date": "2026-12-25",
+      "title": "冬日小唱會",
+      "group": "all",
+      "poll": "encore",
+      "style": 0,
+      "subtitle": "WINTER LIVE",
+      "start": "19:00",
+      "end": "21:00",
+      "place": "多功能演藝廳",
+      "description": "今年最後一首歌，一起唱。"
+    },
+    {
+      "date": "2027-01-08",
+      "title": "獨唱練習夜",
+      "group": "A",
+      "poll": null,
+      "style": 2,
+      "subtitle": "SOLO NIGHT",
+      "start": "19:00",
+      "end": "21:00",
+      "place": "201 音樂教室",
+      "description": "一人一首，唱出自己的版本。"
+    },
+    {
+      "date": "2027-01-09",
+      "title": "木吉他午茶場",
+      "group": "B",
+      "poll": "acoustic",
+      "style": 1,
+      "subtitle": "ACOUSTIC",
+      "start": "14:00",
+      "end": "16:00",
+      "place": "一樓咖啡廳",
+      "description": "一杯咖啡，一把吉他。"
+    }
+  ]
+}

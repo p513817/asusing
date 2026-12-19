@@ -1,0 +1,55 @@
+.monthBar,.monthNav,.monthChoice,.monthKey,.monthKey span{display:flex;align-items:center}
+.monthBar{gap:12px;margin:0 0 16px;flex-wrap:wrap}
+#app .monthBar h2{margin:0 auto 0 0;font-size:24px;line-height:1.4;letter-spacing:.06em}
+.monthBar button{display:grid;place-items:center;min-width:44px;height:44px;padding:0 8px;color:#244e45;border-radius:10px}
+#backToday{font-size:14px;color:#99351f;background:#f7e4d8;font-weight:600;padding:0 13px}
+.monthBar button:disabled{opacity:.35;transform:none}
+.monthNav{background:#fffdf7;border:1px solid #ded7c9;border-radius:12px;box-shadow:0 2px 4px #4e331007}
+.monthBar svg{width:18px;height:18px;flex:none}
+.monthNav .monthChoice{position:relative;justify-content:center;gap:6px;margin:0;padding:0 5px;min-height:44px;font-size:16px;font-weight:600;letter-spacing:0;white-space:nowrap}
+.monthChoice svg{width:14px;transform:rotate(90deg)}
+.monthChoice select{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;margin:0;font-size:16px}
+.monthChoice:focus-within{outline:2px solid #326b60;border-radius:6px}
+.weekRow,.monthFrame .calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.weekRow{font-size:14px;text-align:center;color:#495950;padding:6px 0 8px;font-weight:600}
+.weekRow span:first-child{color:#ab3d23}
+.weekRow span:last-child{color:#396875}
+.monthFrame{position:relative;overflow:hidden;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+.monthFrame .calendar{margin:0}
+.monthFrame .monthLeaving{position:absolute;inset:0 0 auto;pointer-events:none}
+.monthFrame .day{border:1px solid #ddd9cf;border-radius:10px;min-height:94px;padding:6px;background:#fffdf87a;align-items:stretch;transition:background-color .18s,border-color .18s}
+.monthFrame .day.expired{background:#64594808;border-color:#59482d13;color:#76736d}
+.monthFrame .day.active:not(.expired){border-color:#aac2b8;background:#fffdf8}
+.monthFrame .day .num{display:grid;place-items:center;align-self:flex-start;border-radius:50%;width:26px;height:26px;line-height:1;font-size:15px;text-decoration:none;letter-spacing:0;font-variant-numeric:tabular-nums}
+.monthFrame .day.picked:not([aria-current]) .num{color:#fff;background:#30594f}
+.monthFrame .day[aria-current] .num{color:#fff;background:#b43e22;font-weight:700}
+.monthFrame .day[aria-current].picked{background:#fff4e6}
+.monthFrame .calendar .day.nearest{border-color:#b43e22;box-shadow:inset 0 0 0 1px #b43e22}
+.monthFrame .day:focus-visible{outline:2px solid #30594f;outline-offset:-3px}
+.monthFrame .calPill{border-radius:5px;font-weight:600;line-height:1.45}
+.monthFrame .calPill.small{background:#dbecea;color:#214e50}
+.monthFrame .calPill.large{background:#fbe0cf;color:#81341f}
+.monthFrame .calPill.event{background:#f9e9b7;color:#66490e}
+.monthFrame .expired .calPill{background:#e3e2df;color:#646360}
+.monthKey{gap:10px 20px;flex-wrap:wrap;color:#53645e;font-size:13px;margin:14px 0 0}
+.monthKey span{gap:6px}
+.monthKey span:before{content:"";height:11px;width:11px;border-radius:50%;background:#b43e22;box-sizing:border-box}
+.monthKey span:nth-child(2):before{border:2px solid #b43e22;border-radius:3px;background:none}
+.monthKey span:last-child:before{border-radius:3px;background:#cdccc7}
+@media(hover:hover){.monthFrame .calendar .day:hover{background:#f7ecd9}}
+@media(max-width:760px){
+ .weekRow,.monthFrame .calendar{gap:3px}
+ .monthFrame .day{min-height:80px;align-items:center;padding:4px 1px;border-radius:8px}
+ .monthFrame .day .num{align-self:center;width:24px;height:24px}
+ .monthFrame .calPill{width:calc(100% - 2px);border-radius:4px;padding:0;line-height:20px}
+ .monthBar{gap:6px;margin-bottom:6px}
+ #app .monthBar h2{font-size:20px}
+ .monthNav .monthChoice{font-size:14px;gap:2px;padding:0 1px}
+ #backToday{padding:0 6px}
+ .monthKey{font-size:12px;gap:7px 13px}
+}
+@media(max-width:355px){
+ .monthNav{width:100%;justify-content:space-between}
+ .monthNav .monthChoice{flex:1}
+ .monthKey{gap:6px}
+}

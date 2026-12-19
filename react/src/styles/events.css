@@ -1,0 +1,66 @@
+.gigHead{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px;margin-bottom:10px}
+#app .gigHead h2{margin:0;letter-spacing:.06em}
+.gigHead .switcher{gap:1px;font-size:14px;font-variant-numeric:tabular-nums;color:#435c58}
+.gigHead .switcher button{width:44px;height:44px;display:grid;place-items:center;border:0}
+.gigHead svg,.gigInfo svg,.gigRow svg{width:19px;height:19px;flex:none}
+#app .eventTabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;padding:3px;max-width:360px;border:1px solid #384c4024;background:#eae8df;border-radius:15px;margin-bottom:15px}
+#app .eventTabs button{border-radius:11px;min-height:44px;padding:4px 0;display:flex;align-items:center;justify-content:center;gap:5px;font-size:14px;color:#445851;letter-spacing:0}
+#app .eventTabs span{font-size:12px;line-height:20px;min-width:20px;border-radius:10px;background:#304a4310}
+#app .eventTabs [aria-pressed=true]{background:#305952;color:#fffdf6;box-shadow:0 2px 4px #21463f23}
+#app .eventTabs [aria-pressed=true] span{background:#ffffff24}
+#rail{margin:0;padding:0 0 10px;scrollbar-width:none}
+#rail::-webkit-scrollbar{display:none}
+#rail article{scroll-snap-stop:always}
+#rail .poster{padding:16px 5%;letter-spacing:.07em;min-height:100px;display:flex;flex-direction:column;justify-content:center}
+#rail .poster>div{display:flex;align-items:center;gap:10px;font-size:12px;flex-wrap:wrap}
+#rail .poster>div,#rail .poster h2{max-width:73%;overflow-wrap:anywhere}
+#rail .poster h2{font-size:22px;line-height:1.35;margin:8px 0 0;color:inherit;letter-spacing:.06em;text-align:left}
+#rail .poster:after{top:50%;right:4%;transform:translateY(-54%) rotate(14deg);font-size:92px;line-height:1}
+#rail .poster:not(.solo):not(.coffee){background:radial-gradient(circle at 84% 50%,#e87949 0 26px,transparent 27px),#214e45}
+#rail .coffee{background:#803d2c}
+.gigInfo{padding:16px 5% 8px;flex:1;overflow-wrap:anywhere}
+#rail .gigInfo h3{display:inline-block;max-width:100%;font-size:15px;line-height:1.55;background:#fae3d2;color:#82331c;padding:4px 10px;border-radius:6px;margin:0 0 9px;letter-spacing:.02em}
+#rail .coffee+.gigInfo h3{background:#f7e9c7;color:#664525}
+#rail .solo+.gigInfo h3{background:#deedef;color:#294f57}
+.gigInfo>div,.gigRegister strong{display:flex;gap:8px;align-items:center;min-height:28px;color:#435950;font-size:14px}
+.gigInfo time{word-break:normal;overflow-wrap:normal}
+.gigInfo .gigRegister{margin-top:10px;justify-content:space-between;min-height:44px}
+.gigRegister strong{color:#23604f;font-size:15px}
+.gigRegister button{min-height:44px}
+.gigRegister .withdraw{color:#685749;font-size:14px;text-decoration:underline;text-underline-offset:4px;margin-right:-8px}
+.gigRegister .withdraw:hover{color:#942f19;background:#f9e9df}
+.gigRegister .joinGig{width:100%;background:#af391f;color:white;font-weight:600;border-radius:11px;font-size:16px}
+.gigRegister .joinGig:hover{background:#90321b}
+.gigLinks{padding:0 5% 5px}
+.gigLinks .survey{margin:0;padding:10px 0}
+.gigRow{display:grid;grid-template-columns:20px minmax(0,1fr) auto 16px;align-items:center;gap:9px;width:100%;text-align:left;min-height:54px;padding:9px 0;border-radius:0;border-top:1px solid #dcd9cb;color:#264d46}
+.gigRow strong{font-size:15px;overflow-wrap:anywhere}
+.gigRow span{font-size:13px;color:#5d675f}
+.gigRow svg:last-child{width:16px;color:#a23a21}
+.gigRow:focus-visible{outline-offset:-3px}
+@media(max-width:860px){
+ #rail{align-items:flex-start}
+ #rail article{align-self:flex-start}
+ #app .eventTabs{max-width:none}
+}
+@media(max-width:365px){
+ #app .eventTabs button{font-size:13px;gap:2px}
+ .gigRow{gap:5px}
+ .gigInfo>div{font-size:13px}
+ #app .gigHead h2{font-size:20px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #app.fresh:not(.sequenced)>.gigHead,#app.fresh:not(.sequenced)>.eventTabs{animation:none}
+ .gigRow svg:last-child{transition:transform .18s}
+ .gigRow:hover svg:last-child{transform:translateX(2px)}
+}
+#rail .onlineCard .poster.solo{background:#456570}
+#rail .onlineCard .poster:after{content:none}
+#rail .onlineCard .poster h2{max-width:100%;font-size:20px}
+#rail .onlineCard .gigInfo{flex:none}
+#rail .onlineCard .gigLinks{margin-top:auto}
+.eventEmpty{text-align:center;color:#576860;padding:36px 10px;border:1px dashed #ccc9bf;border-radius:14px}
+.gigLinks .formState{font-size:14px;color:#576860;margin:10px 0}
+
+.gigInfo .gigRegister:empty{display:none}
+

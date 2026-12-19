@@ -1,0 +1,27 @@
+{
+  "name": "asusing",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node --watch-path=src --watch-path=data --watch-path=scripts scripts/serve.mjs --dev",
+    "check": "tsc --noEmit",
+    "build": "npm run check && node scripts/build.mjs",
+    "preview": "node scripts/serve.mjs",
+    "test": "npm run check && node tests/smoke.mjs"
+  },
+  "dependencies": {
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "gsap": "3.13.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "typescript": "5.9.3",
+    "esbuild": "0.25.12"
+  }
+}

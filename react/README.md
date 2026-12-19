@@ -1,0 +1,86 @@
+# ASUSING 華碩歌唱社
+
+React 19、TypeScript、GSAP 與 esbuild 的靜態前端。保留富士山、海岸列車、登入音符和示範資料。學員可查看待辦、公告、行事曆、課程與活動。管理員可維護班級與學員、建立課程、處理請假、發布問卷及檢視投票。
+
+## Windows 第一次安裝
+
+1. 從 [Node.js 官網](https://nodejs.org/) 安裝 Node.js 24 LTS 的 Windows 安裝程式，保留 npm 及加入 PATH 的預設選項。專案要求 Node.js 22 以上。也可在 PowerShell 執行 `winget install --id OpenJS.NodeJS.LTS -e`。
+2. 關閉再開 PowerShell。以下命令使用 npm.cmd，避免 PowerShell 阻擋 npm.ps1。無需全域安裝 TypeScript、GSAP 或 npx。
+3. 進入含有本版 package.json 的資料夾。以下指令從儲存庫根目錄開始。
+
+```powershell
+Set-Location .\react
+node --version
+npm.cmd --version
+npm.cmd ci
+npm.cmd run dev
+```
+
+開啟 [http://127.0.0.1:5173](http://127.0.0.1:5173)。保留終端機，修改 src、data 或 scripts 後伺服器會重新建置，等網址再次出現後手動重新整理頁面。Ctrl+C 停止。
+
+首次安裝需要網路。npm install 會建立 package-lock.json，請一併納入版控。之後在有鎖檔的乾淨環境使用 `npm.cmd ci`。macOS 和 Linux 將 npm.cmd 改為 npm。若系統不支援 Node 的 --watch-path，可直接使用下方建置與預覽命令。
+
+## 測試、正式建置與本機預覽
+
+先停止開發伺服器。每一步都應成功才繼續。
+
+```powershell
+npm.cmd run check
+npm.cmd test
+npm.cmd run build
+npm.cmd run preview
+```
+
+- check 用嚴格模式檢查 TypeScript 元件。舊 JS 模組由回歸測試覆蓋。
+- test 會重建 dist，以記憶體中的模擬資料、DOM 和 React 靜態渲染測試。日期固定在示範學期，測試不會修改瀏覽器資料。
+- build 驗證示範資料、打包 React 與 GSAP，並輸出 dist/index.html、dist/ui.js、dist/club.js。請保留整個 dist，包含建置工具輸出的授權說明。
+- preview 從 dist 讀取建置結果，沿用上述網址。重新建置後要重啟 preview。開發及預覽都只監聽本機。
+- 如果 5173 已占用，在啟動前執行 `$env:PORT = '5180'`，改開 [http://127.0.0.1:5180](http://127.0.0.1:5180)。若找不到 node，重開終端機並用 `Get-Command node,npm.cmd` 檢查 PATH。找不到 esbuild 時確認位於 react 目錄並執行 `npm.cmd install --include=dev`。
+
+## 登入、資料及手動驗收
+
+| 身分 | 帳號 | 密碼 |
+| --- | --- | --- |
+| 學員 | Demo01 | Demo01 |
+| 其他班級 | Demo19 | Demo19 |
+| 管理員 | DemoStaff | DemoStaff |
+
+- 每次重新整理都回登入頁。預設示範課程集中在 2026 年 12 月與 2027 年 1 月。若日期已過，請切到指定月份、歷史課程及歷史活動。截止時間依台北時間計算。
+- data/demo.json 管理班級、課程、公告、活動、投票。data/settings.json 管理示範管理員、日期範圍及課程預設值。修改後重新建置。瀏覽器內已有的資料會優先使用。
+- 同一來源沿用 localStorage 的 asusing_public_demo_v1。localhost、127.0.0.1、不同連接埠和 Sites 網址各自獨立。想從空白資料驗證，可開無痕視窗。要清除本機修改，可由管理員的設定重設示範資料，確認後無法復原。
+- 在 390 px 與 1440 px 寬度驗證登入錯誤、密碼顯示、首頁待辦、點選課程、請假、活動報名及取消。測試行事曆左右滑動、PageUp／PageDown、日期詳情和 Esc 關閉。切換管理員檢查側欄、學員管理與表單回覆，再登出。開啟系統減少動態效果，確認換頁及換月仍可操作。
+
+## 移植到 ChatGPT Sites
+
+這份原始碼沒有綁定舊 project_id。請以 react 目錄作為網站來源根目錄，保留 package.json、鎖檔、tsconfig.json、scripts、data、src 與 tests。排除 node_modules、舊站識別檔及本機設定。
+
+1. 在來源目錄安裝依賴並執行 `npm test` 和 `npm run build`。如果匯入流程只接收靜態檔，先在本機建置。
+2. 以靜態網站方式設定輸出目錄為 `dist`，網站根目錄應直接看到 index.html。若要更新既有站，先核對目標專案及可見範圍，保留該站的設定。
+3. 在私人預覽確認 ./ui.js 與 ./club.js 載入成功、沒有主控台錯誤，並完成上述兩種角色的驗收。網站使用頁內切換，無需路由重寫、API、常駐 Node.js 或外部 CDN。字型優先使用本機 975HazyGo，沒有時依序使用系統中文字型。
+4. 管理頁、活動卡片及對話框仍有傳統 HTML 事件屬性。若目標環境的 CSP 阻擋行內事件，需先改成事件綁定再發布。請勿放寬整站安全設定來繞過限制。
+
+**僅供示範。** 帳密與資料都會打包到瀏覽器，角色判斷僅用於介面展示。請勿放入真實密碼、社員個資或機密。正式多人使用前，需要伺服器端身分驗證、授權及共用儲存。
+
+## 維護位置
+
+- src/index.tsx 管理 React 掛載與舊管理畫面的切換。src/model.ts 定義畫面資料，src/presenter.js 從現有紀錄建立畫面模型。
+- src/Member.tsx 負責登入、首頁及課程。src/Views.tsx 負責導覽、月份格線及活動分頁。src/shell.html 保存原版 SVG 插畫與頁面骨架。
+- src/styles/system.css 集中共用色彩、圓角、觸控尺寸、焦點、動態時間與減少動態效果。src/motion.js、month-motion.js、login-notes.js 管理轉場、換月及音符。
+- src/admin、src/session.js、src/events.js、src/questionnaire.js 等保留舊版業務流程。scripts/build.mjs 依相依順序合併這些傳統腳本，讓原有事件仍可運作。請修改原始檔，避免直接修改 dist。
+- SPEC.md 保存原有功能規格。建置和執行方式以本 README 為準。
+
+## 瀏覽器驗證
+
+在 `react` 目錄執行以下命令。測試使用獨立的 Chromium 瀏覽器環境與示範資料，不會寫入日常瀏覽器的帳號或紀錄。
+
+```sh
+npm ci
+npm run build
+node tests/smoke.mjs
+npm install --no-save --package-lock=false playwright
+npx playwright install chromium
+node tests/browser-smoke.mjs
+```
+
+最後一步會在本機以 `/club/` 路徑提供完整的 `dist/` 建置內容（`index.html`、`ui.js`、`club.js`），依序測試手機與桌面寬度下的學員和管理員登入、行事曆換月及活動頁導覽。手機情境會開啟減少動態效果。四組皆顯示 `PASS` 才代表這些流程通過。測試結束後伺服器會自動關閉。
+

@@ -1,2 +1,38 @@
-# asusing
+# ASUSING 華碩歌唱社
+
 Give Passion a Voice.
+
+本專案只維護 [React 版](react/)。學員可以查看課程與活動、請假、填寫歌單和投票。管理員可以排課、管理分組及處理請假。使用 React 19、TypeScript、GSAP 和 esbuild。
+
+## 本機執行
+
+請使用 Node.js 22 以上版本，在儲存庫根目錄執行以下指令。
+
+```sh
+cd react
+npm ci
+npm run build
+npm run preview
+```
+
+瀏覽 [http://127.0.0.1:5173](http://127.0.0.1:5173)。示範學員帳號及密碼皆為 `Demo01`。
+
+## 測試
+
+在 `react` 目錄執行以下指令。
+
+```sh
+npm test
+node tests/leave-poll-flow.mjs
+node tests/workflow-upgrades.mjs
+```
+
+## 部署與資料
+
+靜態網站根目錄為建置後的 `react/dist/`，需一併部署 HTML 和兩個 JavaScript 檔。請勿直接開啟原始模板 `src/shell.html`。
+
+所有帳號與資料僅供展示。使用者操作記錄存在瀏覽器，前端角色切換不提供正式權限保護。請勿輸入真實個資或密碼。
+
+詳見 [安裝、測試與操作說明](react/README.md) 和 [功能規格](react/SPEC.md)。
+
+此公開版本只包含編號示範帳號。管理功能可使用公開示範角色 `DemoStaff`，兩欄都填角色名稱即可。

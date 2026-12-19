@@ -1,0 +1,95 @@
+import {useLayoutEffect,useRef,useState} from 'react'
+import type {Screen,View,Events,Calendar,Tag} from './model'
+import {CourseList,Dashboard,SignIn} from './Member'
+
+export function Navigation({links}:Screen){
+  return <>{links.map(link=><button key={link.id} title={link.label} onClick={link.open}
+    className={link.active?'on':''} aria-current={link.active?'page':undefined}>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
+      <path d={link.icon}/>
+    </svg><span>{link.label}</span>
+  </button>)}</>
+}
+export function Profile({identity,admin}:Screen){
+  return identity?<><b>{admin?'A':identity[0]}</b><span>{identity}</span><Arrow direction="down"/></>:null
+}
+function Arrow({direction}:{direction:'prev'|'next'|'down'}){
+  return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <path d={{prev:'M15 5L8 12L15 19',next:'M9 5L16 12L9 19',down:'M6 9L12 15L18 9'}[direction]}/>
+  </svg>
+}
+export function DayTags({tags}:{tags:Tag[]}){
+  const pills=tags.map(({type,scope},i)=>{
+    const kind=type==='活動'?'event':type==='大班課'?'large':'small'
+    return <span key={i} className={'calPill '+kind+' tone'+scope.tone} title={type+' · '+scope.name}>
+      <span className="calType">{type}</span><span className="calShort">{type.slice(0,2)}</span><b><span>{scope.name}</span></b>
+    </span>
+  })
+  return pills.length<=2?<>{pills}</>:<>{pills[0]}<span className="calMore">+{pills.length-1}</span><span className="calRest">{pills.slice(1)}</span></>
+}
+function Month({months,index,today,offset,days,selected,choose,change,bind}:Calendar){
+  const [picked,pick]=useState(selected)
+  useLayoutEffect(bind,[bind])
+  return <>
+    <div className="monthBar"><h2>行事曆</h2>
+      <button id="backToday" disabled={!months[today]} onClick={()=>{pick(days.find(d=>d.today)?.date||'');change(today)}}>今天</button>
+      <div className="monthNav">
+        <button id="prevMonth" aria-label="上個月" disabled={!index} onClick={()=>change(index-1)}><Arrow direction="prev"/></button>
+        <label className="monthChoice"><span aria-live="polite" aria-atomic="true">{months[index]}</span><Arrow direction="next"/>
+          <select id="chooseMonth" aria-label="選擇月份" value={index} onChange={e=>change(Number(e.target.value))}>
+            {months.map((name,i)=><option key={name} value={i}>{name}</option>)}
+          </select>
+        </label>
+        <button id="nextMonth" aria-label="下個月" disabled={index===months.length-1} onClick={()=>change(index+1)}><Arrow direction="next"/></button>
+      </div>
+    </div>
+    <div className="weekRow">{[...'日一二三四五六'].map(w=><span key={w}>{w}</span>)}</div>
+    <div className="monthFrame" aria-label={months[index]+'行事曆'}><div className="calendar">
+      {Array.from({length:offset},(_,i)=><div key={i}/>)}
+      {days.map(d=>{
+        const label=d.tags.map(t=>t.scope.name+' '+t.type).join(' ')
+        const active=picked===d.date
+        return <button key={d.date} data-day={d.num} aria-current={d.today?'date':undefined} aria-pressed={active}
+          aria-label={d.date+' '+label+(d.nearest?' 最近課程':'')+(d.closed?' 請假已截止':'')}
+          className={['day',label&&'active',d.expired&&'expired',d.nearest&&'nearest',active&&'picked'].filter(Boolean).join(' ')}
+          onClick={()=>{pick(d.date);choose(d.num)}}><span className="num">{d.num}</span><DayTags tags={d.tags}/></button>
+      })}
+    </div></div>
+    <div className="monthKey"><span>今天</span><span>最近課程</span><span>已過期或請假截止</span></div>
+  </>
+}
+function Activities({tab,counts,cards,filter,slide,keyDown}:Events){
+  const rail=useRef<HTMLDivElement>(null)
+  const [position,setPosition]=useState(0)
+  const count=counts[tab]
+  function update(){
+    const node=rail.current
+    if(!node)return
+    const width=node.scrollWidth-node.clientWidth
+    setPosition(width>0?Math.round(node.scrollLeft/width*(count-1)):0)
+  }
+  useLayoutEffect(update,[cards])
+  return <>
+    <div className="gigHead"><h2>社團活動</h2>{count>1&&<div className="switcher">
+      <button id="prevEvent" disabled={position<=0} aria-label="上一個活動" onClick={()=>slide(-1)}><Arrow direction="prev"/></button>
+      <span aria-live="polite" id="eventNo">{(position+1)+" / "+count}</span>
+      <button id="nextEvent" disabled={position>=count-1} aria-label="下一個活動" onClick={()=>slide(1)}><Arrow direction="next"/></button>
+    </div>}</div>
+    <div className="eventTabs" role="group" aria-label="活動狀態">
+      {['近期活動','歷史活動'].map((label,i)=><button key={i} aria-pressed={tab===i} onClick={()=>filter(i)}>{label} <span>{counts[i]}</span></button>)}
+    </div>
+    {count?<div className="duet" id="rail" tabIndex={0} ref={rail} aria-label="活動卡片" onScroll={update} onKeyDown={keyDown}
+      dangerouslySetInnerHTML={{__html:cards}}/>:<p className="eventEmpty">{tab?'目前沒有歷史活動':'近期沒有活動'}</p>}
+  </>
+}
+export function Page({view}:{view:View}){
+  switch(view.kind){
+    case 'login':return <SignIn {...view}/>
+    case 'home':return <Dashboard {...view}/>
+    case 'courses':return <CourseList {...view}/>
+    case 'calendar':return <Month key={view.index} {...view}/>
+    case 'events':return <Activities key={view.tab} {...view}/>
+    case 'admin':return null
+  }
+}
+

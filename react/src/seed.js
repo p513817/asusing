@@ -1,0 +1,46 @@
+const $=id=>document.getElementById(id),app=$('app'),modal=$('modal'),names=['首頁','行事曆','分組','活動','投票','公告欄'],key='asusing_public_demo_v1'
+function initialData(source){
+ const {groups,courses,events,polls,announcements,term}=source
+ const index=new Map(polls.map((p,i)=>[p.id,i]))
+ const details={}
+ const rows=courses.map((c,i)=>{
+  details[i]={links:c.resources||[],teacher:c.teacher,place:c.room,practice:c.practice}
+  return [c.date,c.title,c.type,c.group,c.plan||'',c.questions||[]]
+ })
+ return {user:demoConfig.demoUser||groups[0]?.members[0]||'',term,groups:groups.map(g=>g.members.slice()),codes:groups.map(g=>g.id),labels:groups.map(g=>g.label),
+  courses:rows,details,news:announcements.map(n=>[n.date,n.category,n.title,n.body,!!n.pinned]),
+  polls:polls.map(p=>[p.title,p.max,p.options,p.counts||p.options.map(()=>0),p.deadline||'',p.group||'all',p.label||p.title,p.participants||0]),
+  events:events.map(s=>[s.date,s.title,s.group,s.poll==null?null:index.get(s.poll),s.style??2,s.subtitle||'',s.start,s.end,s.place||'',s.description||'']),
+  votes:{},leave:{},songs:[],serial:1,eventGroups:{},nick:[],answers:[],retired:[],off:[],review:{},rsvp:{},classSetup:true,eventSeed:true,dataVersion:1}
+}
+function loadState(source,saved){
+ if(saved?.dataVersion===1&&Array.isArray(saved.groups)&&Array.isArray(saved.courses))return saved
+ const base=initialData(source)
+ if(!saved||!Array.isArray(saved.groups)||!Array.isArray(saved.courses))return base
+ const merged={...base,...saved}
+ // Older exports left some fixture fields implicit. Complete matching rows only.
+ merged.details={...(saved.details||{})}
+ merged.courses.forEach((row,i)=>{
+  const original=base.courses[i]
+  if(!original||original[0]!==row[0])return
+  row[2]??=original[2]
+  row[3]??=original[3]
+  merged.details[i]={...base.details[i],...merged.details[i]}
+ })
+ merged.polls.forEach(row=>{
+  const match=base.polls.find(p=>p[0]===row[0])
+  if(match)for(const k of [4,5,6,7])row[k]??=match[k]
+ })
+ merged.dataVersion=1
+ return merged
+}
+function readSaved(){
+ try{return JSON.parse(localStorage.getItem(key))}catch{return null}
+}
+let db=loadState(JSON.parse(JSON.stringify(demoData)),readSaved())
+const taipeiDay=()=>new Date(Date.now()+28800000).toISOString().slice(0,10)
+const [firstYear,firstMonth]=demoConfig.calendar.start.split('-').map(Number)
+const monthIndex=d=>(+d.slice(0,4)-firstYear)*12+Number(d.slice(5,7))-firstMonth
+const finalMonth=monthIndex(demoConfig.calendar.end)
+const endTime=d=>Date.parse(d+'T21:00:00+08:00')
+const leaveClosed=d=>Date.now()>=endTime(d)-33*3600000

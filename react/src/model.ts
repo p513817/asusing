@@ -1,0 +1,30 @@
+type Action = () => void
+export type Scope = {name:string; tone:number}
+export type Tag = {type:string; scope:Scope}
+export type Lesson = Tag & {
+  i:number; date:string; title:string; form:string; teacher:string; room:string
+  absent:boolean; past:boolean; live:boolean; open:Action
+}
+export type Login = {kind:'login'; art:string; hint:string; login:(user:string,pass:string)=>string}
+export type Home = {
+  kind:'home'; name:string; scope:Scope; art:string; next:Lesson|null; all:Action
+  tasks:{title:string; label:string; due:string; action:Action}[]
+  news:{date:string; category:string; title:string; open:Action}[]
+}
+export type Courses = {kind:'courses'; user:string; group:string; lessons:Lesson[]}
+export type Calendar = {
+  kind:'calendar'; months:string[]; offset:number; index:number; today:number; selected:string
+  choose:(day:number)=>void; change:(month:number)=>void; bind:Action
+  days:{num:number; date:string; tags:Tag[]; nearest:boolean; today:boolean; expired:boolean; closed:boolean}[]
+}
+export type Events = {
+  kind:'events'; tab:number; counts:number[]; cards:string
+  filter:(tab:number)=>void; slide:(step:number)=>void; sync:Action
+  keyDown:(event:React.KeyboardEvent<HTMLDivElement>)=>void
+}
+export type View = Login | Home | Courses | Calendar | Events | {kind:'admin';html:string}
+export type Screen = {
+  view:View; identity:string; admin:boolean
+  links:{id:number;label:string;icon:string;active:boolean;open:Action}[]
+}
+

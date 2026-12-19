@@ -1,0 +1,45 @@
+:root{
+  --surface:#fffcf5;
+  --accent:#b63c21;
+  --active:#244e45;
+  --ring:#166a75;
+  --radius:12px;
+  --tap:44px;
+  --quick:160ms;
+  --travel:290ms;
+  --ease:cubic-bezier(.22,.75,.22,1);
+  --red:var(--accent);
+  --glide:var(--ease);
+}
+.scene{display:contents}
+body{font-family:var(--type);text-rendering:optimizeLegibility}
+button,input,select,textarea{font-family:inherit}
+button,input,select,textarea,a{touch-action:manipulation}
+button:not(:disabled),input,textarea,select{
+  transition:background-color var(--quick) var(--ease),color var(--quick) var(--ease),
+    border-color var(--quick) var(--ease),box-shadow var(--quick) var(--ease),transform var(--quick) var(--ease)
+}
+:is(button,input,select,textarea,a):focus-visible,.monthChoice:focus-within{
+  outline:3px solid var(--ring);outline-offset:3px
+}
+#app :is(.job,.row,.lesson,.gigRow) strong{overflow-wrap:anywhere;min-width:0}
+#app :is(.job,.lesson,.gigRow),dialog .row,#nav button,.signSubmit,.btn{min-height:var(--tap)}
+#app :is(.btn,.joinGig),.signSubmit,dialog .btn{border-radius:var(--radius)}
+#app .eventTabs button[aria-pressed=true],#nav button.on{font-weight:700}
+#app .monthFrame{touch-action:pan-y pinch-zoom}
+@media(pointer:coarse){
+  :is(header,dialog,.switcher,.eventTabs) button{min-height:var(--tap);min-width:var(--tap)}
+  button:hover{transform:none}
+}
+@media(max-width:760px){
+  body:not(.signedOut):not(.staffMode) main{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  dialog{max-height:88dvh;overscroll-behavior:contain}
+  input,textarea,select{font-size:16px}
+}
+@media(prefers-reduced-motion:no-preference){
+  button:not(:disabled):active{transform:scale(.98)}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+

@@ -1,0 +1,20 @@
+{
+  "demoUser": "Demo01",
+  "calendar": {
+    "start": "2026-12-01",
+    "end": "2028-12-31"
+  },
+  "teacher": "示範講師",
+  "room": "201",
+  "practice": "每天練習十分鐘，錄下主歌與副歌各一次。",
+  "outline": "全班暖聲 → {title} → 合班彩排與回饋",
+  "groupDefaults": {
+    "A": {
+      "outline": "氣息暖聲 → {title} → 個人演唱與教師講評"
+    },
+    "B": {
+      "outline": "視唱練耳 → {title} → 分聲部排練與合唱錄音",
+      "room": "202"
+    }
+  }
+}

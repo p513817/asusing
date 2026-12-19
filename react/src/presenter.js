@@ -1,0 +1,63 @@
+// Keep positional storage records behind the view model boundary.
+function scopeInfo(group){
+ return {name:groupLabel(group),tone:groupTone(group)}
+}
+function lessonInfo(i){
+ const [date,title,,group]=db.courses[i]
+ const remaining=endTime(date)-Date.now()
+ const form=!questions(i).length?'':answerOf(i)?'已填寫':formClosed(i)?'表單未開放':'待填表單'
+ return {i,date,title,scope:scopeInfo(group),type:courseType(i),form,
+  teacher:meta(i).teacher||demoConfig.teacher,room:defaultRoom(i),
+  absent:!!db.leave[db.user+':'+i],past:remaining<=0,live:remaining>0&&remaining<=7200000,
+  open:()=>course(i)}
+}
+function homeModel(){
+ const n=nearest()
+ return {kind:'home',name:memberName(db.user),scope:scopeInfo(myClass()),art:$('art').innerHTML,
+  next:n<0?null:lessonInfo(n),tasks:homework(),all:allNotices,
+  news:db.news.slice(0,3).map(([date,category,title],i)=>({date,category,title,open:()=>notice(i)}))}
+}
+function calendarModel(){
+ const today=taipeiDay(),next=db.courses[nearest()]?.[0],prefix=month(m)
+ const entries=new Map()
+ function push(date,type,group){
+  if(!entries.has(date))entries.set(date,[])
+  entries.get(date).push({type,scope:scopeInfo(group)})
+ }
+ db.courses.forEach(([date,,,group],i)=>{if(canCourse(i))push(date,courseType(i),group)})
+ for(const [date,,group] of visibleShows())push(date,'活動',group)
+ const days=Array.from({length:new Date(firstYear,firstMonth+m,0).getDate()},(_,index)=>{
+  const num=index+1,date=prefix+'-'+String(num).padStart(2,'0'),tags=entries.get(date)||[]
+  const courseDay=tags.some(t=>t.type!=='活動')
+  return {num,date,tags,nearest:date===next,today:date===today,closed:courseDay&&leaveClosed(date),
+   expired:courseDay?leaveClosed(date):date<today}
+ })
+ return {kind:'calendar',months:Array.from({length:finalMonth+1},(_,i)=>monthName(i)),
+  offset:new Date(firstYear,firstMonth-1+m,1).getDay(),index:m,today:monthIndex(today),
+  days,selected:day,choose:chooseDay,change,bind:bindMonth}
+}
+function eventModel(){
+ const groups=activityGroups()
+ const tab=eventTab??(!groups[0].length&&groups[1].length?1:0)
+ return {kind:'events',tab,counts:groups.map(g=>g.length),filter:filterEvents,
+  cards:groups[tab].map(row=>row.show?liveCard(row.show):onlineCard(row.item)).join(''),
+  slide:slideEvent,sync:syncRail,keyDown:railKey}
+}
+function currentView(){
+ if(db.signedOut)return {kind:'login',art:$('art').innerHTML,login:authenticate,
+  hint:db.groups.flat().includes(demoConfig.demoUser)&&!db.off.includes(demoConfig.demoUser)?demoConfig.demoUser:''}
+ if(page===1)return calendarModel()
+ if(auth)return {kind:'admin',html:(adminPages[page]||polls)()}
+ if(page===3)return eventModel()
+ if(page===7)return {kind:'courses',user:db.user,group:myClass()?groupLabel(myClass()):'',
+  lessons:db.courses.map((_,i)=>i).filter(canCourse).map(lessonInfo).sort((a,b)=>a.date.localeCompare(b.date))}
+ return homeModel()
+}
+function present(){
+ const routes=db.signedOut?[]:auth?[0,1,7,8,2,3,9,4,10,5,11]:[0,1,7,3]
+ return {view:currentView(),identity:db.signedOut?'':auth?'管理員':memberName(db.user),admin:auth,
+  links:routes.map(i=>({id:i,label:auth?adminNames[i]:i===7?'我的課程':names[i],
+   icon:i===7?'M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20':paths[i]||extraIcons[i],
+   active:page===i||page===6&&i===0,open:()=>go(i)}))}
+}
+
