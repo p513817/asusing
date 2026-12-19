@@ -6,6 +6,17 @@ const studioMotion=(()=>{
  const reduce=matchMedia('(prefers-reduced-motion: reduce)')
  let route='',timeline=null,closing=null,opening=null
  const ease='power3.out'
+ const compact=matchMedia('(max-width:760px)')
+ let iconTween=null
+ function acknowledgeTab(){
+  iconTween?.revert()
+  iconTween=null
+  if(!compact.matches||auth||db.signedOut||reduce.matches||!window.gsap?.fromTo)return
+  const icon=document.querySelector?.('#nav [aria-current="page"] svg')
+  if(icon)iconTween=window.gsap.fromTo(icon,{y:2,scale:.92},{
+   y:0,scale:1,duration:.36,ease:'back.out(2.1)',clearProps:'transform'
+  })
+ }
  function stop(){
   timeline?.revert()
   timeline=null
@@ -15,6 +26,8 @@ const studioMotion=(()=>{
   const next=[db.signedOut,auth,page,db.user,page===3?eventTab:''].join('/')
   const arrival=route.startsWith('true/')&&!db.signedOut
   const changed=next!==route
+  const switchingTabs=changed&&!auth&&page===3&&route.startsWith('false/false/3/')
+  if(changed&&!switchingTabs)acknowledgeTab()
   const change=changed&&!db.signedOut&&!arrival
   route=next
   if(!app.classList)return
@@ -42,7 +55,7 @@ const studioMotion=(()=>{
     intro('.tasks .job',.1,.04)
     intro('.updates',.19)
    }else if(page===3&&!auth){
-    intro('.eventTabs',0)
+    if(!switchingTabs)intro('.eventTabs',0)
     intro('#rail article,:scope > .job,:scope > p,.duet article',.045,.04)
    }else{
     intro(':scope > .barTop,:scope > h2,:scope > small,:scope > .flex,.monthBar',0)
@@ -75,6 +88,7 @@ const studioMotion=(()=>{
    opening=window.gsap.timeline()
    opening.from(modal,editor
     ?{xPercent:100,duration:.34,ease}
+    :compact.matches?{yPercent:100,duration:.36,ease:'power3.out'}
     :{opacity:0,y:14,scale:.985,duration:.25,ease})
    const bars=modal.querySelectorAll('.bar div')
    if(bars.length)opening.from(bars,{scaleX:0,transformOrigin:'left',duration:.45,ease},.11)
@@ -92,8 +106,9 @@ const studioMotion=(()=>{
    try{
     opening?.pause()
     const editor=modal.classList.contains('editor')
-    pending.tween=window.gsap.to(modal,{opacity:0,x:editor?40:0,y:editor?0:8,
-     duration:.15,ease:'power2.in',onComplete:()=>{
+    const sheet=compact.matches&&!editor
+    pending.tween=window.gsap.to(modal,{opacity:sheet?1:0,x:editor?40:0,y:editor||sheet?0:8,
+     yPercent:sheet?100:0,duration:sheet ? .23 : .15,ease:'power2.in',onComplete:()=>{
       if(closing!==pending)return
       modal.close()
       cancelExit()
@@ -110,6 +125,8 @@ const studioMotion=(()=>{
  reduce.addEventListener('change',()=>{
   if(!reduce.matches)return
   stop()
+  iconTween?.revert()
+  iconTween=null
   if(closing){cancelExit();modal.close()}
   resetDialog()
  })

@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { once } from 'node:events'
-import { chromium } from 'playwright'
+import { chromium, webkit } from 'playwright'
 import assert from 'node:assert/strict'
 
 const read = path => readFile(new URL('../' + path, import.meta.url))
@@ -22,13 +22,14 @@ server.listen(0, '127.0.0.1')
 await once(server, 'listening')
 let browser
 try {
-  browser = await chromium.launch()
+  const engine = process.env.BROWSER === 'webkit' ? webkit : chromium
+  browser = await engine.launch()
   const url = 'http://127.0.0.1:' + server.address().port + '/club/'
-  for (const width of [390, 1366]) {
+  for (const [width, reducedMotion] of [[390, 'no-preference'], [390, 'reduce'], [1366, 'no-preference']]) {
     for (const admin of [false, true]) {
       const page = await browser.newPage({
         viewport: { width, height: 844 },
-        reducedMotion: width === 390 ? 'reduce' : 'no-preference'
+        hasTouch: width === 390, reducedMotion
       })
       const errors = []
       page.setDefaultTimeout(7000)
@@ -58,11 +59,45 @@ try {
       await page.waitForFunction(value => document.querySelector('#chooseMonth')?.value === value, String(Number(before) + 1))
       await page.locator('#prevMonth').click()
       await page.waitForFunction(value => document.querySelector('#chooseMonth')?.value === value, before)
+      if (width === 390 && !admin) {
+        await page.waitForFunction(() => !document.querySelector('.monthLeaving'))
+        const frame = page.locator('.monthFrame')
+        const gesture = async (type, x, y) => frame.dispatchEvent(type, {
+          pointerId: 11, pointerType: 'touch', isPrimary: true, button: 0, clientX: x, clientY: y
+        })
+        await gesture('pointerdown', 250, 150)
+        await gesture('pointermove', 180, 152)
+        const shifted = await frame.locator('.calendar').evaluate(el => !!el.style.translate)
+        assert.equal(shifted, reducedMotion !== 'reduce')
+        await gesture('pointercancel', 180, 152)
+        await page.waitForFunction(() => !document.querySelector('.monthFrame .calendar').style.translate)
+        assert.equal(await month.inputValue(), before)
+        await gesture('pointerdown', 250, 150)
+        await gesture('pointermove', 150, 152)
+        await gesture('pointerup', 150, 152)
+        await page.waitForFunction(() => document.querySelector('#chooseMonth').value === '1')
+        await page.locator('#prevMonth').click()
+        await page.waitForFunction(() => document.querySelector('#chooseMonth').value === '0' && !document.querySelector('.monthLeaving'))
+        await page.locator('.monthFrame .day.active').first().click()
+        const sheet = page.locator('dialog[open]')
+        await sheet.waitFor()
+        await page.waitForFunction(() => Math.abs(document.querySelector('dialog[open]').getBoundingClientRect().bottom - innerHeight) < 2)
+        await sheet.getByRole('button', { name: '關閉', exact: true }).first().click()
+        await sheet.waitFor({ state: 'hidden' })
+      }
       await navigate(admin ? '活動管理' : '活動')
       await month.waitFor({ state: 'hidden' })
       await page.locator('#app,main').filter({ hasText: /活動/ }).first().waitFor({ state: 'visible' })
+      if (!admin) {
+        const tabs = page.locator('.eventTabs button')
+        await tabs.last().click()
+        await tabs.first().click()
+        assert.equal(await tabs.first().getAttribute('aria-pressed'), 'true')
+        assert.equal(await page.locator('#nav [aria-current=page]').count(), 1)
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
+      }
       assert.deepEqual(errors, [])
-      console.log('PASS', width, admin ? 'admin' : 'member')
+      console.log('PASS', engine.name(), width, reducedMotion, admin ? 'admin' : 'member')
       await page.close()
     }
   }

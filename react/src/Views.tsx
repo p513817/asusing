@@ -66,9 +66,15 @@ function Activities({tab,counts,cards,filter,slide,keyDown}:Events){
     const node=rail.current
     if(!node)return
     const width=node.scrollWidth-node.clientWidth
-    setPosition(width>0?Math.round(node.scrollLeft/width*(count-1)):0)
+    const progress=width>0?Math.max(0,Math.min(1,node.scrollLeft/width)):0
+    setPosition(Math.round(progress*Math.max(0,count-1)))
   }
-  useLayoutEffect(update,[cards])
+  useLayoutEffect(()=>{
+    const node=rail.current
+    if(node)node.scrollLeft=0
+    setPosition(0)
+  },[tab])
+  useLayoutEffect(update,[cards,count])
   return <>
     <div className="gigHead"><h2>社團活動</h2>{count>1&&<div className="switcher">
       <button id="prevEvent" disabled={position<=0} aria-label="上一個活動" onClick={()=>slide(-1)}><Arrow direction="prev"/></button>
@@ -76,7 +82,7 @@ function Activities({tab,counts,cards,filter,slide,keyDown}:Events){
       <button id="nextEvent" disabled={position>=count-1} aria-label="下一個活動" onClick={()=>slide(1)}><Arrow direction="next"/></button>
     </div>}</div>
     <div className="eventTabs" role="group" aria-label="活動狀態">
-      {['近期活動','歷史活動'].map((label,i)=><button key={i} aria-pressed={tab===i} onClick={()=>filter(i)}>{label} <span>{counts[i]}</span></button>)}
+      {['近期活動','歷史活動'].map((label,i)=><button key={i} aria-pressed={tab===i} onClick={()=>{if(tab!==i)filter(i)}}>{label} <span>{counts[i]}</span></button>)}
     </div>
     {count?<div className="duet" id="rail" tabIndex={0} ref={rail} aria-label="活動卡片" onScroll={update} onKeyDown={keyDown}
       dangerouslySetInnerHTML={{__html:cards}}/>:<p className="eventEmpty">{tab?'目前沒有歷史活動':'近期沒有活動'}</p>}
@@ -88,7 +94,7 @@ export function Page({view}:{view:View}){
     case 'home':return <Dashboard {...view}/>
     case 'courses':return <CourseList {...view}/>
     case 'calendar':return <Month key={view.index} {...view}/>
-    case 'events':return <Activities key={view.tab} {...view}/>
+    case 'events':return <Activities {...view}/>
     case 'admin':return null
   }
 }

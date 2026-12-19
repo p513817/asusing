@@ -90,5 +90,14 @@ npx playwright install chromium
 node tests/browser-smoke.mjs
 ```
 
-最後一步會在本機以 `/club/` 路徑提供完整的 `dist/` 建置內容（`index.html`、`ui.js`、`club.js`），依序測試手機與桌面寬度下的學員和管理員登入、行事曆換月及活動頁導覽。手機情境會開啟減少動態效果。四組皆顯示 `PASS` 才代表這些流程通過。測試結束後伺服器會自動關閉。
+最後一步會以 `/club/` 路徑提供完整的建置檔，在手機寬度分別測試一般動效與減少動態效果，並測試桌面寬度。兩種角色共六組情境。手機學員流程包含合成指標事件、取消拖曳、換月及底部彈窗。測試結束後伺服器會自動關閉。
+
+另可安裝 WebKit，使用 PowerShell 執行以下命令。WebKit 模擬檢查無法取代 iPhone 真機的安全區、手勢與捲動驗收。
+
+```powershell
+npx playwright install webkit
+$env:BROWSER = 'webkit'
+node tests/browser-smoke.mjs
+Remove-Item Env:BROWSER
+```
 

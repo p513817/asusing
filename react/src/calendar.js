@@ -1,8 +1,10 @@
 function month(n){let d=new Date(firstYear,firstMonth-1+n,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
-function change(n){
+function change(n,offset=0){
  const target=Number(n)
  if(!Number.isInteger(target)||target<0||target>finalMonth)return
+ finishMonthSlide?.()
  const prior=m,old=app.querySelector?.('.monthFrame > .calendar')?.cloneNode(true)
+ old?.style.removeProperty('translate')
  const focus=document.activeElement?.id
  m=target
  day=m===monthIndex(taipeiDay())?taipeiDay():''
@@ -12,7 +14,7 @@ function change(n){
   const destination=control.disabled?$('chooseMonth'):control
   destination.focus({preventScroll:true})
  }
- if(prior!==m&&old)monthSlide(old,Math.sign(m-prior))
+ if(prior!==m&&old)monthSlide(old,Math.sign(m-prior),offset)
 }
 function monthName(index){
  const [year,num]=month(index).split('-')
