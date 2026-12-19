@@ -21,10 +21,7 @@ function monthName(index){
 function courseType(i){return db.courses[i][2]||'小班課'}
 function pill(t){return '<em class="pill '+(t==='大班課'?'large':t==='活動'?'event':'small')+'">'+t+'</em>'}
 const shows=db.events
-function visibleShows(){
- return shows.filter(s=>!s[10]&&allowed(s[2]))
-  .sort((a,b)=>a[0].localeCompare(b[0])||String(a[6]).localeCompare(String(b[6])))
-}
+function visibleShows(){return services.activities.visible(shows,allowed)}
 function eventDay(d){return visibleShows().some(s=>s[0]===d)}
 function upcoming(){
  const now=Date.now()

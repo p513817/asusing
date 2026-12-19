@@ -1,6 +1,6 @@
 function myClass(){return db.codes[db.groups.findIndex(g=>g.includes(db.user))]}
 function allowed(g){return auth||!g||g==='all'||g===myClass()}
-function canCourse(i){return !!db.courses[i]&&!meta(i).standalone&&!meta(i).removed&&(auth||!meta(i).cancel)&&allowed(db.courses[i][3])}
+function canCourse(i){return !!db.courses[i]&&services.courses.visible(db.courses[i],meta(i),auth,allowed)}
 function groupTone(g){return ({A:0,B:1,en:2,jp:3})[g]??(g&&g!=='all'?4+Number(g.slice(1))%3:7)
 }
 function badge(g){
@@ -16,12 +16,15 @@ function outline(i){
 }
 function defaultRoom(i){return meta(i).place||demoConfig.groupDefaults?.[db.courses[i][3]]?.room||demoConfig.room}
 function room(i){return esc(defaultRoom(i))}
-function nearest(){
- return db.courses.reduce((best,[d],i)=>canCourse(i)&&endTime(d)>Date.now()&&(best<0||d<db.courses[best][0])?i:best,-1)
-}
+function nearest(){return services.courses.nearest(db.courses,canCourse,endTime,Date.now())}
 let page=0,m=Math.max(0,Math.min(finalMonth,monthIndex(taipeiDay()))),day=taipeiDay(),auth=false,activeGroup=-1
-function save(){try{localStorage.setItem(key,JSON.stringify(db));return true}catch{return false}}
-function resetDemo(){panel('重設示範','此瀏覽器的示範資料會被清除。',()=>{try{localStorage.removeItem(key)}catch{}location.reload()},'確認重設')}
+function save(){return services.state.save(db)}
+function resetDemo(){
+ panel('重設示範','此瀏覽器的示範資料會被清除。',()=>{
+  if(!services.state.reset())return fail('無法清除示範資料，請檢查瀏覽器儲存設定。')
+  location.reload()
+ },'確認重設')
+}
 
 let agendaType='',agendaFrame=0
 function agendaCourses(date){

@@ -105,7 +105,7 @@ async function readRoster(input){
 function bulkAdd(){
  if(!auth)return
  panel('批次新增學員','<label>加入群組<select name="group">'+groupOpts(activeGroup)+'</select></label><label>匯入 CSV（帳號、顯示名稱）<input type="file" accept=".csv,text/csv" onchange="readRoster(this)"></label><label>每行一位，填入帳號或「帳號,顯示名稱」<textarea rows="6" name="names" required placeholder="Luna,小月&#10;Kei,小圭"></textarea></label><small>示範帳密相同，請使用虛構帳號。</small>',f=>{
- const seen=new Set([demoConfig.admin.user.toLowerCase(),...db.retired.map(x=>x.toLowerCase()),...db.groups.flat().map(x=>x.toLowerCase())]),list=[]
+ const seen=new Set([services.auth.reservedUser.toLowerCase(),...db.retired.map(x=>x.toLowerCase()),...db.groups.flat().map(x=>x.toLowerCase())]),list=[]
  for(const line of f.get('names').split(/\r?\n/).filter(x=>x.trim())){
  const [u,name,...rest]=line.split(/[,，\t]/).map(x=>x.trim())
  if(!/^[\p{L}][\p{L}\p{N} ._-]{0,39}$/u.test(u)||rest.length||name?.length>40||seen.has(u.toLowerCase()))return fail('帳號重複或格式錯誤：'+line)

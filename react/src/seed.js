@@ -34,10 +34,8 @@ function loadState(source,saved){
  merged.dataVersion=1
  return merged
 }
-function readSaved(){
- try{return JSON.parse(localStorage.getItem(key))}catch{return null}
-}
-let db=loadState(JSON.parse(JSON.stringify(demoData)),readSaved())
+const services=ClubServices.create(ClubServices.mockProvider(key,demoConfig.admin,()=>localStorage,()=>sessionStorage))
+let db=loadState(JSON.parse(JSON.stringify(demoData)),services.state.load())
 const taipeiDay=()=>new Date(Date.now()+28800000).toISOString().slice(0,10)
 const [firstYear,firstMonth]=demoConfig.calendar.start.split('-').map(Number)
 const monthIndex=d=>(+d.slice(0,4)-firstYear)*12+Number(d.slice(5,7))-firstMonth

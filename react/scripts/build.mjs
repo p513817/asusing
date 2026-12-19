@@ -1,4 +1,5 @@
 import {build} from 'esbuild'
+import {serviceBundle} from './services.mjs'
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
 const read = name => readFileSync(name,'utf8').trim()
 const scripts = [
@@ -43,7 +44,7 @@ for(const row of [...data.courses,...data.events]){
 }
 for(const event of data.events)if(event.start>=event.end)throw Error('Invalid event time: '+event.title)
 const literal=value=>JSON.stringify(value).replaceAll('<','\\u003c')
-export const app = 'const demoConfig='+literal(settings)+',demoData='+literal(data)+'\n'+scripts.map(read).join('\n\n')
+export const app = serviceBundle+'\nconst demoConfig='+literal(settings)+',demoData='+literal(data)+'\n'+scripts.map(read).join('\n\n')
 export const html = read('src/shell.html')
  .replace('/* STYLES */',()=>['src/styles/dottags.css','src/styles/console.css','src/styles/motion.css','src/styles/member.css','src/styles/login.css','src/styles/events.css','src/styles/month.css','src/styles/system.css'].map(read).join('\n'))
 

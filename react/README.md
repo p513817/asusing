@@ -2,6 +2,14 @@
 
 React 19、TypeScript、GSAP 與 esbuild 的靜態前端。保留富士山、海岸列車、登入音符和示範資料。學員可查看待辦、公告、行事曆、課程與活動。管理員可維護班級與學員、建立課程、處理請假、發布問卷及檢視投票。
 
+## 資料與驗證
+
+- `src/seed.js` 在啟動時組合服務，沿用既有資料鍵值及舊版資料轉換。
+- `src/providers/contract.ts` 定義同步介面，`mockProvider.ts` 負責示範帳號、瀏覽器資料與分頁草稿。示範帳號不能保護真實資料。
+- `src/services/` 管理登入、課程可見性、最近課程、活動列表及報名變更。畫面與管理表單仍操作記憶體中的資料，再透過服務保存。
+- `scripts/services.mjs` 將服務打包進 `club.js`，不需要額外伺服器。執行 `npm test` 可檢查型別、服務、頁面和操作流程。
+- 將來改用後端時，需加上非同步載入與錯誤處理，並由伺服器驗證登入與每次操作的權限。
+
 ## Windows 第一次安裝
 
 1. 從 [Node.js 官網](https://nodejs.org/) 安裝 Node.js 24 LTS 的 Windows 安裝程式，保留 npm 及加入 PATH 的預設選項。專案要求 Node.js 22 以上。也可在 PowerShell 執行 `winget install --id OpenJS.NodeJS.LTS -e`。

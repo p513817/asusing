@@ -30,11 +30,11 @@ function bindSign(){
  }
 }
 function authenticate(u,p){
- const manager=u===demoConfig.admin.user&&p===demoConfig.admin.password
- if(!manager&&(u===demoConfig.admin.user||db.off.includes(u)||!db.groups.flat().includes(u)||p!==u))return '帳號或密碼不正確，請重新輸入。'
+ const identity=services.auth.login(db,u,p)
+ if(!identity)return '帳號或密碼不正確，請重新輸入。'
  const initialLogin=db.signedOut
- auth=manager;activeGroup=-1;eventTab=null;db.signedOut=false
- if(!auth)db.user=u
+ auth=identity.role==='admin';activeGroup=-1;eventTab=null;db.signedOut=false
+ if(!auth)db.user=identity.user
  save()
  go(auth?6:0)
  if(initialLogin)loginNotes.play()

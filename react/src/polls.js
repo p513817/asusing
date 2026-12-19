@@ -51,7 +51,7 @@ function vote(i,b){if(auth||!canPoll(i))return;
  }
  db.votes[k]=a
  let note='投票成功，已儲存在此瀏覽器。'
- try{localStorage.setItem(key,JSON.stringify(db))}catch{note='已計入本次示範，瀏覽器無法儲存，重新整理後會遺失。'}
+ if(!save())note='已計入本次示範，瀏覽器無法儲存，重新整理後會遺失。'
  if(modal.open){
  const pos=$('rail')?.scrollLeft||0
  render()

@@ -20,14 +20,9 @@ function eventEdit(i=-1){
 function signup(i){
  const s=shows[i];if(auth||!visibleShows().includes(s))return
  if(showPhase(s)!==1){render();return pop('報名已截止','活動已開始，無法再變更報名狀態。')}
- const list=db.rsvp[i]??=[]
- const wasJoined=list.includes(db.user),before=list.slice()
- if(wasJoined)list.splice(list.indexOf(db.user),1)
- else list.push(db.user)
- if(!save()){
-  db.rsvp[i]=before
-  return pop('無法儲存','報名狀態沒有變更，請再試一次。')
- }
+ const result=services.activities.toggle(db.rsvp,i,db.user,save)
+ if(result==='failed')return pop('無法儲存','報名狀態沒有變更，請再試一次。')
+ const wasJoined=result==='withdrawn'
  const pos=$('rail')?.scrollLeft
  modal.close();render();restoreRail(pos)
  if(!wasJoined&&!hasSong(s)){

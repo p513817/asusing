@@ -1,4 +1,5 @@
 import {readFileSync} from 'node:fs'
+import {serviceBundle} from '../scripts/services.mjs'
 const src=name=>readFileSync(new URL('../src/'+name+'.js',import.meta.url),'utf8')
 const extract=(name,start,end)=>{
  const source=src(name)
@@ -82,6 +83,6 @@ check(title.value==='New song','restore draft')
 finishLessonDraft(true)
 check(memory.size===0&&allowEditorClose(),'discard on publish')
 return count`
-const run=new Function([setup,src('domain'),src('admin/forms'),src('questionnaire'),
+const run=new Function([setup,serviceBundle,"const services=ClubServices.create(ClubServices.mockProvider(key,{user:'test-admin',password:'fixture'},()=>localStorage,()=>sessionStorage))",src('domain'),src('admin/forms'),src('questionnaire'),
  extract('admin/overview','courseTable','settings'),extract('admin/activities','signup','eventIntro'),cases].join('\n'))
 console.log(run(),'workflow checks passed')

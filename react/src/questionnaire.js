@@ -64,7 +64,7 @@ function finishLessonDraft(saved=false){
  const draft=lessonDraft
  lessonDraft=null
  draft.detach()
- if(saved)try{sessionStorage.removeItem(draft.key)}catch{}
+ if(saved)services.drafts.remove(draft.key)
 }
 function bindLessonDraft(i,copy,standalone,locked){
  finishLessonDraft()
@@ -84,7 +84,7 @@ function bindLessonDraft(i,copy,standalone,locked){
    '共 '+dates.length+' 堂 · 每週'+'日一二三四五六'[new Date(dates[0]).getUTCDay()]+' · '+dates[0]+' 至 '+dates.at(-1)
  }
  let prior=read(),existing
- try{existing=sessionStorage.getItem(storageKey)}catch{}
+ existing=services.drafts.read(storageKey)
  if(existing&&existing!==prior){
   const resume=document.createElement('button')
   resume.type='button';resume.dataset.resume='1';resume.textContent='繼續上次的草稿'
@@ -112,8 +112,8 @@ function bindLessonDraft(i,copy,standalone,locked){
   if(data===prior)return
   prior=data;draft.dirty=true
   form.querySelector('[data-resume]')?.remove()
-  try{sessionStorage.setItem(storageKey,data);status.textContent='草稿已存於此分頁，尚未發布。'}
-  catch{status.textContent='無法暫存，請勿關閉編輯視窗。'}
+  status.textContent=services.drafts.write(storageKey,data)
+   ?'草稿已存於此分頁，尚未發布。':'無法暫存，請勿關閉編輯視窗。'
  }
  function warn(e){if(draft.dirty&&modal.open){e.preventDefault();e.returnValue=''}}
  const observer=new MutationObserver(record)
