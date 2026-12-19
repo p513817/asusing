@@ -2,28 +2,26 @@ function groupLabel(id){return !id||id==='all'?'全社':db.labels[db.codes.index
 function memberName(u){return db.nick.find(x=>x[0]===u)?.[1]||u}
 function groupOpts(v){return db.labels.map((n,i)=>'<option value="'+i+'" '+(v===i?'selected':'')+'>'+esc(n)+'</option>').join('')}
 function scopeOpts(v){return '<option value="all">全社</option>'+db.codes.map((g,j)=>'<option value="'+g+'" '+(g===v?'selected':'')+'>'+esc(db.labels[j])+'</option>').join('')}
-let flowTimer,flowTween
+let flowTimer
 const flowTweens=new WeakMap()
 function flowAnimate(node){
  if(!node||!window.gsap?.from)return
  flowTweens.get(node)?.revert()
  const media=matchMedia('(prefers-reduced-motion: reduce)')
  if(media.matches)return
- const staggered=node.classList?.contains('flowSummary')
- const target=staggered?Array.from(node.children):node
  let tween
  const clear=()=>{media.removeEventListener?.('change',stop);flowTweens.delete(node)}
  const stop=()=>{tween?.revert();clear()}
  try{
-  tween=window.gsap.from(target,{opacity:0,y:staggered?9:5,ease:'power3.out',
-   duration:staggered ? .38 : .26,stagger:staggered ? .045 : 0,overwrite:'auto',
+  tween=window.gsap.from(node,{opacity:0,y:5,ease:'power3.out',
+   duration:.18,overwrite:'auto',
    clearProps:'opacity,transform',onComplete:clear,onInterrupt:clear})
   flowTweens.set(node,tween)
   media.addEventListener?.('change',stop)
   return tween
  }catch{clear()}
 }
-function flowNotice(text,error=false){
+function flowNotice(text,error=false,success=false){
  if(!document.createElement||!document.body.append)return
  let node=$('flowNotice')
  if(!node){
@@ -32,12 +30,11 @@ function flowNotice(text,error=false){
   document.body.append(node)
  }
  clearTimeout(flowTimer)
- flowTween?.revert()
  node.hidden=false
- node.className=error?'flowError':''
+ node.className=error?'flowError':success?'flowSuccess':''
  node.setAttribute('role',error?'alert':'status')
  node.textContent=text
- flowTween=flowAnimate(node)
+ flowAnimate(node)
  flowTimer=setTimeout(()=>{node.hidden=true},error?6500:3400)
 }
 function fail(t){
@@ -72,7 +69,7 @@ function commit(msg){
   return pop('儲存提醒','目前瀏覽器不支援儲存，重新整理將會遺失變更。')
  }
  modal.close();render()
- flowNotice(msg||'變更已儲存')
+ flowNotice(msg||'變更已儲存',false,true)
 }
 function panel(title,body,submit,button='儲存'){
  pop(title,'<form id="desk">'+body+'<div class="editorFooter"><p id="err" role="alert" class="feedback"></p><button class="btn" type="submit">'+button+'</button></div></form>')

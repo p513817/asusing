@@ -2,7 +2,8 @@
 /* Motion runs once per navigation, never on an ordinary render. */
 #app>*,#app .hero :is(h1,p,.btn),#app .hero .train{animation:none}
 #app .hero .notes{animation:none}
-#app .hero .cloud{animation:none}
+#app .hero .cloud,#app .hero .spin{animation:none}
+#app .hero rect[filter="url(#grain)"]{display:none}
 button:hover{transform:none}
 button,.option,.lesson{transition:background-color .16s,color .16s,border-color .16s,box-shadow .2s,transform .18s cubic-bezier(.22,.75,.22,1)}
 @media(prefers-reduced-motion:no-preference){
@@ -11,17 +12,13 @@ button,.option,.lesson{transition:background-color .16s,color .16s,border-color 
  #app.fresh:not(.sequenced)>:not(.hero){animation:studioIn .32s var(--glide) backwards}
  #app.fresh:not(.sequenced) .hero :is(h1,p,.label){animation:studioIn .5s var(--glide) backwards}
  #app.fresh:not(.sequenced) .hero p{animation-delay:.1s}
- #app.fresh .hero .train{animation:coastArrival 3.6s linear both}
- #app .hero .cloud{animation:seaWind 24s ease-in-out infinite alternate}
- #app .hero .notes{animation:noteDrift 6.4s ease-in-out infinite}
- #app .hero .glint{animation:ripples 5.6s ease-in-out infinite alternate}
- #app .hero .lamp{animation:lampGlow 3s ease-in-out infinite alternate}
- dialog[open]:not(.editor){animation:popupIn .235s var(--glide)}
+ dialog[open]:not(.editor){animation:popupIn .18s var(--glide)}
  dialog.editor[open]{animation:drawerIn .32s var(--glide)}
- dialog[open]::backdrop{animation:veil .22s ease}
+ dialog[open]::backdrop{animation:veil .15s ease}
  dialog[open] .bar div{transform-origin:left;animation:barIn .55s var(--glide) backwards}
  .option:has(:checked){animation:checkIn .26s cubic-bezier(.2,.85,.35,1.45)}
- #app .day.picked .num{animation:checkIn .22s ease-out}
+ #signError:not(:empty){animation:errorNudge .18s ease-out}
+ .flowSuccess::before{animation:confirmIn .2s var(--glide)}
  #app .duet article{transition:box-shadow .25s,border-color .25s}
  #app .duet .poster:after{transition:transform .45s var(--glide)}
 
@@ -30,12 +27,17 @@ button,.option,.lesson{transition:background-color .16s,color .16s,border-color 
   #app .duet article:hover{border-color:#cdb9a3;box-shadow:0 6px 14px #56391f1c}
   #app .duet article:hover .poster:after{transform:translateY(-3px) rotate(9deg)}
  }
- :is(.btn,#profile,.lesson,.monthNav button,.eventTabs button,#nav button):not(:disabled):active{transform:scale(.975);transition-duration:.085s}
  @media(max-width:760px){
   body.expanded #side #nav:not(.menuSequence) button span{animation:studioIn .24s .06s var(--glide) backwards}
   #side{--ease:290ms cubic-bezier(.2,.72,.2,1)}
  }
 }
+.flowSuccess::before{
+ content:"";display:inline-block;width:.36em;height:.68em;margin:0 .65em .06em .15em;
+ border:solid currentColor;border-width:0 .13em .13em 0;transform:rotate(45deg)
+}
+@keyframes confirmIn{from{opacity:0;transform:rotate(45deg) scale(.5)}}
+@keyframes errorNudge{30%{transform:translateX(-3px)}65%{transform:translateX(2px)}}
 @keyframes studioIn{from{opacity:0;transform:translateY(9px)}}
 @keyframes coastArrival{
  0%{transform:translateX(-704px);animation-timing-function:cubic-bezier(.32,.39,.65,.77)}
@@ -43,10 +45,7 @@ button,.option,.lesson{transition:background-color .16s,color .16s,border-color 
  100%{transform:translateX(0)}
 }
 @keyframes noteDrift{0%,100%{transform:translate(0,0)}50%{transform:translate(3px,-4px)}}
-@keyframes seaWind{to{transform:translateX(-42px)}}
-@keyframes ripples{from{opacity:.55;transform:translateX(-3px)}to{opacity:1;transform:translateX(4px)}}
-@keyframes lampGlow{from{opacity:.66}to{opacity:1}}
-@keyframes popupIn{from{opacity:0;transform:translateY(12px) scale(.985)}}
+@keyframes popupIn{from{opacity:0;transform:translateY(8px)}}
 @keyframes drawerIn{from{opacity:.65;transform:translateX(100%)}}
 @keyframes veil{from{opacity:0}}
 @keyframes barIn{from{transform:scaleX(0)}}

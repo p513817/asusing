@@ -36,9 +36,6 @@ button:not(:disabled),input,textarea,select{
   dialog{max-height:88dvh;overscroll-behavior:contain}
   input,textarea,select{font-size:16px}
 }
-@media(prefers-reduced-motion:no-preference){
-  button:not(:disabled):active{transform:scale(.98)}
-}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
 }
@@ -50,11 +47,29 @@ button:not(:disabled),input,textarea,select{
 #app .job time,#app .monthChoice,#eventNo,.flowSummary strong{font-variant-numeric:tabular-nums}
 #app .flowSummary>*{box-shadow:0 2px 5px #57392705,inset 0 1px #ffffffa6}
 #app .flowSummary button:focus-visible{outline:3px solid var(--ring)}
-#app .day.picked{box-shadow:inset 0 0 0 2px var(--active)}
 #app .day:focus-visible{outline-offset:-3px}
-#app .day.picked .num{font-weight:700}
 #app #rail{overscroll-behavior-inline:contain}
 dialog{box-shadow:0 18px 68px #1c342a2e}
+@media (forced-colors:none){
+ dialog:not(.editor){
+  scrollbar-width:thin;
+  scrollbar-color:#75877f transparent;
+ }
+ @supports selector(::-webkit-scrollbar){
+  dialog:not(.editor){scrollbar-width:auto;scrollbar-color:auto}
+  dialog:not(.editor)::-webkit-scrollbar{width:10px;background:transparent}
+  dialog:not(.editor)::-webkit-scrollbar-button{display:none}
+  dialog:not(.editor)::-webkit-scrollbar-track{background:transparent;margin-block:16px}
+  dialog:not(.editor)::-webkit-scrollbar-thumb{
+   background:#75877f padding-box;border:2px solid transparent;border-radius:12px
+  }
+  dialog:not(.editor)::-webkit-scrollbar-thumb:hover{background-color:#41645b}
+  @media(max-width:760px){
+   dialog:not(.editor)::-webkit-scrollbar{width:8px}
+   dialog:not(.editor)::-webkit-scrollbar-track{margin-block:68px calc(12px + env(safe-area-inset-bottom))}
+  }
+ }
+}
 dialog::backdrop{background:#152f2963}
 dialog>.flex:first-child button[aria-label="關閉"]{
  display:grid;place-items:center;min-width:44px;min-height:44px;
@@ -75,11 +90,6 @@ dialog>.flex:first-child button[aria-label="關閉"]{
  body:not(.staffMode):not(.signedOut) #side{
   background:#fffcf5f5;box-shadow:0 -4px 24px #39231a0a;
   border-top:1px solid var(--hairline);padding:6px 10px calc(6px + env(safe-area-inset-bottom))
- }
- @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-  body:not(.staffMode):not(.signedOut) #side{
-   background:#fffcf5de;-webkit-backdrop-filter:blur(18px) saturate(135%);backdrop-filter:blur(18px) saturate(135%)
-  }
  }
  body:not(.staffMode) #side #nav{position:relative;gap:4px}
  body:not(.staffMode) #side #nav button{border-radius:19px;letter-spacing:.02em}
@@ -102,22 +112,30 @@ dialog>.flex:first-child button[aria-label="關閉"]{
   border-radius:26px 26px 0 0;scroll-padding-top:78px
  }
  dialog:not(.editor)>.flex:first-child{
-  position:sticky;top:-14px;z-index:2;margin:-14px -20px 14px;padding:12px 14px 10px 20px;
+  flex-wrap:nowrap;gap:12px;position:sticky;top:-14px;z-index:2;margin:-14px -20px 14px;padding:12px 14px 10px 20px;
   border-bottom:1px solid var(--hairline);background:var(--paper)
  }
  dialog:not(.editor)>.flex:first-child h2{margin:0;font-size:20px;overflow-wrap:anywhere}
+ dialog:not(.editor)>.flex:first-child button{flex:0 0 44px}
+ dialog:not(.editor){overflow-wrap:anywhere;scroll-padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+ .courseDetails h3{margin:12px 0 6px;font-size:21px;line-height:1.4}
+ .courseDetails p{margin:4px 0;line-height:1.6}
+ .courseDetails>b{display:block;border-top:1px solid var(--hairline);margin-top:16px;padding-top:14px;color:var(--active)}
+ .courseDetails>a[download]{display:inline-flex;align-items:center;min-height:44px}
+ .courseDetails>button:last-child{width:100%;margin-top:12px}
  dialog.editor{padding-bottom:calc(32px + env(safe-area-inset-bottom))}
  body:has(dialog[open]){overflow:hidden}
  #app :is(.monthBar button,.switcher button,.eventTabs button),dialog button{min-height:44px;min-width:44px}
  #app .flowSummary{gap:8px}
 }
-@media(pointer:coarse) and (prefers-reduced-motion:no-preference){
+@media(prefers-reduced-motion:no-preference){
  :is(#app,#side,dialog,header) button:not(:disabled){
-  -webkit-tap-highlight-color:transparent;transform:none;transition-property:background-color,color,border-color,box-shadow,scale;
-  transition-duration:.18s;transition-timing-function:var(--settle)
+  -webkit-tap-highlight-color:transparent;
+  transition-property:background-color,color,border-color,transform,scale;
+  transition-duration:120ms;transition-timing-function:var(--settle)
  }
  :is(#app,#side,dialog,header) button:not(:disabled):active{
-  scale:.965;transform:none;transition-duration:75ms
+  scale:.97;transition-duration:70ms
  }
  #app :is(.row,.job,.lesson):not(:disabled):active{scale:.987;background-color:#f7ede0}
  #app .day:not(:disabled):active{scale:.945}

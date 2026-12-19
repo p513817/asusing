@@ -26,9 +26,9 @@ function signup(i){
  const pos=$('rail')?.scrollLeft
  modal.close();render();restoreRail(pos)
  if(!wasJoined&&!hasSong(s)){
-  pop('報名成功','<h3>'+esc(s[1])+'</h3><p>'+esc(s[0])+' · '+esc(s[6])+'</p><p>現在可以填寫歌曲，也能稍後從首頁待辦繼續。</p><div class="flowActions">'+
+  pop('<span class="flowSuccess">報名成功</span>','<h3>'+esc(s[1])+'</h3><p>'+esc(s[0])+' · '+esc(s[6])+'</p><p>現在可以填寫歌曲，也能稍後從首頁待辦繼續。</p><div class="flowActions">'+
    btn('稍後填寫','studioMotion.dismiss()')+btn('填寫歌曲','songs('+i+')','btn')+'</div>')
- }else flowNotice(wasJoined?'已取消報名':'報名成功')
+ }else flowNotice(wasJoined?'已取消報名':'報名成功',false,true)
 }
 function eventIntro(s){
  const i=shows.indexOf(s),live=showPhase(s)===1

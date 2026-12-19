@@ -27,7 +27,7 @@ try {
   const engine = process.env.BROWSER === 'webkit' ? webkit : chromium
   browser = await engine.launch()
   const url = 'http://127.0.0.1:' + server.address().port + '/club/'
-  for (const [width, reducedMotion] of [[390, 'no-preference'], [390, 'reduce'], [1366, 'no-preference']]) {
+  for (const [width, reducedMotion] of [[390, 'no-preference'], [390, 'reduce'], [1366, 'no-preference'], [1440, 'no-preference']]) {
     for (const admin of [false, true]) {
       const page = await browser.newPage({
         viewport: { width, height: 844 },
@@ -43,6 +43,13 @@ try {
       await page.goto(url, { waitUntil: 'domcontentloaded' })
       const form = page.locator('form:visible').filter({ has: page.locator('input[type=password]') }).first()
       await form.locator('input:not([type=password]):not([type=hidden])').first().fill(admin ? config.admin.user : config.demoUser)
+      if (!admin) {
+        await form.locator('input[type=password]').fill('incorrect')
+        await form.locator('.signSubmit').click()
+        await page.locator('#signError:not(:empty)').waitFor()
+        assert.equal(await page.locator('#signError').evaluate(el => getComputedStyle(el).animationName),
+          reducedMotion === 'reduce' ? 'none' : 'errorNudge')
+      }
       await form.locator('input[type=password]').fill(admin ? config.admin.password : config.demoUser)
       await form.getByRole('button', { name: /登入/ }).click()
       await form.waitFor({ state: 'hidden' })

@@ -14,7 +14,7 @@ const studioMotion=(()=>{
   if(!compact.matches||auth||db.signedOut||reduce.matches||!window.gsap?.fromTo)return
   const icon=document.querySelector?.('#nav [aria-current="page"] svg')
   if(icon)iconTween=window.gsap.fromTo(icon,{y:2,scale:.92},{
-   y:0,scale:1,duration:.36,ease:'back.out(2.1)',clearProps:'transform'
+   y:0,scale:1,duration:.2,ease:'back.out(1.5)',clearProps:'transform'
   })
  }
  function stop(){
@@ -51,9 +51,8 @@ const studioMotion=(()=>{
     intro('.mast,.accessInner > h2,.accessInner > p',0,.045)
     intro('.accessInner form,.demoHint',.09,.045)
    }else if(page===0&&!auth){
-    intro('.hero .greet,.hero p,.hero h3,.hero .btn',0,.05)
-    intro('.tasks .job',.1,.04)
-    intro('.updates',.19)
+    const sections=app.querySelectorAll('.tasks,.updates')
+    if(!arrival&&sections.length)t.from(sections,{opacity:0,y:4,duration:.2,stagger:.035},0)
    }else if(page===3&&!auth){
     if(!switchingTabs)intro('.eventTabs',0)
     intro('#rail article,:scope > .job,:scope > p,.duet article',.045,.04)
@@ -63,7 +62,7 @@ const studioMotion=(()=>{
     intro(':scope > .sheet,:scope > .calendar,:scope > .pair,:scope > .row,:scope > .filters,.monthFrame',.04,.025,5)
    }
    // Use the original SVG coordinates so the train stops at its drawn position.
-   const train=app.querySelector?.('.vista .train,.hero .train')
+   const train=app.querySelector?.('.vista .train')
    if(train&&!arrival)t.from(train,{x:-704,duration:2.65,ease:'power1.out',clearProps:'transform'},0)
    if(typeof t.duration==='function'&&!t.duration())app.classList.remove('sequenced')
   }catch(e){stop();app.classList.remove('sequenced')}
@@ -88,8 +87,7 @@ const studioMotion=(()=>{
    opening=window.gsap.timeline()
    opening.from(modal,editor
     ?{xPercent:100,duration:.34,ease}
-    :compact.matches?{yPercent:100,duration:.36,ease:'power3.out'}
-    :{opacity:0,y:14,scale:.985,duration:.25,ease})
+    :{opacity:0,y:compact.matches?20:8,duration:.18,ease})
    const bars=modal.querySelectorAll('.bar div')
    if(bars.length)opening.from(bars,{scaleX:0,transformOrigin:'left',duration:.45,ease},.11)
   }catch{resetDialog()}
@@ -107,8 +105,8 @@ const studioMotion=(()=>{
     opening?.pause()
     const editor=modal.classList.contains('editor')
     const sheet=compact.matches&&!editor
-    pending.tween=window.gsap.to(modal,{opacity:sheet?1:0,x:editor?40:0,y:editor||sheet?0:8,
-     yPercent:sheet?100:0,duration:sheet ? .23 : .15,ease:'power2.in',onComplete:()=>{
+    pending.tween=window.gsap.to(modal,{opacity:0,x:editor?40:0,y:editor?0:sheet?20:8,
+     duration:editor ? .15 : .12,ease:'power2.in',onComplete:()=>{
       if(closing!==pending)return
       modal.close()
       cancelExit()
