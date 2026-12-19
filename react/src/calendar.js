@@ -42,7 +42,12 @@ function showBody(s,card=false){
   else related=surveyBtn(ref)
  }
  if(card)return gigDetails(s,related)
- return eventIntro(s)+related+'<div class="songLink"><button class="secondary" onclick="songs('+shows.indexOf(s)+')">'+(auth||showPhase(s)===2?'查看歌單':hasSong(s)?'已填寫 · 編輯歌曲':'填寫歌曲')+'</button><small>'+db.songs.filter(r=>songFor(r,s)).length+' 首歌</small></div>'+(p==null||!db.polls[p]||!canPoll(p)?'':eventVote(p))
+ const songCount=db.songs.filter(r=>songFor(r,s)).length
+ const filled=!auth&&hasSong(s)
+ const songAction=auth||showPhase(s)===2?'查看歌單':filled?'編輯歌曲':'填寫歌曲'
+ return eventIntro(s)+related+'<div class="songLink"><small>歌單 · '+songCount+' 首歌'+(filled?' · 已填寫':'')+'</small>'+
+  btn(songAction,'songs('+shows.indexOf(s)+')','secondary')+'</div>'+
+  (p==null||!db.polls[p]||!canPoll(p)?'':eventVote(p))
 }
 function calendarEvent(s){
  return '<section class="calendarEvent">'+tagPair('活動',s[2])+showBody(s)+'</section>'

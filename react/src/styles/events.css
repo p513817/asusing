@@ -8,8 +8,7 @@
 #app .eventTabs span{font-size:12px;line-height:20px;min-width:20px;border-radius:10px;background:#304a4310}
 #app .eventTabs [aria-pressed=true]{background:#305952;color:#fffdf6;box-shadow:0 2px 4px #21463f23}
 #app .eventTabs [aria-pressed=true] span{background:#ffffff24}
-#rail{margin:0;padding:0 0 10px;scrollbar-width:none}
-#rail::-webkit-scrollbar{display:none}
+#rail{margin:0;padding:0 0 10px}
 #rail article{scroll-snap-stop:always}
 #rail .poster{padding:16px 5%;letter-spacing:.07em;min-height:100px;display:flex;flex-direction:column;justify-content:center}
 #rail .poster>div{display:flex;align-items:center;gap:10px;font-size:12px;flex-wrap:wrap}

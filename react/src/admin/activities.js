@@ -33,9 +33,10 @@ function signup(i){
 function eventIntro(s){
  const i=shows.indexOf(s),live=showPhase(s)===1
  const joined=db.rsvp[i]?.includes(db.user)
- const registration=!auth&&live?btn(joined?'已報名 · 取消報名':'我要報名','signup('+i+')',joined?'secondary':'btn'):enrolledShow(s)?'已報名':'報名已截止'
- return '<div class="info">'+(s[9]?'<p>'+esc(s[9])+'</p>':'')+
-  '<p class="detailMeta">'+s[0].replaceAll("-","/")+"　"+s[6]+' – '+s[7]+'<br>'+esc(s[8]||'地點待定')+'</p>'+registration+'</div>'
+ const registration=!auth&&live
+  ?joined?'<div class="joinedRow"><strong>已報名</strong>'+btn('取消報名','signup('+i+')','secondary')+'</div>':btn('我要報名','signup('+i+')','btn')
+  :enrolledShow(s)?'已報名':'報名已截止'
+ return '<div class="info">'+detailMeta(s[0],s[6],s[7],s[8]||'地點待定','說明',s[9])+registration+'</div>'
 }
 function bulletins(){
  return adminHeading('公告管理',btn('＋ 發布公告','edit()','btn'))+table(['日期','標題','操作'],db.news.map(([d,k,t,b,p],i)=>[d,esc(t),btn(p?'取消置頂':'置頂','pin('+i+')')+btn('編輯','edit(false,'+i+')')+btn('刪除','dropNews('+i+')')]))

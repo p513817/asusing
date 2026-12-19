@@ -335,7 +335,7 @@ button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 
 .roster article:first-child .initial{background:var(--peach);color:#893719}
 
-.duet{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:18px;padding:3px 0 17px;scrollbar-color:#b63c21 #e9e4d8;scrollbar-width:thin;overscroll-behavior-x:contain}
+.duet{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:18px;padding:3px 0 17px;overscroll-behavior-x:contain}
 
 .duet article{flex:0 0 76%;scroll-snap-align:start;align-self:start}
 
@@ -575,7 +575,7 @@ body.expanded #side{display:block}
 
 body{--panel:208px;--ease:260ms cubic-bezier(.22,.72,.23,1)}
 
-#side,body.expanded #side{display:block;width:var(--panel);box-sizing:border-box;padding:10px 8px;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;border:0}
+#side,body.expanded #side{display:block;width:var(--panel);box-sizing:border-box;padding:10px 8px;overflow-x:hidden;overflow-y:auto;border:0}
 
 #side #nav{display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;gap:6px;width:100%;padding:0;margin:0}
 

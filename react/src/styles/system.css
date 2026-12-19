@@ -53,26 +53,6 @@ button:not(:disabled),input,textarea,select{
 #app .day:focus-visible{outline-offset:-3px}
 #app #rail{overscroll-behavior-inline:contain}
 dialog{box-shadow:0 18px 68px #1c342a2e}
-@media (forced-colors:none){
- dialog:not(.editor){
-  scrollbar-width:thin;
-  scrollbar-color:#75877f transparent;
- }
- @supports selector(::-webkit-scrollbar){
-  dialog:not(.editor){scrollbar-width:auto;scrollbar-color:auto}
-  dialog:not(.editor)::-webkit-scrollbar{width:10px;background:transparent}
-  dialog:not(.editor)::-webkit-scrollbar-button{display:none}
-  dialog:not(.editor)::-webkit-scrollbar-track{background:transparent;margin-block:16px}
-  dialog:not(.editor)::-webkit-scrollbar-thumb{
-   background:#75877f padding-box;border:2px solid transparent;border-radius:12px
-  }
-  dialog:not(.editor)::-webkit-scrollbar-thumb:hover{background-color:#41645b}
-  @media(max-width:760px){
-   dialog:not(.editor)::-webkit-scrollbar{width:8px}
-   dialog:not(.editor)::-webkit-scrollbar-track{margin-block:68px calc(12px + env(safe-area-inset-bottom))}
-  }
- }
-}
 dialog::backdrop{background:#152f2963}
 dialog>.flex:first-child button[aria-label="關閉"]{
  display:grid;place-items:center;min-width:44px;min-height:44px;
@@ -165,43 +145,27 @@ body > #app{
  flex:1 1 0;min-height:0;margin-block:0;width:100%;
  padding-inline:var(--page-inset);
  overflow-y:auto;overscroll-behavior-y:contain;scroll-padding-block:12px;
- scrollbar-gutter:stable both-edges;scrollbar-width:thin;scrollbar-color:#788b83 transparent
+ scrollbar-gutter:stable both-edges
 }
 body.signedOut > #app{--page-inset:max(4%, 50% - 560px)}
 body:not(.signedOut) > #app{padding-block:14px calc(16px + env(safe-area-inset-bottom))}
 @media(max-width:820px){
  body.signedOut > #app{--page-inset:max(3%, 50% - 235px)}
 }
-@supports selector(::-webkit-scrollbar){
- @media(forced-colors:none){
-  body > #app{
-   --rail-size:12px;
-   scrollbar-width:auto;scrollbar-color:auto;
-   padding-inline:max(4px, var(--page-inset) - var(--rail-size))
-  }
-  #app::-webkit-scrollbar{width:var(--rail-size);background:transparent}
-  #app::-webkit-scrollbar-button{display:none}
-  #app::-webkit-scrollbar-track{margin-block:10px}
-  #app::-webkit-scrollbar-thumb{
-   border:4px solid transparent;border-radius:20px;background:#82958b padding-box
-  }
-  #app::-webkit-scrollbar-thumb:hover{background-color:#526d62;border-inline-width:3px}
-  #app::-webkit-scrollbar-thumb:active{background-color:#30594f}
-  @media(max-width:760px){
-   body > #app{--rail-size:7px}
-   #app::-webkit-scrollbar-thumb{border-width:2px;background-color:transparent}
-   #app:is(.scrolling,:focus-visible)::-webkit-scrollbar-thumb,
-   #app::-webkit-scrollbar-thumb:hover{background-color:#788b83;border-width:2px}
-  }
- }
-}
-
 /* Course and calendar details */
 dialog:has(.courseDetails,.calendarEvent,.daySlides) #dialogTitle{font-size:21px;letter-spacing:.02em}
 dialog>.courseDetails{flex:auto}
-dialog>.courseDetails p.detailMeta:first-child{margin-top:0}
 dialog :is(.courseDetails,.calendarEvent) p{margin:0;font-size:15px;line-height:1.65;letter-spacing:normal}
-dialog :is(.courseDetails,.calendarEvent) p.detailMeta{margin:8px 0 16px;font-variant-numeric:tabular-nums;color:#425953}
+dialog .detailMeta{
+ display:grid;grid-template-columns:max-content minmax(0,1fr);gap:9px 18px;align-items:baseline;
+ margin:0 0 16px;font-size:15px;line-height:1.55;letter-spacing:normal;color:#304940
+}
+.detailMeta dt{font-size:13px;font-weight:600;letter-spacing:.08em;color:#526b63}
+.detailMeta dd{margin:0;overflow-wrap:anywhere;white-space:pre-line}
+.detailMeta dd:first-of-type{display:flex;flex-wrap:wrap;gap:2px 12px;font-weight:600;font-variant-numeric:tabular-nums;color:#203f39}
+.detailMeta dd:first-of-type span{white-space:nowrap}
+.courseDetails>button+.detailMeta{margin-top:12px}
+dialog .calendarEvent .detailMeta{padding-bottom:15px;border-bottom:1px solid var(--hairline)}
 dialog .courseDetails h3{font-size:16px;margin:0 0 4px;letter-spacing:.02em;color:var(--active)}
 dialog .lessonPlan,.lessonLeave{border-top:1px solid var(--hairline);padding-top:16px}
 dialog .lessonPlan p{margin-bottom:14px}
@@ -216,10 +180,11 @@ dialog :is(.lessonLeave button,.courseDetails>button,.calendarEvent .secondary,.
  background:transparent;border:1px solid #728a81;color:var(--active);min-height:44px;padding:8px 16px;border-radius:var(--radius);font-size:15px;letter-spacing:normal
 }
 dialog :is(.courseDetails,.calendarEvent) :is(button:not(.btn),.survey button,a):hover{background:#244e450c}
-dialog .calendarEvent .info{margin-top:10px}
-dialog .calendarEvent .info button{width:100%;min-height:46px}
-dialog .calendarEvent .songLink{padding:0;margin-top:12px;gap:10px}
-dialog .calendarEvent .songLink small{color:#425953;font-size:14px}
+dialog .calendarEvent .info>.btn{width:100%;min-height:46px}
+dialog .calendarEvent :is(.joinedRow,.songLink){display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0}
+dialog .calendarEvent .joinedRow strong{font-size:15px;color:var(--active)}
+dialog .calendarEvent .songLink{margin-top:10px}
+dialog .calendarEvent .songLink small{color:#425953;font-size:14px;letter-spacing:normal}
 dialog[open]:has(>.daySlides,>.courseDetails){
  display:flex;flex-direction:column;max-height:88dvh;overflow:hidden;padding:0;background:#fffdf6;border-radius:18px
 }
@@ -236,7 +201,11 @@ dialog:has(>.daySlides,>.courseDetails) #dialogTitle{margin:0;color:inherit}
 dialog:has(>.daySlides,>.courseDetails)>.flex:first-child button[aria-label]{color:inherit;background:radial-gradient(circle,#ffffff20 52%,transparent 54%)}
 dialog:has(>.daySlides,>.courseDetails)>.flex :focus-visible{outline-color:white}
 .dayTags{grid-column:1/-1}
-.dayTags .tagPair{gap:10px}
+.dayTags .tagPair{gap:8px}
+dialog .dayTags .tagPair :is(.pill,.scope){
+ background:#ffffff18;color:#e9f5ef;font-weight:500;border-radius:8px;padding:3px 10px
+}
+dialog .dayTags .tagPair .pill{background:#193f39;color:#effaf4}
 dialog .dayContent>.calendarEvent,dialog .dayContent .calendarEvent .info,dialog .dayContent>.card{margin:0;padding:0;background:none;border:none;box-shadow:none}
 @media(max-width:760px){
  dialog[open]:has(>.daySlides,>.courseDetails){inset:0;margin:auto;width:min(510px,100% - 32px)}

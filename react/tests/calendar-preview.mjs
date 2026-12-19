@@ -45,6 +45,7 @@ try {
   assert.equal(await title.innerText(), '晨間暖聲')
   await page.screenshot({path: join(output,'details.png')})
   assert.match(await sheet.locator('.detailMeta').innerText(), /2026\/12\/25/)
+  assert.deepEqual(await sheet.locator('.detailMeta dt').allTextContents(), ['時間','地點','說明'])
   const content = sheet.locator('.dayContent')
   const pager = sheet.locator('.dayPager')
   async function checkExternalDots(){
@@ -79,6 +80,10 @@ try {
     el.scrollTop = el.scrollHeight
     return el.scrollTop > 0
   }))
+  await sheet.locator('.dayContent.scrolling').waitFor()
+  assert.equal(await content.evaluate(el=>getComputedStyle(el,'::-webkit-scrollbar').width),'8px')
+  assert.equal(await content.evaluate(el=>getComputedStyle(el,'::-webkit-scrollbar-thumb').backgroundColor),'rgb(120, 139, 131)')
+  await sheet.locator('.dayContent.scrolling').waitFor({state:'detached'})
   assert.deepEqual(await fixedPositions(), beforeScroll)
   await page.setViewportSize({width:390,height:844})
   await content.evaluate(el => { el.scrollTop = 0 })
@@ -145,6 +150,7 @@ try {
   assert.equal(await title.innerText(), '課前暖聲')
   await next.click()
   await sheet.locator('.dayContent .card').waitFor()
+  assert.equal(await content.evaluate(el=>getComputedStyle(el,'::-webkit-scrollbar').width),'10px')
   assert.notEqual(await title.innerText(), '課前暖聲')
   assert.equal(await next.getAttribute('aria-current'), 'true')
   await page.keyboard.press('Escape')

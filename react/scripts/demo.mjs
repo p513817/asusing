@@ -45,7 +45,7 @@ for(const event of data.events)if(event.start>=event.end)throw Error('Invalid ev
 const literal=value=>JSON.stringify(value).replaceAll('<','\\u003c')
 export const app = serviceBundle+'\nconst demoConfig='+literal(settings)+',demoData='+literal(data)+'\n'+scripts.map(read).join('\n\n')
 export const html = read('src/shell.html')
- .replace('/* STYLES */',()=>['src/styles/dottags.css','src/styles/console.css','src/styles/motion.css','src/styles/member.css','src/styles/login.css','src/styles/events.css','src/styles/month.css','src/styles/system.css'].map(read).join('\n'))
+ .replace('/* STYLES */',()=>['src/styles/dottags.css','src/styles/console.css','src/styles/motion.css','src/styles/member.css','src/styles/login.css','src/styles/events.css','src/styles/month.css','src/styles/system.css','src/styles/scrollbars.css'].map(read).join('\n'))
 
 export async function demoFiles(){
   const result=await build({entryPoints:['src/index.tsx'],bundle:true,format:'iife',write:false,

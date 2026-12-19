@@ -21,10 +21,15 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshSch
 
 // Keep native scrolling and show the compact indicator only during interaction.
 const compactScroll=matchMedia('(max-width:760px)')
-let scrollIdle
-app.addEventListener?.('scroll',()=>{
+const scrollIdle=new WeakMap()
+document.addEventListener('scroll',event=>{
  if(!compactScroll.matches)return
- app.classList.add('scrolling')
- clearTimeout(scrollIdle)
- scrollIdle=setTimeout(()=>app.classList.remove('scrolling'),750)
-},{passive:true})
+ const area=event.target===document?document.scrollingElement:event.target
+ if(!area?.classList||area.id==='rail')return
+ area.classList.add('scrolling')
+ clearTimeout(scrollIdle.get(area))
+ scrollIdle.set(area,setTimeout(()=>{
+  area.classList.remove('scrolling')
+  scrollIdle.delete(area)
+ },750))
+},{capture:true,passive:true})

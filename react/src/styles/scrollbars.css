@@ -1,0 +1,38 @@
+/* Shared native scrollbars. Keep the system palette in forced colors. */
+@media (forced-colors:none){
+ *{scrollbar-width:thin;scrollbar-color:#75877f transparent}
+ @supports selector(::-webkit-scrollbar){
+  *{
+   scrollbar-width:auto;scrollbar-color:auto;
+   --rail-size:10px;--rail-border:2px;--rail-thumb:#75877f
+  }
+  body > #app{
+   --rail-size:12px;--rail-border:4px;--rail-thumb:#82958b;
+   padding-inline:max(4px, var(--page-inset) - var(--rail-size))
+  }
+  *::-webkit-scrollbar{width:var(--rail-size);height:var(--rail-size);background:transparent}
+  *::-webkit-scrollbar-button{display:none}
+  *::-webkit-scrollbar-corner{background:transparent}
+  *::-webkit-scrollbar-track:vertical{margin-block:10px}
+  *::-webkit-scrollbar-track:horizontal{margin-inline:8px}
+  *::-webkit-scrollbar-thumb{
+   background:var(--rail-thumb) padding-box;border:var(--rail-border) solid transparent;border-radius:20px
+  }
+  *::-webkit-scrollbar-thumb:hover{background-color:#41645b}
+  *::-webkit-scrollbar-thumb:active{background-color:#30594f}
+  @media(min-width:761px){
+   #app::-webkit-scrollbar-thumb:hover{border-inline-width:3px}
+  }
+  @media(max-width:760px){
+   *,body > #app{--rail-size:8px;--rail-border:2px}
+   body > #app{--rail-size:7px}
+   *::-webkit-scrollbar-thumb{background-color:transparent}
+   :is(.scrolling,:focus-visible)::-webkit-scrollbar-thumb,
+   *::-webkit-scrollbar-thumb:hover{background-color:#788b83}
+   dialog:not(.editor)::-webkit-scrollbar-track:vertical{margin-block:68px calc(12px + env(safe-area-inset-bottom))}
+  }
+ }
+}
+/* The card carousel uses its own page indicators. */
+#rail{scrollbar-width:none}
+#rail::-webkit-scrollbar{display:none}

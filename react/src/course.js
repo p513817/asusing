@@ -11,6 +11,11 @@ function swapType(i){
  }
  render();course(i)
 }
+function detailMeta(date,from,to,place,label,text){
+ return '<dl class="detailMeta"><dt>時間</dt><dd><time datetime="'+esc(date)+'">'+esc(date.replaceAll('-','/'))+'</time> <span>'+esc(from)+' – '+esc(to)+'</span></dd>'+
+  '<dt>地點</dt><dd>'+esc(place)+'</dd>'+
+  (text?'<dt>'+label+'</dt><dd>'+esc(text)+'</dd>':'')+'</dl>'
+}
 function course(i){
  if(!canCourse(i))return
  const [d,t]=db.courses[i],deadline=new Date(Date.parse(d)-86400000).toISOString().slice(0,10)
@@ -21,7 +26,7 @@ function course(i){
  const download='<a download="練習單.txt" href="data:text/plain;charset=utf-8,'+encodeURIComponent(t+'\n'+outline(i))+'">下載練習單</a>'
  pop(cardTitle(t),'<section class="courseDetails dayContent">'+
   (auth?'<button onclick="swapType('+i+')">改為'+(courseType(i)==='大班課'?'小班課':'大班課')+'</button>':'')+
-  '<p class="detailMeta">'+d.replaceAll('-','/')+'　19:00 – 21:00<br>'+esc(meta(i).teacher||demoConfig.teacher)+' · '+room(i)+' 音樂教室</p>'+
+  detailMeta(d,'19:00','21:00',defaultRoom(i)+' 音樂教室','講師',meta(i).teacher||demoConfig.teacher)+
   '<div class="lessonPlan"><h3>上課大綱</h3><p>'+esc(outline(i))+'</p>'+
   '<h3>回家作業</h3><p>'+esc(meta(i).practice||demoConfig.practice)+'</p></div>'+
   '<div class="lessonLinks">'+(resourceList(i)||'<h3>課程資源</h3>')+download+'</div>'+
