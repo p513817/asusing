@@ -2,6 +2,8 @@
 
 Give Passion a Voice.
 
+[貢獻與 Agent 協作指南](CONTRIBUTING.md) · [Agent 開發入口](AGENTS.md) · [系統架構](ARCHITECTURE.md)
+
 本專案只維護 [React 版](react/)。學員可以查看課程與活動、請假、填寫歌單和投票。管理員可以排課、管理分組及處理請假。使用 React 19、TypeScript、GSAP 和 esbuild。
 
 ## 本機執行
@@ -23,8 +25,6 @@ npm run preview
 
 ```sh
 npm test
-node tests/leave-poll-flow.mjs
-node tests/workflow-upgrades.mjs
 ```
 
 ## 部署與資料
