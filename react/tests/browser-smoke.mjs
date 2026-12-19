@@ -55,7 +55,12 @@ try {
       await form.waitFor({ state: 'hidden' })
       assert.equal(await page.locator('body > footer').count(), 0)
       if (!admin) {
-        await page.locator('#welcomeNote:popover-open').waitFor()
+        const welcome = page.locator('#welcomeNote:popover-open')
+        await welcome.waitFor()
+        const box = await welcome.boundingBox()
+        const viewport = page.viewportSize()
+        assert.ok(Math.abs(box.x + box.width / 2 - viewport.width / 2) < 1)
+        assert.ok(Math.abs(box.y + box.height / 2 - viewport.height / 2) < 1)
         assert.match(await page.locator('#welcomeNote').innerText(), /嗨，/)
         await page.locator('#welcomeNote .welcomeLesson').click()
         await page.locator('dialog[open] #dialogTitle .cardTitle').waitFor()
