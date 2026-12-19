@@ -1,4 +1,4 @@
-import {app} from '../scripts/build.mjs'
+import {app} from '../scripts/demo.mjs'
 import {buildSync} from 'esbuild'
 import {createRequire} from 'node:module'
 const renderer=buildSync({

@@ -166,3 +166,5 @@ vite.config.ts.timestamp-*
 **/.env*
 **/playwright-report/
 **/test-results/
+
+/react/dist-demo/

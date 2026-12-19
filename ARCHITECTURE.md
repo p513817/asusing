@@ -14,6 +14,8 @@
 
 目前沒有 Firebase SDK、正式後端或已啟用的 Firebase 模式。選擇 Firebase 的主要考量是社團可能長期低流量，希望降低閒置維運負擔。免費額度與計費條件需在實際上線前重新核對。
 
+正式建置由 `scripts/build.mjs` 呼叫 `scripts/production.mjs`，只將 `src/ready.html` 與 `src/shell.html` 的品牌插畫組合為靜態頁。正式頁不啟動 JavaScript、Mock、登入或瀏覽器儲存。下列應用程式流程只適用於開發與展示版。
+
 ## 2. 現行資料流
 
 ```mermaid
@@ -38,7 +40,7 @@ flowchart TD
 | 課程、請假、分組 | `src/course.js`、`src/calendar.js`、`src/groups.js`、`src/admin/overview.js` |
 | 報名、歌單、問卷、投票 | `src/events.js`、`src/questionnaire.js`、`src/polls.js`、`src/admin/` |
 | 動效與樣式 | `src/motion.js`、`src/month-motion.js`、`src/login-notes.js`、`src/styles/` |
-| 建置與示範資料 | `scripts/build.mjs`、`scripts/services.mjs`、`data/demo.json`、`data/settings.json` |
+| 建置與示範資料 | `scripts/demo.mjs`、`scripts/services.mjs`、`data/demo.json`、`data/settings.json` |
 
 ### 模組邊界
 
@@ -102,5 +104,5 @@ npm run preview
 
 - `npm test` 包含 TypeScript 檢查、服務測試、模擬畫面、請假投票與流程回歸。瀏覽器測試另依 [React README](react/README.md) 執行。
 - 驗收重點為登入與登出、切換角色、分組可見性、換月、請假與撤回、報名填歌、投票、草稿還原及儲存失敗。保留富士山列車視覺，支援減少動態效果。
-- 部署時提供完整的 `react/dist/`，含 `index.html`、`ui.js`、`club.js`。只開啟 HTML 預覽可能只看到頁首和頁尾。
+- 正式部署只發布 `react/dist/` 的 `index.html`。展示站另以 `npm run build:demo` 輸出 `react/dist-demo/`，包含 HTML 和兩個 JavaScript 檔。開發伺服器與測試在記憶體組裝展示版，不寫入正式目錄。
 - 其他規格見 [功能規格](react/SPEC.md)。若文件與程式不一致，先核對所用分支、建置腳本與測試，再更新文件。

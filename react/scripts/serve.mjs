@@ -1,9 +1,14 @@
 import {createServer} from 'node:http'
 import {readFileSync} from 'node:fs'
 
-if(process.argv.includes('--dev')) await import('./build.mjs')
-const files = new Map(['index.html','ui.js','club.js'].map(file=>['/'+file,readFileSync('dist/'+file)]))
-const port=Number(process.env.PORT || 5173)
+const mode=process.argv[2]
+if(mode && !['--dev','--demo'].includes(mode))throw Error('Unknown preview mode')
+const directory=mode==='--demo'?'dist-demo':'dist'
+const names=mode==='--demo'?['index.html','ui.js','club.js']:['index.html']
+const assets=mode==='--dev'?await (await import('./demo.mjs')).demoFiles():
+  Object.fromEntries(names.map(name=>[name,readFileSync(directory+'/'+name)]))
+const files=new Map(Object.entries(assets).map(([name,content])=>['/'+name,content]))
+const port=Number(process.env.PORT || (mode==='--dev'?5173:mode==='--demo'?4174:4173))
 createServer((req,res)=>{
   const path=req.url.split('?')[0]
   const file=files.get(path==='/'?'/index.html':path)

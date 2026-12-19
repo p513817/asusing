@@ -13,8 +13,7 @@ Give Passion a Voice.
 ```sh
 cd react
 npm ci
-npm run build
-npm run preview
+npm run dev
 ```
 
 瀏覽 [http://127.0.0.1:5173](http://127.0.0.1:5173)。示範學員帳號及密碼皆為 `Demo01`。
@@ -29,10 +28,10 @@ npm test
 
 ## 部署與資料
 
-靜態網站根目錄為建置後的 `react/dist/`，需一併部署 HTML 和兩個 JavaScript 檔。請勿直接開啟原始模板 `src/shell.html`。
+`npm run build` 只輸出正式「服務準備中」頁至 `react/dist/`，不提供登入。需要展示功能時另執行 `npm run build:demo`，使用 `react/dist-demo/`。請勿直接開啟原始模板 `src/shell.html`。
 
 所有帳號與資料僅供展示。使用者操作記錄存在瀏覽器，前端角色切換不提供正式權限保護。請勿輸入真實個資或密碼。
 
 詳見 [安裝、測試與操作說明](react/README.md) 和 [功能規格](react/SPEC.md)。
 
-此公開版本只包含編號示範帳號。管理功能可使用公開示範角色 `DemoStaff`，兩欄都填角色名稱即可。
+展示版只包含編號示範帳號。管理功能可使用公開示範角色 `DemoStaff`，兩欄都填角色名稱即可。

@@ -1,3 +1,4 @@
+import {demoFiles} from '../scripts/demo.mjs'
 import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { once } from 'node:events'
@@ -8,10 +9,11 @@ const read = path => readFile(new URL('../' + path, import.meta.url))
 const config = JSON.parse(await read('data/settings.json'))
 // Mirror the three build outputs under a subpath to catch missing relative assets.
 config.admin ??= {user:'DemoStaff',password:'DemoStaff'}
+const files = await demoFiles()
 const assets = new Map([
-  ['/club/', ['text/html', await read('dist/index.html')]],
-  ['/club/ui.js', ['text/javascript', await read('dist/ui.js')]],
-  ['/club/club.js', ['text/javascript', await read('dist/club.js')]]
+  ['/club/', ['text/html', files['index.html']]],
+  ['/club/ui.js', ['text/javascript', files['ui.js']]],
+  ['/club/club.js', ['text/javascript', files['club.js']]]
 ])
 const server = createServer((req, res) => {
   const asset = assets.get(req.url)

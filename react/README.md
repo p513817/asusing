@@ -30,22 +30,19 @@ npm.cmd run dev
 
 ## 測試、正式建置與本機預覽
 
-先停止開發伺服器。每一步都應成功才繼續。
+| 用途 | 建置或啟動 | 預覽 | 輸出 |
+| --- | --- | --- | --- |
+| 本機開發，含示範資料 | `npm.cmd run dev` | http://127.0.0.1:5173 | 記憶體 |
+| 正式站，僅品牌與服務準備中 | `npm.cmd run build` | `npm.cmd run preview`，http://127.0.0.1:4173 | `dist/` |
+| 展示站，含完整 Mock | `npm.cmd run build:demo` | `npm.cmd run preview:demo`，http://127.0.0.1:4174 | `dist-demo/` |
 
-```powershell
-npm.cmd run check
-npm.cmd test
-npm.cmd run build
-npm.cmd run preview
-```
+正式站未開放登入，不含示範帳密、資料或應用程式腳本。發布時只同步 `dist/`，若舊站曾提供展示版，須確認舊的 `club.js`、`ui.js` 已從主機與快取移除。展示站另用獨立網址。
 
-- check 用嚴格模式檢查 TypeScript 元件。舊 JS 模組由回歸測試覆蓋。
-- test 會重建 dist，以記憶體中的模擬資料、DOM 和 React 靜態渲染測試。日期固定在示範學期，測試不會修改瀏覽器資料。
-- build 驗證示範資料、打包 React 與 GSAP，並輸出 dist/index.html、dist/ui.js、dist/club.js。請保留整個 dist，包含建置工具輸出的授權說明。
-- preview 從 dist 讀取建置結果，沿用上述網址。重新建置後要重啟 preview。開發及預覽都只監聽本機。
+- `npm.cmd test` 執行型別、正式建置隔離、服務與模擬流程測試，不覆寫任一建置目錄。
+- 預覽從對應目錄載入，重新建置後要重啟預覽。開發及預覽都只監聽本機。
 - 如果 5173 已占用，在啟動前執行 `$env:PORT = '5180'`，改開 [http://127.0.0.1:5180](http://127.0.0.1:5180)。若找不到 node，重開終端機並用 `Get-Command node,npm.cmd` 檢查 PATH。找不到 esbuild 時確認位於 react 目錄並執行 `npm.cmd install --include=dev`。
 
-## 登入、資料及手動驗收
+## 開發及展示版登入、資料及手動驗收
 
 | 身分 | 帳號 | 密碼 |
 | --- | --- | --- |
@@ -64,17 +61,17 @@ npm.cmd run preview
 
 1. 在來源目錄安裝依賴並執行 `npm test` 和 `npm run build`。如果匯入流程只接收靜態檔，先在本機建置。
 2. 以靜態網站方式設定輸出目錄為 `dist`，網站根目錄應直接看到 index.html。若要更新既有站，先核對目標專案及可見範圍，保留該站的設定。
-3. 在私人預覽確認 ./ui.js 與 ./club.js 載入成功、沒有主控台錯誤，並完成上述兩種角色的驗收。網站使用頁內切換，無需路由重寫、API、常駐 Node.js 或外部 CDN。字型優先使用本機 975HazyGo，沒有時依序使用系統中文字型。
+3. 正式預覽應只顯示「服務準備中」。若另設展示站，改用 `npm run build:demo` 與 `dist-demo`，並在展示預覽確認 ./ui.js 與 ./club.js 載入成功、沒有主控台錯誤，並完成上述兩種角色的驗收。網站使用頁內切換，無需路由重寫、API、常駐 Node.js 或外部 CDN。字型優先使用本機 975HazyGo，沒有時依序使用系統中文字型。
 4. 管理頁、活動卡片及對話框仍有傳統 HTML 事件屬性。若目標環境的 CSP 阻擋行內事件，需先改成事件綁定再發布。請勿放寬整站安全設定來繞過限制。
 
-**僅供示範。** 帳密與資料都會打包到瀏覽器，角色判斷僅用於介面展示。請勿放入真實密碼、社員個資或機密。正式多人使用前，需要伺服器端身分驗證、授權及共用儲存。
+**展示站僅供示範。** 帳密與資料都會打包到瀏覽器，角色判斷僅用於介面展示。請勿放入真實密碼、社員個資或機密。正式多人使用前，需要伺服器端身分驗證、授權及共用儲存。
 
 ## 維護位置
 
 - src/index.tsx 管理 React 掛載與舊管理畫面的切換。src/model.ts 定義畫面資料，src/presenter.js 從現有紀錄建立畫面模型。
 - src/Member.tsx 負責登入、首頁及課程。src/Views.tsx 負責導覽、月份格線及活動分頁。src/shell.html 保存原版 SVG 插畫與頁面骨架。
 - src/styles/system.css 集中共用色彩、圓角、觸控尺寸、焦點、動態時間與減少動態效果。src/motion.js、month-motion.js、login-notes.js 管理轉場、換月及音符。
-- src/admin、src/session.js、src/events.js、src/questionnaire.js 等保留舊版業務流程。scripts/build.mjs 依相依順序合併這些傳統腳本，讓原有事件仍可運作。請修改原始檔，避免直接修改 dist。
+- src/admin、src/session.js、src/events.js、src/questionnaire.js 等保留舊版業務流程。scripts/demo.mjs 依相依順序合併這些傳統腳本，讓原有事件仍可運作。請修改原始檔，避免直接修改 dist。
 - SPEC.md 保存原有功能規格。建置和執行方式以本 README 為準。
 
 ## 瀏覽器驗證
