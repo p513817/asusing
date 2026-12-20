@@ -109,7 +109,6 @@ dialog>.flex:first-child button[aria-label="關閉"]{
  dialog:not(.editor)>.flex:first-child h2{margin:0;font-size:20px;overflow-wrap:anywhere}
  dialog:not(.editor)>.flex:first-child button{flex:0 0 44px}
  dialog:not(.editor){overflow-wrap:anywhere;scroll-padding-bottom:calc(16px + env(safe-area-inset-bottom))}
- dialog.editor{padding-bottom:calc(32px + env(safe-area-inset-bottom))}
  body:has(dialog[open]){overflow:hidden}
  #app :is(.monthBar button,.eventTabs button),dialog button{min-height:44px;min-width:44px}
  #app .flowSummary{gap:8px}

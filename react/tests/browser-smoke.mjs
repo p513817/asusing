@@ -193,6 +193,30 @@ try {
         }
       }
       if (admin) {
+        const tracks = await page.locator('.formTrack').evaluateAll(nodes => nodes.map(node => {
+          const {left,width} = node.getBoundingClientRect()
+          return {left,width,row:node.parentElement.clientWidth}
+        }))
+        assert.ok(tracks.length > 1)
+        for (const track of tracks) {
+          assert.ok(track.width > track.row / 2)
+          assert.ok(Math.abs(track.left - tracks[0].left) < 1)
+          assert.ok(Math.abs(track.width - tracks[0].width) < 1)
+        }
+        await page.getByRole('button', {name:/新增課程/}).first().click()
+        const addResource = page.locator('#desk #resources + .addQ')
+        await addResource.waitFor()
+        await addResource.evaluate(el => el.scrollIntoView({block:'center',behavior:'instant'}))
+        const footer = page.locator('#desk .editorFooter')
+        assert.ok(await footer.evaluate(el => Math.abs(el.getBoundingClientRect().bottom - el.closest('dialog').getBoundingClientRect().bottom) < 2))
+        await addResource.click()
+        await page.locator('#resources input').first().waitFor()
+        page.once('dialog', async prompt => {
+          assert.equal(prompt.type(), 'confirm')
+          await prompt.accept()
+        })
+        await page.locator('dialog[open] [aria-label="關閉"]').click()
+        await page.locator('dialog[open]').waitFor({ state:'hidden' })
         await page.getByRole('button', { name: '學員視角', exact: true }).click()
         await page.locator('#previewBanner button').click()
         await navigate('學員管理')

@@ -24,6 +24,13 @@ function csv(name,rows){
 function ids(){return db.courses.map((_,i)=>i).filter(i=>!meta(i).removed).sort((a,b)=>db.courses[a][0].localeCompare(db.courses[b][0]))}
 function enrolled(i){const g=db.courses[i][3];return db.groups.flatMap((list,k)=>!g||g==='all'||db.codes[k]===g?list:[]).filter(u=>!db.off.includes(u))}
 function missing(i){return enrolled(i).filter(u=>!submissions(i).some(r=>r.u===u))}
+function formProgress(i){
+ const total=enrolled(i).length,pending=missing(i).length,done=total-pending
+ const status=!total?'無填寫對象':pending?'待填 '+pending+' 人':'全數填完'
+ const track=total?'<span class="formTrack" aria-hidden="true"><span style="width:'+done/total*100+'%"></span></span>'+
+  '<span class="formCount">已填 '+done+' / '+total+'</span>':''
+ return btn('<span>'+esc(db.courses[i][1])+'</span><b>'+status+'</b>'+track,'survey('+i+')','row formProgress'+(pending?'':' settled'))
+}
 function pendingLeaves(){return Object.keys(db.leave).filter(k=>!db.review[k]&&canCourse(db.leave[k][1]))}
 function dashboard(){
  if(!auth)return ''
@@ -34,7 +41,7 @@ function dashboard(){
  return adminHeading('管理總覽',btn('學員視角','previewMember()')+btn('發布公告','edit()')+btn('＋ 新增課程','build()','btn'))+
  '<div class="metrics">'+metrics.map(([t,n,p,h])=>btn(t+'<strong>'+n+'</strong><small>'+h+'</small>','go('+p+')')).join('')+'</div>'+
  '<div class="barTop"><h3>近期課程</h3>'+btn('全部課程','go(7)')+'</div>'+courseTable(coming.slice(0,5),true)+
- '<div class="pair"><section class="card"><h3>表單追蹤</h3>'+forms.slice(0,4).map(i=>btn(esc(db.courses[i][1])+'<meter aria-label="已填比例" min="0" max="'+Math.max(1,enrolled(i).length)+'" value="'+Math.max(0,enrolled(i).length-missing(i).length)+'"></meter><b>待填 '+missing(i).length+'</b>','survey('+i+')','row')).join('')+'</section><section class="card"><h3>最近公告</h3>'+rows(3)+'</section></div>'
+ '<div class="pair"><section class="card"><h3>表單追蹤</h3>'+forms.slice(0,4).map(formProgress).join('')+'</section><section class="card"><h3>最近公告</h3>'+rows(3)+'</section></div>'
 }
 function courseTable(list,short=false){
  if(!list.length)return '<p class="flowEmpty">沒有符合條件的課程。'+(short?'':btn('清除篩選','clearLessonSearch()'))+'</p>'

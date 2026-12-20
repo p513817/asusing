@@ -35,7 +35,7 @@
 .resourceLink{display:block;margin:8px 0;background:#e6efed;color:#28535b;padding:12px;border-radius:10px;overflow-wrap:anywhere}
 .resource{margin:12px 0;border:1px solid var(--line);border-radius:10px;min-width:0}
 .resource button{color:var(--red)}
-dialog.editor{width:min(560px,100%);max-width:100%;height:100dvh;max-height:100dvh;margin:0 0 0 auto;border-radius:16px 0 0 16px;padding:0 26px 36px}
+dialog.editor{width:min(560px,100%);max-width:100%;height:100dvh;max-height:100dvh;margin:0 0 0 auto;border-radius:16px 0 0 16px;padding:0 26px}
 dialog.editor>.flex{position:sticky;top:0;z-index:3;background:var(--paper);border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:16px}
 dialog.editor h2{margin:0;font-size:23px}
 #desk [hidden]{display:none}
@@ -46,7 +46,14 @@ dialog.editor h2{margin:0;font-size:23px}
 @media(max-width:1050px){.pair{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}.sheet td,.sheet th{padding:9px 6px}}
 @media(max-width:800px){.sheet{background:transparent;border:none}.sheet thead{display:none}.sheet table,.sheet tbody,.sheet tr{display:block}.sheet tr{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:10px 0;padding:8px 14px}.sheet td{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;min-height:0;padding:6px 0;gap:4px}.sheet td:first-child{border:0}.sheet td:before{content:attr(data-label);font-size:12px;color:var(--muted);margin-right:auto}.metrics{gap:9px}.metrics button{padding:11px}.metrics strong{font-size:27px}.tools button{font-size:14px}.staffMode #app{padding-top:12px}}
 
-.sheet tr[hidden]{display:none}.tools input[type=search]{width:min(255px,100%)}meter{accent-color:var(--muted);max-width:18%}
+.sheet tr[hidden]{display:none}.tools input[type=search]{width:min(255px,100%)}
+.pair .row.formProgress{display:grid;grid-template-columns:minmax(0,1fr) 7em;align-items:center;gap:6px 14px;font-variant-numeric:tabular-nums}
+.formProgress>span:first-child{overflow-wrap:anywhere;font-weight:600}
+.formProgress :is(b,.formCount){text-align:right;letter-spacing:normal}
+.formProgress .formCount{color:#52655e;font-size:13px}
+.pair .formProgress.settled b{color:var(--active)}
+.formTrack{background:#e2e9e4;height:7px;border-radius:8px;overflow:hidden}
+.formTrack>span{display:block;height:100%;border-radius:inherit;background:#317565}
 #flowNotice{position:fixed;z-index:1000;bottom:calc(86px + env(safe-area-inset-bottom));left:0;right:0;margin:auto;width:fit-content;max-width:90vw;padding:12px 20px;box-shadow:0 6px 24px #42271224;background:#244e45;color:#fffdf7;border-radius:14px;pointer-events:none}
 #flowNotice.flowError{background:#903a26}
 #app .flowSummary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 18px;grid-column:1/-1}
@@ -88,7 +95,7 @@ dialog.editor h2{margin:0;font-size:23px}
 dialog.editor #desk .editorFooter{position:sticky;bottom:0;z-index:2;background:var(--paper);border-top:1px solid var(--line);padding:12px 0 calc(12px + env(safe-area-inset-bottom));margin-top:16px}
 .editorFooter .feedback:empty{display:none}
 dialog.editor .editorFooter .btn{width:100%;min-height:46px}
-dialog.editor #desk :is(input,textarea,select){scroll-margin-block:86px 112px}
+dialog.editor #desk :is(input,textarea,select,.addQ){scroll-margin-block:86px calc(112px + env(safe-area-inset-bottom))}
 @media(max-width:760px){
  #memberActions{padding:4px 8px 8px;gap:2px;font-size:14px}
  #memberActions button{padding:4px;font-size:14px;white-space:nowrap}
