@@ -104,6 +104,47 @@ dialog.editor #desk :is(input,textarea,select,.addQ){scroll-margin-block:86px ca
  #previewBanner{padding:6px 10px;font-size:13px}
 }
 
+/* Course editor */
+#desk .lessonPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0;align-items:end}
+#desk .lessonPair[hidden]{display:none}
+#desk .lessonPair>:only-child,#desk .lessonPair>label:has(+[hidden]){grid-column:1/-1}
+#desk .lessonPair label,#desk .lessonKinds{margin:0;min-width:0}
+#desk .lessonPair :is(input:not([type=radio]),select){display:block;min-width:0;height:46px;margin:4px 0 0;padding:8px;font-size:16px}
+#desk .lessonKinds{border:0;padding:0}
+#desk .lessonKinds legend{padding:0;color:inherit;font:inherit}
+.weekStepper,.lessonKinds>div{display:flex;align-items:stretch;margin-top:4px;border-radius:10px;background:#e5eee8;color:var(--active)}
+.weekStepper button{flex:0 0 44px;height:46px;font-size:20px}
+.weekStepper button:disabled{opacity:.4}
+#desk .weekStepper #lessonWeeks{appearance:textfield;text-align:center;flex:1;margin:0;padding:0;border-radius:6px}
+#lessonWeeks::-webkit-inner-spin-button,#lessonWeeks::-webkit-outer-spin-button{appearance:none;margin:0}
+#desk .lessonKinds label{position:relative;flex:1;cursor:pointer}
+#desk .lessonKinds input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.lessonKinds span{display:grid;place-items:center;min-height:46px;font-size:14px;letter-spacing:normal;border-radius:9px}
+.lessonKinds input:checked+span{background:var(--active);color:white;font-weight:600}
+.lessonKinds input:focus-visible+span{outline:3px solid var(--ring);outline-offset:2px}
+#lessonPreview{font-size:14px;letter-spacing:normal;font-variant-numeric:tabular-nums}
+#lessonPreview.invalid{background:#faece3;color:#94341e}
+.lessonDates{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-height:9em;overflow:auto}
+.lessonDates time{background:var(--surface);border-radius:6px;padding:3px 8px;font-size:13px}
+#desk .lessonExtra{border-top:1px solid var(--shell-line)}
+#desk .lessonExtra>summary{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--active);list-style:none}
+.lessonExtra>summary::-webkit-details-marker{display:none}
+.lessonExtra>summary:before{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg)}
+.lessonExtra[open]>summary:before{transform:rotate(45deg)}
+.lessonExtra>summary span{margin-left:auto;color:#52655e;font-size:14px;font-weight:400}
+#desk .lessonExtra :is(summary,button){scroll-margin-block:86px 112px}
+@media(max-width:410px){
+ dialog.editor:has(.lessonPair){padding-inline:16px}
+ #desk .lessonPair{gap:8px}
+ #desk .lessonPair input[type=date]{padding-inline:4px}
+}
+@media(max-width:350px){
+ #desk .lessonPair{grid-template-columns:minmax(0,1fr)}
+}
+@media(forced-colors:active){
+ .lessonKinds input:checked+span{outline:2px solid Highlight;outline-offset:-3px}
+}
+
 /* Compact question editor */
 #desk .qbox{padding:10px 12px 4px;margin:10px 0}
 #desk .qbox legend{font-size:14px;padding:0 4px}
