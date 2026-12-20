@@ -12,7 +12,16 @@ function lessonInfo(i){
   open:()=>course(i)}
 }
 function homeModel(){
- return {kind:'home',summary:dashboardLinks(),tasks:homework(),all:allNotices,
+ const i=nearest()
+ let reminder=''
+ if(i>=0){
+  const date=db.courses[i][0]
+  const days=(Date.parse(date)-Date.parse(taipeiDay()))/86400000
+  reminder=days===0?(endTime(date)-Date.now()<=7200000?'上課中':'今天上課'):
+   days===1?'明天上課':days+' 天後上課'
+  if(db.leave[db.user+':'+i])reminder='已請假'
+ }
+ return {kind:'home',name:memberName(db.user),reminder,summary:dashboardLinks(i),tasks:homework(),all:allNotices,
   news:db.news.slice(0,3).map(([date,category,title],i)=>({date,category,title,open:()=>notice(i)}))}
 }
 function calendarModel(){

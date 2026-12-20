@@ -12,9 +12,9 @@ button,.option,.lesson{transition:background-color .16s,color .16s,border-color 
  #app.fresh:not(.sequenced)>:not(.hero){animation:studioIn .32s var(--glide) backwards}
  #app.fresh:not(.sequenced) .hero :is(h1,p,.label){animation:studioIn .5s var(--glide) backwards}
  #app.fresh:not(.sequenced) .hero p{animation-delay:.1s}
- dialog[open]:not(.editor){animation:popupIn .2s var(--glide)}
- dialog.editor[open]{animation:drawerIn .32s var(--glide)}
- dialog[open]::backdrop{animation:veil .2s ease-out}
+ dialog[open]:not(.editor){animation:popupIn .12s var(--glide)}
+ dialog.editor[open]{animation:drawerIn .22s var(--glide)}
+ dialog[open]::backdrop{animation:veil .12s ease-out}
  dialog[open] .bar div{transform-origin:left;animation:barIn .55s var(--glide) backwards}
  .option:has(:checked){animation:checkIn .26s cubic-bezier(.2,.85,.35,1.45)}
  #signError:not(:empty){animation:errorNudge .18s ease-out}
@@ -45,7 +45,7 @@ button,.option,.lesson{transition:background-color .16s,color .16s,border-color 
  100%{transform:translateX(0)}
 }
 @keyframes noteDrift{0%,100%{transform:translate(0,0)}50%{transform:translate(3px,-4px)}}
-@keyframes popupIn{from{opacity:0;transform:scale(.975)}}
+@keyframes popupIn{from{opacity:.55;transform:scale(.99)}}
 @keyframes drawerIn{from{opacity:.65;transform:translateX(100%)}}
 @keyframes veil{from{opacity:0}}
 @keyframes barIn{from{transform:scaleX(0)}}

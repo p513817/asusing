@@ -111,8 +111,8 @@ const studioMotion=(()=>{
    const editor=modal.classList.contains('editor')
    opening=window.gsap.timeline()
    opening.from(modal,editor
-    ?{xPercent:100,duration:.34,ease}
-    :{opacity:0,scale:.975,duration:.2,ease})
+    ?{xPercent:100,duration:.22,ease}
+    :{opacity:.55,scale:.99,duration:.12,ease})
    const bars=modal.querySelectorAll('.bar div')
    if(bars.length)opening.from(bars,{scaleX:0,transformOrigin:'left',duration:.45,ease},.11)
   }catch{resetDialog()}

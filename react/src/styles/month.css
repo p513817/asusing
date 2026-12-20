@@ -35,8 +35,8 @@
 .monthFrame .day:focus-visible{outline:2px solid #30594f;outline-offset:-3px}
 .monthFrame .calPill{justify-content:flex-start;text-align:left;border-radius:5px;font-weight:600;line-height:1.45}
 .monthFrame .calPill.small{background:var(--tag-soft);color:var(--tag-ink)}
-.monthFrame .calPill.large{background:var(--tag-strong);color:var(--tag-ink)}
-.monthFrame .calPill.event{background:#c1dacf;color:var(--tag-ink)}
+.monthFrame .calPill.large{background:#d6e7f8;color:#204a70}
+.monthFrame .calPill.event{background:#fae5b6;color:#69430d}
 .monthFrame .calPill.mixed{background:#e7eae6;color:#394e47}
 .monthFrame .expired .calPill{background:#e3e2df;color:#646360}
 .monthKey{color:#636b63;font-size:12px;margin:12px 0 0}

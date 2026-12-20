@@ -45,11 +45,12 @@ export function SignIn({art,hint,login}:Login){
 function Scene({art}:{art:string}){
   return <div className="scene" dangerouslySetInnerHTML={{__html:art}}/>
 }
-export function Dashboard({summary,tasks,news,all}:Home){
+export function Dashboard({name,reminder,summary,tasks,news,all}:Home){
   return <>
+    <h1 className="homeGreeting">嗨，{name}！</h1>
     <section className="flowSummary" aria-label="課程與待辦摘要">
-      {summary.map(([label,value,run])=>run
-        ? <button key={label} type="button" onClick={run}>{label}<strong>{value}</strong></button>
+      {summary.map(([label,value,run],i)=>run
+        ? <button key={label} type="button" onClick={run} aria-label={i===0?`${label} ${value}，${reminder}`:undefined}>{i===0?reminder:label}<strong>{value}</strong></button>
         : <span key={label}>{label}<strong>{value}</strong></span>)}
     </section>
     {!!tasks.length&&<section className="tasks"><h2>待辦事項 <span>{tasks.length}</span></h2>
@@ -64,6 +65,9 @@ export function Dashboard({summary,tasks,news,all}:Home){
     </section>}
   </>
 }
+function MetaLabel({icon,label}:{icon:string;label:string}){
+  return <dt title={label}><svg aria-hidden="true" viewBox="0 0 24 24"><use href={'#meta-'+icon}/></svg><span>{label}</span></dt>
+}
 export function LessonCard({c,near}:{c:Lesson;near:boolean}){
   return <article className="courseCard">
     <div className="poster solo">
@@ -71,8 +75,11 @@ export function LessonCard({c,near}:{c:Lesson;near:boolean}){
       <div><em className={'pill '+(c.type==='大班課'?'large':'small')}>{c.type}</em><Badge scope={c.scope}/></div>
     </div>
     <div className="gigInfo">
-      <div>{c.date.replaceAll('-','/')}（{weekday(c.date)}）19:00 – 21:00</div>
-      <div>{c.teacher} · {c.room} 音樂教室</div>
+      <dl className="detailMeta">
+        <MetaLabel icon="clock" label="時間"/><dd><time dateTime={c.date}>{c.date.replaceAll('-','/')}（{weekday(c.date)}）</time> <span>19:00 – 21:00</span></dd>
+        <MetaLabel icon="pin" label="地點"/><dd>{c.room} 音樂教室</dd>
+        <MetaLabel icon="teacher" label="講師"/><dd>{c.teacher}</dd>
+      </dl>
       {c.form&&<div>{c.form}</div>}
     </div>
     <div className="gigLinks"><button className="gigRow lesson" onClick={c.open} aria-haspopup="dialog">

@@ -15,7 +15,6 @@ function outline(i){
  return plan||(demoConfig.groupDefaults?.[g]?.outline||demoConfig.outline).replaceAll('{title}',()=>t)
 }
 function defaultRoom(i){return meta(i).place||demoConfig.groupDefaults?.[db.courses[i][3]]?.room||demoConfig.room}
-function room(i){return esc(defaultRoom(i))}
 function nearest(){return services.courses.nearest(db.courses,canCourse,endTime,Date.now())}
 let page=0,m=Math.max(0,Math.min(finalMonth,monthIndex(taipeiDay()))),day=taipeiDay(),auth=false,activeGroup=-1
 let staffPreview=null
@@ -38,8 +37,7 @@ function openNearest(){
  render()
  course(i)
 }
-function dashboardLinks(){
- const nearestId=nearest()
+function dashboardLinks(nearestId=nearest()){
  const polls=db.polls.flatMap((_,i)=>canPoll(i)&&!ended(i)&&!voted(i)?[i]:[])
  polls.sort((a,b)=>(deadlineFor(a)||'9999').localeCompare(deadlineFor(b)||'9999'))
  const forms=ids().filter(i=>{

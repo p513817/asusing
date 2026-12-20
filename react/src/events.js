@@ -50,15 +50,17 @@ function gigIcon(key){
 function gigRow(icon,title,caption,run){
  return '<button class="gigRow" onclick="'+run+'">'+gigIcon(icon)+'<strong>'+esc(title)+'</strong><span>'+esc(caption)+'</span></button>'
 }
+function eventMeta(s,description=''){
+ return detailMeta(s[0],s[6],s[7],s[8]||'地點待定','說明',description)
+}
 function gigDetails(s,related){
  const i=shows.indexOf(s),p=s[3],joined=enrolledShow(s),phase=showPhase(s)
  const count=db.songs.filter(r=>songFor(r,s)).length
- const when=s[0].replaceAll('-','/')+'（'+'日一二三四五六'[new Date(s[0]).getUTCDay()]+'）'
  const status=joined?'<strong>'+gigIcon('check')+'已報名</strong>':phase===2?'':'<span>報名已截止</span>'
  const registration=!auth&&phase===1?(joined?status+'<button class="withdraw" onclick="signup('+i+')">取消報名</button>':'<button class="joinGig" onclick="signup('+i+')">我要報名</button>'):status
  const song=gigRow('song',auth||phase===2?'查看歌單':hasSong(s)?'編輯歌曲':'填寫歌曲',count?'共 '+count+' 首':'尚無歌曲','songs('+i+')')
  const poll=p!=null&&db.polls[p]&&canPoll(p)?gigRow('vote',pollLabel(p),voted(p)?'已投票 · 看結果':ended(p)?'查看結果':deadlineFor(p)?deadlineFor(p).slice(5).replace('-','/')+' 截止':'前往投票','openPoll('+p+')'):''
- return '<div class="gigInfo">'+(s[9]?'<h3>'+esc(s[9])+'</h3>':'')+'<div>'+gigIcon('date')+'<time>'+when+' '+esc(s[6])+'–'+esc(s[7])+'</time></div><div>'+gigIcon('pin')+esc(s[8]||'地點待定')+'</div><div class="gigRegister">'+registration+'</div></div><div class="gigLinks">'+related+song+poll+'</div>'
+ return '<div class="gigInfo">'+(s[9]?'<h3>'+esc(s[9])+'</h3>':'')+eventMeta(s)+'<div class="gigRegister">'+registration+'</div></div><div class="gigLinks">'+related+song+poll+'</div>'
 }
 function restoreRail(pos){
  if(page!==3||!$('rail'))return

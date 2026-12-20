@@ -11,10 +11,17 @@ function swapType(i){
  }
  render();course(i)
 }
+function metaLabel(icon,label){
+ return '<dt title="'+esc(label)+'"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#meta-'+icon+'"/></svg><span>'+esc(label)+'</span></dt>'
+}
 function detailMeta(date,from,to,place,label,text){
- return '<dl class="detailMeta"><dt>時間</dt><dd><time datetime="'+esc(date)+'">'+esc(date.replaceAll('-','/'))+'</time> <span>'+esc(from)+' – '+esc(to)+'</span></dd>'+
-  '<dt>地點</dt><dd>'+esc(place)+'</dd>'+
-  (text?'<dt>'+label+'</dt><dd>'+esc(text)+'</dd>':'')+'</dl>'
+ const weekday='日一二三四五六'[new Date(date).getUTCDay()]
+ return '<dl class="detailMeta">'+metaLabel('clock','時間')+'<dd><time datetime="'+esc(date)+'">'+esc(date.replaceAll('-','/'))+'（'+weekday+'）</time> <span>'+esc(from)+' – '+esc(to)+'</span></dd>'+
+  metaLabel('pin','地點')+'<dd>'+esc(place)+'</dd>'+
+  (text?metaLabel(label==='講師'?'teacher':'note',label)+'<dd>'+esc(text)+'</dd>':'')+'</dl>'
+}
+function courseMeta(i){
+ return detailMeta(db.courses[i][0],'19:00','21:00',defaultRoom(i)+' 音樂教室','講師',meta(i).teacher||demoConfig.teacher)
 }
 function course(i){
  if(!canCourse(i))return
@@ -26,7 +33,7 @@ function course(i){
  const download='<a download="練習單.txt" href="data:text/plain;charset=utf-8,'+encodeURIComponent(t+'\n'+outline(i))+'">下載練習單</a>'
  pop(cardTitle(t),'<section class="courseDetails dayContent">'+
   (auth?'<button onclick="swapType('+i+')">改為'+(courseType(i)==='大班課'?'小班課':'大班課')+'</button>':'')+
-  detailMeta(d,'19:00','21:00',defaultRoom(i)+' 音樂教室','講師',meta(i).teacher||demoConfig.teacher)+
+  courseMeta(i)+
   '<div class="lessonPlan"><h3>上課大綱</h3><p>'+esc(outline(i))+'</p>'+
   '<h3>回家作業</h3><p>'+esc(meta(i).practice||demoConfig.practice)+'</p></div>'+
   '<div class="lessonLinks">'+(resourceList(i)||'<h3>課程資源</h3>')+download+'</div>'+

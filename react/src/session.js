@@ -63,35 +63,52 @@ function authenticate(u,p){
  save()
  go(auth?6:0)
  if(initialLogin)loginNotes.play()
- if(!auth&&!db.signedOut){
-  const note=$('welcomeNote'),i=nearest()
-  if(note?.showPopover){
-   note.innerHTML='<strong>嗨，'+esc(memberName(db.user))+'！</strong><button aria-label="關閉問候" popovertarget="welcomeNote" popovertargetaction="hide">✕</button>'+
-    (i<0?'<p>目前沒有下一堂課</p>':btn('下一堂課 · '+esc(db.courses[i][0])+' 19:00<br><b>'+esc(db.courses[i][1])+'</b>',"$('welcomeNote').hidePopover();course("+i+")",'welcomeLesson'))
-   note.showPopover()
-  }
- }
  return ''
 }
 
-function profileMenu(){
+function profileIcon(key){
+ const paths={
+  group:'M15 21v-2a6 5 0 0 0-12 0v2M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M17 4a4 4 0 0 1 0 7M18 15q4 1 4 5',
+  history:'M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2',
+  exit:'M10 4H4v16h6M10 12h11m-5-5 5 5-5 5',
+  next:'M9 6l6 6-6 6',back:'M19 12H5m6-6-6 6 6 6'
+ }
+ return '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[key]+'"/></svg>'
+}
+function profileMenu(restore){
  if(db.signedOut)return account()
  if(auth)return pop('管理員',btn('系統設定','go(11)','row')+btn('切換帳號','account()','row')+btn('登出','signOut()','row'))
- const g=myClass()
- pop('個人資訊','<h3>'+esc(memberName(db.user))+' '+badge(g)+'</h3><p>帳號　'+esc(db.user)+'　·　'+(db.groups.some(a=>a[0]===db.user)?'班長':'學員')+'</p>'+btn('我的班級','ownClass()','row')+btn('請假紀錄','leaveHistory()','row')+btn('切換帳號','account()','row')+btn('登出','signOut()','row'))
+ const g=myClass(),name=memberName(db.user)
+ const role=db.groups.some(a=>a[0]===db.user)?'班長':'學員'
+ const count=Object.values(db.leave).filter(r=>r[0]===db.user).length
+ const link=(icon,title,value,action)=>btn(profileIcon(icon)+title+'<span>'+esc(value)+'</span>'+profileIcon('next'),action,'profileLink '+icon)
+ pop('個人資訊','<section class="profilePanel"><div class="profileIdentity"><span aria-hidden="true">'+esc(Array.from(name)[0])+'</span>'+
+  '<div><strong>'+esc(name)+'</strong>'+(name===db.user?'':'<small>帳號 '+esc(db.user)+'</small>')+'</div><b>'+role+'</b></div>'+
+  link('group','我的班級',g?groupLabel(g):'尚未分班','ownClass()')+
+  link('history','請假紀錄',count+' 筆','leaveHistory()')+
+  btn(profileIcon('exit')+'登出','signOut()','profileExit')+'</section>')
+ if(restore)modal.querySelector('.profileLink.'+restore).focus()
  $('profile').setAttribute('aria-expanded','true')
  modal.onclose=()=>$('profile').setAttribute('aria-expanded','false')
 }
+function profileDetail(title,body,source){
+ pop(title,'<section class="profileDetail">'+body+'</section>')
+ const header=modal.querySelector?.('.flex')
+ if(!header)return
+ header.insertAdjacentHTML('afterbegin','<button class="profileBack" aria-label="返回個人資訊" onclick="profileMenu(\''+source+'\')">'+profileIcon('back')+'</button>')
+ header.querySelector('.profileBack').focus()
+}
 function ownClass(){
  const list=db.groups.find(g=>g.includes(db.user))||[]
- pop(esc(groupLabel(myClass())),list.map((u,i)=>'<div class="row"><strong>'+esc(memberName(u))+'</strong>'+(!i?'班長':'')+(u===db.user?'　我':'')+'</div>').join('')||'尚未分班')
+ profileDetail(list.length?esc(groupLabel(myClass())):'我的班級',list.map((u,i)=>'<div class="profileMember"><strong>'+esc(memberName(u))+'</strong>'+(!i?'<span>班長</span>':'')+(u===db.user?'<span>我</span>':'')+'</div>').join('')||'<p>尚未分班</p>','group')
 }
 function leaveHistory(){
  const list=Object.entries(db.leave).filter(([,r])=>r[0]===db.user).sort((a,b)=>db.courses[b[1][1]][0].localeCompare(db.courses[a[1][1]][0]))
- pop('請假紀錄',list.map(([k,[,i]])=>{
- const t=esc(db.courses[i][0]+'　'+db.courses[i][1])+' · '+(db.review[k]?'已確認':'已送出')
- return canCourse(i)?btn(t,'course('+i+')','row'):'<p>'+t+'</p>'
- }).join('')||'<p>目前沒有請假紀錄。</p>')
+ profileDetail('請假紀錄',list.map(([k,[,i]])=>{
+  const [date,title]=db.courses[i]
+  const t='<strong><small>'+esc(date.replaceAll('-','/'))+'</small>'+esc(title)+'</strong><span>'+(db.review[k]?'已確認':'已送出')+'</span>'
+  return canCourse(i)?btn(t+profileIcon('next'),'course('+i+')','profileMember'):'<div class="profileMember">'+t+'</div>'
+ }).join('')||'<p>目前沒有請假紀錄。</p>','history')
 }
 function signOut(){
  endMemberPreview()

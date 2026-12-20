@@ -48,19 +48,19 @@ button:not(:disabled),input,textarea,select{
 :root{--settle:cubic-bezier(.2,.82,.25,1);--hairline:#254c411c}
 #app :is(.tasks,.updates) h2{letter-spacing:.035em}
 #app .job time,#app .monthChoice,.flowSummary strong{font-variant-numeric:tabular-nums}
-#app .flowSummary>*{box-shadow:0 2px 5px #57392705,inset 0 1px #ffffffa6}
+#app .homeGreeting{grid-column:1/-1;margin:4px 0 12px;overflow-wrap:anywhere;font-size:clamp(18px,2vw,22px);font-weight:600;line-height:1.5;letter-spacing:normal;color:var(--active)}
+#app section.flowSummary{gap:0;background:var(--surface);border:1px solid var(--shell-line);border-radius:16px;padding:10px 0}
+#app section.flowSummary>*{justify-items:center;align-content:center;gap:3px;padding:4px;border:0;border-radius:0;background:transparent;color:#52655e}
+#app section.flowSummary>*+*{border-left:1px solid var(--shell-line)}
+#app section.flowSummary button:hover{background:#eaf1eb}
+#app section.flowSummary strong{font-size:19px;letter-spacing:normal}
 #app .flowSummary button:focus-visible{outline:3px solid var(--ring)}
 #app .day:focus-visible{outline-offset:-3px}
 #app #rail{overscroll-behavior-inline:contain}
 dialog{box-shadow:0 24px 72px #0b211d47,0 4px 16px #0b211d1f}
-dialog::backdrop{background:rgb(14 30 27 / 50%)}
-/* Keep the blur on stationary page layers while the dialog animates. */
-@media(forced-colors:none){
- body:has(>dialog[open]) > :is(#app,#side,header){filter:blur(4px)}
-}
+dialog::backdrop{background:rgb(0 0 0 / 45%)}
 @media(prefers-reduced-transparency:reduce){
- body:has(>dialog[open]) > :is(#app,#side,header){filter:none}
- dialog::backdrop{background:rgb(14 30 27 / 65%)}
+ dialog::backdrop{background:rgb(0 0 0 / 65%)}
 }
 dialog>.flex:first-child button[aria-label="關閉"]{
  display:grid;place-items:center;min-width:44px;min-height:44px;
@@ -164,11 +164,14 @@ body:not(.signedOut) > #app{padding-block:14px calc(16px + env(safe-area-inset-b
 dialog:has(.courseDetails,.calendarEvent,.daySlides) #dialogTitle{font-size:21px;letter-spacing:.02em}
 dialog>.courseDetails{flex:auto}
 dialog :is(.courseDetails,.calendarEvent) p{margin:0;font-size:15px;line-height:1.65;letter-spacing:normal}
-dialog .detailMeta{
+.detailMeta{
  display:grid;grid-template-columns:max-content minmax(0,1fr);gap:9px 18px;align-items:baseline;
  margin:0 0 16px;font-size:15px;line-height:1.55;letter-spacing:normal;color:#304940
 }
-.detailMeta dt{font-size:13px;font-weight:600;letter-spacing:.08em;color:#526b63}
+.gigInfo .detailMeta{margin-bottom:8px}
+.detailMeta dt{position:relative;align-self:start;color:#365d51;padding-top:2px}
+.detailMeta dt svg{display:block;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.detailMeta dt span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .detailMeta dd{margin:0;overflow-wrap:anywhere;white-space:pre-line}
 .detailMeta dd:first-of-type{display:flex;flex-wrap:wrap;gap:2px 12px;font-weight:600;font-variant-numeric:tabular-nums;color:#203f39}
 .detailMeta dd:first-of-type span{white-space:nowrap}
@@ -214,3 +217,27 @@ dialog .dayContent>.calendarEvent,dialog .dayContent .calendarEvent .info,dialog
 @media(max-width:760px){
  dialog[open]:has(>.daySlides,>.courseDetails){inset:0;margin:auto;width:min(510px,100% - 32px)}
 }
+
+/* Member profile and nested views */
+dialog:has(>.profilePanel,>.profileDetail){width:min(420px,100% - 32px);padding:18px 22px;border-radius:18px}
+dialog:has(>.profilePanel,>.profileDetail)>.flex{display:flex;align-items:center;flex-wrap:nowrap;gap:8px;margin-bottom:14px}
+dialog:has(>.profilePanel,>.profileDetail) #dialogTitle{flex:1;margin:0;font-size:19px;letter-spacing:.04em;color:var(--active);overflow-wrap:anywhere}
+:is(.profilePanel,.profileDetail,.profileBack) svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.profileIdentity,.profileLink,.profileMember,.profileExit,.profileBack{display:flex;align-items:center;gap:12px;color:var(--active);letter-spacing:normal}
+.profileIdentity{background:#e5efe8;padding:16px;border-radius:14px;margin-bottom:10px}
+.profileIdentity>span{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;background:var(--active);color:white;font-size:20px;font-weight:600}
+.profileIdentity>div,.profileMember strong{flex:1;min-width:0;overflow-wrap:anywhere}
+.profileIdentity strong{font-size:20px;line-height:1.4}
+.profileIdentity small,.profileMember small{display:block;font-size:13px;font-weight:400;color:#53675f;letter-spacing:normal}
+.profileIdentity b,.profileMember span{flex:none;padding:3px 8px;border-radius:6px;background:var(--surface);font-size:13px;font-weight:600}
+.profileMember span{background:#e5efe8}
+.profileLink,.profileMember{width:100%;text-align:left;padding:12px 6px;min-height:56px;font-size:15px;font-weight:600}
+.profileLink+.profileLink,.profileMember+.profileMember{border-top:1px solid var(--shell-line)}
+.profileLink span{margin-left:auto;max-width:42%;overflow-wrap:anywhere;text-align:right;color:#526b63;font-size:14px;font-weight:400}
+.profileLink svg:last-child,.profileMember svg{width:16px;color:#526b63}
+.profileExit,.profileBack{justify-content:center;min-height:44px;min-width:44px;border-radius:10px}
+.profileBack{margin-left:-10px}
+.profileExit{width:100%;margin-top:14px;font-size:15px;font-weight:600;background:#f8ebe3;color:#983621}
+.profileDetail>p{text-align:center;color:#526b63;padding:24px 0}
+:is(.profileLink,.profileBack,button.profileMember):is(:hover,:focus-visible){background:#244e450c}
+.profileExit:is(:hover,:focus-visible){background:#f3dbce}

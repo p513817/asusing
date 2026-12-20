@@ -62,20 +62,39 @@ try {
       await form.waitFor({ state: 'hidden' })
       assert.equal(await page.locator('body > footer').count(), 0)
       if (!admin) {
-        const welcome = page.locator('#welcomeNote:popover-open')
-        await welcome.waitFor()
-        const box = await welcome.boundingBox()
-        const viewport = page.viewportSize()
-        assert.ok(Math.abs(box.x + box.width / 2 - viewport.width / 2) < 1)
-        assert.ok(Math.abs(box.y + box.height / 2 - viewport.height / 2) < 1)
-        assert.match(await page.locator('#welcomeNote').innerText(), /嗨，/)
-        await page.locator('#welcomeNote .welcomeLesson').click()
+        const greeting = page.locator('.homeGreeting')
+        await greeting.waitFor()
+        assert.match(await greeting.innerText(), /嗨，/)
+        assert.equal(await page.locator('dialog[open], :popover-open').count(), 0)
+        await page.locator('.flowSummary > button:first-child').click()
         await page.locator('dialog[open] #dialogTitle .cardTitle').waitFor()
         await page.locator('dialog[open] .dayTags .tagPair').waitFor()
         assert.equal(await page.locator('dialog[open] .dayPager').count(), 0)
         await checkCenteredDialog()
         await page.keyboard.press('Escape')
         await page.locator('dialog[open]').waitFor({state:'hidden'})
+        await page.locator('#profile').click()
+        const panel = page.locator('.profilePanel')
+        assert.doesNotMatch(await panel.innerText(), /切換帳號/)
+        assert.ok(await panel.evaluate(el => el.scrollWidth <= el.clientWidth))
+        for (const label of ['我的班級','請假紀錄']) {
+          const link = panel.getByRole('button', {name:new RegExp(label)})
+          await link.click()
+          const back = page.getByRole('button', {name:'返回個人資訊'})
+          assert.ok(await back.evaluate(el => el === document.activeElement))
+          await back.press('Enter')
+          assert.ok(await link.evaluate(el => el === document.activeElement))
+        }
+        await page.keyboard.press('Escape')
+        await page.locator('dialog[open]').waitFor({state:'hidden'})
+      }
+      const checkSchedule = async (selector, labels) => {
+        const info = page.locator(selector + ' .detailMeta').first()
+        await info.waitFor()
+        assert.deepEqual(await info.locator('dt').allTextContents(), labels)
+        assert.match(await info.locator('time').innerText(), /^\d{4}\/\d{2}\/\d{2}（[日一二三四五六]）$/)
+        assert.match(await info.locator('dd:first-of-type span').innerText(), /^\d{2}:\d{2} – \d{2}:\d{2}$/)
+        assert.ok(await info.evaluate(el => el.scrollWidth <= el.clientWidth + 1))
       }
       const shell = () => page.evaluate(() => {
         const bounds = selector => {
@@ -152,6 +171,7 @@ try {
       if (!admin) {
         await navigate('我的課程')
         await checkTabs('我的課程')
+        await checkSchedule('#rail .courseCard', ['時間','地點','講師'])
         await checkDeck()
         const lesson = page.locator('.lesson').first()
         await lesson.waitFor()
@@ -271,6 +291,7 @@ try {
       await page.locator('#app,main').filter({ hasText: /活動/ }).first().waitFor({ state: 'visible' })
       if (!admin) {
         await checkTabs('社團活動')
+        await checkSchedule('#rail .gigInfo', ['時間','地點'])
         await checkDeck()
         const tabs = page.locator('.eventTabs button')
         const dots = page.locator('.eventDots button')
