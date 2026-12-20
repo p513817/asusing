@@ -77,6 +77,10 @@ for(const u of ['Demo01','Demo15','Demo17','Demo19','DemoStaff']){
  }
 }
 check(auth,'admin')
+check(noticeTarget('course:2')?.title===db.courses[2][1]&&!noticeTarget('course:99999'),'announcement course target')
+login('Demo15')
+check(!noticeTarget('course:0')&&!noticeTarget('event:99999')&&!noticeTarget('poll:99999'),'unavailable announcement links')
+login('DemoStaff')
 build()
 const input={title:'資源測試',scope:'jp',day:'2026-12-22',kind:'小班課',weeks:'3',resourceName:['note'],resourceUrl:['javascript:alert(1)']}
 const count=db.courses.length

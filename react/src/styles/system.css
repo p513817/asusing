@@ -160,7 +160,7 @@ body:not(.signedOut) > #app{padding-block:14px calc(16px + env(safe-area-inset-b
  body.signedOut > #app{--page-inset:max(3%, 50% - 235px)}
 }
 /* Course and calendar details */
-dialog:has(.courseDetails,.calendarEvent,.daySlides) #dialogTitle{font-size:21px;letter-spacing:.02em}
+dialog:has(.courseDetails,.calendarEvent,.daySlides,.noticeDetail) #dialogTitle{font-size:21px;letter-spacing:.02em}
 dialog>.courseDetails{flex:auto}
 dialog :is(.courseDetails,.calendarEvent) p{margin:0;font-size:15px;line-height:1.65;letter-spacing:normal}
 .detailMeta{
@@ -195,7 +195,7 @@ dialog .calendarEvent :is(.joinedRow,.songLink){display:flex;align-items:center;
 dialog .calendarEvent .joinedRow strong{font-size:15px;color:var(--active)}
 dialog .calendarEvent .songLink{margin-top:10px}
 dialog .calendarEvent .songLink small{color:#425953;font-size:14px;letter-spacing:normal}
-dialog[open]:has(>.daySlides,>.courseDetails){
+dialog[open]:has(>.daySlides,>.courseDetails,>.noticeDetail){
  display:flex;flex-direction:column;max-height:88dvh;overflow:hidden;padding:0;background:#fffdf6;border-radius:18px
 }
 dialog[open]:has(>.daySlides .dayPager){
@@ -203,18 +203,18 @@ dialog[open]:has(>.daySlides .dayPager){
 }
 dialog:has(>.daySlides .dayPager)>.flex:first-child{border-radius:18px 18px 0 0}
 .daySlides:has(.dayPager) .dayContent{overflow-x:hidden;border-radius:0 0 18px 18px}
-dialog[open]:has(>.daySlides,>.courseDetails)>.flex:first-child{
+dialog[open]:has(>.daySlides,>.courseDetails,>.noticeDetail)>.flex:first-child{
  display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:4px 8px;flex:none;position:static;
  padding:12px 14px 16px 22px;margin:0;background:var(--green,#305953);color:#fffdf6;border:none
 }
-dialog:has(>.daySlides,>.courseDetails) #dialogTitle{margin:0;color:inherit}
-dialog:has(>.daySlides,>.courseDetails)>.flex:first-child button[aria-label]{color:inherit;background:radial-gradient(circle,#ffffff20 52%,transparent 54%)}
-dialog:has(>.daySlides,>.courseDetails)>.flex :focus-visible{outline-color:white}
+dialog:has(>.daySlides,>.courseDetails,>.noticeDetail) #dialogTitle{margin:0;color:inherit}
+dialog:has(>.daySlides,>.courseDetails,>.noticeDetail)>.flex:first-child button[aria-label]{color:inherit;background:radial-gradient(circle,#ffffff20 52%,transparent 54%)}
+dialog:has(>.daySlides,>.courseDetails,>.noticeDetail)>.flex :focus-visible{outline-color:white}
 .dayTags{grid-column:1/-1}
 .dayTags .tagPair{gap:8px}
 dialog .dayContent>.calendarEvent,dialog .dayContent .calendarEvent .info,dialog .dayContent>.card{margin:0;padding:0;background:none;border:none;box-shadow:none}
 @media(max-width:760px){
- dialog[open]:has(>.daySlides,>.courseDetails){inset:0;margin:auto;width:min(510px,100% - 32px)}
+ dialog[open]:has(>.daySlides,>.courseDetails,>.noticeDetail){inset:0;margin:auto;width:min(510px,100% - 32px)}
 }
 
 /* Member profile and nested views */
@@ -240,3 +240,10 @@ dialog:has(>.profilePanel,>.profileDetail) #dialogTitle{flex:1;margin:0;font-siz
 .profileDetail>p{text-align:center;color:#526b63;padding:24px 0}
 :is(.profileLink,.profileBack,button.profileMember):is(:hover,:focus-visible){background:#244e450c}
 .profileExit:is(:hover,:focus-visible){background:#f3dbce}
+.noticeMeta{font-size:14px;letter-spacing:.04em;color:#e4f2eb}
+dialog>.noticeDetail p{margin:0;white-space:pre-wrap;line-height:1.8;font-size:16px;letter-spacing:.02em}
+.noticeLink{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:14px;margin-top:20px;text-align:left;background:#e5efe8;color:var(--active);font-size:15px;border-radius:12px;overflow-wrap:anywhere}
+.noticeLink span{min-width:0;text-wrap:balance;line-height:1.6}
+.noticeLink strong{display:block;font-weight:600}
+.noticeLink svg{flex:none;margin-left:auto;width:18px;height:18px;stroke:currentColor;stroke-width:2;fill:none}
+.noticeLink:hover{background:#d1e5dc}

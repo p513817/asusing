@@ -52,6 +52,8 @@ flowchart TD
 
 Mock 歌單以 `eventIndex` 關聯活動，與報名共用活動陣列索引。活動只追加或標記刪除，不重排。載入舊歌單時依原始日期補上索引，找不到的紀錄保留為 -1。一般示範資料的 `eventSeed` 升為 2，舊資料只在尾端補入缺少的兩場活動。舊預覽網址參數 `?demo=multi-day` 仍使用獨立的 `asusing_public_demo_v1_multi_day` 資料鍵。
 
+Mock 公告的第六欄儲存選填連結，格式為 `course:索引`、`event:索引`、`poll:索引`、`class` 或空字串。索引指向原始陣列，顯示和開啟時都檢查可見性。舊版僅為日期、分類、標題和內容均符合的示範公告補入連結。
+
 ## 3. Firebase 目標架構（尚未實作）
 
 ```mermaid

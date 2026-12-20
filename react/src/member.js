@@ -20,7 +20,34 @@ function homework(){
 function allNotices(){pop('全部公告',rows(db.news.length))}
 function rows(n){return db.news.slice(0,n).map(([d,k,t],i)=>'<button class="row" onclick="notice('+i+')"><time>'+d+'</time><span class="tag">'+esc(k)+'</span><strong>'+esc(t)+'</strong></button>').join('')}
 function news(){return heading('NEWS','公告欄')+rows(db.news.length)}
-function notice(i){let [d,k,t,b]=db.news[i];pop('公告欄','<small>'+d+'　'+k+'</small><h3>'+esc(t)+'</h3><p>'+esc(b.replace('請至分組頁確認自己的組別。','請從個人資訊查看我的班級。'))+'</p>'+(k==='活動'&&canPoll(0)?poll(0):k==='課程'?courseCard(2):k==='社務'?'<button class="btn" onclick="ownClass()">查看分組</button>':''))}
+function noticeTarget(link){
+ if(link==='class')return {label:'我的班級',title:'',open:ownClass}
+ const match=/^(course|event|poll):(\d+)$/.exec(link)
+ if(!match)return null
+ const [,kind,id]=match,j=Number(id)
+ if(kind==='course'&&canCourse(j)&&!meta(j).cancel){
+  const [date,title]=db.courses[j]
+  return {label:'課程',title,date,open:()=>course(j)}
+ }
+ if(kind==='event'&&visibleShows().includes(shows[j])){
+  const s=shows[j]
+  return {label:'活動',title:s[1],date:s[0],open:()=>openDaySlides([{title:s[1],body:()=>calendarEvent(s)}])}
+ }
+ if(kind==='poll'&&db.polls[j]&&canPoll(j))return {label:'投票',title:db.polls[j][0],open:()=>openPoll(j)}
+ return null
+}
+function openNoticeTarget(i){
+ const target=noticeTarget(db.news[i]?.[5])
+ if(target)target.open()
+ else notice(i)
+}
+function notice(i){
+ const [date,category,title,body,pinned,link]=db.news[i]
+ const target=noticeTarget(link)
+ const action=target?btn('<span><strong>查看'+target.label+'</strong>'+esc(target.title)+'</span>'+profileIcon('next'),'openNoticeTarget('+i+')','noticeLink'):''
+ const tags='<div class="noticeMeta">'+(pinned?'置頂 · ':'')+esc(category)+' · '+esc(date)+'</div>'
+ pop(cardTitle(title),'<section class="noticeDetail dayContent"><p>'+esc(body)+'</p>'+action+'</section>',tags)
+}
 function courseCard(i,showTitle=true){
  if(!canCourse(i))return ''
  const absent=!auth&&db.leave[db.user+':'+i]

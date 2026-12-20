@@ -9,12 +9,18 @@ function initialData(source){
   return [c.date,c.title,c.type,c.group,c.plan||'',c.questions||[]]
  })
  return {user:demoConfig.demoUser||groups[0]?.members[0]||'',term,groups:groups.map(g=>g.members.slice()),codes:groups.map(g=>g.id),labels:groups.map(g=>g.label),
-  courses:rows,details,news:announcements.map(n=>[n.date,n.category,n.title,n.body,!!n.pinned]),
+  courses:rows,details,news:announcements.map(n=>[n.date,n.category,n.title,n.body,!!n.pinned,n.link||'']),
   polls:polls.map(p=>[p.title,p.max,p.options,p.counts||p.options.map(()=>0),p.deadline||'',p.group||'all',p.label||p.title,p.participants||0]),
   events:events.map(s=>[s.date,s.title,s.group,s.poll==null?null:index.get(s.poll),s.style??2,s.subtitle||'',s.start,s.end,s.place||'',s.description||'']),
   votes:{},leave:{},songs:[],serial:1,eventGroups:{},nick:[],answers:[],retired:[],off:[],review:{},rsvp:{},classSetup:true,eventSeed:2,dataVersion:1}
 }
 function addDemoEvents(source,state){
+ // Only restore links for unchanged legacy demo announcements.
+ for(const row of state.news||[]){
+  if(row.length>5)continue
+  const original=source.announcements.find(n=>n.date===row[0]&&n.category===row[1]&&n.title===row[2]&&n.body===row[3])
+  row[5]=original?.link||''
+ }
  if(state.eventSeed===2)return state
  // Append only. Registrations and songs reference existing array positions.
  const additions=source.events.filter(event=>event.seedVersion===2)

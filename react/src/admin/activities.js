@@ -44,13 +44,31 @@ function bulletins(){
 function pin(i){if(auth)runAdminEdit(()=>{db.news[i][4]=!db.news[i][4];orderNews();commit()})}
 function orderNews(){db.news.sort((a,b)=>Number(!!b[4])-Number(!!a[4]))}
 function dropNews(i){ask('刪除公告',db.news[i][2],()=>db.news.splice(i,1))}
+function noticeFields(row){
+ const categories=[...new Set(['公告','課程','活動','投票','社務',row[1]])]
+ const options=categories.map(k=>'<option'+(k===row[1]?' selected':'')+'>'+esc(k)+'</option>').join('')
+ const groups=[['課程',ids().map(j=>'course:'+j)],['活動',shows.map((_,j)=>'event:'+j)],['投票',db.polls.map((_,j)=>'poll:'+j)],['個人資訊',['class']]]
+ const links=groups.map(([label,keys])=>{
+  const items=keys.map(key=>{
+   const target=noticeTarget(key)
+   if(!target)return ''
+   return '<option value="'+key+'"'+(row[5]===key?' selected':'')+'>'+esc((target.date?target.date+' · ':'')+(target.title||target.label))+'</option>'
+  }).join('')
+  return items?'<optgroup label="'+label+'">'+items+'</optgroup>':''
+ }).join('')
+ return '<label>分類<select name="category">'+options+'</select></label>'+
+  '<label>相關連結（選填）<select name="link"><option value="">不附連結</option>'+links+'</select></label>'+
+  '<small>公告內容對所有社員公開，只有符合權限的社員看得到連結。</small>'
+}
 function edit(c=false,i=-1){
  if(!auth)return
  const n=db.news[i]||['','公告','','',false]
- panel('公告內容',field('標題','t',n[2],'text','required maxlength="60"')+'<label>內容<textarea required name="b">'+esc(n[3])+'</textarea></label>',f=>{
+ panel('公告內容',field('標題','t',n[2],'text','required maxlength="60"')+'<label>內容<textarea required name="b">'+esc(n[3])+'</textarea></label>'+noticeFields(n),f=>{
  const t=f.get('t').trim(),b=f.get('b').trim()
  if(!t||!b)return fail('請填寫標題及內容')
- const row=[taipeiDay().slice(5).replace('-','/'),n[1],t,b,n[4]]
+ const link=f.get('link')||''
+ if(link&&!noticeTarget(link))return fail('連結已失效，請重新選擇。')
+ const row=[taipeiDay().slice(5).replace('-','/'),f.get('category')||n[1],t,b,n[4],link]
  if(i<0)db.news.unshift(row);else db.news[i]=row
  orderNews();commit()
  })
