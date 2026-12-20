@@ -54,6 +54,8 @@ Mock 歌單以 `eventIndex` 關聯活動，與報名共用活動陣列索引。�
 
 Mock 公告的第六欄儲存選填連結，格式為 `course:索引`、`event:索引`、`poll:索引`、`class` 或空字串。索引指向原始陣列，顯示和開啟時都檢查可見性。舊版僅為日期、分類、標題和內容均符合的示範公告補入連結。
 
+課程作業沿用 `details[i].practice`。編輯草稿在 `sessionStorage` 的草稿物件另存 `practice`，不改動舊版 `values` 欄位順序。還原舊草稿時保留課程原有作業。
+
 ## 3. Firebase 目標架構（尚未實作）
 
 ```mermaid

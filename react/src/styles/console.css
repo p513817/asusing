@@ -103,3 +103,20 @@ dialog.editor #desk :is(input,textarea,select,.addQ){scroll-margin-block:86px ca
  .selectionTools{width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
  #previewBanner{padding:6px 10px;font-size:13px}
 }
+
+/* Compact question editor */
+#desk .qbox{padding:10px 12px 4px;margin:10px 0}
+#desk .qbox legend{font-size:14px;padding:0 4px}
+.questionFields{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:8px 10px}
+.questionFields label{min-width:0;margin:0;font-size:14px;line-height:1.45}
+.questionFields :is(.opts,.flex){grid-column:1/-1}
+#desk .questionFields :is(.qt,.qk,textarea){width:100%;min-width:0;margin:4px 0 0;padding:8px 10px;font-size:16px;line-height:1.4}
+#desk .questionFields :is(.qt,.qk){height:44px}
+#desk .questionFields textarea{display:block;min-height:64px;resize:vertical}
+.questionFields .flex{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.questionFields .flex :is(label,button){min-height:44px;font-size:14px}
+.questionFields button{color:var(--accent)}
+@media(max-width:380px){
+ .questionFields{grid-template-columns:minmax(0,1fr) 90px;column-gap:8px}
+ #desk .questionFields .qk{padding-inline:4px}
+}

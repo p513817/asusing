@@ -48,7 +48,7 @@ function schedule(i,row,f,copy,standalone,locked){
  const idx=i<0||copy?db.courses.length:i
  db.courses[idx]=[d,...row.slice(1)]
  const shift=date=>date?new Date(Date.parse(date)+k*604800000).toISOString().slice(0,10):''
- db.details[idx]={...db.details[idx],links,standalone,start:shift(start),until:shift(until),once:!!f.get('once'),anon:locked?meta(i).anon:!!f.get('anon'),teacher:f.get('teacher')?.trim()||demoConfig.teacher,place:f.get('place')?.trim()||demoConfig.room}
+ db.details[idx]={...db.details[idx],links,standalone,practice:f.get('practice')?.trim()||'',start:shift(start),until:shift(until),once:!!f.get('once'),anon:locked?meta(i).anon:!!f.get('anon'),teacher:f.get('teacher')?.trim()||demoConfig.teacher,place:f.get('place')?.trim()||demoConfig.room}
  })
  if(!save()){
   db.courses=previous.courses

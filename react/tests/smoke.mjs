@@ -82,14 +82,14 @@ login('Demo15')
 check(!noticeTarget('course:0')&&!noticeTarget('event:99999')&&!noticeTarget('poll:99999'),'unavailable announcement links')
 login('DemoStaff')
 build()
-const input={title:'資源測試',scope:'jp',day:'2026-12-22',kind:'小班課',weeks:'3',resourceName:['note'],resourceUrl:['javascript:alert(1)']}
+const input={title:'資源測試',practice:'練習第一段',scope:'jp',day:'2026-12-22',kind:'小班課',weeks:'3',resourceName:['note'],resourceUrl:['javascript:alert(1)']}
 const count=db.courses.length
 submit(input);check(db.courses.length===count,'invalid link')
 input.resourceUrl=['https://example.org/file']
 submit(input);check(db.courses.length===count+3,'repeat')
 check(db.courses[count+2][0]==='2027-01-05','year rollover')
 login('Demo01');check(!canCourse(count),'scope')
-login('Demo19');course(count);check(modal.innerHTML.includes('https://example.org/file'),'resource')
+login('Demo19');course(count);check(modal.innerHTML.includes('練習第一段')&&meta(count+2).practice==='練習第一段','batch practice visible');check(modal.innerHTML.includes('https://example.org/file'),'resource')
 survey(2);submit({});check(!answerOf(2),'required')
 submit({a0:['音準'],a1:['合唱']});check(submissions(2).length===1,'submit')
 login('DemoStaff');survey(2);check(modal.innerHTML.includes('Demo19'),'report')

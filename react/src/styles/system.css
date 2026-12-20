@@ -178,7 +178,7 @@ dialog :is(.courseDetails,.calendarEvent) p{margin:0;font-size:15px;line-height:
 dialog .calendarEvent .detailMeta{padding-bottom:15px;border-bottom:1px solid var(--hairline)}
 dialog .courseDetails h3{font-size:16px;margin:0 0 4px;letter-spacing:.02em;color:var(--active)}
 dialog .lessonPlan,.lessonLeave{border-top:1px solid var(--hairline);padding-top:16px}
-dialog .lessonPlan p{margin-bottom:14px}
+dialog .lessonPlan p{margin-bottom:14px;white-space:pre-wrap}
 .lessonLinks,.lessonLeave,.calendarEvent .songLink,dialog :is(.courseDetails,.calendarEvent) .survey{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px}
 dialog .lessonLinks h3{width:100%;margin:0}
 dialog .lessonLinks a{display:inline-flex;align-items:center;min-height:44px;margin:0;padding:0;background:none;color:var(--active);font-size:15px;text-underline-offset:4px}
