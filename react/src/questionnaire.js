@@ -25,6 +25,21 @@ function changeQuestion(button,action){
 function qBox(q={title:'',kind:'單選',opts:[],must:true}){
  return '<fieldset class="qbox"><legend>問題</legend><div class="questionFields"><label>題目<input class="qt" required maxlength="150" value="'+esc(q.title)+'"></label><label>題型<select class="qk" onchange="this.closest(&quot;fieldset&quot;).querySelector(&quot;.opts&quot;).hidden=![&quot;單選&quot;,&quot;複選&quot;,&quot;下拉&quot;].includes(this.value)">'+['單選','複選','簡答','短文字','日期','連結','下拉','評分'].map(k=>'<option '+(q.kind===k?'selected':'')+'>'+k+'</option>').join('')+'</select></label><div class="opts" '+(!['單選','複選','下拉'].includes(q.kind)?'hidden':'')+'><label>選項（每行一個）<textarea rows="2" placeholder="選項一&#10;選項二">'+esc(q.opts.join('\n'))+'</textarea></label></div><div class="flex"><label><input type="checkbox" class="must" '+(q.must?'checked':'')+'> 必填</label><button type="button" onclick="changeQuestion(this,&quot;up&quot;)">上移</button><button type="button" onclick="changeQuestion(this,&quot;down&quot;)">下移</button><button type="button" onclick="changeQuestion(this,&quot;copy&quot;)">複製題目</button><button type="button" onclick="this.closest(&quot;fieldset&quot;).remove()">移除題目</button></div></div></fieldset>'
 }
+function importCourseQuestions(button){
+ if(!auth)return
+ const select=button.previousElementSibling
+ const item=relationItems().get(select.value)
+ if(item?.kind!=='form'||!$('questions'))return
+ $('questions').insertAdjacentHTML('beforeend',questions(item.index).map(qBox).join(''))
+ select.value=''
+ $('questions').dispatchEvent(new Event('input',{bubbles:true}))
+}
+
+function courseQuestionTemplate(){
+ const options=[...relationItems().values()].filter(item=>item.kind==='form').map(item=>
+  '<option value="'+item.key+'">'+esc([item.title,item.date,item.group].filter(Boolean).join(' · '))+'</option>')
+ return options.length?'<div data-template-picker><label for="questionTemplate">從既有表單複製題目</label><select id="questionTemplate"><option value="">選擇表單</option>'+options.join('')+'</select><button type="button" onclick="importCourseQuestions(this)">加入題目</button><small>只複製題目，每堂各自收回覆；開放日期與填寫設定依本堂問卷。</small></div>':''
+}
 function build(i=-1,copy=false,standalone=false,batch=false){
  if(!auth)return
  const [d,t,kind,g,plan]=db.courses[i]||[taipeiDay(),'','小班課','all','']
@@ -51,7 +66,7 @@ function build(i=-1,copy=false,standalone=false,batch=false){
  const related=standalone?'':'<details class="lessonExtra" id="courseRelations"><summary>相關項目<span id="relationCount">＋ 加入</span></summary><p>勾選以連結，取消勾選以移除。連結既有表單會共用同一份回覆。</p>'+relationFields('course:'+i,'courseRelation')+'</details><p id="relationSummary" aria-live="polite"></p>'
  const assessment='<details class="lessonExtra" '+(standalone||items.length||locked||x.start||x.until||x.once||x.anon?'open':'')+'>'+
   '<summary>'+(standalone?'表單題目':'本堂問卷（每堂各自填寫）')+'<span id="questionCount">'+items.length+' 題</span></summary>'+formSettings({...x,lock:locked})+
-  (locked?'<p>已有回覆，保留原始題目。可在課程頁查看統計。</p>':'<div id="questions">'+items.map(qBox).join('')+'</div><button type="button" class="addQ" onclick="addQ()">＋ 新增問題</button>')+'</details>'
+  (locked?'<p>已有回覆，保留原始題目。可在課程頁查看統計。</p>':(standalone?'':courseQuestionTemplate())+'<div id="questions">'+items.map(qBox).join('')+'</div><button type="button" class="addQ" onclick="addQ()">＋ 新增問題</button>')+'</details>'
  panel(batch?'批次排課':standalone?'表單設計':copy?'複製課程':i<0?'新增課程':'編輯課程',basics+related+assessment,f=>{
  const qs=locked?questions(i):[]
  if(!locked)for(const el of $('questions').children){
@@ -124,7 +139,7 @@ function bindLessonDraft(i,copy,standalone,locked){
  // Preserve the old field order and serialize the radio group as one value.
  const controls=()=>{
   const fixed=['title','day','scope','kind','plan','teacher','place','weeks']
-  const rest=Array.from(form.querySelectorAll('input,textarea,select')).filter(el=>el!==practice&&!el.closest?.('.relationPicker')&&!fixed.includes(el.name))
+  const rest=Array.from(form.querySelectorAll('input,textarea,select')).filter(el=>el!==practice&&!el.closest?.('.relationPicker,[data-template-picker]')&&!fixed.includes(el.name))
   return [...fixed.map(name=>form.elements[name]).filter(Boolean),...rest]
  }
  const read=()=>JSON.stringify({

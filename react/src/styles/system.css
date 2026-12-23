@@ -265,3 +265,9 @@ dialog>.noticeDetail p{margin:0;white-space:pre-wrap;line-height:1.8;font-size:1
 .unreadDot { color:var(--active,#244e45); font-size:.65em; vertical-align:middle; }
 .relationPicker [hidden]{display:none!important}
 .formMore summary{cursor:pointer;min-height:44px;align-content:center}.formMore[open] button{margin-block:3px}
+
+#courseRelations [data-relation-option] {display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+#courseRelations [data-relation-option] > label {flex:1 1 14rem;min-width:0;overflow-wrap:anywhere}
+#courseRelations [data-relation-option] > details[open] {flex-basis:100%}
+#courseRelations summary,#courseRelations [data-relation-option] > label {min-height:44px;align-content:center}
+#relationSummary:empty {display:none}

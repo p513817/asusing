@@ -122,7 +122,15 @@ const input={title:'資源測試',practice:'練習第一段',scope:'jp',day:'202
 const count=db.courses.length
 submit(input);check(db.courses.length===count,'invalid link')
 input.resourceUrl=['https://example.org/file']
+input.courseRelation=['event:0','poll:0','form:2']
+const beforeBatch=JSON.stringify([db.courses,db.details,db.relations])
+const saveBatch=localStorage.setItem
+localStorage.setItem=()=>{throw Error('quota')}
+submit(input)
+check(JSON.stringify([db.courses,db.details,db.relations])===beforeBatch,'restore all course and relation changes on failed batch')
+localStorage.setItem=saveBatch
 submit(input);check(db.courses.length===count+3,'repeat')
+for(let i=count;i<count+3;i++)check(input.courseRelation.every(target=>peers(db.relations,'course:'+i).has(target)),'share batch relations '+i)
 check(db.courses[count+2][0]==='2027-01-05','year rollover')
 login('Demo01');check(!canCourse(count),'scope')
 login('Demo19');course(count);check(modal.innerHTML.includes('練習第一段')&&meta(count+2).practice==='練習第一段','batch practice visible');check(modal.innerHTML.includes('https://example.org/file'),'resource')
