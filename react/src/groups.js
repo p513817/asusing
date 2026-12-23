@@ -130,11 +130,18 @@ async function readRoster(input){
  const file=input.files[0];if(!auth||!file)return
  const rows=(await file.text()).replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim()).map(x=>x.split(',').map(v=>v.trim().replace(/^"|"$/g,'').replaceAll('""','"')))
  if(rows[0]?.[0]==='帳號')rows.shift()
+ if(!input.isConnected)return
  $('desk').elements.names.value=rows.map(parts=>parts.join(',')).join('\n')
+ previewRoster($('desk').elements.names)
+}
+function previewRoster(input){
+ const rows=input.value.split(/\r?\n/).filter(line=>line.trim())
+ const preview=$('rosterPreview')
+ preview.textContent=rows.length?'預計新增 '+rows.length+' 人 · '+rows.slice(0,5).map(line=>line.split(/[,，\t]/)[0].trim()).join('、')+(rows.length>5?'…':''):''
 }
 function bulkAdd(){
  if(!auth)return
- panel('批次新增學員','<label>加入群組<select name="group">'+groupOpts(activeGroup)+'</select></label><label>匯入 CSV（帳號、顯示名稱）<input type="file" accept=".csv,text/csv" onchange="readRoster(this)"></label><label>每行一位，填入帳號或「帳號,顯示名稱」<textarea rows="6" name="names" required placeholder="Luna,小月&#10;Kei,小圭"></textarea></label><small>示範帳密相同，請使用虛構帳號。</small>',f=>{
+ panel('批次新增學員','<label>加入群組<select name="group">'+groupOpts(activeGroup)+'</select></label><label>匯入 CSV（帳號、顯示名稱）<input type="file" accept=".csv,text/csv" onchange="readRoster(this)"></label><label>每行一位，填入帳號或「帳號,顯示名稱」<textarea rows="6" name="names" oninput="previewRoster(this)" required placeholder="Luna,小月&#10;Kei,小圭"></textarea></label><small>示範帳密相同，請使用虛構帳號。</small><p id="rosterPreview" role="status"></p>',f=>{
  const seen=new Set([services.auth.reservedUser.toLowerCase(),...db.retired.map(x=>x.toLowerCase()),...db.groups.flat().map(x=>x.toLowerCase())]),list=[]
  for(const [index,line] of f.get('names').split(/\r?\n/).entries()){
  if(!line.trim())continue

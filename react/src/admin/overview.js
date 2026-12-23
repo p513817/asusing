@@ -37,7 +37,7 @@ function dashboard(){
  const coming=ids().filter(i=>canCourse(i)&&endTime(db.courses[i][0])>Date.now())
  const forms=ids().filter(i=>questions(i).length&&!formClosed(i)&&!meta(i).cancel)
  const todo=forms.reduce((n,i)=>n+missing(i).length,0)
- const metrics=[['在籍學員',db.groups.flat().filter(u=>!db.off.includes(u)).length,8,'共 '+db.groups.length+' 組'],['近期課程',coming.length,7,'查看課表'],['待確認請假',pendingLeaves().length,10,'查看紀錄'],['未填人次',todo,9,'共 '+forms.length+' 份進行中']]
+ const metrics=[['在籍學員',db.groups.flat().filter(u=>!db.off.includes(u)).length,8,'共 '+db.groups.length+' 組'],['近期課程',coming.length,7,coming.length?esc(db.courses[coming[0]][0]+' · '+db.courses[coming[0]][1]):'目前沒有課程'],['待確認請假',pendingLeaves().length,10,'查看紀錄'],['未填人次',todo,9,'共 '+forms.length+' 份進行中']]
  return adminHeading('管理總覽',btn('學員視角','previewMember()')+btn('發布公告','edit()')+btn('＋ 新增課程','build()','btn'))+
  '<div class="metrics">'+metrics.map(([t,n,p,h])=>btn(t+'<strong>'+n+'</strong><small>'+h+'</small>','go('+p+')')).join('')+'</div>'+
  '<div class="barTop"><h3>近期課程</h3>'+btn('全部課程','go(7)')+'</div>'+courseTable(coming.slice(0,5),true)+
