@@ -263,3 +263,4 @@ dialog>.noticeDetail p{margin:0;white-space:pre-wrap;line-height:1.8;font-size:1
 }
 .dayPager[data-count]::after { content:attr(data-count); white-space:nowrap; font-variant-numeric:tabular-nums; }
 .unreadDot { color:var(--active,#244e45); font-size:.65em; vertical-align:middle; }
+.relationPicker [hidden]{display:none!important}

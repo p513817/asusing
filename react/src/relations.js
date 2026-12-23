@@ -2,17 +2,17 @@ const relationKinds = {course:'課程', event:'活動', poll:'投票', form:'表
 
 function relationItems() {
  const items = new Map()
- function add(kind, index, title) {
+ function add(kind, index, title, date, group) {
   const key = kind + ':' + index
-  items.set(key, {key, kind, index, title})
+  items.set(key, {key, kind, index, title, date, group:groupLabel(group)})
  }
  for (const i of ids()) {
   const row = db.courses[i]
-  if (canCourse(i)) add('course', i, row[1])
-  if (questions(i).length && allowed(row[3]) && (auth || (!meta(i).cancel && linkedVisible(i) && (!formClosed(i) || answerOf(i))))) add('form', i, row[1])
+  if (canCourse(i)) add('course', i, row[1],row[0],row[3])
+  if (questions(i).length && allowed(row[3]) && (auth || (!meta(i).cancel && linkedVisible(i) && (!formClosed(i) || answerOf(i))))) add('form', i, row[1],row[0],row[3])
  }
- for (const row of visibleShows()) add('event', shows.indexOf(row), row[1])
- db.polls.forEach((row, i) => { if (canPoll(i)) add('poll', i, row[0]) })
+ for (const row of visibleShows()) add('event', shows.indexOf(row), row[1],row[0],row[2])
+ db.polls.forEach((row, i) => { if (canPoll(i)) add('poll', i, row[0],row[4],row[5]) })
  return items
 }
 
@@ -62,11 +62,34 @@ function relationFields(key, field='related') {
  const kind=key.split(':')[0]
  const fixed=peers(intrinsicRelations(),key)
  const selected=peers(db.relations||[],key)
- return Object.entries(relationKinds).filter(([other])=>other!==kind).map(([other,label])=>{
-  const choices=[...items.values()].filter(item=>item.kind===other).map(item=>
-   '<label><input type="checkbox" name="'+field+'" value="'+item.key+'" '+(fixed.has(item.key)?'checked disabled':selected.has(item.key)?'checked':'')+'> '+esc(item.title)+(fixed.has(item.key)?'（原設定）':'')+'</label>')
-  return choices.length?'<fieldset><legend>'+label+'</legend>'+choices.join('')+'</fieldset>':''
- }).join('')
+ const choices=[...items.values()].filter(item=>item.kind!==kind)
+ const sections=new Map()
+ for(const item of choices){
+  const locked=fixed.has(item.key)
+  const checked=locked||selected.has(item.key)
+  const section=checked?'已選項目':relationKinds[item.kind]
+  if(!sections.has(section))sections.set(section,[])
+  const caption=[relationKinds[item.kind],item.title,item.date,item.group].filter(Boolean).join(' · ')
+  sections.get(section).push('<label><input type="checkbox" name="'+field+'" value="'+item.key+'" '+(checked?'checked ':'')+(locked?'disabled':'')+'> '+esc(caption)+(locked?'（原設定）':'')+'</label>')
+ }
+ const groups=['已選項目',...Object.values(relationKinds)].filter(label=>sections.has(label))
+ return '<div class="relationPicker"><label>搜尋相關項目<input type="search" placeholder="名稱、日期或群組" oninput="filterRelationChoices(this)"></label>'+groups.map(label=>'<fieldset><legend>'+label+'</legend>'+sections.get(label).join('')+'</fieldset>').join('')+'<p role="status" hidden>沒有符合的項目</p></div>'
+}
+
+function filterRelationChoices(input){
+ const root=input.closest('.relationPicker')
+ const query=input.value.trim().toLocaleLowerCase()
+ let matches=0
+ for(const group of root.querySelectorAll('fieldset')){
+  let count=0
+  for(const label of group.querySelectorAll('label')){
+   label.hidden=!label.textContent.toLocaleLowerCase().includes(query)
+   if(!label.hidden)count++
+  }
+  group.hidden=!count
+  matches+=count
+ }
+ root.querySelector('[role=status]').hidden=matches>0
 }
 
 function replaceRelations(key, targets) {
