@@ -48,10 +48,11 @@ function build(i=-1,copy=false,standalone=false,batch=false){
   '<label>回家作業<textarea name="practice" rows="2" placeholder="留空套用預設作業">'+esc(x.practice||'')+'</textarea></label>'+
   '<details class="lessonExtra" '+(links.length?'open':'')+'><summary>課程資源<span id="resourceCount">'+links.length+' 筆</span></summary>'+
   '<div id="resources">'+links.map(resourceField).join('')+'</div><button type="button" class="addQ" onclick="addResource()">＋ 新增資源</button></details></div>'
+ const related=standalone?'':'<details class="lessonExtra" id="courseRelations"><summary>相關項目<span id="relationCount">＋ 加入</span></summary><p>勾選以連結，取消勾選以移除。連結既有表單會共用同一份回覆。</p>'+relationFields('course:'+i,'courseRelation')+'</details><p id="relationSummary" aria-live="polite"></p>'
  const assessment='<details class="lessonExtra" '+(standalone||items.length||locked||x.start||x.until||x.once||x.anon?'open':'')+'>'+
-  '<summary>表單題目<span id="questionCount">'+items.length+' 題</span></summary>'+formSettings({...x,lock:locked})+
+  '<summary>'+(standalone?'表單題目':'本堂問卷（每堂各自填寫）')+'<span id="questionCount">'+items.length+' 題</span></summary>'+formSettings({...x,lock:locked})+
   (locked?'<p>已有回覆，保留原始題目。可在課程頁查看統計。</p>':'<div id="questions">'+items.map(qBox).join('')+'</div><button type="button" class="addQ" onclick="addQ()">＋ 新增問題</button>')+'</details>'
- panel(batch?'批次排課':standalone?'表單設計':copy?'複製課程':i<0?'新增課程':'編輯課程',basics+assessment,f=>{
+ panel(batch?'批次排課':standalone?'表單設計':copy?'複製課程':i<0?'新增課程':'編輯課程',basics+related+assessment,f=>{
  const qs=locked?questions(i):[]
  if(!locked)for(const el of $('questions').children){
  const title=el.querySelector('.qt').value.trim(),kind=el.querySelector('.qk').value,must=el.querySelector('.must').checked
@@ -123,17 +124,25 @@ function bindLessonDraft(i,copy,standalone,locked){
  // Preserve the old field order and serialize the radio group as one value.
  const controls=()=>{
   const fixed=['title','day','scope','kind','plan','teacher','place','weeks']
-  const rest=Array.from(form.querySelectorAll('input,textarea,select')).filter(el=>el!==practice&&!fixed.includes(el.name))
+  const rest=Array.from(form.querySelectorAll('input,textarea,select')).filter(el=>el!==practice&&!el.closest?.('.relationPicker')&&!fixed.includes(el.name))
   return [...fixed.map(name=>form.elements[name]).filter(Boolean),...rest]
  }
  const read=()=>JSON.stringify({
   questions:form.querySelectorAll('.qbox').length,resources:form.querySelectorAll('.resource').length,
+  related:Array.from(form.querySelectorAll('[name=courseRelation]:checked'),el=>el.value),
   practice:practice?.value,values:controls().map(el=>el.type==='checkbox'?el.checked:el.value)
  })
  function preview(){
   const resources=form.querySelector('#resourceCount'),questions=form.querySelector('#questionCount')
   if(resources)resources.textContent=form.querySelectorAll('.resource').length+' 筆'
   if(questions&&!locked)questions.textContent=form.querySelectorAll('.qbox').length+' 題'
+  const selected=Array.from(form.querySelectorAll('[name=courseRelation]:checked'))
+  const summary=form.querySelector('#relationSummary')
+  if(summary){
+   form.querySelector('#relationCount').textContent=selected.length?selected.length+' 項':'＋ 加入'
+   const count=Number(form.elements.weeks?.value||1)
+   summary.textContent=selected.length?(count>1?'以下項目將連結到全部 '+count+' 堂課：':'已選：')+selected.map(el=>el.parentElement.textContent.trim()).join('、'):''
+  }
   if(!hint)return
   const weeks=form.elements.weeks,count=weeks?Number(weeks.value):1
   const dates=lessonDates(form.elements.day.value,count)
@@ -178,6 +187,9 @@ function bindLessonDraft(i,copy,standalone,locked){
     if(!locked)$('questions').innerHTML=Array.from({length:data.questions},()=>qBox()).join('')
     $('resources').innerHTML=Array.from({length:data.resources},()=>resourceField()).join('')
     if(practice&&typeof data.practice==='string')practice.value=data.practice
+    if(Array.isArray(data.related)){
+     for(const box of form.querySelectorAll('[name=courseRelation]'))box.checked=data.related.includes(box.value)
+    }
     controls().forEach((el,j)=>{
      if(el.disabled)return
      if(el.type==='checkbox')el.checked=data.values[j]===true

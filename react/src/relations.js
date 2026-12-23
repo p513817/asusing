@@ -62,7 +62,8 @@ function relationFields(key, field='related') {
  const kind=key.split(':')[0]
  const fixed=peers(intrinsicRelations(),key)
  const selected=peers(db.relations||[],key)
- const choices=[...items.values()].filter(item=>item.kind!==kind)
+ const courseEditor=field==='courseRelation'
+ const choices=[...items.values()].filter(item=>item.kind!==kind&&!(courseEditor&&fixed.has(item.key)))
  const sections=new Map()
  for(const item of choices){
   const locked=fixed.has(item.key)
@@ -70,20 +71,30 @@ function relationFields(key, field='related') {
   const section=checked?'已選項目':relationKinds[item.kind]
   if(!sections.has(section))sections.set(section,[])
   const caption=[relationKinds[item.kind],item.title,item.date,item.group].filter(Boolean).join(' · ')
-  sections.get(section).push('<label><input type="checkbox" name="'+field+'" value="'+item.key+'" '+(checked?'checked ':'')+(locked?'disabled':'')+'> '+esc(caption)+(locked?'（原設定）':'')+'</label>')
+  const option='<label><input type="checkbox" name="'+field+'" value="'+item.key+'" '+(checked?'checked ':'')+(locked?'disabled':'')+'> '+esc(caption)+(locked?'（原設定）':'')+'</label>'
+  const preview=courseEditor?relationPreview(item):''
+  sections.get(section).push('<div data-relation-option>'+option+preview+'</div>')
  }
  const groups=['已選項目',...Object.values(relationKinds)].filter(label=>sections.has(label))
- return '<div class="relationPicker"><label>搜尋相關項目<input type="search" placeholder="名稱、日期或群組" oninput="filterRelationChoices(this)"></label>'+groups.map(label=>'<fieldset><legend>'+label+'</legend>'+sections.get(label).join('')+'</fieldset>').join('')+'<p role="status" hidden>沒有符合的項目</p></div>'
+ return '<div class="relationPicker"><label>搜尋相關項目<input type="search" placeholder="名稱、日期、群組或 @關鍵字" oninput="filterRelationChoices(this)"></label>'+groups.map(label=>'<fieldset><legend>'+label+'</legend>'+sections.get(label).join('')+'</fieldset>').join('')+'<p role="status" hidden>沒有符合的項目</p></div>'
+}
+
+function relationPreview(item){
+ let details
+ if(item.kind==='form')details=questions(item.index).map(q=>q.title)
+ else if(item.kind==='poll')details=db.polls[item.index][2]
+ else details=[shows[item.index][6]+' – '+shows[item.index][7],shows[item.index][8],shows[item.index][9]]
+ return '<details><summary>預覽</summary>'+details.filter(Boolean).map(text=>'<p>'+esc(text)+'</p>').join('')+'</details>'
 }
 
 function filterRelationChoices(input){
  const root=input.closest('.relationPicker')
- const query=input.value.trim().toLocaleLowerCase()
+ const query=input.value.trim().replace(/^[@＠]/,'').trim().toLocaleLowerCase()
  let matches=0
  for(const group of root.querySelectorAll('fieldset')){
   let count=0
-  for(const label of group.querySelectorAll('label')){
-   label.hidden=!label.textContent.toLocaleLowerCase().includes(query)
+  for(const label of group.querySelectorAll('[data-relation-option]')){
+   label.hidden=!label.querySelector('label').textContent.toLocaleLowerCase().includes(query)
    if(!label.hidden)count++
   }
   group.hidden=!count

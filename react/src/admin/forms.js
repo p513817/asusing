@@ -43,16 +43,19 @@ function schedule(i,row,f,copy,standalone,locked){
  const count=standalone||i>=0&&!copy?1:Number(f.get('weeks')||1)
  const dates=lessonDates(row[0],count)
  if(!dates.length)return fail('請選擇 1 至 52 週，所有日期須在行事曆範圍內。')
- const previous={courses:db.courses.slice(),details:{...db.details}}
+ const previous={courses:db.courses.slice(),details:{...db.details},relations:db.relations}
+ const targets=f.getAll('courseRelation')
  dates.forEach((d,k)=>{
  const idx=i<0||copy?db.courses.length:i
  db.courses[idx]=[d,...row.slice(1)]
  const shift=date=>date?new Date(Date.parse(date)+k*604800000).toISOString().slice(0,10):''
  db.details[idx]={...db.details[idx],links,standalone,practice:f.get('practice')?.trim()||'',start:shift(start),until:shift(until),once:!!f.get('once'),anon:locked?meta(i).anon:!!f.get('anon'),teacher:f.get('teacher')?.trim()||demoConfig.teacher,place:f.get('place')?.trim()||demoConfig.room}
+ if(!standalone&&(targets.length||peers(db.relations||[],'course:'+idx).size))replaceRelations('course:'+idx,targets)
  })
  if(!save()){
   db.courses=previous.courses
   db.details=previous.details
+  db.relations=previous.relations
   return fail('儲存失敗，請保留此視窗再試一次。')
  }
  finishLessonDraft(true)
