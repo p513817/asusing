@@ -87,3 +87,5 @@
 @media(prefers-reduced-motion:reduce){
  .cardTitle{white-space:normal;overflow-wrap:anywhere}
 }
+
+#rail .poster .cardArt{display:contents}

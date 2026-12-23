@@ -17,8 +17,9 @@ export type Calendar = {
   openNearest:Action; choose:(day:number)=>void; change:(month:number)=>void; bind:Action
   days:{num:number; date:string; tags:Tag[]; nearest:boolean; today:boolean; expired:boolean; closed:boolean}[]
 }
+export type ActivityCardModel = {id:string;title:string;scope:Scope;caption:string;variant:string;className:string;art?:string;info:string;links:string}
 export type Events = {
-  kind:'events'; tab:number; counts:number[]; cards:string
+  kind:'events'; tab:number; counts:number[]; cards:ActivityCardModel[]
   filter:(tab:number)=>void; goTo:(index:number)=>void
   keyDown:(event:React.KeyboardEvent<HTMLDivElement>)=>void
 }

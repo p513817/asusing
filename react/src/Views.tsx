@@ -1,7 +1,7 @@
 import {mountPaginationDots} from './PaginationDots'
 import {useLayoutEffect,useRef,useState} from 'react'
 import type {Screen,View,Events,Courses,Calendar,Tag} from './model'
-import {LessonCard,Dashboard,SignIn} from './Member'
+import {LessonCard,ActivityCard,Dashboard,SignIn} from './Member'
 
 export function Navigation({links}:Screen){
   return <>{links.map(link=><button key={link.id} title={link.label} onClick={link.open}
@@ -84,7 +84,7 @@ type Deck=Events | (Omit<Events,'kind'|'cards'> & {kind:'courses';children:React
 function CardDeck(props:Deck){
   const {tab,counts,filter,goTo,keyDown}=props
   const label=props.kind==='courses'?'課程':'活動'
-  const cards=props.kind==='events'?props.cards:props.children
+  const cards=props.kind==='events'?props.cards.map(card=><ActivityCard key={card.id} card={card}/>):props.children
   const rail=useRef<HTMLDivElement>(null)
   const dotsHost=useRef<HTMLDivElement>(null)
   const dots=useRef<ReturnType<typeof mountPaginationDots>|null>(null)
@@ -118,7 +118,7 @@ function CardDeck(props:Deck){
       {['近期','歷史'].map((period,i)=><button key={i} aria-pressed={tab===i} onClick={()=>{if(tab!==i)filter(i)}}>{period+label} <span>{counts[i]}</span></button>)}
     </div>
     {count?<div className="duet" id="rail" tabIndex={0} ref={rail} aria-label={label+'卡片'} onScroll={update} onKeyDown={keyDown}
-      {...(props.kind==='events'?{dangerouslySetInnerHTML:{__html:props.cards}}:{children:props.children})}/>:<p className="eventEmpty">{(tab?'目前沒有歷史':'近期沒有')+label}</p>}
+       >{cards}</div>:<p className="eventEmpty">{(tab?'目前沒有歷史':'近期沒有')+label}</p>}
     {count>1&&<div ref={dotsHost} className="eventDots" role="group" aria-label={'切換'+label}/>}
   </>
 }

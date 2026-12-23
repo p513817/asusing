@@ -1,7 +1,7 @@
-import {useState} from 'react'
-import type {Scope,Login,Home,Lesson} from './model'
+import {useState,type ReactNode} from 'react'
+import type {Scope,Login,Home,Lesson,ActivityCardModel} from './model'
 
-function Badge({scope}:{scope:Scope}){
+export function Badge({scope}:{scope:Scope}){
   return <span className={'scope tone'+scope.tone}>{scope.name}</span>
 }
 const weekday=(date:string)=>'日一二三四五六'[new Date(date).getUTCDay()]
@@ -85,12 +85,24 @@ export function Dashboard({name,reminder,summary,tasks,news,all}:Home){
 function MetaLabel({icon,label}:{icon:string;label:string}){
   return <dt title={label}><svg aria-hidden="true" viewBox="0 0 24 24"><use href={'#meta-'+icon}/></svg><span>{label}</span></dt>
 }
-export function LessonCard({c,near}:{c:Lesson;near:boolean}){
-  return <article className="courseCard">
-    <div className="poster solo">
-      <h2><span className="cardTitle" tabIndex={0}><span>{c.title}</span></span></h2>
-      <div><em className={'pill '+(c.type==='大班課'?'large':'small')}>{c.type}</em><Badge scope={c.scope}/></div>
+function Card({title,scope,caption,variant='solo',className='',art,children}:{title:string;scope:Scope;caption:ReactNode;variant?:string;className?:string;art?:string;children:ReactNode}){
+  return <article className={className}>
+    <div className={'poster '+variant}>
+      {art?<span className="cardArt" dangerouslySetInnerHTML={{__html:art}}/>:null}
+      <h2><span className="cardTitle" tabIndex={0}><span>{title}</span></span></h2>
+      <div><Badge scope={scope}/>{caption}</div>
     </div>
+    {children}
+  </article>
+}
+export function ActivityCard({card}:{card:ActivityCardModel}){
+  return <Card {...card} caption={<span>{card.caption}</span>}>
+    <div className="gigInfo" dangerouslySetInnerHTML={{__html:card.info}}/>
+    {card.links?<div className="gigLinks" dangerouslySetInnerHTML={{__html:card.links}}/>:null}
+  </Card>
+}
+export function LessonCard({c,near}:{c:Lesson;near:boolean}){
+  return <Card title={c.title} scope={c.scope} className="courseCard" caption={<em className={'pill '+(c.type==='大班課'?'large':'small')}>{c.type}</em>}>
     <div className="gigInfo">
       <dl className="detailMeta">
         <MetaLabel icon="clock" label="時間"/><dd><time dateTime={c.date}>{c.date.replaceAll('-','/')}（{weekday(c.date)}）</time> <span>19:00 – 21:00</span></dd>
@@ -102,5 +114,5 @@ export function LessonCard({c,near}:{c:Lesson;near:boolean}){
     <div className="gigLinks"><button className="gigRow lesson" onClick={c.open} aria-haspopup="dialog">
       <strong>查看課程</strong><span>{c.absent&&'已請假 · '}{c.past?'已結束':c.live?'上課中':near?'最近一堂':'未開始'}</span>
     </button></div>
-  </article>
+  </Card>
 }

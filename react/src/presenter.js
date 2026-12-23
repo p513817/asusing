@@ -47,7 +47,7 @@ function eventModel(){
  const groups=activityGroups()
  const tab=eventTab??(!groups[0].length&&groups[1].length?1:0)
  return {kind:'events',tab,counts:groups.map(g=>g.length),filter:filterEvents,
-  cards:groups[tab].map(row=>row.show?liveCard(row.show):onlineCard(row.item)).join(''),
+  cards:groups[tab].map(row=>row.show?liveCard(row.show):onlineCard(row.item)),
   goTo:slideEvent,keyDown:railKey}
 }
 function currentView(){
