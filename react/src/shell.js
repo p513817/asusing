@@ -8,6 +8,7 @@ function pop(title,body,tags=null){
  const labels=tags===null?'':'<div class="dayTags">'+tags+'</div>'
  modal.innerHTML='<div class="flex"><h2 id="dialogTitle">'+title+'</h2><button aria-label="關閉" onclick="studioMotion.dismiss()">✕</button>'+labels+'</div>'+(previewWho?'<p class="previewNote" role="status">學員預覽 · 以「'+esc(previewWho)+'」的視角顯示，操作已停用</p><div class="previewBody" inert>'+body+'</div>':body)
  if(!modal.open)modal.showModal()
+ else studioMotion.reveal()
 }
 const narrow=matchMedia('(max-width:760px)')
 let menuMotion=null
@@ -99,6 +100,7 @@ function render(){
  if(db.signedOut){loginNotes.finish();modal.innerHTML=''}
  document.body.classList.toggle('signedOut',db.signedOut)
  document.body.classList.toggle('staffMode',auth)
+ studioMotion.beforePaint()
  window.studio.paint(present())
  restoreAdminView()
  studioMotion.enter()

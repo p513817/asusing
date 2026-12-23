@@ -21,6 +21,11 @@ const studioMotion=(()=>{
   timeline?.revert()
   timeline=null
  }
+ function beforePaint(){
+  stop()
+  iconTween?.revert()
+  iconTween=null
+ }
  function enter(){
   const next=[db.signedOut,auth,page,db.user,page===3?eventTab:''].join('/')
   const arrival=route.startsWith('true/')&&!db.signedOut
@@ -160,6 +165,6 @@ const studioMotion=(()=>{
   if(closing){cancelExit();modal.close()}
   resetDialog()
  })
- return {enter,dismiss,cancelExit,dayShift,mountDayPager}
+ return {beforePaint,enter,dismiss,cancelExit,resetDialog,reveal,dayShift,mountDayPager}
 })()
 

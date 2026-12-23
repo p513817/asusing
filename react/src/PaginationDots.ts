@@ -45,7 +45,7 @@ export function mountPaginationDots(host:HTMLElement, labels:string[], select:(i
     tween?.kill()
     const target=reduce.matches?index:clamp(position)
     if(animate&&!reduce.matches&&target!==state.position){
-      tween=gsap.to(state,{position:target,duration:gsap.utils.clamp(.18,.42,.3*Math.abs(target-state.position)),ease:'power2.out',onUpdate:paint})
+      tween=gsap.to(state,{position:target,duration:gsap.utils.clamp(.18,.42,.3*Math.abs(target-state.position)),ease:'power2.out',onUpdate:paint,onComplete:()=>{tween=undefined}})
     }else{
       tween=undefined
       state.position=target
@@ -54,6 +54,7 @@ export function mountPaginationDots(host:HTMLElement, labels:string[], select:(i
   }
   function reset(){update(current)}
   reduce.addEventListener('change',reset)
+  paint()
   update(0)
   return {update,focus:()=>buttons[current].focus({preventScroll:true}),destroy(){
     tween?.kill()

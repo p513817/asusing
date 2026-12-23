@@ -101,13 +101,14 @@ function CardDeck(props:Deck){
     const node=rail.current
     if(node)node.scrollLeft=0
     dots.current?.update(0)
-  },[tab])
+    return ()=>{if(frame.current!==null){cancelAnimationFrame(frame.current);frame.current=null}}
+  },[tab,count])
   useLayoutEffect(()=>{
     if(!dotsHost.current)return
     const labels=Array.from({length:count},(_,i)=>'第'+(i+1)+'個'+label+'，共'+count+'個')
     const pager=mountPaginationDots(dotsHost.current,labels,goTo,'rail')
     dots.current=pager
-    const observer=new ResizeObserver(update)
+    const observer=new ResizeObserver(scheduleUpdate)
     if(rail.current)observer.observe(rail.current)
     return ()=>{observer.disconnect();pager.destroy();dots.current=null}
   },[count,label,goTo])
@@ -117,7 +118,7 @@ function CardDeck(props:Deck){
     <div className="eventTabs" role="group" aria-label={label+'狀態'}>
       {['近期','歷史'].map((period,i)=><button key={i} aria-pressed={tab===i} onClick={()=>{if(tab!==i)filter(i)}}>{period+label} <span>{counts[i]}</span></button>)}
     </div>
-    {count?<div className="duet" id="rail" tabIndex={0} ref={rail} aria-label={label+'卡片'} onScroll={update} onKeyDown={keyDown}
+    {count?<div className="duet" id="rail" tabIndex={0} ref={rail} aria-label={label+'卡片'} onScroll={scheduleUpdate} onKeyDown={keyDown}
        >{cards}</div>:<p className="eventEmpty">{(tab?'目前沒有歷史':'近期沒有')+label}</p>}
     {count>1&&<div ref={dotsHost} className="eventDots" role="group" aria-label={'切換'+label}/>}
   </>
