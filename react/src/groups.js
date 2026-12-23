@@ -111,8 +111,9 @@ function manageGroup(i=-1,remove=false){
  commit()
  })
 }
-function rosterTools(){
- return '<div class="actions staff"><button class="btn" onclick="manageGroup()">＋ 新增群組</button><button onclick="bulkAdd()">批次新增學員</button><button id="bulk" disabled onclick="batchEdit()">編輯已選學員</button></div>'
+// Same header contract as every other admin page: title left, actions right, primary action last.
+function rosterHeading(){
+ return adminHeading('群組管理',btn('批次新增學員','bulkAdd()')+'<button id="bulk" disabled onclick="batchEdit()">編輯已選學員</button>'+btn('＋ 新增群組','manageGroup()','btn'))
 }
 function updateCount(){
  const n=document.querySelectorAll('.pick:checked').length
@@ -124,7 +125,7 @@ function updateCount(){
 }
 function markGroup(b){for(const el of b.closest('article').querySelectorAll('.pick'))el.checked=b.checked;updateCount()}
 function groups(){
- return heading('GROUPS',auth?'群組與學員':'我的分組')+(auth?rosterTools():'')+'<div class="actions staff">'+['全部',...db.labels].map((n,i)=>'<button class="'+(activeGroup===i-1?'selected':'')+'" onclick="activeGroup='+(i-1)+';render()">'+esc(n)+'</button>').join('')+'</div><div class="roster">'+db.groups.map((g,i)=>activeGroup<0||activeGroup===i?'<article><h3>'+esc(db.labels[i])+' · '+g.length+' 人'+(!auth&&g.includes(db.user)?'　我的班級':'')+'</h3>'+(auth?'<div class="flex teamtools"><label><input type="checkbox" class="pickAll" '+(!g.length?'disabled':'')+' onchange="markGroup(this)"> 全選</label><div><button onclick="manageGroup('+i+')">編輯</button><button onclick="manageGroup('+i+',true)">刪除</button></div></div>':'')+g.map((u,j)=>'<div class="row">'+(auth?'<input type="checkbox" class="pick" aria-label="選取 '+esc(u)+'" value="'+esc(u)+'" onchange="updateCount()">':'')+'<b class="initial">'+esc(memberName(u)[0])+'</b><strong>'+esc(memberName(u))+(auth&&u!==memberName(u)?'<br><small>'+esc(u)+'</small>':'')+'</strong>'+(j===0?'<span>班長</span>':'')+(!auth&&db.user===u?'<span class="tag">我</span>':'')+'</div>').join('')+'</article>':'').join('')+'</div>'
+ return (auth?rosterHeading():heading('GROUPS','我的分組'))+'<div class="actions staff groupTabs" role="group" aria-label="群組篩選">'+['全部',...db.labels].map((n,i)=>'<button class="'+(activeGroup===i-1?'selected':'')+'" onclick="activeGroup='+(i-1)+';render()">'+esc(n)+'</button>').join('')+'</div><div class="roster">'+db.groups.map((g,i)=>activeGroup<0||activeGroup===i?'<article><h3>'+esc(db.labels[i])+' · '+g.length+' 人'+(!auth&&g.includes(db.user)?'　我的班級':'')+'</h3>'+(auth?'<div class="flex teamtools"><label><input type="checkbox" class="pickAll" '+(!g.length?'disabled':'')+' onchange="markGroup(this)"> 全選</label><div><button onclick="manageGroup('+i+')">編輯</button><button onclick="manageGroup('+i+',true)">刪除</button></div></div>':'')+g.map((u,j)=>'<div class="row">'+(auth?'<input type="checkbox" class="pick" aria-label="選取 '+esc(u)+'" value="'+esc(u)+'" onchange="updateCount()">':'')+'<b class="initial">'+esc(memberName(u)[0])+'</b><strong>'+esc(memberName(u))+(auth&&u!==memberName(u)?'<br><small>'+esc(u)+'</small>':'')+'</strong>'+(j===0?'<span>班長</span>':'')+(!auth&&db.user===u?'<span class="tag">我</span>':'')+'</div>').join('')+'</article>':'').join('')+'</div>'
 }
 async function readRoster(input){
  const file=input.files[0];if(!auth||!file)return

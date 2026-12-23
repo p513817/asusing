@@ -11,7 +11,7 @@ function pollGroup(title,ids,desc){
 }
 function polls(){
  const ids=db.polls.map((_,i)=>i).filter(canPoll),open=ids.filter(i=>!voted(i)&&!ended(i)),past=ids.filter(i=>!voted(i)&&ended(i))
- return heading('POLLS','投票中心')+(auth?btn('＋ 新增投票','newPoll()','btn'):'')+pollGroup(auth?'進行中':'尚未投票',open,false)+(auth?'':pollGroup('已經投票',ids.filter(voted),true))+(past.length?pollGroup(auth?'已截止':'已截止未投',past,true):'')
+ return (auth?adminHeading('投票結果',btn('＋ 新增投票','newPoll()','btn')):heading('POLLS','投票中心'))+pollGroup(auth?'進行中':'尚未投票',open,false)+(auth?'':pollGroup('已經投票',ids.filter(voted),true))+(past.length?pollGroup(auth?'已截止':'已截止未投',past,true):'')
 }
 function deadlineFor(i){return db.polls[i][4]||''}
 function pollLabel(i){return db.polls[i][6]||db.polls[i][0]}

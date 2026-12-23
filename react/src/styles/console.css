@@ -1,6 +1,6 @@
 
 :root{--muted:#506b72;--card:#fffdf8}
-.staffMode #app{padding:26px 0 50px}
+.staffMode #app{padding-block:26px 50px}
 .staffMode #side #nav{gap:3px}
 .staffMode #side #nav button{height:45px;min-height:45px;font-size:15px}
 .staffMode #side #nav button.on:before{top:13px}
@@ -103,6 +103,24 @@ dialog.editor #desk :is(input,textarea,select,.addQ){scroll-margin-block:86px ca
  .selectionTools{width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
  #previewBanner{padding:6px 10px;font-size:13px}
 }
+
+/* The drawer button keeps its 44px hit area but its icon sits flush with the page edge */
+@media(max-width:760px){.staffMode #mobile{margin-inline-start:-8px}}
+
+/* Compact admin roster: scoped to staff mode so the member view keeps its roomier cards */
+.staffMode .groupTabs{margin:0 0 12px;gap:6px}
+.staffMode .groupTabs button{min-height:36px;padding:4px 14px;font-size:14px}
+.staffMode .roster{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:0}
+.staffMode .roster article{border-radius:12px;box-shadow:none}
+.staffMode .roster h3{font-size:15px;padding:9px 14px}
+.staffMode .roster .teamtools{padding:4px 12px;gap:8px;font-size:13px}
+.staffMode .roster .teamtools button{min-height:32px;padding:3px 8px;font-size:13px}
+.staffMode .roster .row{margin:0 12px;padding:5px 0;gap:8px;min-height:38px;font-size:14px}
+.staffMode .roster .initial{width:26px;height:26px;font-size:13px}
+.staffMode .roster .row strong{font-weight:500;line-height:1.3}
+.staffMode .roster .row br{display:none}
+.staffMode .roster .row small{margin-left:6px;font-weight:400;color:var(--muted)}
+@media(max-width:620px){.staffMode .roster{grid-template-columns:1fr}.barTop>.tools{width:100%}}
 
 /* Course editor */
 #desk .lessonPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0;align-items:end}
