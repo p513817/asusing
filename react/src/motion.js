@@ -35,7 +35,6 @@ const studioMotion=(()=>{
   const change=changed&&!db.signedOut&&!arrival
   route=next
   if(!app.classList)return
-  stop()
   app.classList.toggle('loginArrival',arrival)
   app.classList.toggle('fresh',change&&!reduce.matches)
   app.classList.remove('sequenced')

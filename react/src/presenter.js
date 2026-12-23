@@ -31,8 +31,8 @@ function calendarModel(){
   if(!entries.has(date))entries.set(date,[])
   entries.get(date).push({type,scope:scopeInfo(group)})
  }
- db.courses.forEach(([date,,,group],i)=>{if(canCourse(i))push(date,courseType(i),group)})
- for(const [date,,group] of visibleShows())push(date,'活動',group)
+ db.courses.forEach(([date,,,group],i)=>{if(date.startsWith(prefix)&&canCourse(i))push(date,courseType(i),group)})
+ for(const [date,,group] of visibleShows())if(date.startsWith(prefix))push(date,'活動',group)
  const days=Array.from({length:new Date(firstYear,firstMonth+m,0).getDate()},(_,index)=>{
   const num=index+1,date=prefix+'-'+String(num).padStart(2,'0'),tags=entries.get(date)||[]
   const courseDay=tags.some(t=>t.type!=='活動')
@@ -61,11 +61,13 @@ function currentView(){
   lessons:db.courses.map((_,i)=>i).filter(canCourse).map(lessonInfo).sort((a,b)=>a.date.localeCompare(b.date))}
  return homeModel()
 }
+const memberRoutes=[0,1,7,3],adminRoutes=[0,1,7,8,3,9,4,10,5,11]
+const routeActions=new Map(adminRoutes.map(i=>[i,()=>go(i)]))
 function present(){
- const routes=db.signedOut?[]:auth?[0,1,7,8,3,9,4,10,5,11]:[0,1,7,3]
+ const routes=db.signedOut?[]:auth?adminRoutes:memberRoutes
  return {view:currentView(),identity:db.signedOut?'':auth?'管理員':memberName(db.user),admin:auth,
   links:routes.map(i=>({id:i,label:auth?adminNames[i]:i===7?'我的課程':names[i],
    icon:i===7?'M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20':paths[i]||extraIcons[i],
-   active:page===i||page===6&&i===0,open:()=>go(i)}))}
+   active:page===i||page===6&&i===0,open:routeActions.get(i)}))}
 }
 

@@ -1,19 +1,22 @@
 import {mountPaginationDots} from './PaginationDots'
-import {useLayoutEffect,useRef,useState} from 'react'
+import {memo,useLayoutEffect,useRef,useState} from 'react'
 import type {Screen,View,Events,Courses,Calendar,Tag} from './model'
 import {LessonCard,ActivityCard,Dashboard,SignIn} from './Member'
 
 export function Navigation({links}:Screen){
-  return <>{links.map(link=><button key={link.id} title={link.label} onClick={link.open}
+  return <>{links.map(link=><NavButton key={link.id} {...link}/>)}</>
+}
+const NavButton=memo(function NavButton(link:Screen['links'][number]){
+  return <button title={link.label} onClick={link.open}
     className={link.active?'on':''} aria-current={link.active?'page':undefined}>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
       <path d={link.icon}/>
     </svg><span>{link.label}</span>
-  </button>)}</>
-}
-export function Profile({identity,admin}:Screen){
+  </button>
+})
+export const Profile=memo(function Profile({identity,admin}:Pick<Screen,'identity'|'admin'>){
   return identity?<><b>{admin?'A':identity[0]}</b><span>{identity}</span><Arrow direction="down"/></>:null
-}
+})
 function Arrow({direction}:{direction:'prev'|'next'|'down'}){
   return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
     <path d={{prev:'M15 5L8 12L15 19',next:'M9 5L16 12L9 19',down:'M6 9L12 15L18 9'}[direction]}/>
@@ -89,20 +92,25 @@ function CardDeck(props:Deck){
   const dotsHost=useRef<HTMLDivElement>(null)
   const dots=useRef<ReturnType<typeof mountPaginationDots>|null>(null)
   const count=counts[tab]
+  const frame=useRef<number|null>(null)
   function update(){
     const node=rail.current
-    if(!node)return
+    if(!node||!dots.current)return
     const width=node.scrollWidth-node.clientWidth
     const progress=width>0?Math.max(0,Math.min(1,node.scrollLeft/width)):0
     const position=progress*(count-1)
     dots.current?.update(Math.round(position),position)
+  }
+  function scheduleUpdate(){
+    if(frame.current!==null||!dots.current)return
+    frame.current=requestAnimationFrame(()=>{frame.current=null;update()})
   }
   useLayoutEffect(()=>{
     const node=rail.current
     if(node)node.scrollLeft=0
     dots.current?.update(0)
     return ()=>{if(frame.current!==null){cancelAnimationFrame(frame.current);frame.current=null}}
-  },[tab,count])
+  },[tab])
   useLayoutEffect(()=>{
     if(!dotsHost.current)return
     const labels=Array.from({length:count},(_,i)=>'第'+(i+1)+'個'+label+'，共'+count+'個')
@@ -110,7 +118,10 @@ function CardDeck(props:Deck){
     dots.current=pager
     const observer=new ResizeObserver(scheduleUpdate)
     if(rail.current)observer.observe(rail.current)
-    return ()=>{observer.disconnect();pager.destroy();dots.current=null}
+    return ()=>{
+      observer.disconnect();pager.destroy();dots.current=null
+      if(frame.current!==null){cancelAnimationFrame(frame.current);frame.current=null}
+    }
   },[count,label,goTo])
   useLayoutEffect(update,[cards,count])
   return <>

@@ -23,7 +23,7 @@ function paint(screen:Screen){
   }
   flushSync(()=>{
     navigation.render(<Navigation {...screen}/>)
-    profile.render(<Profile {...screen}/>)
+    profile.render(<Profile identity={screen.identity} admin={screen.admin}/>)
     content?.render(<Page view={view}/>)
   })
 }

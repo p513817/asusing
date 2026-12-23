@@ -14,18 +14,18 @@ function linkedVisible(i,scope=allowed){
  return !links.length||links.some(s=>!s[10]&&scope(s[2]))
 }
 function onlineItems(){
- const items=[]
+ const items=[],today=taipeiDay()
+ const linkedPolls=new Set(shows.map(s=>s[3]))
+ const linkedForms=new Set(shows.map(s=>s[11]))
  db.polls.forEach((p,i)=>{
   if(!canPoll(i))return
-  const link=shows.find(s=>s[3]===i)
-  if(link)return
+  if(linkedPolls.has(i))return
   items.push({id:'poll:'+i,group:p[5]||'all',phase:ended(i)?2:0,label:'票選',title:p[0],due:deadlineFor(i),state:ended(i)?'已截止':voted(i)?'已投票':'待投票',run:'openPoll('+i+')'})
  })
  for(const i of ids()){
   const x=meta(i)
-  if(x.cancel||!x.standalone||!questions(i).length||!allowed(db.courses[i][3])||!linkedVisible(i))continue
-  const phase=x.start&&x.start>taipeiDay()?1:x.until&&x.until<taipeiDay()?2:0
-  if(shows.some(s=>s[11]===i))continue
+  if(x.cancel||!x.standalone||!questions(i).length||!allowed(db.courses[i][3])||linkedForms.has(i))continue
+  const phase=x.start&&x.start>today?1:x.until&&x.until<today?2:0
   items.push({id:'form:'+i,group:db.courses[i][3],phase,label:'問卷',title:db.courses[i][1],due:phase===1?x.start:x.until,state:phase===1?'未開放':answerOf(i)?'已填寫':phase===2?'已截止':'待填寫',run:phase===0?'survey('+i+')':answerOf(i)?'readReply('+i+')':''})
  }
  return items.sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999'))

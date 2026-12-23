@@ -55,8 +55,9 @@ export function SignIn({art,hint,login}:Login){
 function Scene({art}:{art:string}){
   return <div className="scene" dangerouslySetInnerHTML={{__html:art}}/>
 }
+const dayFormatter=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei'})
 function taskDate(date:string){
-  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei'}).format(new Date())
+  const today=dayFormatter.format(new Date())
   const days=(Date.parse(date)-Date.parse(today))/86400000
   const reminder=days===0?'今天截止':days===1?'明天截止':'截止'
   return short(date)+' '+reminder

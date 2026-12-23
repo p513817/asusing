@@ -3,6 +3,7 @@ function esc(s){return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').
 let previewWho=''
 function pop(title,body,tags=null){
  studioMotion.cancelExit()
+ studioMotion.resetDialog()
  modal.className=previewWho?'studentPreview':''
  modal.scrollTop=0
  const labels=tags===null?'':'<div class="dayTags">'+tags+'</div>'

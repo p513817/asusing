@@ -42,8 +42,9 @@ export function mountPaginationDots(host:HTMLElement, labels:string[], select:(i
         track.scrollLeft=selected.offsetLeft+(selected.offsetWidth-track.clientWidth)/2
       }
     }
-    tween?.kill()
     const target=reduce.matches?index:clamp(position)
+    if(!tween&&target===state.position)return
+    tween?.kill()
     if(animate&&!reduce.matches&&target!==state.position){
       tween=gsap.to(state,{position:target,duration:gsap.utils.clamp(.18,.42,.3*Math.abs(target-state.position)),ease:'power2.out',onUpdate:paint,onComplete:()=>{tween=undefined}})
     }else{
