@@ -53,6 +53,19 @@ for(const [index,kind] of kinds.entries())for(const other of kinds.slice(index+1
  editRelations(right.key);submit({related:[]})
  check(!db.relations.length,'remove reverse link')
 }
+const eventFixture=JSON.stringify(db)
+const audienceForm=db.courses.push(['2027-01-02','Audience','','all','',[{title:'Song',kind:'短文字',opts:[]}]])-1
+db.details[audienceForm]={standalone:true}
+const eventPoll=db.polls.push(['Event poll',1,['A','B'],[0,0],'','all'])-1
+eventEdit(0)
+submit({d:'2027-01-02',a:'19:00',b:'21:00',name:'Event',scope:db.codes[0],primaryPoll:String(eventPoll),related:String(audienceForm),extraRelation:['course:0']})
+check(shows[0][3]===eventPoll&&peers(db.relations,'course:0').has('event:0'),'save primary and additional event links')
+check(enrolled(audienceForm).length===db.groups[0].length&&missing(audienceForm).every(u=>db.groups[0].includes(u)),'restrict missing roster to linked event audience')
+removeShow(0)
+check(modal.innerHTML.includes('Event poll')&&modal.innerHTML.includes('Audience')&&modal.innerHTML.includes('僅解除'),'explain deletion effects')
+submit({})
+check(!canPoll(eventPoll)&&!peers(db.relations,'course:0').has('event:0')&&enrolled(audienceForm).length===0,'apply deletion effects')
+restoreClubState(eventFixture)
 login('Demo01')
 const hiddenCourse=db.courses.findIndex((row,i)=>!canCourse(i))
 if(hiddenCourse>=0)check(!relationItems().has('course:'+hiddenCourse),'hidden course excluded from relations')
