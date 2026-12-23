@@ -38,7 +38,7 @@ flowchart TD
 | 權限與儲存 | `src/providers/contract.ts`、`src/providers/mockProvider.ts`、`src/services/index.ts` |
 | 登入、課程與活動邏輯 | `src/services/authService.ts`、`courseService.ts`、`activityService.ts` |
 | 課程、請假、分組 | `src/course.js`、`src/calendar.js`、`src/groups.js`、`src/admin/overview.js` |
-| 報名、歌單、問卷、投票 | `src/events.js`、`src/questionnaire.js`、`src/polls.js`、`src/admin/` |
+| 報名、問卷、投票 | `src/events.js`、`src/questionnaire.js`、`src/polls.js`、`src/admin/` |
 | 動效與樣式 | `src/motion.js`、`src/month-motion.js`、`src/login-notes.js`、`src/styles/` |
 | 建置與示範資料 | `scripts/demo.mjs`、`scripts/services.mjs`、`data/demo.json`、`data/settings.json` |
 
@@ -50,7 +50,7 @@ flowchart TD
 - 展示版使用 `asusing_public_demo_v1`。本機原始示範資料和鍵值可能不同，以所在版本的 `seed.js` 為準。重新載入要再次登入，資料不會跨裝置同步。草稿只保留在目前分頁的工作階段。
 - 展示帳號與前端角色檢查無法保護真實資料。切勿將正式憑證或社員名單打包進前端。
 
-Mock 歌單以 `eventIndex` 關聯活動，與報名共用活動陣列索引。活動只追加或標記刪除，不重排。載入舊歌單時依原始日期補上索引，找不到的紀錄保留為 -1。一般示範資料的 `eventSeed` 升為 2，舊資料只在尾端補入缺少的兩場活動。舊預覽網址參數 `?demo=multi-day` 仍使用獨立的 `asusing_public_demo_v1_multi_day` 資料鍵。
+Mock 報名與活動共用活動陣列索引。活動只追加或標記刪除，不重排。內建歌單已移除，舊瀏覽器資料中殘留的 `songs` 欄位不再使用；需要收集歌曲時，改用連結到活動的獨立表單。一般示範資料的 `eventSeed` 升為 2，舊資料只在尾端補入缺少的兩場活動。舊預覽網址參數 `?demo=multi-day` 仍使用獨立的 `asusing_public_demo_v1_multi_day` 資料鍵。
 
 Mock 公告的第六欄儲存選填連結，格式為 `course:索引`、`event:索引`、`poll:索引`、`class` 或空字串。索引指向原始陣列，顯示和開啟時都檢查可見性。舊版僅為日期、分類、標題和內容均符合的示範公告補入連結。
 
@@ -80,7 +80,7 @@ flowchart TD
 | `members/{uid}`、`groups/{groupId}` | 社員狀態、角色及分組由管理端維護，學員僅讀授權資訊 |
 | `courses/{courseId}`、`announcements/{id}` | 課程、教材與公告依群組授權，管理員維護 |
 | `courses/{courseId}/leaves/{uid}` | 本人申請與撤回，僅管理員能確認，限制原因及聯絡方式的讀取 |
-| `events/{eventId}`、`registrations/{uid}` 子集合 | 活動與報名分開保存，報名文件歸本人所有，歌單依活動 ID 關聯 |
+| `events/{eventId}`、`registrations/{uid}` 子集合 | 活動與報名分開保存，報名文件歸本人所有 |
 | `polls/{pollId}/votes/{uid}` | 每人一份，檢查截止時間與選項數，限制讀取他人選票 |
 | `forms/{formId}/responses/{uid}` | 依問卷設定限制提交及修改，管理員查詢結果 |
 

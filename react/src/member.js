@@ -11,10 +11,6 @@ function homework(){
  for(const [i,p] of db.polls.entries()){
   if(canPoll(i)&&!ended(i)&&!voted(i))add(p[0],'前往投票',()=>openPoll(i),deadlineFor(i))
  }
- for(const s of visibleShows()){
-  const i=shows.indexOf(s)
-  if(enrolledShow(s)&&showPhase(s)===1&&!hasSong(s))add(s[1],'填寫歌曲',()=>songs(i),s[0])
- }
  return jobs.sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999'))
 }
 function allNotices(){pop('全部公告',rows(db.news.length))}

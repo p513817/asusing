@@ -1,5 +1,5 @@
 function eventAdmin(){
- return adminHeading('活動管理',btn('＋ 建立活動','eventEdit()','btn'))+table(['日期','活動','群組','報名','操作'],shows.flatMap((s,i)=>s[10]?[]:[[s[0],esc(s[1]),badge(s[2]),(db.rsvp[i]||[]).length,btn('編輯','eventEdit('+i+')')+btn('歌單','songs('+i+')')+btn('名單','participants('+i+')')+btn('刪除','removeShow('+i+')')]]))
+ return adminHeading('活動管理',btn('＋ 建立活動','eventEdit()','btn'))+table(['日期','活動','群組','報名','操作'],shows.flatMap((s,i)=>s[10]?[]:[[s[0],esc(s[1]),badge(s[2]),(db.rsvp[i]||[]).length,btn('編輯','eventEdit('+i+')')+btn('名單','participants('+i+')')+btn('刪除','removeShow('+i+')')]]))
 }
 function participants(i){
  if(!auth)return
@@ -10,7 +10,6 @@ function csvParticipants(i){
  const rows=(db.rsvp[i]||[]).map(user=>[user,memberName(user)])
  csv(shows[i][0]+' '+shows[i][1]+' 報名名單',[['帳號','姓名'],...rows])
 }
-function csvSongs(i){csv('活動歌單',[['填寫人','歌曲','原唱'],...db.songs.filter(r=>songFor(r,shows[i])).map(r=>[r.user,r.title,r.artist])])}
 function removeShow(i){
  if(!auth||!shows[i]||shows[i][10])return
  const event=shows[i],key='event:'+i
@@ -39,7 +38,6 @@ function eventEdit(i=-1){
  panel(i<0?'新增活動' :'編輯活動',field('名稱','name',s[1],'text','required maxlength="40"')+field('日期','d',s[0],'date','required min="'+demoConfig.calendar.start+'" max="'+demoConfig.calendar.end+'"')+field('開始','a',s[6],'time','required')+field('結束','b',s[7],'time','required')+picker(s[2])+relatedFields+'<label>連結獨立表單<select name="related"><option value="">不連結</option>'+ids().filter(k=>meta(k).standalone).map(k=>'<option value="'+k+'" '+(s[11]===k?'selected':'')+'>'+esc(db.courses[k][1])+'</option>').join('')+'</select></label>'+relationFields('event:'+eventIndex,'extraRelation')+'</details>'+field('地點','where',s[8]||'')+'<label>說明<textarea name="desc">'+esc(s[9]||'')+'</textarea></label>',f=>{
  const d=f.get('d'),a=f.get('a'),b=f.get('b'),name=f.get('name').trim()
  if(!name||a>=b)return fail('請確認名稱、起訖時間。')
- if(i>=0)for(const r of db.songs)if(songFor(r,s))r.day=d
  shows[i<0?shows.length:i]=[d,name,f.get('scope'),f.get('primaryPoll')===''?null:Number(f.get('primaryPoll')),s[4],s[5],a,b,f.get('where'),f.get('desc'),false,f.get('related')===''?null:+f.get('related')];
  replaceRelations('event:'+eventIndex,f.getAll('extraRelation'))
  commit()
@@ -53,10 +51,7 @@ function signup(i){
  const wasJoined=result==='withdrawn'
  const pos=$('rail')?.scrollLeft
  modal.close();render();restoreRail(pos)
- if(!wasJoined&&!hasSong(s)){
-  pop('<span class="flowSuccess">報名成功</span>','<h3>'+esc(s[1])+'</h3><p>'+esc(s[0])+' · '+esc(s[6])+'</p><p>現在可以填寫歌曲，也能稍後從首頁待辦繼續。</p><div class="flowActions">'+
-   btn('稍後填寫','studioMotion.dismiss()')+btn('填寫歌曲','songs('+i+')','btn')+'</div>')
- }else flowNotice(wasJoined?'已取消報名':'報名成功',false,true)
+ flowNotice(wasJoined?'已取消報名':'報名成功',false,true)
 }
 function eventIntro(s){
  const i=shows.indexOf(s),live=showPhase(s)===1

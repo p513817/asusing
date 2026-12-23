@@ -55,8 +55,7 @@ export function SignIn({art,hint,login}:Login){
 function Scene({art}:{art:string}){
   return <div className="scene" dangerouslySetInnerHTML={{__html:art}}/>
 }
-function taskDate(date:string,label:string){
-  if(label==='填寫歌曲')return short(date)+' 活動日'
+function taskDate(date:string){
   const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei'}).format(new Date())
   const days=(Date.parse(date)-Date.parse(today))/86400000
   const reminder=days===0?'今天截止':days===1?'明天截止':'截止'
@@ -73,7 +72,7 @@ export function Dashboard({name,reminder,summary,tasks,news,all}:Home){
     {!tasks.length&&<p className="quiet">目前沒有待辦事項。</p>}
     {!!tasks.length&&<section className="tasks"><h2>待辦事項 <span>{tasks.length}</span></h2>
       {tasks.map((job,i)=><button key={i} className="job" onClick={job.action}>
-        <strong>{job.title}</strong><time>{job.due&&taskDate(job.due,job.label)}</time><b>{job.label}</b>
+        <strong>{job.title}</strong><time>{job.due&&taskDate(job.due)}</time><b>{job.label}</b>
       </button>)}
     </section>}
     {!!news.length&&<section className="updates"><div className="flex"><h2>最新公告</h2><button onClick={all}>查看全部</button></div>

@@ -674,21 +674,6 @@ body.expanded #shade{opacity:1;pointer-events:auto}
 
 .duet .solo+.info h3{background:#deedef;color:#294f57}
 
-.songLink{display:flex;gap:15px;align-items:center;padding:14px 6%}
-
-.songLink .btn{font-size:14px;padding:9px 16px}
-
-.songs{border-collapse:collapse;width:100%;font-size:14px;table-layout:fixed}
-
-.songs th,.songs td{text-align:left;padding:9px 4px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
-
-.songs th{background:#f7ecdc}
-.songs th:last-child{width:50px}
-
-.songs button{color:var(--red);padding:4px}
-
-#songForm{margin-top:14px}
-
 @media(min-width:861px){.duet:has(article:nth-child(3)){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .duet:has(article:nth-child(3)) .poster h2{font-size:20px}
 }

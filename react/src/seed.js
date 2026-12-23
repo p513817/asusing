@@ -12,7 +12,7 @@ function initialData(source){
   courses:rows,details,news:announcements.map(n=>[n.date,n.category,n.title,n.body,!!n.pinned,n.link||'']),
   polls:polls.map(p=>[p.title,p.max,p.options,p.counts||p.options.map(()=>0),p.deadline||'',p.group||'all',p.label||p.title,p.participants||0]),
   events:events.map(s=>[s.date,s.title,s.group,s.poll==null?null:index.get(s.poll),s.style??2,s.subtitle||'',s.start,s.end,s.place||'',s.description||'']),
-  votes:{},leave:{},songs:[],serial:1,eventGroups:{},nick:[],answers:[],retired:[],off:[],review:{},rsvp:{},classSetup:true,eventSeed:2,dataVersion:1}
+  votes:{},leave:{},serial:1,eventGroups:{},nick:[],answers:[],retired:[],off:[],review:{},rsvp:{},classSetup:true,eventSeed:2,dataVersion:1}
 }
 function addDemoEvents(source,state){
  // Only restore links for unchanged legacy demo announcements.
@@ -22,7 +22,7 @@ function addDemoEvents(source,state){
   row[5]=original?.link||''
  }
  if(state.eventSeed===2)return state
- // Append only. Registrations and songs reference existing array positions.
+ // Append only. Registrations reference existing array positions.
  const additions=source.events.filter(event=>event.seedVersion===2)
  const rows=initialData({...source,events:additions,courses:[]}).events
  for(const row of rows){
@@ -55,8 +55,6 @@ function loadState(source,saved){
 const services=ClubServices.create(ClubServices.mockProvider(key,demoConfig.admin,()=>localStorage,()=>sessionStorage))
 let db=loadState(JSON.parse(JSON.stringify(demoData)),services.state.load())
 db.relations ??= []
-// Legacy songs had a unique event date. Resolve it before any edits or additions.
-for(const song of db.songs)if(song.eventIndex==null) song.eventIndex=db.events.findIndex(event=>event[0]===song.day)
 const taipeiDay=()=>new Date(Date.now()+28800000).toISOString().slice(0,10)
 const [firstYear,firstMonth]=demoConfig.calendar.start.split('-').map(Number)
 const monthIndex=d=>(+d.slice(0,4)-firstYear)*12+Number(d.slice(5,7))-firstMonth

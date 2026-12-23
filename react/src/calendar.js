@@ -43,11 +43,7 @@ function showBody(s,card=false){
  }
  related+=relationSection('event',shows.indexOf(s))
  if(card)return gigDetails(s,related)
- const songCount=db.songs.filter(r=>songFor(r,s)).length
- const filled=!auth&&hasSong(s)
- const songAction=auth||showPhase(s)===2?'查看歌單':filled?'編輯歌曲':'填寫歌曲'
- return eventIntro(s)+related+'<div class="songLink"><small>歌單 · '+songCount+' 首歌'+(filled?' · 已填寫':'')+'</small>'+
-  btn(songAction,'songs('+shows.indexOf(s)+')','secondary')+'</div>'+
+ return eventIntro(s)+related+
   (p==null||!db.polls[p]||!canPoll(p)?'':eventVote(p))
 }
 function calendarEvent(s){
