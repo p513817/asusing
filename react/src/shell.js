@@ -62,10 +62,11 @@ function restoreAdminView(){
  const banner=$('previewBanner')
  if(!staffPreview)banner?.remove()
  else if(!banner){
+  // Lives inside the header so the preview keeps the exact member layout below it.
   const bar=document.createElement('div')
   bar.id='previewBanner'
-  bar.innerHTML='<span>學員預覽 · 變更不會儲存</span><button class="btn" onclick="returnToAdmin()">返回後台</button>'
-  app.before(bar)
+  bar.innerHTML='<span>學員預覽<em> · 變更不會儲存</em></span><button class="btn" onclick="returnToAdmin()">返回後台</button>'
+  $('profile').before(bar)
   flowAnimate(bar)
  }
  if(!auth)return

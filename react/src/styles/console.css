@@ -85,13 +85,16 @@ dialog.editor h2{margin:0;font-size:23px}
 .sheet .pickTarget input{width:19px;height:19px;margin:0;accent-color:var(--red)}
 .sheet tr:has(.pick:checked){background:#faede1}
 #memberActions[hidden],#memberEmpty[hidden],.staffMode .sheet tr[hidden]{display:none!important}
-#memberActions,#previewBanner,.selectionHead,.selectionTools{display:flex;align-items:center;justify-content:space-between;gap:8px}
-#memberActions,#previewBanner{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 14px;color:var(--ink)}
+#memberActions,.selectionHead,.selectionTools{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#memberActions{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 14px;color:var(--ink)}
 #memberActions{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:4;box-shadow:0 6px 24px #48372920;flex-wrap:wrap;margin:12px auto;max-width:780px}
 #memberActions button{padding:6px 12px;border-radius:10px}
 #memberActions button:disabled,.selectVisible:disabled{opacity:.45;cursor:default}
 #memberActions .removeSelected{color:#a43923}
-#previewBanner{margin:12px auto;font-size:14px;flex-wrap:wrap}
+/* Member preview: the return control sits in the header, left of the account button */
+header #previewBanner{display:flex;align-items:center;gap:10px;margin-inline:auto 4px;font-size:14px;color:var(--muted);white-space:nowrap}
+header #previewBanner em{font-style:normal}
+header #previewBanner button{padding:6px 14px}
 dialog.editor #desk .editorFooter{position:sticky;bottom:0;z-index:2;background:var(--paper);border-top:1px solid var(--line);padding:12px 0 calc(12px + env(safe-area-inset-bottom));margin-top:16px}
 .editorFooter .feedback:empty{display:none}
 dialog.editor .editorFooter .btn{width:100%;min-height:46px}
@@ -101,7 +104,9 @@ dialog.editor #desk :is(input,textarea,select,.addQ){scroll-margin-block:86px ca
  #memberActions button{padding:4px;font-size:14px;white-space:nowrap}
  .selectionHead{width:100%}
  .selectionTools{width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
- #previewBanner{padding:6px 10px;font-size:13px}
+ header #previewBanner{gap:6px;margin-inline:auto 0;font-size:13px}
+ header #previewBanner em{display:none}
+ header #previewBanner button{padding:6px 10px}
 }
 
 /* The drawer button keeps its 44px hit area but its icon sits flush with the page edge */
