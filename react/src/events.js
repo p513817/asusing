@@ -56,7 +56,7 @@ function eventMeta(s,description=''){
 function gigDetails(s,related){
  const i=shows.indexOf(s),p=s[3],joined=enrolledShow(s),phase=showPhase(s)
  const count=db.songs.filter(r=>songFor(r,s)).length
- const status=joined?'<strong>'+gigIcon('check')+'已報名</strong>':phase===2?'':'<span>報名已截止</span>'
+ const status=joined?'<strong>'+gigIcon('check')+'已報名</strong>':phase===1||phase===2?'':'<span>報名已截止</span>'
  const registration=!auth&&phase===1?(joined?status+'<button class="withdraw" onclick="signup('+i+')">取消報名</button>':'<button class="joinGig" onclick="signup('+i+')">我要報名</button>'):status
  const song=gigRow('song',auth||phase===2?'查看歌單':hasSong(s)?'編輯歌曲':'填寫歌曲',count?'共 '+count+' 首':'尚無歌曲','songs('+i+')')
  const poll=p!=null&&db.polls[p]&&canPoll(p)?gigRow('vote',pollLabel(p),voted(p)?'已投票 · 看結果':ended(p)?'查看結果':deadlineFor(p)?deadlineFor(p).slice(5).replace('-','/')+' 截止':'前往投票','openPoll('+p+')'):''
