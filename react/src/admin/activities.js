@@ -6,7 +6,25 @@ function participants(i){
  pop('報名名單','<p>'+((db.rsvp[i]||[]).map(u=>esc(memberName(u))).join('、')||'尚無報名')+'</p>'+btn('匯出歌單','csvSongs('+i+')'))
 }
 function csvSongs(i){csv('活動歌單',[['填寫人','歌曲','原唱'],...db.songs.filter(r=>songFor(r,shows[i])).map(r=>[r.user,r.title,r.artist])])}
-function removeShow(i){ask('刪除活動','活動及其投票將不再顯示。',()=>{shows[i][10]=true})}
+function removeShow(i){
+ if(!auth||!shows[i]||shows[i][10])return
+ const event=shows[i],key='event:'+i
+ const lines=['刪除「'+event[1]+'」後，活動會從行事曆和活動列表移除。']
+ if(Number.isInteger(event[3]))lines.push('主要投票「'+db.polls[event[3]][0]+'」也將隱藏。')
+ if(Number.isInteger(event[11])){
+  const other=shows.some((row,j)=>j!==i&&!row[10]&&row[11]===event[11])
+  lines.push('獨立表單「'+db.courses[event[11]][1]+'」'+(other?'仍可由其他已連結活動進入。':'將不再對學員顯示，已收回覆保留。'))
+ }
+ const items=relationItems()
+ const extra=[...peers(db.relations||[],key)].map(target=>items.get(target)).filter(Boolean)
+ if(extra.length)lines.push('僅解除與此活動的關聯：'+extra.map(item=>relationKinds[item.kind]+'「'+item.title+'」').join('、')+'。')
+ panel('刪除活動',lines.map(line=>'<p>'+esc(line)+'</p>').join(''),()=>{
+  if(!auth)return
+  shows[i][10]=true
+  db.relations=(db.relations||[]).filter(pair=>!pair.includes(key))
+  commit('活動已刪除')
+ },'刪除活動')
+}
 function eventEdit(i=-1){
  if(!auth)return
  const s=shows[i]||[taipeiDay(),'','all',null,2,'CLUB LIVE','19:00','21:00']
