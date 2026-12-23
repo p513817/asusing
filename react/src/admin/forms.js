@@ -16,7 +16,7 @@ function formsPage(){
  const list=ids().filter(i=>questions(i).length&&allowed(db.courses[i][3])&&!meta(i).cancel)
  return adminHeading(auth?'表單管理':'我的表單',auth?btn('＋ 獨立表單','build(-1,false,true)','btn'):'')+table(['表單','對象','期限','狀態','操作'],list.map(i=>{
  const a=meta(i),t=db.courses[i][1],state=formClosed(i)?'未開放':auth?submissions(i).length+' 份 · 待填 '+missing(i).length:answerOf(i)?'已填寫':'待填寫'
- return [esc(t),badge(db.courses[i][3]),a.until||'不限',state,auth?btn('回覆','survey('+i+')')+btn('學員預覽','previewQuestions('+i+')')+btn('匯出','exportAnswers('+i+')')+btn('編輯','build('+i+')')+btn('複製','build('+i+',true)')+btn('刪除','removeForm('+i+')'):formClosed(i)?'—':btn(answerOf(i)?'查看回答':'填寫','survey('+i+')','btn')]
+ return [esc(t),badge(db.courses[i][3]),a.until||'不限',state,auth?btn('查看回覆','survey('+i+')')+btn('編輯','build('+i+')')+'<details class="formMore"><summary aria-label="'+esc(t)+'的更多操作">更多</summary>'+btn('學員預覽','previewQuestions('+i+')')+btn('匯出','exportAnswers('+i+')')+btn('複製','build('+i+',true)')+btn('刪除','removeForm('+i+')','removeSelected')+'</details>':formClosed(i)?'—':btn(answerOf(i)?'查看回答':'填寫','survey('+i+')','btn')]
  }))
 }
 function removeForm(i){ask('移除表單','將移除「'+db.courses[i][1]+'」的題目與 '+submissions(i).length+' 份回覆。'+(meta(i).standalone?'':'原課程會保留。'),()=>{db.answers=db.answers.filter(x=>x.i!==i);db.courses[i][5]=[];db.relations=(db.relations||[]).filter(pair=>!pair.includes('form:'+i));if(meta(i).standalone)meta(i).removed=true})}
