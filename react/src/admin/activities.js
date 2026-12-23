@@ -10,11 +10,16 @@ function removeShow(i){ask('刪除活動','活動及其投票將不再顯示。'
 function eventEdit(i=-1){
  if(!auth)return
  const s=shows[i]||[taipeiDay(),'','all',null,2,'CLUB LIVE','19:00','21:00']
- panel(i<0?'新增活動':'編輯活動',field('名稱','name',s[1],'text','required maxlength="40"')+field('日期','d',s[0],'date','required min="'+demoConfig.calendar.start+'" max="'+demoConfig.calendar.end+'"')+field('開始','a',s[6],'time','required')+field('結束','b',s[7],'time','required')+picker(s[2])+'<label>連結獨立表單<select name="related"><option value="">不連結</option>'+ids().filter(k=>meta(k).standalone).map(k=>'<option value="'+k+'" '+(s[11]===k?'selected':'')+'>'+esc(db.courses[k][1])+'</option>').join('')+'</select></label>'+field('地點','where',s[8]||'')+'<label>說明<textarea name="desc">'+esc(s[9]||'')+'</textarea></label>',f=>{
+ const eventIndex=i<0?shows.length:i
+ const primaryPolls=db.polls.flatMap((p,k)=>shows.some((row,j)=>j!==i&&row[3]===k)?[]:['<option value="'+k+'" '+(s[3]===k?'selected':'')+'>'+esc(p[0])+'</option>'])
+ const relatedFields='<details><summary>相關項目</summary><p>主要投票與連結獨立表單會套用活動群組限制；其他關聯提供雙向入口。</p><label>主要投票<select name="primaryPoll"><option value="">無</option>'+primaryPolls.join('')+'</select></label>'
+ panel(i<0?'新增活動' :'編輯活動',field('名稱','name',s[1],'text','required maxlength="40"')+field('日期','d',s[0],'date','required min="'+demoConfig.calendar.start+'" max="'+demoConfig.calendar.end+'"')+field('開始','a',s[6],'time','required')+field('結束','b',s[7],'time','required')+picker(s[2])+relatedFields+'<label>連結獨立表單<select name="related"><option value="">不連結</option>'+ids().filter(k=>meta(k).standalone).map(k=>'<option value="'+k+'" '+(s[11]===k?'selected':'')+'>'+esc(db.courses[k][1])+'</option>').join('')+'</select></label>'+relationFields('event:'+eventIndex,'extraRelation')+'</details>'+field('地點','where',s[8]||'')+'<label>說明<textarea name="desc">'+esc(s[9]||'')+'</textarea></label>',f=>{
  const d=f.get('d'),a=f.get('a'),b=f.get('b'),name=f.get('name').trim()
  if(!name||a>=b)return fail('請確認名稱、起訖時間。')
  if(i>=0)for(const r of db.songs)if(songFor(r,s))r.day=d
- shows[i<0?shows.length:i]=[d,name,f.get('scope'),s[3],s[4],s[5],a,b,f.get('where'),f.get('desc'),false,f.get('related')===''?null:+f.get('related')];commit()
+ shows[i<0?shows.length:i]=[d,name,f.get('scope'),f.get('primaryPoll')===''?null:Number(f.get('primaryPoll')),s[4],s[5],a,b,f.get('where'),f.get('desc'),false,f.get('related')===''?null:+f.get('related')];
+ replaceRelations('event:'+eventIndex,f.getAll('extraRelation'))
+ commit()
  })
 }
 function signup(i){

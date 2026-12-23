@@ -57,24 +57,34 @@ function openRelation(key) {
  }
 }
 
+function relationFields(key, field='related') {
+ const items=relationItems()
+ const kind=key.split(':')[0]
+ const fixed=peers(intrinsicRelations(),key)
+ const selected=peers(db.relations||[],key)
+ return Object.entries(relationKinds).filter(([other])=>other!==kind).map(([other,label])=>{
+  const choices=[...items.values()].filter(item=>item.kind===other).map(item=>
+   '<label><input type="checkbox" name="'+field+'" value="'+item.key+'" '+(fixed.has(item.key)?'checked disabled':selected.has(item.key)?'checked':'')+'> '+esc(item.title)+(fixed.has(item.key)?'（原設定）':'')+'</label>')
+  return choices.length?'<fieldset><legend>'+label+'</legend>'+choices.join('')+'</fieldset>':''
+ }).join('')
+}
+
+function replaceRelations(key, targets) {
+ const items=relationItems()
+ if(!auth || !items.has(key))return
+ const fixed=peers(intrinsicRelations(),key)
+ const kept=(db.relations||[]).filter(pair=>!pair.includes(key))
+ for(const target of new Set(targets)){
+  if(items.has(target)&&items.get(target).kind!==items.get(key).kind&&!fixed.has(target))kept.push([key,target])
+ }
+ db.relations=kept
+}
+
 function editRelations(key) {
- const items = relationItems()
- if (!auth || !items.has(key)) return
- const fixed = peers(intrinsicRelations(), key)
- const selected = peers(db.relations || [], key)
- const fields = Object.entries(relationKinds).filter(([kind]) => kind !== items.get(key).kind).map(([kind,label]) => {
-  const choices = [...items.values()].filter(item => item.kind === kind).map(item =>
-   '<label><input type="checkbox" name="related" value="'+item.key+'" '+(fixed.has(item.key)?'checked disabled':selected.has(item.key)?'checked':'')+'> '+esc(item.title)+(fixed.has(item.key)?'（原設定）':'')+'</label>')
-  return choices.length ? '<fieldset><legend>'+label+'</legend>'+choices.join('')+'</fieldset>' : ''
- })
- panel('管理關聯', '<h3>'+esc(items.get(key).title)+'</h3>'+fields.join(''), data => {
-  const current = relationItems()
-  if (!auth || !current.has(key)) return
-  const kept = (db.relations || []).filter(pair => !pair.includes(key))
-  for (const target of new Set(data.getAll('related'))) {
-   if (current.has(target) && current.get(target).kind !== items.get(key).kind && !fixed.has(target)) kept.push([key,target])
-  }
-  db.relations = kept
+ const item=relationItems().get(key)
+ if(!auth || !item)return
+ panel('管理關聯','<h3>'+esc(item.title)+'</h3>'+relationFields(key),data=>{
+  replaceRelations(key,data.getAll('related'))
   commit('關聯已儲存')
  })
 }
