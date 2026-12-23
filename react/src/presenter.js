@@ -22,7 +22,7 @@ function homeModel(){
   if(db.leave[db.user+':'+i])reminder='已請假'
  }
  return {kind:'home',name:memberName(db.user),reminder,summary:dashboardLinks(i),tasks:homework(),all:allNotices,
-  news:db.news.slice(0,3).map(([date,category,title],i)=>({date,category,title,open:()=>notice(i)}))}
+  news:db.news.slice(0,3).map(([date,category,title],i)=>({date,category,title,unread:!db.noticeReads?.includes(noticeReadKey(i)),open:()=>notice(i)}))}
 }
 function calendarModel(){
  const today=taipeiDay(),next=db.courses[nearest()]?.[0],prefix=month(m)

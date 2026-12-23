@@ -9,7 +9,7 @@ export type Login = {kind:'login'; art:string; hint:string; login:(user:string,p
 export type Home = {
   kind:'home'; name:string; reminder:string; summary:[string,string,Action|null][]; all:Action
   tasks:{title:string; label:string; due:string; action:Action}[]
-  news:{date:string; category:string; title:string; open:Action}[]
+  news:{unread:boolean; date:string; category:string; title:string; open:Action}[]
 }
 export type Courses = {kind:'courses'; lessons:Lesson[]; goTo:Events['goTo']; keyDown:Events['keyDown']; stop:Action}
 export type Calendar = {

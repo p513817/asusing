@@ -22,7 +22,12 @@ export function SignIn({art,hint,login}:Login){
         e.preventDefault()
         const data=new FormData(e.currentTarget)
         const message=login(String(data.get('user')).trim(),String(data.get('pass')))
-        if(message)report(message)
+        if(message){
+          report(message)
+          const password=e.currentTarget.elements.namedItem('pass') as HTMLInputElement
+          password.focus()
+          password.select()
+        }
       }}>
         <label htmlFor="loginUser">帳號</label>
         <input id="loginUser" enterKeyHint="next" onKeyDown={e=>{
@@ -73,7 +78,7 @@ export function Dashboard({name,reminder,summary,tasks,news,all}:Home){
     </section>}
     {!!news.length&&<section className="updates"><div className="flex"><h2>最新公告</h2><button onClick={all}>查看全部</button></div>
       {news.map((item,i)=><button className="row" key={i} onClick={item.open}>
-        <time>{item.date}</time><span className="tag">{item.category}</span><strong>{item.title}</strong>
+        <time>{item.date}</time><span className="tag">{item.category}</span><strong>{item.unread&&<span className="unreadDot" aria-label="未讀">● </span>}{item.title}</strong>
       </button>)}
     </section>}
   </>

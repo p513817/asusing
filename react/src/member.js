@@ -41,7 +41,20 @@ function openNoticeTarget(i){
  if(target)target.open()
  else notice(i)
 }
+function noticeReadKey(i){
+ const [date,category,title,body]=db.news[i]
+ return JSON.stringify([db.user,date,category,title,body])
+}
 function notice(i){
+ if(!auth){
+  const key=noticeReadKey(i)
+  const reads=db.noticeReads??=[]
+  if(!reads.includes(key)){
+   reads.push(key)
+   if(!save())reads.pop()
+   else if(page===0)render()
+  }
+ }
  const [date,category,title,body,pinned,link]=db.news[i]
  const target=noticeTarget(link)
  const action=target?btn('<span><strong>查看'+target.label+'</strong>'+esc(target.title)+'</span>'+profileIcon('next'),'openNoticeTarget('+i+')','noticeLink'):''

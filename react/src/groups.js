@@ -35,7 +35,12 @@ function flowNotice(text,error=false,success=false){
  node.setAttribute('role',error?'alert':'status')
  node.textContent=text
  flowAnimate(node)
- flowTimer=setTimeout(()=>{node.hidden=true},error?6500:3400)
+ if(!error)flowTimer=setTimeout(()=>{node.hidden=true},3400)
+ else {
+  const close=document.createElement('button')
+  close.type='button';close.textContent='關閉提示';close.onclick=()=>{node.hidden=true}
+  node.append(close)
+ }
 }
 function fail(t){
  const err=$('err')
