@@ -35,6 +35,29 @@ function submit(target,id='desk'){$(id).onsubmit({preventDefault(){},target})}
 function login(user){return authenticate(user,user)}
 const home=()=>window.studio.page(homeModel())
 const events=()=>window.studio.page(eventModel())
+login('DemoStaff')
+const relationFixture=JSON.stringify(db)
+const candidates=[...relationItems().values()]
+const kinds=Object.keys(relationKinds)
+for(const [index,kind] of kinds.entries())for(const other of kinds.slice(index+1)){
+ const left=candidates.find(a=>a.kind===kind&&candidates.some(b=>b.kind===other&&!peers(intrinsicRelations(),a.key).has(b.key)))
+ const right=candidates.find(b=>b.kind===other&&!peers(intrinsicRelations(),left.key).has(b.key))
+ editRelations(left.key)
+ submit({related:[right.key,right.key]})
+ check(peers(db.relations,right.key).has(left.key)&&db.relations.length===1,'bidirectional '+kind+' '+other)
+ const originalSave=localStorage.setItem
+ localStorage.setItem=()=>{throw Error('full')}
+ editRelations(right.key);submit({related:[]})
+ localStorage.setItem=originalSave
+ check(db.relations.length===1,'failed removal restores pair')
+ editRelations(right.key);submit({related:[]})
+ check(!db.relations.length,'remove reverse link')
+}
+login('Demo01')
+const hiddenCourse=db.courses.findIndex((row,i)=>!canCourse(i))
+if(hiddenCourse>=0)check(!relationItems().has('course:'+hiddenCourse),'hidden course excluded from relations')
+restoreClubState(relationFixture)
+signOut()
 const fixture=JSON.parse(JSON.stringify(demoData))
 fixture.polls.reverse()
 const sorted=initialData(fixture)
