@@ -251,3 +251,13 @@ dialog>.noticeDetail p{margin:0;white-space:pre-wrap;line-height:1.8;font-size:1
 .relationList { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-block: 1rem; }
 .relationList h3 { flex-basis: 100%; margin: 0; }
 .relationList button { min-height: 44px; max-width: 100%; overflow-wrap: anywhere; }
+
+@media (max-width:760px) {
+ dialog .editorFooter { position: sticky; bottom: 0; z-index: 1; background: var(--paper,#fffaf1); padding-bottom: max(.5rem,env(safe-area-inset-bottom)); }
+ dialog input:not([type=checkbox]):not([type=radio]), dialog select, dialog textarea, #sign input { font-size: max(16px,1em); }
+ dialog .flex > button[aria-label="關閉"] { min-width:44px; min-height:44px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+ :where(.signSubmit,.joinGig,.relationList button) { transition:transform 140ms ease-out; }
+ :where(.signSubmit,.joinGig,.relationList button):active { transform:scale(.98); }
+}

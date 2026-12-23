@@ -25,10 +25,15 @@ export function SignIn({art,hint,login}:Login){
         if(message)report(message)
       }}>
         <label htmlFor="loginUser">帳號</label>
-        <input id="loginUser" name="user" required autoComplete="username" autoCapitalize="none" spellCheck={false} placeholder="請輸入帳號"/>
+        <input id="loginUser" enterKeyHint="next" onKeyDown={e=>{
+          if(e.key==='Enter' && !e.nativeEvent.isComposing && e.currentTarget.value.trim()){
+            e.preventDefault()
+            document.getElementById('loginPass')?.focus()
+          }
+        }} name="user" required autoComplete="username" autoCapitalize="none" spellCheck={false} placeholder="請輸入帳號"/>
         <label htmlFor="loginPass">密碼</label>
         <div className="passwordBox">
-          <input id="loginPass" name="pass" required type={visible?'text':'password'} autoComplete="current-password" placeholder="請輸入密碼" aria-describedby="signError"/>
+          <input id="loginPass" enterKeyHint="go" name="pass" required type={visible?'text':'password'} autoComplete="current-password" placeholder="請輸入密碼" aria-describedby="signError"/>
           <button id="revealPass" type="button" aria-label={visible?'隱藏密碼':'顯示密碼'} aria-pressed={visible} onClick={()=>reveal(!visible)}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3.5"/><path className="slash" d="M3 3L21 21"/></svg>
           </button>
