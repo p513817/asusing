@@ -13,9 +13,9 @@ function songFor(row,event){
  return row.eventIndex==null?row.day===event[0]:shows[row.eventIndex]===event
 }
 function hasSong(s){return db.songs.some(r=>songFor(r,s)&&r.user===db.user)}
-function linkedVisible(i){
+function linkedVisible(i,scope=allowed){
  const links=shows.filter(s=>s[11]===i)
- return !links.length||visibleShows().some(s=>s[11]===i)
+ return !links.length||links.some(s=>!s[10]&&scope(s[2]))
 }
 function onlineItems(){
  const items=[]

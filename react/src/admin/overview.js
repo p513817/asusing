@@ -22,7 +22,13 @@ function csv(name,rows){
  a.download=name+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
 function ids(){return db.courses.map((_,i)=>i).filter(i=>!meta(i).removed).sort((a,b)=>db.courses[a][0].localeCompare(db.courses[b][0]))}
-function enrolled(i){const g=db.courses[i][3];return db.groups.flatMap((list,k)=>!g||g==='all'||db.codes[k]===g?list:[]).filter(u=>!db.off.includes(u))}
+function enrolled(i){
+ return db.groups.flatMap((users,k)=>{
+  const scope=g=>!g||g==='all'||db.codes[k]===g
+  if(!scope(db.courses[i][3])||!linkedVisible(i,scope))return []
+  return users.filter(user=>!db.off.includes(user))
+ })
+}
 function missing(i){return enrolled(i).filter(u=>!submissions(i).some(r=>r.u===u))}
 function formProgress(i){
  const total=enrolled(i).length,pending=missing(i).length,done=total-pending

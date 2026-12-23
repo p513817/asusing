@@ -80,7 +80,7 @@ function addQ(){
  question.querySelector('.qt').focus()
 }
 function survey(i){
- if(!db.courses[i]||!allowed(db.courses[i][3])||(!auth&&formClosed(i)))return
+ if(!db.courses[i]||!allowed(db.courses[i][3])||(!auth&&(formClosed(i)||!linkedVisible(i))))return
  const qs=questions(i),title=esc(db.courses[i][1]),related=relationSection('form',i),rows=submissions(i)
  if(auth){
  const eligible=enrolled(i)
