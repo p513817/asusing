@@ -19,7 +19,7 @@ function formsPage(){
  return [esc(t),badge(db.courses[i][3]),a.until||'不限',state,auth?btn('回覆','survey('+i+')')+btn('匯出','exportAnswers('+i+')')+btn('編輯','build('+i+')')+btn('複製','build('+i+',true)')+btn('刪除','removeForm('+i+')'):formClosed(i)?'—':btn(answerOf(i)?'查看回答':'填寫','survey('+i+')','btn')]
  }))
 }
-function removeForm(i){ask('移除表單','移除題目與所有回答，保留原課程。',()=>{db.answers=db.answers.filter(x=>x.i!==i);db.courses[i][5]=[];if(meta(i).standalone)meta(i).removed=true})}
+function removeForm(i){ask('移除表單','將移除「'+db.courses[i][1]+'」的題目與 '+submissions(i).length+' 份回覆。'+(meta(i).standalone?'':'原課程會保留。'),()=>{db.answers=db.answers.filter(x=>x.i!==i);db.courses[i][5]=[];if(meta(i).standalone)meta(i).removed=true})}
 function exportAnswers(i){csv('課程回覆',[['填寫人',...questions(i).map(q=>q.title)],...submissions(i).map(r=>[meta(i).anon?'匿名':memberName(r.u),...r.values.map(v=>v.join('、'))])])}
 function formSettings(x){
  return '<details><summary>開放時間與填寫設定</summary>'+field('開始日','start',x.start,'date')+field('截止日（含當天）','until',x.until,'date')+'<label><input type="checkbox" name="once" '+(x.once?'checked':'')+'> 送出後鎖定回答</label><label><input type="checkbox" name="anon" '+(x.anon?'checked':'')+' '+(x.lock?'disabled':'')+'> 統計及匯出隱藏姓名</label></details>'

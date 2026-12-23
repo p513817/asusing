@@ -182,7 +182,7 @@ function bindLessonDraft(i,copy,standalone,locked){
   prior=data;draft.dirty=true
   form.querySelector('[data-resume]')?.remove()
   status.textContent=services.drafts.write(storageKey,data)
-   ?'草稿已存於此分頁，尚未發布。':'無法暫存，請勿關閉編輯視窗。'
+   ?'草稿已存於此分頁，尚未發布。'+new Intl.DateTimeFormat('zh-TW',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Taipei'}).format(Date.now()):'無法暫存，請勿關閉編輯視窗。'
  }
  function warn(e){if(draft.dirty&&modal.open){e.preventDefault();e.returnValue=''}}
  const observer=new MutationObserver(record)
