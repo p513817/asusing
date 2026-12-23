@@ -9,6 +9,7 @@ const scripts = [
   "src/member.js",
   "src/calendar.js",
   "src/month-motion.js",
+  "src/relations.js",
   "src/course.js",
   "src/groups.js",
   "src/questionnaire.js",

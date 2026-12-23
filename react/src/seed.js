@@ -54,6 +54,7 @@ function loadState(source,saved){
 }
 const services=ClubServices.create(ClubServices.mockProvider(key,demoConfig.admin,()=>localStorage,()=>sessionStorage))
 let db=loadState(JSON.parse(JSON.stringify(demoData)),services.state.load())
+db.relations ??= []
 // Legacy songs had a unique event date. Resolve it before any edits or additions.
 for(const song of db.songs)if(song.eventIndex==null) song.eventIndex=db.events.findIndex(event=>event[0]===song.day)
 const taipeiDay=()=>new Date(Date.now()+28800000).toISOString().slice(0,10)

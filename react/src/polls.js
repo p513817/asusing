@@ -1,6 +1,6 @@
 function voted(i){return !auth&&!!db.votes[db.user+':'+i]}
 function actionFor(i){return auth||ended(i)||voted(i)?'查看結果':'前往投票'}
-function openPoll(i){pop(actionFor(i),poll(i));modal.scrollTop=0}
+function openPoll(i){pop(actionFor(i),poll(i)+relationSection('poll',i));modal.scrollTop=0}
 function eventVote(i){
  const state=ended(i)?'已截止':voted(i)?'已投票':deadlineFor(i)?deadlineFor(i).slice(5).replace('-','/')+' 截止':'開放中'
  return '<div class="eventVote"><small>'+esc(pollLabel(i))+' · '+state+'</small><button class="btn" onclick="openPoll('+i+')">'+actionFor(i)+'</button></div>'

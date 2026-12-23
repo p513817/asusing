@@ -15,6 +15,7 @@ const app={querySelector:()=>null}
 const save=()=>ok,leaveClosed=()=>closed,canCourse=i=>i===0
 const esc=String,memberName=String,render=()=>{},pop=(title,body)=>{html=body}
 const adminHeading=String,table=(_,rows)=>rows.flat().join(' ')
+const relationSection=()=>''
 const courseTags=()=>'',surveyBtn=()=>'',resourceList=()=>'',meta=()=>({}),demoConfig={},outline=()=>'',defaultRoom=()=>''
 const FormData=class{constructor(data){this.get=k=>data[k]}}
 const check=(value,label)=>{if(!value)throw Error(label);count++}

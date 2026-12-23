@@ -36,7 +36,7 @@ function onlineItems(){
 }
 function readReply(i){
  const r=answerOf(i)
- if(r&&linkedVisible(i)&&allowed(db.courses[i][3]))pop('我的回答',questions(i).map((q,j)=>'<p>'+esc(q.title)+'　'+esc(r.values[j].join('、')||'未填')+'</p>').join(''))
+ if(r&&linkedVisible(i)&&allowed(db.courses[i][3]))pop('我的回答',relationSection('form',i)+questions(i).map((q,j)=>'<p>'+esc(q.title)+'　'+esc(r.values[j].join('、')||'未填')+'</p>').join(''))
 }
 function filterEvents(k){
  railMotion?.stop()

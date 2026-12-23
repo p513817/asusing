@@ -37,7 +37,7 @@ function course(i){
   '<div class="lessonPlan"><h3>上課大綱</h3><p>'+esc(outline(i))+'</p>'+
   '<h3>回家作業</h3><p>'+esc(meta(i).practice||demoConfig.practice)+'</p></div>'+
   '<div class="lessonLinks">'+(resourceList(i)||'<h3>課程資源</h3>')+download+'</div>'+
-  surveyBtn(i)+'<div class="lessonLeave"><div><p>請假截止　'+deadline+' 12:00</p>'+status+'</div>'+action+'</div></section>',courseTags(i))
+  relationSection('course',i)+surveyBtn(i)+'<div class="lessonLeave"><div><p>請假截止　'+deadline+' 12:00</p>'+status+'</div>'+action+'</div></section>',courseTags(i))
 }
 function leaveSummary(i){
  const [date,title]=db.courses[i]

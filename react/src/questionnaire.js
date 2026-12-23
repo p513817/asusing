@@ -66,15 +66,15 @@ function addQ(){
 }
 function survey(i){
  if(!db.courses[i]||!allowed(db.courses[i][3])||(!auth&&formClosed(i)))return
- const qs=questions(i),title=esc(db.courses[i][1]),rows=submissions(i)
+ const qs=questions(i),title=esc(db.courses[i][1]),related=relationSection('form',i),rows=submissions(i)
  if(auth){
  const eligible=enrolled(i)
  const pending=eligible.filter(u=>!rows.some(r=>r.u===u))
- return pop('表單回覆','<h3>'+title+'</h3><p>已回覆 '+rows.length+' 人 · 尚未填寫 '+pending.length+' 人</p><details><summary>查看未填名單</summary>'+pending.map(u=>esc(memberName(u))).join('、')+'</details>'+qs.map((q,j)=>'<section class="qbox"><strong>'+(j+1)+'．'+esc(q.title)+'</strong>'+q.opts.map(o=>'<div class="row">'+esc(o)+'<b>'+rows.filter(r=>r.values[j].includes(o)).length+' 票</b></div>').join('')+rows.map(r=>'<p><b>'+(meta(i).anon?'匿名':esc(memberName(r.u)))+'</b>　'+esc(r.values[j].join('、')||'未填')+'</p>').join('')+'</section>').join(''))
+ return pop('表單回覆',related+'<h3>'+title+'</h3><p>已回覆 '+rows.length+' 人 · 尚未填寫 '+pending.length+' 人</p><details><summary>查看未填名單</summary>'+pending.map(u=>esc(memberName(u))).join('、')+'</details>'+qs.map((q,j)=>'<section class="qbox"><strong>'+(j+1)+'．'+esc(q.title)+'</strong>'+q.opts.map(o=>'<div class="row">'+esc(o)+'<b>'+rows.filter(r=>r.values[j].includes(o)).length+' 票</b></div>').join('')+rows.map(r=>'<p><b>'+(meta(i).anon?'匿名':esc(memberName(r.u)))+'</b>　'+esc(r.values[j].join('、')||'未填')+'</p>').join('')+'</section>').join(''))
  }
  const old=answerOf(i)
- if(old&&meta(i).once)return pop('已送出',qs.map((q,j)=>'<p>'+esc(q.title)+' · '+esc(old.values[j].join('、'))+'</p>').join(''))
- panel('填寫表單','<h3>'+title+'</h3><p>'+(meta(i).anon?'回覆統計不顯示姓名。':'具名回覆。')+(meta(i).once?'送出後不得修改。':'可再次修改。')+'</p>'+qs.map((q,j)=>{
+ if(old&&meta(i).once)return pop('已送出',related+qs.map((q,j)=>'<p>'+esc(q.title)+' · '+esc(old.values[j].join('、'))+'</p>').join(''))
+ panel('填寫表單',related+'<h3>'+title+'</h3><p>'+(meta(i).anon?'回覆統計不顯示姓名。':'具名回覆。')+(meta(i).once?'送出後不得修改。':'可再次修改。')+'</p>'+qs.map((q,j)=>{
  const a=old?.values[j]||[]
  return '<fieldset class="qbox"><legend>'+(j+1)+'．'+esc(q.title)+'</legend><small>'+q.kind+(q.must?' · 必填':' · 選填')+'</small>'+answerInput(q,j,a)+'</fieldset>'
  }).join(''),f=>{

@@ -41,6 +41,7 @@ function showBody(s,card=false){
   else if(card)related=gigRow('vote',filled?'查看我的回答':'填寫問卷',filled?'已填寫':x.until?x.until.slice(5).replace('-','/')+' 截止':'', (closed?'readReply(':'survey(')+ref+')')
   else related=surveyBtn(ref)
  }
+ related+=relationSection('event',shows.indexOf(s))
  if(card)return gigDetails(s,related)
  const songCount=db.songs.filter(r=>songFor(r,s)).length
  const filled=!auth&&hasSong(s)
