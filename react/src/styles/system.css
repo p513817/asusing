@@ -261,3 +261,4 @@ dialog>.noticeDetail p{margin:0;white-space:pre-wrap;line-height:1.8;font-size:1
  :where(.signSubmit,.joinGig,.relationList button) { transition:transform 140ms ease-out; }
  :where(.signSubmit,.joinGig,.relationList button):active { transform:scale(.98); }
 }
+.dayPager[data-count]::after { content:attr(data-count); white-space:nowrap; font-variant-numeric:tabular-nums; }

@@ -68,6 +68,7 @@ function Month({months,index,today,offset,days,openNearest,choose,change,bind}:C
           title={d.closed ? "請假已截止" : undefined} onClick={()=>choose(d.num)}><span className="num">{d.num}</span><DayTags tags={d.tags}/></button>
       })}
     </div></div>
+    {!tags.length&&<p>本月沒有課程或活動。</p>}
     <div className="monthKey"><span>已過日期</span></div>
   </>
 }

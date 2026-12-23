@@ -83,6 +83,7 @@ function openDaySlides(items){
   const focused=root.contains(document.activeElement)
   heading.querySelector('.cardTitle span').textContent=item.title
   content.innerHTML=item.body()
+  if(host)host.setAttribute('data-count',(index+1)+' / '+items.length)
   tags.replaceChildren(content.querySelector('.tagPair'))
   content.scrollTop=0
   if(!pager)return

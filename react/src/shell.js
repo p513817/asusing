@@ -36,10 +36,24 @@ function toggleSide(open=!document.body.classList.contains('expanded')){
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.open&&document.body.classList.contains('expanded'))toggleSide(false)})
 narrow.addEventListener('change',()=>{document.querySelectorAll('header,main').forEach(el=>el.inert=false);toggleSide(false)})
 const paths=['M3 10L12 3L21 10V21H15V14H9V21H3Z','M3 5H21V21H3ZM3 10H21M8 3V7M16 3V7','M4 21V18Q4 13 10 13T16 18V21M10 4a3 3 0 1 0 .01 0M16 6Q22 9 16 12M18 14Q22 15 21 21','M9 17V5L20 3V15M9 17a3 3 0 1 1-3-3H9M20 15a3 3 0 1 1-3-3H20','M4 4H20V20H4ZM8 12L11 15L17 8','M3 9H8L20 4V19L8 14H3ZM6 14L8 21H12L10 15']
-function go(i){if(db.signedOut)return account();if(!auth&&![0,1,7,3].includes(i))i=0;if(i===3&&page!==3)eventTab=null;studioMotion.cancelExit();if(!auth&&(db.off.includes(db.user)||db.retired.includes(db.user))){return signOut()}if(document.body.classList.contains('expanded'))toggleSide(false);modal.close();page=auth&&i===0?6:!auth&&i===6?0:i;render();app.scrollTop=0}
+const routeScroll = new Map()
+let drawerTouch
+document.addEventListener('touchstart',e=>{
+ drawerTouch=document.body.classList.contains('expanded') && e.touches.length===1 ? e.touches[0] : null
+},{passive:true})
+document.addEventListener('touchend',e=>{
+ const start=drawerTouch
+ drawerTouch=null
+ if(!start || !document.body.classList.contains('expanded'))return
+ const end=e.changedTouches[0]
+ if(start.clientX-end.clientX>64 && Math.abs(start.clientY-end.clientY)<32)toggleSide(false)
+},{passive:true})
+document.addEventListener('touchcancel',()=>{drawerTouch=null},{passive:true})
+function go(i){if(db.signedOut)return account();if(!auth&&![0,1,7,3].includes(i))i=0;if(i===3&&page!==3)eventTab=null;studioMotion.cancelExit();if(!auth&&(db.off.includes(db.user)||db.retired.includes(db.user))){return signOut()}if(document.body.classList.contains('expanded'))toggleSide(false);routeScroll.set(page,app.scrollTop);modal.close();page=auth&&i===0?6:!auth&&i===6?0:i;render();app.scrollTop=routeScroll.get(page)||0}
 const courseFilterIds=['query','groupFilter','statusFilter','kindFilter']
 const adminFilters={member:'',courses:[]}
 function clearAdminFilters(){
+ routeScroll.clear()
  adminFilters.member=''
  adminFilters.courses=[]
 }
