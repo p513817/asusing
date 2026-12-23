@@ -40,6 +40,8 @@ try {
         if (response.url().startsWith(url) && response.status() >= 400)
           errors.push(response.url())
       })
+      // Keep demo deadlines stable across calendar dates.
+      await page.clock.install({time:new Date('2026-12-18T16:00:00+08:00')})
       await page.goto(url, { waitUntil: 'domcontentloaded' })
       async function checkCenteredDialog() {
         await page.waitForFunction(() => {
@@ -114,6 +116,7 @@ try {
       const main = page.locator('#app')
       await main.evaluate(el => { el.scrollTop = el.scrollHeight })
       assert.deepEqual(await shell(), initialShell)
+      await main.evaluate(el => { el.scrollTop = 0 })
       if (width === 390 && !admin) {
         assert.equal(initialShell[2][1], 844)
         assert.equal(await main.evaluate(el => el.getBoundingClientRect().bottom), initialShell[2][0])
