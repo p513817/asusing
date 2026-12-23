@@ -31,7 +31,7 @@ function addDemoEvents(source,state){
  state.eventSeed=2
  return state
 }
-function loadState(source,saved){
+function loadStateBase(source,saved){
  if(saved?.dataVersion===1&&Array.isArray(saved.groups)&&Array.isArray(saved.courses))return addDemoEvents(source,saved)
  const base=initialData(source)
  if(!saved||!Array.isArray(saved.groups)||!Array.isArray(saved.courses))return base
@@ -52,6 +52,26 @@ function loadState(source,saved){
  merged.dataVersion=1
  return addDemoEvents(source,merged)
 }
+// Lesson questionnaires became ordinary forms linked to their course. Run once per state; answers move with the questions, and a form without a deadline closes on the lesson day like the old pending list.
+function splitLessonSurveys(state){
+ if(state.surveySplit===1)return state
+ state.details??={};state.relations??=[];state.answers??=[]
+ const total=state.courses.length
+ for(let i=0;i<total;i++){
+  const row=state.courses[i],x=state.details[i]||{}
+  if(x.standalone||x.removed||!row[5]?.length)continue
+  const n=state.courses.length
+  state.courses.push([row[0],row[1]+' 問卷',row[2],row[3],'',row[5]])
+  state.details[n]={standalone:true,links:[],start:x.start||'',until:x.until||row[0],once:!!x.once,anon:!!x.anon,cancel:!!x.cancel,teacher:x.teacher,place:x.place,practice:''}
+  for(const r of state.answers)if(r.i===i)r.i=n
+  state.relations.push(['course:'+i,'form:'+n])
+  row[5]=[]
+  for(const k of ['start','until','once','anon'])delete x[k]
+ }
+ state.surveySplit=1
+ return state
+}
+function loadState(source,saved){return splitLessonSurveys(loadStateBase(source,saved))}
 const services=ClubServices.create(ClubServices.mockProvider(key,demoConfig.admin,()=>localStorage,()=>sessionStorage))
 let db=loadState(JSON.parse(JSON.stringify(demoData)),services.state.load())
 db.relations ??= []

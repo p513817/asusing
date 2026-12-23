@@ -14,15 +14,22 @@ function readResources(f){
 }
 function formsPage(){
  const list=ids().filter(i=>questions(i).length&&allowed(db.courses[i][3])&&!meta(i).cancel)
- return adminHeading(auth?'表單管理':'我的表單',auth?btn('＋ 獨立表單','build(-1,false,true)','btn'):'')+table(['表單','對象','期限','狀態','操作'],list.map(i=>{
+ return adminHeading(auth?'表單管理':'我的表單',auth?btn('＋ 獨立表單','build(-1,false,true)','btn'):'')+table(auth?[pickHead,'表單','對象','期限','狀態','操作']:['表單','對象','期限','狀態','操作'],list.map(i=>{
  const a=meta(i),t=db.courses[i][1],state=formClosed(i)?'未開放':auth?submissions(i).length+' 份 · 待填 '+missing(i).length:answerOf(i)?'已填寫':'待填寫'
- return [esc(t),badge(db.courses[i][3]),a.until||'不限',state,auth?btn('查看回覆','survey('+i+')')+btn('編輯','build('+i+')')+'<details class="formMore"><summary aria-label="'+esc(t)+'的更多操作">更多</summary>'+btn('學員預覽','previewQuestions('+i+')')+btn('匯出','exportAnswers('+i+')')+btn('複製','build('+i+',true)')+btn('刪除','removeForm('+i+')','removeSelected')+'</details>':formClosed(i)?'—':btn(answerOf(i)?'查看回答':'填寫','survey('+i+')','btn')]
- }))
+ const row=[esc(t),badge(db.courses[i][3]),a.until||'不限',state,auth?btn('查看回覆','survey('+i+')')+btn('編輯','build('+i+')'):formClosed(i)?'—':btn(answerOf(i)?'查看回答':'填寫','survey('+i+')','btn')]
+ return auth?[pickCell(t,i),...row]:row
+ }),auth?list.map(i=>openCall('form',i)):null)+(auth?bulkBar('forms',[['複製','copyForm','','one'],['匯出回覆','exportForm','','one'],['刪除所選','removeForms','removeSelected']]):'')
 }
-function removeForm(i){ask('移除表單','將移除「'+db.courses[i][1]+'」的題目與 '+submissions(i).length+' 份回覆。'+(meta(i).standalone?'':'原課程會保留。'),()=>{db.answers=db.answers.filter(x=>x.i!==i);db.courses[i][5]=[];db.relations=(db.relations||[]).filter(pair=>!pair.includes('form:'+i));if(meta(i).standalone)meta(i).removed=true})}
+function copyForm(list){build(list[0],true)}
+function exportForm(list){exportAnswers(list[0])}
+function dropForm(i){db.answers=db.answers.filter(x=>x.i!==i);db.courses[i][5]=[];db.relations=(db.relations||[]).filter(pair=>!pair.includes('form:'+i));if(meta(i).standalone)meta(i).removed=true}
+function removeForms(list){
+ const replies=list.reduce((n,i)=>n+submissions(i).length,0),kept=list.some(i=>!meta(i).standalone)
+ ask('移除 '+list.length+' 份表單',nameList(list,i=>db.courses[i][1])+'。將移除題目與 '+replies+' 份回覆。'+(kept?'課程問卷的原課程會保留。':''),()=>{for(const i of list)dropForm(i)},'確認移除')
+}
 function exportAnswers(i){csv('課程回覆',[['填寫人',...questions(i).map(q=>q.title)],...submissions(i).map(r=>[meta(i).anon?'匿名':memberName(r.u),...r.values.map(v=>v.join('、'))])])}
 function formSettings(x){
- return '<details><summary>開放時間與填寫設定</summary>'+field('開始日','start',x.start,'date')+field('截止日（含當天）','until',x.until,'date')+'<label><input type="checkbox" name="once" '+(x.once?'checked':'')+'> 送出後鎖定回答</label><label><input type="checkbox" name="anon" '+(x.anon?'checked':'')+' '+(x.lock?'disabled':'')+'> 統計及匯出隱藏姓名</label></details>'
+ return '<fieldset class="formSettings"><legend>開放時間與填寫設定</legend>'+field('開始日','start',x.start,'date')+field('截止日（含當天）','until',x.until,'date')+'<label><input type="checkbox" name="once" '+(x.once?'checked':'')+'> 送出後鎖定回答</label><label><input type="checkbox" name="anon" '+(x.anon?'checked':'')+' '+(x.lock?'disabled':'')+'> 統計及匯出隱藏姓名</label></fieldset>'
 }
 function validLessonDay(value){
  return typeof value==='string'&&/^\d{4}-\d\d-\d\d$/.test(value)&&Number.isFinite(Date.parse(value))&&
@@ -56,11 +63,14 @@ function schedule(i,row,f,copy,standalone,locked){
   db.courses=previous.courses
   db.details=previous.details
   db.relations=previous.relations
-  return fail('儲存失敗，請保留此視窗再試一次。')
+  return fail('儲存失敗，請保留此頁再試一次。')
  }
  finishLessonDraft(true)
- day=row[0];m=monthIndex(day);page=standalone?9:7
- modal.close();render()
+ const nested=editorStack.length>0
+ day=row[0];m=monthIndex(day)
+ if(!nested)page=standalone?9:7
+ editor=null;modal.close()
+ if(nested)resumeEditor();else render()
  flowNotice(standalone?'表單已儲存':i>=0&&!copy?'課程已更新':'已發布 '+count+' 堂課')
 }
 function answerInput(q,j,a){
@@ -75,5 +85,5 @@ function answerInput(q,j,a){
 function previewQuestions(i){
  if(!auth || !questions(i).length)return
  const fields=questions(i).map((q,j)=>'<fieldset><legend>'+esc(q.title)+(q.must?' · 必填':'')+'</legend>'+answerInput(q,j,[])+'</fieldset>').join('')
- pop('學員預覽','<h3>'+esc(db.courses[i][1])+'</h3>'+fields)
+ pop(esc(db.courses[i][1]),fields)
 }

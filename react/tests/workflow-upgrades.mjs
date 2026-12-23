@@ -17,7 +17,7 @@ const Date=class extends globalThis.Date{static now(){return globalThis.Date.par
 const endTime=d=>Date.parse(d+'T21:00:00+08:00')
 const localStorage={setItem(){if(!ok)throw Error()}},key='test'
 const fail=t=>error=t,flowNotice=t=>rendered=t,modal={close(){}},render=()=>{}
-const panel=(title,body,cb)=>callback=cb,esc=String,field=()=>'',courseType=i=>db.courses[i][2]
+const panel=(title,body,cb)=>callback=cb,editorPage=panel,esc=String,field=()=>'',courseType=i=>db.courses[i][2]
 const ids=()=>db.courses.map((_,i)=>i),linkedVisible=()=>true
 const data={get:k=>k==='weeks'?week:k==='start'?'2026-12-21':'',getAll:()=>[]}
 const row=['2026-12-22','Chorus','小班課','A','',[]]
@@ -35,11 +35,9 @@ check(db.details[2].start==='2027-01-04','shift questions')
 ok=false
 schedule(0,row,data,true,false,false)
 check(db.courses.length===3&&Object.keys(db.details).length===3,'rollback')
-moveLesson(0);callback({get:()=> '2026-12-23'})
-check(db.courses[0][0]===row[0],'rollback move')
 ok=true
-callback({get:()=> '2026-12-23'})
-check(db.courses[0][0]==='2026-12-23'&&db.details[0].start==='2026-12-21','move')
+schedule(0,['2026-12-23',...row.slice(1)],data,false,false,false)
+check(db.courses[0][0]==='2026-12-23'&&db.details[0].start==='2026-12-21','edit moves the lesson date in place')
 week='1'
 schedule(0,row,data,true,false,false)
 check(db.courses.length===4&&db.courses[0][0]==='2026-12-23','copy')

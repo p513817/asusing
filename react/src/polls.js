@@ -9,16 +9,36 @@ function pollGroup(title,ids,desc){
  ids.sort((a,b)=>{const x=deadlineFor(a),y=deadlineFor(b);return !x||!y?Number(!!y)-Number(!!x):(desc?-1:1)*x.localeCompare(y)})
  return '<section class="pollGroup"><h3>'+title+'<span class="tag">'+ids.length+'</span><small>'+(desc?'截止日由新到舊':'最早截止優先')+'</small></h3><div class="pollList">'+(ids.map(i=>'<button onclick="openPoll('+i+')"><small>'+(deadlineFor(i)?deadlineFor(i).replaceAll('-','/')+(ended(i)?' 已截止':' 截止'):'無期限')+'</small><strong>'+esc(db.polls[i][0])+'</strong><span>'+actionFor(i)+'</span></button>').join('')||'<p>目前沒有符合的投票。</p>')+'</div></section>'
 }
-function polls(){
- const ids=db.polls.map((_,i)=>i).filter(canPoll),open=ids.filter(i=>!voted(i)&&!ended(i)),past=ids.filter(i=>!voted(i)&&ended(i))
- return (auth?adminHeading('投票結果',btn('＋ 新增投票','newPoll()','btn')):heading('POLLS','投票中心'))+pollGroup(auth?'進行中':'尚未投票',open,false)+(auth?'':pollGroup('已經投票',ids.filter(voted),true))+(past.length?pollGroup(auth?'已截止':'已截止未投',past,true):'')
+// Admin poll table: open polls first (earliest deadline), then closed ones (latest first), status shown as a pill.
+function pollAdmin(){
+ const ids=db.polls.map((_,i)=>i).filter(canPoll),by=(a,b)=>{const x=deadlineFor(a),y=deadlineFor(b);return !x||!y?Number(!!y)-Number(!!x):x.localeCompare(y)}
+ const open=ids.filter(i=>!ended(i)).sort(by),past=ids.filter(ended).sort((a,b)=>by(b,a))
+ return adminHeading('投票管理',btn('＋ 新增投票','newPoll()','btn'))+table([pickHead,'投票','對象','截止日','狀態','已投','操作'],[...open,...past].map(i=>[pickCell(db.polls[i][0],i),esc(db.polls[i][0]),badge(db.polls[i][5]||'all'),deadlineFor(i)||'不限',ended(i)?'<span class="statusPill done">已截止</span>':'<span class="statusPill live">進行中</span>',pollTotal(i)+' 人',(pollEditable(i)?btn('編輯','newPoll('+i+')'):'<button disabled title="已有人投票或已截止，無法編輯">編輯</button>')+btn('查看結果','openPoll('+i+')')]),[...open,...past].map(i=>openCall('poll',i)))+bulkBar('polls',[['刪除所選','removePolls','removeSelected']])
 }
+// Soft delete (flag in column 8): votes stay stored, the poll disappears everywhere canPoll() is checked.
+function removePolls(list){
+ const linked=list.flatMap(i=>shows.filter(s=>s[3]===i&&!s[10]).map(s=>s[1]))
+ ask('刪除 '+list.length+' 份投票',nameList(list,i=>db.polls[i][0])+'。將從學員端與相關項目隱藏，已投的票會保留。'+(linked.length?'「'+linked.join('、')+'」的主要投票也會解除。':''),()=>{
+  for(const i of list){
+   db.polls[i][8]=true
+   db.relations=(db.relations||[]).filter(pair=>!pair.includes('poll:'+i))
+   for(const s of shows)if(s[3]===i)s[3]=null
+  }
+ },'確認刪除')
+}
+function polls(){
+ if(auth)return pollAdmin()
+ const ids=db.polls.map((_,i)=>i).filter(canPoll),open=ids.filter(i=>!voted(i)&&!ended(i)),past=ids.filter(i=>!voted(i)&&ended(i))
+ return heading('POLLS','投票中心')+pollGroup('尚未投票',open,false)+pollGroup('已經投票',ids.filter(voted),true)+(past.length?pollGroup('已截止未投',past,true):'')
+}
+function pollVoters(i){return [...new Set(db.groups.flat())].filter(u=>db.votes[u+':'+i])}
+function pollTotal(i){return (db.polls[i][7]||0)+pollVoters(i).length}
 function deadlineFor(i){return db.polls[i][4]||''}
 function pollLabel(i){return db.polls[i][6]||db.polls[i][0]}
 function ended(i){const d=deadlineFor(i);return !!d&&Date.now()>=Date.parse(d+'T00:00:00+08:00')+86400000}
 function poll(i,adminView=false,inner=false){if(!canPoll(i))return '';adminView=adminView||auth;
  const [q,max,opts,counts]=db.polls[i],v=auth?null:db.votes[db.user+':'+i],done=ended(i),show=adminView||v||done
- const users=[...new Set(db.groups.flat())].filter(u=>db.votes[u+':'+i]),total=(db.polls[i][7]||0)+users.length
+ const users=pollVoters(i),total=pollTotal(i)
  const deadline=deadlineFor(i)
  let s=(inner?'':'<div class="card ballot" tabindex="-1" data-poll="'+i+'">')+'<span class="tag">'+(done?'已截止':v?'已投票':max===1?'單選':'最多選 '+max+' 項')+'</span>　<small>'+(deadline?deadline.slice(5).replace('-','/')+' 23:59 截止':'開放中')+'</small><h3>'+esc(q)+'</h3><p>'+esc(shows.find(s=>s[3]===i)?.[1]||db.polls[i][6]||'社團投票')+' · '+total+' 人已投</p>'
  if(v&&!adminView)s+='<p class="feedback">你的選擇　'+v.map(j=>esc(opts[j])).join('、')+'</p>'

@@ -108,6 +108,14 @@ const studioMotion=(()=>{
   if(reduce.matches||!window.gsap?.timeline||closing||opening)return
   try{
    modal.classList.add('motionDialog')
+   if(modal.classList.contains('studentPreview')){
+    // Preview pop-up: rise and settle, then let the note and content follow one after another.
+    opening=window.gsap.timeline()
+    opening.from(modal,{opacity:0,y:18,scale:.96,duration:.26,ease:'power3.out'})
+    const parts=modal.querySelectorAll('.previewNote,.previewBody>*')
+    if(parts.length)opening.from(parts,{opacity:0,y:10,duration:.22,stagger:.05,ease:'power2.out',clearProps:'opacity,transform'},.08)
+    return
+   }
    const editor=modal.classList.contains('editor')
    opening=window.gsap.timeline()
    opening.from(modal,editor
@@ -122,7 +130,6 @@ const studioMotion=(()=>{
  }
  function dismiss(){
   if(closing)return
-  if(typeof allowEditorClose==='function'&&!allowEditorClose())return
   if(reduce.matches){modal.close();return}
   if(window.gsap?.to&&modal.nodeType){
    const pending=closing={cancel:()=>{pending.tween?.revert();opening?.play()}}

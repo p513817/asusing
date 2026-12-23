@@ -5,7 +5,7 @@ function surveyBtn(i){
  const qs=questions(i)
  if(!auth&&qs.length&&formClosed(i))return answerOf(i)?btn('查看我的回答','readReply('+i+')'):'<p>表單未開放</p>'
  if(!auth&&!qs.length)return ''
- return '<div class="survey">'+(qs.length?'<button class="btn" onclick="survey('+i+')">'+(auth?'查看回覆（'+submissions(i).length+'）':answerOf(i)?'查看我的回答':'填寫表單 · '+qs.length+' 題')+'</button>':'')+(auth?'<button onclick="build('+i+')">編輯課程與表單</button>':'')+'</div>'
+ return '<div class="survey">'+(qs.length?'<button class="btn" onclick="survey('+i+')">'+(auth?'查看回覆（'+submissions(i).length+'）':answerOf(i)?'查看我的回答':'填寫表單 · '+qs.length+' 題')+'</button>':'')+(auth?'<button onclick="build('+i+')">'+(meta(i).standalone?'編輯表單':'編輯課程')+'</button>':'')+'</div>'
 }
 function changeQuestion(button,action){
  const box=button.closest('.qbox')
@@ -22,23 +22,31 @@ function changeQuestion(button,action){
   button.focus()
  }
 }
+// Question cards work like Google Forms: only the active card shows options and tools; the others fold to a summary.
+const questionIcons={
+ up:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
+ down:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>',
+ copy:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>',
+ remove:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>'
+}
+function questionTool(action,label){
+ return '<button type="button" class="qIcon" aria-label="'+label+'" title="'+label+'" onclick="'+(action==='remove'?'this.closest(&quot;fieldset&quot;).remove()':'changeQuestion(this,&quot;'+action+'&quot;)')+'">'+questionIcons[action]+'</button>'
+}
 function qBox(q={title:'',kind:'單選',opts:[],must:true}){
- return '<fieldset class="qbox"><legend>問題</legend><div class="questionFields"><label>題目<input class="qt" required maxlength="150" value="'+esc(q.title)+'"></label><label>題型<select class="qk" onchange="this.closest(&quot;fieldset&quot;).querySelector(&quot;.opts&quot;).hidden=![&quot;單選&quot;,&quot;複選&quot;,&quot;下拉&quot;].includes(this.value)">'+['單選','複選','簡答','短文字','日期','連結','下拉','評分'].map(k=>'<option '+(q.kind===k?'selected':'')+'>'+k+'</option>').join('')+'</select></label><div class="opts" '+(!['單選','複選','下拉'].includes(q.kind)?'hidden':'')+'><label>選項（每行一個）<textarea rows="2" placeholder="選項一&#10;選項二">'+esc(q.opts.join('\n'))+'</textarea></label></div><div class="flex"><label><input type="checkbox" class="must" '+(q.must?'checked':'')+'> 必填</label><button type="button" onclick="changeQuestion(this,&quot;up&quot;)">上移</button><button type="button" onclick="changeQuestion(this,&quot;down&quot;)">下移</button><button type="button" onclick="changeQuestion(this,&quot;copy&quot;)">複製題目</button><button type="button" onclick="this.closest(&quot;fieldset&quot;).remove()">移除題目</button></div></div></fieldset>'
+ const choice=['單選','複選','下拉'].includes(q.kind)
+ return '<fieldset class="qbox"><legend>問題</legend><div class="questionFields"><label>題目<input class="qt" required maxlength="150" value="'+esc(q.title)+'"></label>'+
+  '<label>題型<select class="qk" onchange="syncQuestion(this.closest(&quot;fieldset&quot;))">'+['單選','複選','簡答','短文字','日期','連結','下拉','評分'].map(k=>'<option '+(q.kind===k?'selected':'')+'>'+k+'</option>').join('')+'</select></label>'+
+  '<div class="opts" '+(choice?'':'hidden')+'><label>選項（每行一個）<textarea rows="3" placeholder="選項一&#10;選項二" oninput="syncQuestion(this.closest(&quot;fieldset&quot;))">'+esc(q.opts.join('\n'))+'</textarea></label></div>'+
+  '<p class="optSummary" '+(choice&&q.opts.length?'':'hidden')+'>'+esc(q.opts.join('、'))+'</p>'+
+  '<div class="qTools"><label class="qMust"><input type="checkbox" class="must" '+(q.must?'checked':'')+'> 必填</label><span class="qActions">'+questionTool('up','上移')+questionTool('down','下移')+questionTool('copy','複製題目')+questionTool('remove','移除題目')+'</span></div></div></fieldset>'
 }
-function importCourseQuestions(button){
- if(!auth)return
- const select=button.previousElementSibling
- const item=relationItems().get(select.value)
- if(item?.kind!=='form'||!$('questions'))return
- $('questions').insertAdjacentHTML('beforeend',questions(item.index).map(qBox).join(''))
- select.value=''
- $('questions').dispatchEvent(new Event('input',{bubbles:true}))
-}
-
-function courseQuestionTemplate(){
- const options=[...relationItems().values()].filter(item=>item.kind==='form').map(item=>
-  '<option value="'+item.key+'">'+esc([item.title,item.date,item.group].filter(Boolean).join(' · '))+'</option>')
- return options.length?'<div data-template-picker><label for="questionTemplate">從既有表單複製題目</label><select id="questionTemplate"><option value="">選擇表單</option>'+options.join('')+'</select><button type="button" onclick="importCourseQuestions(this)">加入題目</button><small>只複製題目，每堂各自收回覆；開放日期與填寫設定依本堂問卷。</small></div>':''
+// Keep the folded summary and the option box in step with the type and the typed options.
+function syncQuestion(box){
+ const choice=['單選','複選','下拉'].includes(box.querySelector('.qk').value)
+ const opts=box.querySelector('textarea').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)
+ box.querySelector('.opts').hidden=!choice
+ const summary=box.querySelector('.optSummary')
+ summary.textContent=opts.join('、');summary.hidden=!choice||!opts.length
 }
 function build(i=-1,copy=false,standalone=false,batch=false){
  if(!auth)return
@@ -52,24 +60,24 @@ function build(i=-1,copy=false,standalone=false,batch=false){
   '<button type="button" aria-label="增加一週" onclick="stepWeeks(1)">＋</button></div></div>':''
  const types=['小班課','大班課'].map(type=>'<label><input type="radio" name="kind" value="'+type+'" '+(courseTypeSafe(i)===type?'checked':'')+'><span>'+type+'</span></label>').join('')
  const links=x.links||[],items=questions(i)
- const basics='<small id="draftStatus" role="status"></small>'+
-  (standalone?'':'<h3>基本資訊</h3>')+field(standalone?'表單名稱':'課程名稱','title',t,'text','required maxlength="60"')+
+ // Every part of the editor is a visible section; nothing is folded away.
+ const section=(title,body,{id='',cls='',hide=false,count=''}={})=>'<section class="editorSection '+cls+'" '+(id?'id="'+id+'" ':'')+(hide?'hidden':'')+'><h3>'+title+count+'</h3>'+body+'</section>'
+ const basics=section(standalone?'表單資訊':'基本資訊','<small id="draftStatus" role="status"></small>'+field(standalone?'表單名稱':'課程名稱','title',t,'text','required maxlength="60"')+
   '<div class="lessonPair" '+(standalone?'hidden':'')+'>'+field('上課日期','day',d,'date','required min="'+demoConfig.calendar.start+'" max="'+demoConfig.calendar.end+'"')+weeks+'</div>'+
   '<div class="lessonPair"><label>群組<select name="scope">'+scopeOpts(g)+'</select></label>'+
   '<fieldset class="lessonKinds" '+(standalone?'hidden':'')+'><legend>課程類型</legend><div>'+types+'</div></fieldset></div>'+
   '<div '+(standalone?'hidden':'')+'><div class="lessonPair">'+field('老師','teacher',x.teacher||demoConfig.teacher)+field('教室','place',i<0?demoConfig.room:defaultRoom(i))+'</div>'+
-  (standalone?'':'<div id="lessonPreview" role="status"></div>')+
-  '<h3>課程內容</h3><label>課綱<textarea name="plan" rows="2" placeholder="留空套用預設課綱">'+esc(plan||'')+'</textarea></label>'+
-  '<label>回家作業<textarea name="practice" rows="2" placeholder="留空套用預設作業">'+esc(x.practice||'')+'</textarea></label>'+
-  '<details class="lessonExtra" '+(links.length?'open':'')+'><summary>課程資源<span id="resourceCount">'+links.length+' 筆</span></summary>'+
-  '<div id="resources">'+links.map(resourceField).join('')+'</div><button type="button" class="addQ" onclick="addResource()">＋ 新增資源</button></details></div>'
- const related=standalone?'':'<details class="lessonExtra" id="courseRelations"><summary>相關項目<span id="relationCount">＋ 加入</span></summary><p>勾選以連結，取消勾選以移除。連結既有表單會共用同一份回覆。</p>'+relationFields('course:'+i,'courseRelation')+'</details><p id="relationSummary" aria-live="polite"></p>'
- const assessment='<details class="lessonExtra" '+(standalone||items.length||locked||x.start||x.until||x.once||x.anon?'open':'')+'>'+
-  '<summary>'+(standalone?'表單題目':'本堂問卷（每堂各自填寫）')+'<span id="questionCount">'+items.length+' 題</span></summary>'+formSettings({...x,lock:locked})+
-  (locked?'<p>已有回覆，保留原始題目。可在課程頁查看統計。</p>':(standalone?'':courseQuestionTemplate())+'<div id="questions">'+items.map(qBox).join('')+'</div><button type="button" class="addQ" onclick="addQ()">＋ 新增問題</button>')+'</details>'
- panel(batch?'批次排課':standalone?'表單設計':copy?'複製課程':i<0?'新增課程':'編輯課程',basics+related+assessment,f=>{
- const qs=locked?questions(i):[]
- if(!locked)for(const el of $('questions').children){
+  (standalone?'':'<div id="lessonPreview" role="status"></div>')+'</div>')
+ const content=section('課程內容','<label>課綱<textarea name="plan" rows="3" placeholder="留空套用預設課綱">'+esc(plan||'')+'</textarea></label>'+
+  '<label>回家作業<textarea name="practice" rows="3" placeholder="留空套用預設作業">'+esc(x.practice||'')+'</textarea></label>',{hide:standalone})
+ const resources=section('課程資源','<div id="resources">'+links.map(resourceField).join('')+'</div><button type="button" class="addQ" onclick="addResource()">＋ 新增資源</button>',{hide:standalone,count:'<span id="resourceCount" class="count">'+links.length+' 筆</span>'})
+ const related=standalone?'':section('相關項目','<p>連結既有的活動、表單或投票，取消連結只會移除關聯。連結既有表單會共用同一份回覆。</p>'+relationBox('course:'+i,'courseRelation')+'<p id="relationSummary" aria-live="polite"></p>',{id:'courseRelations',count:'<span id="relationCount" class="count">'+(i<0?0:peers(db.relations||[],'course:'+i).size)+' 項</span>'})
+ const assessment=!standalone?'':section('表單題目',formSettings({...x,lock:locked})+
+  (locked?'<p>已有回覆，保留原始題目。可在課程頁查看統計。</p>':'<div id="questions">'+items.map(qBox).join('')+'</div><button type="button" class="addQ" onclick="addQ()">＋ 新增問題</button>'),{cls:'wide',count:'<span id="questionCount" class="count">'+items.length+' 題</span>'})
+ editorPage(batch?'批次排課':standalone?'表單設計':copy?'複製課程':i<0?'新增課程':'編輯課程',basics+content+resources+related+assessment,f=>{
+ // Courses no longer own questions; linked forms carry them. Keep any legacy rows untouched.
+ const qs=locked||!standalone?(copy?[]:questions(i)):[]
+ if(!locked&&standalone)for(const el of $('questions').children){
  const title=el.querySelector('.qt').value.trim(),kind=el.querySelector('.qk').value,must=el.querySelector('.must').checked
  const opts=kind==='評分'?['1','2','3','4','5']:!['單選','複選','下拉'].includes(kind)?[]:el.querySelector('textarea').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean)
  if(!title||['單選','複選','下拉'].includes(kind)&&(opts.length<2||opts.length!==new Set(opts).size))return fail('第 '+(qs.length+1)+' 題需要題目及至少兩個不同的選項。')
@@ -79,6 +87,7 @@ function build(i=-1,copy=false,standalone=false,batch=false){
  if(!name)return fail('請輸入課程名稱')
  schedule(i,[f.get('day'),name,f.get('kind'),f.get('scope'),f.get('plan').trim(),qs],f,copy,standalone,locked)
  },standalone?'儲存表單':i<0||copy?'發布課程':'儲存課程')
+ if(editor)editor.rebind=()=>bindLessonDraft(i,copy,standalone,locked)
  bindLessonDraft(i,copy,standalone,locked)
 }
 function stepWeeks(delta){
@@ -139,7 +148,7 @@ function bindLessonDraft(i,copy,standalone,locked){
  // Preserve the old field order and serialize the radio group as one value.
  const controls=()=>{
   const fixed=['title','day','scope','kind','plan','teacher','place','weeks']
-  const rest=Array.from(form.querySelectorAll('input,textarea,select')).filter(el=>el!==practice&&!el.closest?.('.relationPicker,[data-template-picker]')&&!fixed.includes(el.name))
+  const rest=Array.from(form.querySelectorAll('input,textarea,select')).filter(el=>el!==practice&&!el.closest?.('.relationBox,.relationPicker,[data-template-picker]')&&!fixed.includes(el.name))
   return [...fixed.map(name=>form.elements[name]).filter(Boolean),...rest]
  }
  const read=()=>JSON.stringify({
@@ -154,9 +163,9 @@ function bindLessonDraft(i,copy,standalone,locked){
   const selected=Array.from(form.querySelectorAll('[name=courseRelation]:checked'))
   const summary=form.querySelector('#relationSummary')
   if(summary){
-   form.querySelector('#relationCount').textContent=selected.length?selected.length+' 項':'＋ 加入'
+   form.querySelector('#relationCount').textContent=selected.length+' 項'
    const count=Number(form.elements.weeks?.value||1)
-   summary.textContent=selected.length?(count>1?'以下項目將連結到全部 '+count+' 堂課：':'已選：')+selected.map(el=>el.parentElement.textContent.trim()).join('、'):''
+   summary.textContent=selected.length?(count>1?'以下項目將連結到全部 '+count+' 堂課：':'已選：')+selected.map(el=>el.dataset.caption||el.parentElement.textContent.trim()).join('、'):''
   }
   if(!hint)return
   const weeks=form.elements.weeks,count=weeks?Number(weeks.value):1
@@ -199,11 +208,11 @@ function bindLessonDraft(i,copy,standalone,locked){
    try{
     const data=JSON.parse(existing)
     if(!Array.isArray(data.values)||![data.resources,data.questions].every(n=>Number.isInteger(n)&&n>=0&&n<=data.values.length))throw Error()
-    if(!locked)$('questions').innerHTML=Array.from({length:data.questions},()=>qBox()).join('')
+    if(!locked&&$('questions'))$('questions').innerHTML=Array.from({length:data.questions},()=>qBox()).join('')
     $('resources').innerHTML=Array.from({length:data.resources},()=>resourceField()).join('')
     if(practice&&typeof data.practice==='string')practice.value=data.practice
     if(Array.isArray(data.related)){
-     for(const box of form.querySelectorAll('[name=courseRelation]'))box.checked=data.related.includes(box.value)
+     setRelations(form,'courseRelation',data.related)
     }
     controls().forEach((el,j)=>{
      if(el.disabled)return
@@ -211,9 +220,6 @@ function bindLessonDraft(i,copy,standalone,locked){
      else el.value=data.values[j]??''
     })
     for(const q of form.querySelectorAll('.qbox'))q.querySelector('.opts').hidden=!['單選','複選','下拉'].includes(q.querySelector('.qk').value)
-    for(const el of form.querySelectorAll('.lessonExtra')){
-     if(el.querySelector('.resource,.qbox,input:checked')||el.querySelector('[name=start]')?.value||el.querySelector('[name=until]')?.value)el.open=true
-    }
     preview();prior=read();draft.dirty=true;status.textContent='已還原草稿，尚未發布。';resume.remove()
    }catch{status.textContent='無法讀取草稿，請重新開啟編輯。'}
   }
@@ -228,23 +234,20 @@ function bindLessonDraft(i,copy,standalone,locked){
   status.textContent=services.drafts.write(storageKey,data)
    ?'草稿已存於此分頁，尚未發布。'+new Intl.DateTimeFormat('zh-TW',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Taipei'}).format(Date.now()):'無法暫存，請勿關閉編輯視窗。'
  }
- function warn(e){if(draft.dirty&&modal.open){e.preventDefault();e.returnValue=''}}
+ function warn(e){if(draft.dirty&&editor){e.preventDefault();e.returnValue=''}}
  const observer=new MutationObserver(record)
  for(const node of form.querySelectorAll('#questions,#resources'))observer.observe(node,{childList:true})
  const draft=lessonDraft={key:storageKey,dirty:false,detach(){
   observer.disconnect()
   form.removeEventListener('input',record)
   window.removeEventListener('beforeunload',warn)
-  modal.removeEventListener('close',closed)
  }}
- function closed(){if(!modal.open&&lessonDraft===draft)finishLessonDraft()}
- modal.addEventListener('close',closed)
  window.addEventListener('beforeunload',warn)
  form.addEventListener('input',record)
  preview()
 }
 function allowEditorClose(){
- if(!lessonDraft?.dirty||!modal.querySelector?.('#draftStatus'))return true
+ if(!lessonDraft?.dirty)return true
  return window.confirm('變更尚未發布。確定離開編輯？')
 }
 

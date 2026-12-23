@@ -21,7 +21,7 @@ function flowAnimate(node){
   return tween
  }catch{clear()}
 }
-function flowNotice(text,error=false,success=false){
+function flowNotice(text,error=false,success=false,action=null){
  if(!document.createElement||!document.body.append)return
  let node=$('flowNotice')
  if(!node){
@@ -31,11 +31,16 @@ function flowNotice(text,error=false,success=false){
  }
  clearTimeout(flowTimer)
  node.hidden=false
- node.className=error?'flowError':success?'flowSuccess':''
+ node.className=(error?'flowError':success?'flowSuccess':'')+(action?' flowAction':'')
  node.setAttribute('role',error?'alert':'status')
  node.textContent=text
  flowAnimate(node)
- if(!error)flowTimer=setTimeout(()=>{node.hidden=true},3400)
+ if(action){
+  const undo=document.createElement('button')
+  undo.type='button';undo.textContent=action.label;undo.onclick=()=>{node.hidden=true;action.run()}
+  node.append(undo)
+ }
+ if(!error)flowTimer=setTimeout(()=>{node.hidden=true},action?7000:3400)
  else {
   const close=document.createElement('button')
   close.type='button';close.textContent='關閉提示';close.onclick=()=>{node.hidden=true}
@@ -61,20 +66,111 @@ function runAdminEdit(change){
  pendingAdminEdit=original
  try{change()}finally{pendingAdminEdit=null}
 }
-function commit(msg){
+function commit(msg,undo=null){
  if(!save()){
   if(pendingAdminEdit){
    restoreClubState(pendingAdminEdit.data)
    activeGroup=pendingAdminEdit.group
    const warning='儲存失敗，原有資料已保留。請再試一次。'
-   if(modal.open&&$('err'))return fail(warning)
+   if((modal.open||editor)&&$('err'))return fail(warning)
    return flowNotice(warning,true)
   }
-  modal.close();render()
+  resetEditors();modal.close();render()
   return pop('儲存提醒','目前瀏覽器不支援儲存，重新整理將會遺失變更。')
  }
- modal.close();render()
- flowNotice(msg||'變更已儲存',false,true)
+ const back=editor?.scroll,nested=editorStack.length>0
+ editor=null;modal.close()
+ if(nested)resumeEditor()
+ else{render();if(back!=null)app.scrollTop=back}
+ const after=JSON.stringify(db)
+ flowNotice(msg||'變更已儲存',false,true,undo&&{label:'復原',run:()=>undoEdit({...undo,after})})
+}
+// Apply a reversible admin edit at once and offer an undo in the toast.
+function undoable(msg,change){
+ if(!auth)return
+ const before=JSON.stringify(db),group=activeGroup
+ runAdminEdit(()=>{change();commit(msg,{before,group})})
+}
+// Undo only while nothing else changed since the edit, so later work is never rolled back by accident.
+function undoEdit(snap){
+ if(!auth)return
+ if(JSON.stringify(db)!==snap.after)return flowNotice('資料已再次變更，無法復原。',true)
+ const current=JSON.stringify(db),group=activeGroup
+ restoreClubState(snap.before);activeGroup=snap.group
+ if(!save()){restoreClubState(current);activeGroup=group;return flowNotice('無法復原，原有資料已保留。',true)}
+ render();flowNotice('已復原',false,true)
+}
+// Create and edit flows are full admin pages, not a side drawer. Short confirmations still use panel().
+function resetEditors(){editor=null;editorStack.length=0}
+function editorPage(title,body,submit,button='儲存'){
+ if(!auth)return
+ if(modal.open)modal.close()
+ editor={title,body,button,scroll:app.scrollTop||0,dirty:false,page}
+ render()
+ const form=$('desk'),state=editor
+ form.onsubmit=e=>{
+  e.preventDefault()
+  runAdminEdit(()=>submit(new FormData(e.target)))
+ }
+ form.addEventListener?.('input',()=>{state.dirty=true})
+ markEditorChips()
+ app.scrollTop=0
+ window.scrollTo?.(0,0)
+ form.querySelector?.('input:not([hidden]):not([type=hidden]),textarea,select')?.focus?.({preventScroll:true})
+}
+function markEditorChips(){
+ if(typeof markPrimary!=='function')return
+ for(const box of app.querySelectorAll?.('.relationBox')||[])markPrimary(box)
+}
+function editorHtml(){
+ const parent=editorStack.at(-1)
+ const back=parent?parent.title:adminNames[editor.page]||'後台'
+ return adminHeading(esc(editor.title),btn('← 返回'+esc(back),'closeEditor()'))+
+  '<form id="desk" class="editorPage">'+editor.body+
+  '<div class="editorFooter"><p id="err" role="alert" class="feedback"></p><button type="button" onclick="closeEditor()">取消</button><button class="btn" type="submit">'+esc(editor.button)+'</button></div></form>'
+}
+// Ask before dropping typed-in work; returns true when the editor page may be left.
+// all=true abandons every parent editor too (navigating elsewhere).
+function leaveEditor(all=false){
+ if(!editor)return true
+ const dirty=editor.dirty||lessonDraft?.dirty||(all&&editorStack.some(e=>e.dirty))
+ if(dirty&&!(window.confirm?.('變更尚未儲存。確定離開？')??true))return false
+ editor=null
+ finishLessonDraft?.()
+ if(all)editorStack.length=0
+ return true
+}
+function closeEditor(){
+ const nested=editorStack.length>0,back=editor?.scroll||0
+ if(!leaveEditor())return
+ if(nested)return resumeEditor()
+ render()
+ app.scrollTop=back
+}
+// Create something from inside an editor (for example a new form while editing a course). The parent keeps its
+// live form node, so nothing typed is lost; when the child saves or is cancelled the parent comes back.
+function openChildEditor(open,kind){
+ if(!editor)return open()
+ editor.wantKind=kind
+ editor.node=$('desk')
+ editor.before=new Set(relationItems().keys())
+ editorStack.push(editor)
+ editor=null
+ open()
+}
+function resumeEditor(){
+ const parent=editorStack.pop()
+ if(!parent)return render()
+ editor=parent;page=parent.page
+ render()
+ const fresh=$('desk')
+ if(parent.node&&fresh?.replaceWith)fresh.replaceWith(parent.node)
+ const form=parent.node||fresh
+ const box=form?.querySelector?.('.relationBox')
+ if(box&&parent.wantKind&&typeof linkNewRelated==='function')linkNewRelated(box,parent.wantKind,parent.before)
+ parent.rebind?.()
+ markEditorChips()
+ app.scrollTop=parent.scroll||0
 }
 function panel(title,body,submit,button='儲存'){
  pop(title,'<form id="desk">'+body+'<div class="editorFooter"><p id="err" role="alert" class="feedback"></p><button class="btn" type="submit">'+button+'</button></div></form>')
@@ -104,28 +200,12 @@ function manageGroup(i=-1,remove=false){
  activeGroup=-1;commit()
  },'確認移轉並刪除')
  }
- panel(i<0?'新增群組':'編輯群組','<label>群組名稱<input name="name" required maxlength="24" value="'+esc(label)+'"></label>',f=>{
+ panel(i<0?'新增群組':'重新命名群組','<label>群組名稱<input name="name" required maxlength="24" value="'+esc(label)+'"></label>',f=>{
  const n=f.get('name').trim()
  if(!n||n==='全社'||db.labels.some((l,j)=>j!==i&&l===n))return fail('請使用未重複的群組名稱')
- if(i<0){db.labels.push(n);db.codes.push('g'+db.serial++);db.groups.push([]);activeGroup=-1}else db.labels[i]=n
+ if(i<0){db.labels.push(n);db.codes.push('g'+db.serial++);db.groups.push([]);activeGroup=db.groups.length-1}else db.labels[i]=n
  commit()
  })
-}
-// Same header contract as every other admin page: title left, actions right, primary action last.
-function rosterHeading(){
- return adminHeading('群組管理',btn('批次新增學員','bulkAdd()')+'<button id="bulk" disabled onclick="batchEdit()">編輯已選學員</button>'+btn('＋ 新增群組','manageGroup()','btn'))
-}
-function updateCount(){
- const n=document.querySelectorAll('.pick:checked').length
- $('bulk').disabled=!n;$('bulk').textContent='編輯已選學員（'+n+'）'
- for(const box of document.querySelectorAll('.pickAll')){
- const inputs=[...box.closest('article').querySelectorAll('.pick')]
- box.checked=inputs.every(x=>x.checked);box.indeterminate=!box.checked&&inputs.some(x=>x.checked)
- }
-}
-function markGroup(b){for(const el of b.closest('article').querySelectorAll('.pick'))el.checked=b.checked;updateCount()}
-function groups(){
- return (auth?rosterHeading():heading('GROUPS','我的分組'))+'<div class="actions staff groupTabs" role="group" aria-label="群組篩選">'+['全部',...db.labels].map((n,i)=>'<button class="'+(activeGroup===i-1?'selected':'')+'" onclick="activeGroup='+(i-1)+';render()">'+esc(n)+'</button>').join('')+'</div><div class="roster">'+db.groups.map((g,i)=>activeGroup<0||activeGroup===i?'<article><h3>'+esc(db.labels[i])+' · '+g.length+' 人'+(!auth&&g.includes(db.user)?'　我的班級':'')+'</h3>'+(auth?'<div class="flex teamtools"><label><input type="checkbox" class="pickAll" '+(!g.length?'disabled':'')+' onchange="markGroup(this)"> 全選</label><div><button onclick="manageGroup('+i+')">編輯</button><button onclick="manageGroup('+i+',true)">刪除</button></div></div>':'')+g.map((u,j)=>'<div class="row">'+(auth?'<input type="checkbox" class="pick" aria-label="選取 '+esc(u)+'" value="'+esc(u)+'" onchange="updateCount()">':'')+'<b class="initial">'+esc(memberName(u)[0])+'</b><strong>'+esc(memberName(u))+(auth&&u!==memberName(u)?'<br><small>'+esc(u)+'</small>':'')+'</strong>'+(j===0?'<span>班長</span>':'')+(!auth&&db.user===u?'<span class="tag">我</span>':'')+'</div>').join('')+'</article>':'').join('')+'</div>'
 }
 async function readRoster(input){
  const file=input.files[0];if(!auth||!file)return
@@ -142,7 +222,7 @@ function previewRoster(input){
 }
 function bulkAdd(){
  if(!auth)return
- panel('批次新增學員','<label>加入群組<select name="group">'+groupOpts(activeGroup)+'</select></label><label>匯入 CSV（帳號、顯示名稱）<input type="file" accept=".csv,text/csv" onchange="readRoster(this)"></label><label>每行一位，填入帳號或「帳號,顯示名稱」<textarea rows="6" name="names" oninput="previewRoster(this)" required placeholder="Luna,小月&#10;Kei,小圭"></textarea></label><small>示範帳密相同，請使用虛構帳號。</small><p id="rosterPreview" role="status"></p>',f=>{
+ editorPage('批次新增學員','<section class="editorSection wide"><h3>學員資料</h3><label>加入群組<select name="group">'+groupOpts(activeGroup)+'</select></label><label>匯入 CSV（帳號、顯示名稱）<input type="file" accept=".csv,text/csv" onchange="readRoster(this)"></label><label>每行一位，填入帳號或「帳號,顯示名稱」<textarea rows="6" name="names" oninput="previewRoster(this)" required placeholder="Luna,小月&#10;Kei,小圭"></textarea></label><small>示範帳密相同，請使用虛構帳號。</small><p id="rosterPreview" role="status"></p></section>',f=>{
  const seen=new Set([services.auth.reservedUser.toLowerCase(),...db.retired.map(x=>x.toLowerCase()),...db.groups.flat().map(x=>x.toLowerCase())]),list=[]
  for(const [index,line] of f.get('names').split(/\r?\n/).entries()){
  if(!line.trim())continue
@@ -152,7 +232,7 @@ function bulkAdd(){
  }
  if(!list.length)return fail('請填寫學員資料')
  activeGroup=+f.get('group');db.groups[activeGroup].push(...list.map(x=>x[0]));db.nick.push(...list);commit('已新增 '+list.length+' 位學員。')
- })
+ },'新增學員')
 }
 function batchEdit(){
  if(!auth)return

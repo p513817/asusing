@@ -31,6 +31,7 @@ function bindSign(){
 }
 function previewMember(){
  if(!auth||db.signedOut||staffPreview)return
+ if(!leaveEditor(true))return
  const available=db.groups.flat().filter(u=>!db.off.includes(u)&&!db.retired.includes(u))
  if(!available.length)return flowNotice('目前沒有可預覽的啟用學員。',true)
  staffPreview={state:JSON.stringify(db),page,month:m,day,group:activeGroup}
@@ -58,7 +59,7 @@ function authenticate(u,p){
  endMemberPreview()
  clearAdminFilters()
  const initialLogin=db.signedOut
- auth=identity.role==='admin';activeGroup=-1;eventTab=null;db.signedOut=false
+ auth=identity.role==='admin';activeGroup=-1;eventTab=null;resetEditors();db.signedOut=false
  if(!auth)db.user=identity.user
  save()
  go(auth?6:0)
@@ -77,7 +78,7 @@ function profileIcon(key){
 }
 function profileMenu(restore){
  if(db.signedOut)return account()
- if(auth)return pop('管理員',btn('系統設定','go(11)','row')+btn('切換帳號','account()','row')+btn('登出','signOut()','row'))
+ if(auth)return pop('管理員',btn('學員視角','previewMember()','row')+btn('系統設定','go(11)','row')+btn('切換帳號','account()','row')+btn('登出','signOut()','row'))
  const g=myClass(),name=memberName(db.user)
  const role=db.groups.some(a=>a[0]===db.user)?'班長':'學員'
  const count=Object.values(db.leave).filter(r=>r[0]===db.user).length
@@ -113,7 +114,7 @@ function leaveHistory(){
 function signOut(){
  endMemberPreview()
  clearAdminFilters()
- if(document.body.classList.contains('expanded'))toggleSide(false);auth=false;db.signedOut=true;activeGroup=-1;page=0;save();modal.close();render()
+ if(document.body.classList.contains('expanded'))toggleSide(false);auth=false;db.signedOut=true;activeGroup=-1;page=0;resetEditors();save();modal.close();render()
 }
 
 

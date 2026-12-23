@@ -53,6 +53,7 @@ function eventModel(){
 function currentView(){
  if(db.signedOut)return {kind:'login',art:$('art').innerHTML,login:authenticate,
   hint:db.groups.flat().includes(demoConfig.demoUser)&&!db.off.includes(demoConfig.demoUser)?demoConfig.demoUser:''}
+ if(auth&&editor)return {kind:'admin',html:editorHtml()}
  if(page===1)return calendarModel()
  if(auth)return {kind:'admin',html:(adminPages[page]||polls)()}
  if(page===3)return eventModel()
@@ -61,7 +62,7 @@ function currentView(){
  return homeModel()
 }
 function present(){
- const routes=db.signedOut?[]:auth?[0,1,7,8,2,3,9,4,10,5,11]:[0,1,7,3]
+ const routes=db.signedOut?[]:auth?[0,1,7,8,3,9,4,10,5,11]:[0,1,7,3]
  return {view:currentView(),identity:db.signedOut?'':auth?'管理員':memberName(db.user),admin:auth,
   links:routes.map(i=>({id:i,label:auth?adminNames[i]:i===7?'我的課程':names[i],
    icon:i===7?'M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20':paths[i]||extraIcons[i],

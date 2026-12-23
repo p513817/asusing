@@ -16,7 +16,8 @@ function outline(i){
 }
 function defaultRoom(i){return meta(i).place||demoConfig.groupDefaults?.[db.courses[i][3]]?.room||demoConfig.room}
 function nearest(){return services.courses.nearest(db.courses,canCourse,endTime,Date.now())}
-let page=0,m=Math.max(0,Math.min(finalMonth,monthIndex(taipeiDay()))),day=taipeiDay(),auth=false,activeGroup=-1
+const editorStack=[]
+let page=0,m=Math.max(0,Math.min(finalMonth,monthIndex(taipeiDay()))),day=taipeiDay(),auth=false,activeGroup=-1,editor=null
 let staffPreview=null
 function save(){return staffPreview!==null||services.state.save(db)}
 function resetDemo(){

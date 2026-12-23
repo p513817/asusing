@@ -51,6 +51,10 @@ function notice(i){
    else if(page===0)render()
   }
  }
+ noticeView(i)
+}
+// Rendering only: admin previews call this directly so no member is marked as having read the notice.
+function noticeView(i){
  const [date,category,title,body,pinned,link]=db.news[i]
  const target=noticeTarget(link)
  const action=target?btn('<span><strong>查看'+target.label+'</strong>'+esc(target.title)+'</span>'+profileIcon('next'),'openNoticeTarget('+i+')','noticeLink'):''

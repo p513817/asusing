@@ -79,12 +79,121 @@ function relationFields(key, field='related') {
  return '<div class="relationPicker"><label>搜尋相關項目<input type="search" placeholder="名稱、日期、群組或 @關鍵字" oninput="filterRelationChoices(this)"></label>'+groups.map(label=>'<fieldset><legend>'+label+'</legend>'+sections.get(label).join('')+'</fieldset>').join('')+'<p role="status" hidden>沒有符合的項目</p></div>'
 }
 
+// Editor pages show linked items as chips; each kind opens a table dialog to choose from or to create one.
+function relationCaption(item){return [item.title,item.date,item.group].filter(Boolean).join(' · ')}
+function relationChip(item,field){
+ const standalone=item.kind==='form'&&meta(item.index).standalone?' data-standalone="1"':''
+ return '<span class="relationChip" data-kind="'+item.kind+'"'+standalone+'><span>'+esc(relationKinds[item.kind]+' · '+relationCaption(item))+'</span>'+
+  '<input type="checkbox" name="'+field+'" value="'+item.key+'" data-caption="'+esc(relationKinds[item.kind]+' · '+item.title)+'" checked hidden>'+
+  '<button type="button" aria-label="移除 '+esc(item.title)+'" onclick="removeRelation(this)">×</button></span>'
+}
+// Course and event editors share this component. An event's primary poll and linked form show up as ordinary chips.
+function relationBox(key,field){
+ const items=relationItems(),kind=key.split(':')[0]
+ const fixed=peers(intrinsicRelations(),key),selected=peers(db.relations||[],key),courseEditor=field==='courseRelation'
+ const linked=[...new Set([...(kind==='event'?fixed:[]),...selected])].map(k=>items.get(k)).filter(item=>item&&item.kind!==kind&&!(courseEditor&&fixed.has(item.key)))
+ const count=k=>linked.filter(item=>item.kind===k).length
+ return '<div class="relationBox" data-key="'+key+'" data-field="'+field+'"'+(kind==='event'?' data-primary="1"':'')+'><div class="relationChips" aria-live="polite">'+linked.map(item=>relationChip(item,field)).join('')+'</div>'+
+  '<div class="relationActions">'+Object.keys(relationKinds).filter(k=>k!==kind).map(k=>'<button type="button" onclick="openRelationDialog(this,&quot;'+k+'&quot;)">＋ '+relationKinds[k]+'<span data-count="'+k+'">'+(count(k)?' · '+count(k):'')+'</span></button>').join('')+'</div></div>'
+}
+function relationValues(box){return Array.from(box.querySelectorAll('.relationChip input:checked'),x=>x.value)}
+// In an event editor the first poll is its primary poll and the first standalone form its linked form.
+function markPrimary(box){
+ if(!box.dataset.primary)return
+ for(const tag of Array.from(box.querySelectorAll('.primaryTag')))tag.remove()
+ for(const chip of [box.querySelector('.relationChip[data-kind="poll"]'),box.querySelector('.relationChip[data-kind="form"][data-standalone]')]){
+  chip?.querySelector('span').insertAdjacentHTML('afterend','<em class="primaryTag">'+(chip.dataset.kind==='poll'?'主要投票':'連結表單')+'</em>')
+ }
+}
+function refreshRelationBox(box){
+ for(const span of box.querySelectorAll('[data-count]')){
+  const n=Array.from(box.querySelectorAll('.relationChip[data-kind="'+span.dataset.count+'"]')).length
+  span.textContent=n?' · '+n:''
+ }
+ markPrimary(box)
+ box.closest('form')?.dispatchEvent(new Event('input',{bubbles:true}))
+}
+function setRelationChips(box,kind,values){
+ const items=relationItems()
+ for(const chip of Array.from(box.querySelectorAll('.relationChip[data-kind="'+kind+'"]')))chip.remove()
+ box.querySelector('.relationChips').insertAdjacentHTML('beforeend',values.filter(v=>items.has(v)).map(v=>relationChip(items.get(v),box.dataset.field)).join(''))
+ refreshRelationBox(box)
+}
+// Draft restore: rebuild the chips of every kind from saved keys.
+function setRelations(form,field,values){
+ const box=form.querySelector('.relationBox[data-field="'+field+'"]')
+ if(!box)return
+ for(const k of Object.keys(relationKinds))setRelationChips(box,k,values.filter(v=>v.startsWith(k+':')))
+}
+function removeRelation(button){
+ const box=button.closest('.relationBox')
+ button.closest('.relationChip').remove()
+ refreshRelationBox(box)
+}
+let relationPick=null
+function relationRowBoxes(){return Array.from(modal.querySelectorAll('.pickRel'))}
+function openRelationDialog(button,kind){
+ const box=button.closest('.relationBox'),key=box.dataset.key
+ const fixed=peers(intrinsicRelations(),key),chosen=new Set(relationValues(box)),courseEditor=box.dataset.field==='courseRelation'
+ const list=[...relationItems().values()].filter(item=>item.kind===kind&&!(courseEditor&&fixed.has(item.key)))
+ relationPick={box,kind}
+ const head=['<label class="pickTarget"><input type="checkbox" class="pickAllRel" aria-label="全選" onchange="relationAll(this)"></label>','名稱','日期','群組']
+ const rows=list.map(item=>['<label class="pickTarget"><input type="checkbox" class="pickRel" aria-label="選取 '+esc(item.title)+'" value="'+item.key+'" '+(chosen.has(item.key)?'checked':'')+' onchange="relationChange()"></label>',
+  esc(item.title)+(courseEditor?relationPreview(item):''),esc(item.date||'—'),esc(item.group||'—')])
+ pop('選擇'+relationKinds[kind],'<div class="tools memberSearch"><input type="search" aria-label="搜尋'+relationKinds[kind]+'" placeholder="搜尋名稱、日期或群組" oninput="findRelations(this.value)"></div>'+
+  '<p id="relationEmpty" class="flowEmpty" hidden>沒有符合的項目。</p>'+table(head,rows)+
+  '<div class="relationDialogFooter"><button type="button" onclick="newRelated(&quot;'+kind+'&quot;)">＋ 新增額外'+relationKinds[kind]+'</button><span id="relationTotal" role="status"></span><button type="button" onclick="modal.close()">取消</button><button type="button" class="btn" onclick="applyRelationPick()">完成</button></div>')
+ modal.className='wide'
+ relationChange()
+}
+function relationChange(){
+ const boxes=relationRowBoxes(),shown=boxes.filter(x=>!x.closest('tr').hidden),head=modal.querySelector('.pickAllRel')
+ const on=shown.filter(x=>x.checked).length
+ head.disabled=!shown.length
+ head.checked=!!shown.length&&on===shown.length
+ head.indeterminate=!!on&&on<shown.length
+ modal.querySelector('#relationTotal').textContent='已選 '+boxes.filter(x=>x.checked).length+' 項'
+}
+function relationAll(head){
+ for(const x of relationRowBoxes())if(!x.closest('tr').hidden)x.checked=head.checked
+ relationChange()
+}
+function findRelations(q){
+ const needle=q.trim().replace(/^[@＠]/,'').trim().toLocaleLowerCase()
+ let matches=0
+ for(const tr of modal.querySelectorAll('.sheet tbody tr')){
+  tr.hidden=!tr.textContent.toLocaleLowerCase().includes(needle)
+  if(!tr.hidden)matches++
+ }
+ modal.querySelector('#relationEmpty').hidden=matches>0
+ relationChange()
+}
+function applyRelationPick(){
+ if(!relationPick?.box.isConnected)return modal.close()
+ setRelationChips(relationPick.box,relationPick.kind,relationRowBoxes().filter(x=>x.checked).map(x=>x.value))
+ relationPick=null
+ modal.close()
+}
+// Jump to the creation page for the missing item; the parent editor returns afterwards with the new item linked.
+function newRelated(kind){
+ const pick=relationPick
+ if(!pick?.box.isConnected)return modal.close()
+ setRelationChips(pick.box,pick.kind,relationRowBoxes().filter(x=>x.checked).map(x=>x.value))
+ relationPick=null
+ modal.close()
+ openChildEditor({course:()=>build(),event:()=>eventEdit(),poll:()=>newPoll(),form:()=>build(-1,false,true)}[kind],kind)
+}
+function linkNewRelated(box,kind,before){
+ const added=[...relationItems().values()].filter(item=>item.kind===kind&&!before.has(item.key)).map(item=>item.key)
+ if(added.length)setRelationChips(box,kind,[...relationValues(box).filter(v=>v.startsWith(kind+':')),...added])
+}
+
 function relationPreview(item){
  let details
  if(item.kind==='form')details=questions(item.index).map(q=>q.title)
  else if(item.kind==='poll')details=db.polls[item.index][2]
  else details=[shows[item.index][6]+' – '+shows[item.index][7],shows[item.index][8],shows[item.index][9]]
- return '<details><summary>預覽</summary>'+details.filter(Boolean).map(text=>'<p>'+esc(text)+'</p>').join('')+'</details>'
+ return '<small class="relationPreview">'+details.filter(Boolean).map(esc).join('、')+'</small>'
 }
 
 function filterRelationChoices(input){

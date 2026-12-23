@@ -5,7 +5,7 @@ function activityClock(){
 }
 let lastSlot=Math.floor(Date.now()/3600000),lastActivity=activityClock()
 function refreshSchedule(){
- if(db.signedOut||modal.open)return
+ if(db.signedOut||modal.open||editor)return
  const slot=Math.floor(Date.now()/3600000),stamp=activityClock()
  const activityChange=stamp!==lastActivity
  const refresh=page===3?activityChange:[0,1,7,6,9].includes(page)&&(lastSlot!==slot||activityChange)

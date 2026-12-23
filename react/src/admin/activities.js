@@ -1,5 +1,9 @@
 function eventAdmin(){
- return adminHeading('活動管理',btn('＋ 建立活動','eventEdit()','btn'))+table(['日期','活動','群組','報名','操作'],shows.flatMap((s,i)=>s[10]?[]:[[s[0],esc(s[1]),badge(s[2]),(db.rsvp[i]||[]).length,btn('編輯','eventEdit('+i+')')+btn('名單','participants('+i+')')+btn('刪除','removeShow('+i+')')]]))
+ const list=shows.flatMap((s,i)=>s[10]?[]:[i])
+ return adminHeading('活動管理',btn('＋ 建立活動','eventEdit()','btn'))+table([pickHead,'日期','活動','群組','報名','操作'],list.map(i=>{
+  const s=shows[i]
+  return [pickCell(s[1],i),s[0],esc(s[1]),badge(s[2]),(db.rsvp[i]||[]).length,btn('編輯','eventEdit('+i+')')+btn('名單','participants('+i+')')]
+ }),list.map(i=>openCall('event',i)))+bulkBar('events',[['刪除所選','removeShows','removeSelected']])
 }
 function participants(i){
  if(!auth)return
@@ -10,38 +14,49 @@ function csvParticipants(i){
  const rows=(db.rsvp[i]||[]).map(user=>[user,memberName(user)])
  csv(shows[i][0]+' '+shows[i][1]+' 報名名單',[['帳號','姓名'],...rows])
 }
-function removeShow(i){
- if(!auth||!shows[i]||shows[i][10])return
- const event=shows[i],key='event:'+i
- const lines=['刪除「'+event[1]+'」後，活動會從行事曆和活動列表移除。']
- if(Number.isInteger(event[3]))lines.push('主要投票「'+db.polls[event[3]][0]+'」也將隱藏。')
- if(Number.isInteger(event[11])){
-  const other=shows.some((row,j)=>j!==i&&!row[10]&&row[11]===event[11])
-  lines.push('獨立表單「'+db.courses[event[11]][1]+'」'+(other?'仍可由其他已連結活動進入。':'將不再對學員顯示，已收回覆保留。'))
- }
+function removeShow(i){removeShows([i])}
+function removeShows(list){
+ list=list.filter(i=>auth&&shows[i]&&!shows[i][10])
+ if(!list.length)return
+ const lines=[list.length===1?'刪除「'+shows[list[0]][1]+'」後，活動會從行事曆和活動列表移除。':'刪除 '+nameList(list,i=>shows[i][1])+' 後，活動會從行事曆和活動列表移除。']
  const items=relationItems()
- const extra=[...peers(db.relations||[],key)].map(target=>items.get(target)).filter(Boolean)
- if(extra.length)lines.push('僅解除與此活動的關聯：'+extra.map(item=>relationKinds[item.kind]+'「'+item.title+'」').join('、')+'。')
- panel('刪除活動',lines.map(line=>'<p>'+esc(line)+'</p>').join(''),()=>{
+ for(const i of list){
+  const event=shows[i],key='event:'+i,label=list.length>1?'「'+event[1]+'」的':''
+  if(Number.isInteger(event[3]))lines.push(label+'主要投票「'+db.polls[event[3]][0]+'」也將隱藏。')
+  if(Number.isInteger(event[11])){
+   const other=shows.some((row,j)=>!list.includes(j)&&!row[10]&&row[11]===event[11])
+   lines.push(label+'獨立表單「'+db.courses[event[11]][1]+'」'+(other?'仍可由其他已連結活動進入。':'將不再對學員顯示，已收回覆保留。'))
+  }
+  const extra=[...peers(db.relations||[],key)].map(target=>items.get(target)).filter(Boolean)
+  if(extra.length)lines.push('僅解除'+(list.length>1?'「'+event[1]+'」':'與此活動')+'的關聯：'+extra.map(item=>relationKinds[item.kind]+'「'+item.title+'」').join('、')+'。')
+ }
+ panel(list.length===1?'刪除活動':'刪除 '+list.length+' 場活動',lines.map(line=>'<p>'+esc(line)+'</p>').join(''),()=>{
   if(!auth)return
-  shows[i][10]=true
-  db.relations=(db.relations||[]).filter(pair=>!pair.includes(key))
-  commit('活動已刪除')
+  for(const i of list){
+   shows[i][10]=true
+   db.relations=(db.relations||[]).filter(pair=>!pair.includes('event:'+i))
+  }
+  commit(list.length===1?'活動已刪除':'已刪除 '+list.length+' 場活動')
  },'刪除活動')
 }
 function eventEdit(i=-1){
  if(!auth)return
  const s=shows[i]||[taipeiDay(),'','all',null,2,'CLUB LIVE','19:00','21:00']
  const eventIndex=i<0?shows.length:i
- const primaryPolls=db.polls.flatMap((p,k)=>shows.some((row,j)=>j!==i&&row[3]===k)?[]:['<option value="'+k+'" '+(s[3]===k?'selected':'')+'>'+esc(p[0])+'</option>'])
- const relatedFields='<details><summary>相關項目</summary><p>主要投票與連結獨立表單會套用活動群組限制；其他關聯提供雙向入口。</p><label>主要投票<select name="primaryPoll"><option value="">無</option>'+primaryPolls.join('')+'</select></label>'
- panel(i<0?'新增活動' :'編輯活動',field('名稱','name',s[1],'text','required maxlength="40"')+field('日期','d',s[0],'date','required min="'+demoConfig.calendar.start+'" max="'+demoConfig.calendar.end+'"')+field('開始','a',s[6],'time','required')+field('結束','b',s[7],'time','required')+picker(s[2])+relatedFields+'<label>連結獨立表單<select name="related"><option value="">不連結</option>'+ids().filter(k=>meta(k).standalone).map(k=>'<option value="'+k+'" '+(s[11]===k?'selected':'')+'>'+esc(db.courses[k][1])+'</option>').join('')+'</select></label>'+relationFields('event:'+eventIndex,'extraRelation')+'</details>'+field('地點','where',s[8]||'')+'<label>說明<textarea name="desc">'+esc(s[9]||'')+'</textarea></label>',f=>{
+ const section=(title,body)=>'<section class="editorSection"><h3>'+title+'</h3>'+body+'</section>'
+ const info=section('活動資訊',field('名稱','name',s[1],'text','required maxlength="40"')+'<div class="lessonPair">'+field('日期','d',s[0],'date','required min="'+demoConfig.calendar.start+'" max="'+demoConfig.calendar.end+'"')+picker(s[2])+'</div><div class="lessonPair">'+field('開始','a',s[6],'time','required')+field('結束','b',s[7],'time','required')+'</div>'+field('地點','where',s[8]||'')+'<label>說明<textarea name="desc" rows="4">'+esc(s[9]||'')+'</textarea></label>')
+ const related=section('相關項目','<p>第一個投票是活動的主要投票（一個投票只能當一場活動的主要投票），第一份獨立表單是連結表單，學員須同時符合活動與表單的群組。其餘項目為一般關聯，提供雙向入口。</p>'+relationBox('event:'+eventIndex,'extraRelation'))
+ editorPage(i<0?'新增活動':'編輯活動',info+related,f=>{
  const d=f.get('d'),a=f.get('a'),b=f.get('b'),name=f.get('name').trim()
  if(!name||a>=b)return fail('請確認名稱、起訖時間。')
- shows[i<0?shows.length:i]=[d,name,f.get('scope'),f.get('primaryPoll')===''?null:Number(f.get('primaryPoll')),s[4],s[5],a,b,f.get('where'),f.get('desc'),false,f.get('related')===''?null:+f.get('related')];
- replaceRelations('event:'+eventIndex,f.getAll('extraRelation'))
+ const picked=f.getAll('extraRelation')
+ const ofKind=k=>picked.filter(x=>x.startsWith(k+':')).map(x=>+x.slice(k.length+1))
+ const primary=ofKind('poll').find(p=>!shows.some((row,j)=>j!==i&&row[3]===p))??null
+ const linked=ofKind('form').find(k=>meta(k).standalone)??null
+ shows[i<0?shows.length:i]=[d,name,f.get('scope'),primary,s[4],s[5],a,b,f.get('where'),f.get('desc'),false,linked]
+ replaceRelations('event:'+eventIndex,picked)
  commit()
- })
+ },i<0?'發布活動':'儲存活動')
 }
 function signup(i){
  const s=shows[i];if(auth||!visibleShows().includes(s))return
@@ -62,11 +77,19 @@ function eventIntro(s){
  return '<div class="info">'+eventMeta(s,s[9])+registration+'</div>'
 }
 function bulletins(){
- return adminHeading('公告管理',btn('＋ 發布公告','edit()','btn'))+table(['日期','標題','操作'],db.news.map(([d,k,t,b,p],i)=>[d,esc(t),btn(p?'取消置頂':'置頂','pin('+i+')')+btn('編輯','edit(false,'+i+')')+btn('刪除','dropNews('+i+')')]))
+ return adminHeading('公告管理',btn('＋ 發布公告','edit()','btn'))+table([pickHead,'日期','標題','操作'],db.news.map(([d,k,t,b,p],i)=>[pickCell(t,i),d,esc(t)+(p?' <span class="statusPill pinned">置頂</span>':''),btn('編輯','edit(false,'+i+')')]),db.news.map((_,i)=>openCall('news',i)))+
+  bulkBar('news',[['置頂','pinNews'],['取消置頂','unpinNews'],['刪除所選','removeNews','removeSelected']])
 }
-function pin(i){if(auth)runAdminEdit(()=>{db.news[i][4]=!db.news[i][4];orderNews();commit()})}
+function pinNews(list,on=true){
+ const hit=list.filter(i=>!!db.news[i][4]!==on)
+ if(!hit.length)return flowNotice(on?'所選公告都已置頂':'所選公告都沒有置頂',true)
+ if(auth)runAdminEdit(()=>{for(const i of hit)db.news[i][4]=on;orderNews();commit()})
+}
+function unpinNews(list){pinNews(list,false)}
 function orderNews(){db.news.sort((a,b)=>Number(!!b[4])-Number(!!a[4]))}
-function dropNews(i){ask('刪除公告',db.news[i][2],()=>db.news.splice(i,1))}
+function removeNews(list){
+ ask('刪除 '+list.length+' 則公告',nameList(list,i=>db.news[i][2])+'。',()=>{for(const i of [...list].sort((a,b)=>b-a))db.news.splice(i,1)},'確認刪除')
+}
 function noticeFields(row){
  const categories=[...new Set(['公告','課程','活動','投票','社務',row[1]])]
  const options=categories.map(k=>'<option'+(k===row[1]?' selected':'')+'>'+esc(k)+'</option>').join('')
@@ -86,7 +109,7 @@ function noticeFields(row){
 function edit(c=false,i=-1){
  if(!auth)return
  const n=db.news[i]||['','公告','','',false]
- panel('公告內容',field('標題','t',n[2],'text','required maxlength="60"')+'<label>內容<textarea required name="b">'+esc(n[3])+'</textarea></label>'+noticeFields(n),f=>{
+ editorPage(i<0?'發布公告':'編輯公告','<section class="editorSection wide"><h3>公告內容</h3>'+field('標題','t',n[2],'text','required maxlength="60"')+'<label>內容<textarea required name="b" rows="6">'+esc(n[3])+'</textarea></label>'+noticeFields(n)+'</section>',f=>{
  const t=f.get('t').trim(),b=f.get('b').trim()
  if(!t||!b)return fail('請填寫標題及內容')
  const link=f.get('link')||''
@@ -94,15 +117,21 @@ function edit(c=false,i=-1){
  const row=[taipeiDay().slice(5).replace('-','/'),f.get('category')||n[1],t,b,n[4],link]
  if(i<0)db.news.unshift(row);else db.news[i]=row
  orderNews();commit()
- })
+ },i<0?'發布公告':'儲存公告')
 }
 
-function newPoll(){
- if(!auth)return
- panel('新增投票',field('問題','q','','text','required')+picker('all')+'<label>選項，每行一個<textarea required name="opts"></textarea></label>'+field('可選項數','max',1,'number','required min="1"')+field('截止日','end',taipeiDay(),'date','required min="'+taipeiDay()+'"'),f=>{
+// A poll can change only before anyone has voted and before it closes, because stored counts follow the option order.
+function pollEditable(i){return !!db.polls[i]&&!db.polls[i][8]&&!ended(i)&&pollTotal(i)===0&&!db.polls[i][3].some(Boolean)}
+function newPoll(i=-1){
+ if(!auth||i>=0&&!pollEditable(i))return
+ const x=i<0?null:db.polls[i]
+ editorPage(x?'編輯投票':'新增投票','<section class="editorSection wide"><h3>投票內容</h3>'+field('問題','q',x?x[0]:'','text','required')+'<label>選項，每行一個<textarea required name="opts" rows="5">'+(x?esc(x[2].join('\n')):'')+'</textarea></label><div class="lessonPair">'+picker(x?x[5]||'all':'all')+field('可選項數','max',x?x[1]:1,'number','required min="1"')+'</div>'+field('截止日','end',x?x[4]||taipeiDay():taipeiDay(),'date','required min="'+taipeiDay()+'"')+'</section>',f=>{
+ if(i>=0&&!pollEditable(i))return fail('投票已有人參與或已截止，無法編輯。')
  const opts=f.get('opts').split(/\r?\n/).map(x=>x.trim()).filter(Boolean),n=+f.get('max'),t=f.get('q').trim()
  if(!t||opts.length<2||new Set(opts).size!==opts.length||n>opts.length)return fail('請至少提供兩個不同選項，並確認可選數量。')
- db.polls.push([t,n,opts,opts.map(()=>0),f.get('end'),f.get('scope')]);commit()
- })
+ const row=[t,n,opts,opts.map(()=>0),f.get('end'),f.get('scope')]
+ if(x)db.polls[i]=[...row,...x.slice(6)];else db.polls.push(row)
+ commit()
+ },x?'儲存投票':'建立投票')
 }
 

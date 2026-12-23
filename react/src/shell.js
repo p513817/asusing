@@ -1,10 +1,12 @@
 function esc(s){return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')}
+// Name of the member a read-only preview is rendered for; empty for ordinary dialogs.
+let previewWho=''
 function pop(title,body,tags=null){
  studioMotion.cancelExit()
- modal.className=''
+ modal.className=previewWho?'studentPreview':''
  modal.scrollTop=0
  const labels=tags===null?'':'<div class="dayTags">'+tags+'</div>'
- modal.innerHTML='<div class="flex"><h2 id="dialogTitle">'+title+'</h2><button aria-label="關閉" onclick="studioMotion.dismiss()">✕</button>'+labels+'</div>'+body
+ modal.innerHTML='<div class="flex"><h2 id="dialogTitle">'+title+'</h2><button aria-label="關閉" onclick="studioMotion.dismiss()">✕</button>'+labels+'</div>'+(previewWho?'<p class="previewNote" role="status">學員預覽 · 以「'+esc(previewWho)+'」的視角顯示，操作已停用</p><div class="previewBody" inert>'+body+'</div>':body)
  if(!modal.open)modal.showModal()
 }
 const narrow=matchMedia('(max-width:760px)')
@@ -49,7 +51,7 @@ document.addEventListener('touchend',e=>{
  if(start.clientX-end.clientX>64 && Math.abs(start.clientY-end.clientY)<32)toggleSide(false)
 },{passive:true})
 document.addEventListener('touchcancel',()=>{drawerTouch=null},{passive:true})
-function go(i){if(db.signedOut)return account();if(!auth&&![0,1,7,3].includes(i))i=0;if(i===3&&page!==3)eventTab=null;studioMotion.cancelExit();if(!auth&&(db.off.includes(db.user)||db.retired.includes(db.user))){return signOut()}if(document.body.classList.contains('expanded'))toggleSide(false);routeScroll.set(page,app.scrollTop);modal.close();page=auth&&i===0?6:!auth&&i===6?0:i;render();app.scrollTop=routeScroll.get(page)||0}
+function go(i){if(db.signedOut)return account();if(auth&&!leaveEditor(true))return;if(!auth&&![0,1,7,3].includes(i))i=0;if(auth&&i===2)i=8;if(i===3&&page!==3)eventTab=null;studioMotion.cancelExit();if(!auth&&(db.off.includes(db.user)||db.retired.includes(db.user))){return signOut()}if(document.body.classList.contains('expanded'))toggleSide(false);routeScroll.set(page,app.scrollTop);modal.close();page=auth&&i===0?6:!auth&&i===6?0:i;render();app.scrollTop=routeScroll.get(page)||0}
 const courseFilterIds=['query','groupFilter','statusFilter','kindFilter']
 const adminFilters={member:'',courses:[]}
 function clearAdminFilters(){
@@ -65,11 +67,20 @@ function restoreAdminView(){
   // Lives inside the header so the preview keeps the exact member layout below it.
   const bar=document.createElement('div')
   bar.id='previewBanner'
-  bar.innerHTML='<span>學員預覽<em> · 變更不會儲存</em></span><button class="btn" onclick="returnToAdmin()">返回後台</button>'
+  bar.innerHTML='<button type="button" onclick="returnToAdmin()">取消預覽</button>'
   $('profile').before(bar)
   flowAnimate(bar)
  }
- if(!auth)return
+ // Member view entry lives in the header next to the account button; the preview swaps it for the return control.
+ const asMember=$('memberView')
+ if(!auth||staffPreview)asMember?.remove()
+ else if(!asMember){
+  const open=document.createElement('button')
+  open.id='memberView';open.type='button';open.textContent='學員視角';open.onclick=()=>previewMember()
+  $('profile').before(open)
+ }
+ // The editor page replaces the list, so its search and filter fields are absent.
+ if(!auth||editor)return
  if(page===8){
   $('memberQuery').value=adminFilters.member
   findStudents(adminFilters.member)

@@ -1,10 +1,131 @@
-const adminNames={0:'總覽',1:'行事曆',2:'群組管理',3:'活動管理',4:'投票結果',5:'公告管理',7:'課程管理',8:'學員管理',9:'表單管理',10:'請假管理',11:'設定'}
-const adminPages={2:groups,3:eventAdmin,5:bulletins,6:dashboard,7:lessonAdmin,8:students,9:formsPage,10:leaveAdmin,11:settings}
+const adminNames={0:'總覽',1:'行事曆',3:'活動管理',4:'投票管理',5:'公告管理',7:'課程管理',8:'學員管理',9:'表單管理',10:'請假管理',11:'設定'}
+const adminPages={3:eventAdmin,5:bulletins,6:dashboard,7:lessonAdmin,8:students,9:formsPage,10:leaveAdmin,11:settings}
 const extraIcons={8:'M3 5H21V19H3ZM7 10H11M7 14H17',9:'M5 3H19V21H5ZM8 8H16M8 12H16M8 16H13',10:'M4 5H20V21H4ZM8 3V7M16 3V7M8 14L11 17L16 11',11:'M4 6H20M4 12H20M4 18H20M9 4V8M16 10V14M8 16V20'}
 function btn(label,click,cls=''){return '<button class="'+cls+'" onclick="'+click+'">'+label+'</button>'}
 function adminHeading(title,tools=''){return '<div class="barTop"><div>'+heading('ASUSING　/　'+esc(db.term),title)+'</div><div class="tools">'+tools+'</div></div>'}
-function table(head,rows){
- return '<div class="sheet"><table><thead><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+ (rows.map(cols=>'<tr>'+cols.map((v,j)=>'<td data-label="'+head[j]+'">'+v+'</td>').join('')+'</tr>').join('')||'<tr><td colspan="'+head.length+'">目前沒有資料</td></tr>')+'</tbody></table></div>'
+// Read-only student preview of one item. opens[r] is the click expression of row r (see openCall).
+const openCall=(kind,i)=>"previewItem('"+kind+"',"+i+")"
+function rowClick(e,tr){
+ if(e.target.closest('button,a,input,select,textarea,label,summary'))return
+ tr.querySelector('.rowOpen')?.click()
+}
+function table(head,rows,opens=null){
+ // Header cells may hold markup (a select-all checkbox); the mobile card label uses the text only.
+ const label=x=>String(x).replace(/<[^>]*>/g,'')
+ // The first identifying column becomes the card title on phones.
+ const primary=head.findIndex(x=>['學員','課程','活動','表單','投票','標題','名稱'].includes(label(x)))
+ return '<div class="sheet"><table><thead><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+ (rows.map((cols,r)=>'<tr'+(opens?' class="openable" onclick="rowClick(event,this)"':'')+'>'+cols.map((v,j)=>'<td '+(j===primary?'class="primary" ':'')+'data-label="'+label(head[j])+'">'+(opens&&j===primary?'<button type="button" class="rowOpen" onclick="'+opens[r]+'">'+v+'</button>':v)+'</td>').join('')+'</tr>').join('')||'<tr><td colspan="'+head.length+'">目前沒有資料</td></tr>')+'</tbody></table></div>'
+}
+// Row overflow menu: an icon button that opens a small popup next to it (top layer, so tables never clip it).
+let moreSerial=0
+const dotsIcon='<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>'
+function moreMenu(name,items){
+ const id='more'+(++moreSerial),label=esc(name)+'的更多操作'
+ return '<span class="moreMenu"><button type="button" class="moreBtn" aria-label="'+label+'" aria-haspopup="menu" aria-expanded="false" popovertarget="'+id+'">'+dotsIcon+'</button>'+
+  '<div id="'+id+'" class="moreList" role="menu" aria-label="'+label+'" popover ontoggle="moreToggle(this,event)" onkeydown="moreKey(event)">'+
+  items.map(([text,click])=>'<button type="button" role="menuitem" onclick="this.closest(\'.moreList\').hidePopover();'+click+'">'+text+'</button>').join('')+'</div></span>'
+}
+function moreToggle(menu,e){
+ const trigger=document.querySelector('[popovertarget="'+menu.id+'"]')
+ trigger?.setAttribute('aria-expanded',String(e.newState==='open'))
+ if(e.newState==='closed'){
+  // Give focus back to the trigger unless the chosen action already moved it (for example into a dialog).
+  const active=document.activeElement
+  if(trigger&&(active===document.body||menu.contains(active)))trigger.focus({preventScroll:true})
+  return
+ }
+ if(!trigger)return
+ const at=trigger.getBoundingClientRect(),w=menu.offsetWidth,h=menu.offsetHeight
+ const below=at.bottom+6
+ menu.style.left=Math.max(8,Math.min(innerWidth-w-8,at.right-w))+'px'
+ menu.style.top=(below+h>innerHeight-8?Math.max(8,at.top-h-6):below)+'px'
+ menu.querySelector('button')?.focus({preventScroll:true})
+ const close=()=>{if(menu.matches(':popover-open'))menu.hidePopover()}
+ app.addEventListener('scroll',close,{once:true});addEventListener('resize',close,{once:true})
+}
+function moreKey(e){
+ const items=[...e.currentTarget.querySelectorAll('button')],k=items.indexOf(document.activeElement)
+ const next={ArrowDown:(k+1)%items.length,ArrowUp:(k-1+items.length)%items.length,Home:0,End:items.length-1}[e.key]
+ if(next===undefined)return
+ e.preventDefault();items[next].focus()
+}
+// Batch selection shared by the course and form tables: checkbox column plus a sticky action bar.
+function pickCell(name,id){
+ return '<label class="pickTarget"><input type="checkbox" class="pickRow" aria-label="選取 '+esc(name)+'" value="'+id+'" onchange="bulkChange()"></label>'
+}
+// Student table: the header box selects the rows currently shown (respects search and group filter).
+const pickHeadMembers='<label class="pickTarget"><input type="checkbox" class="pickAllMembers" aria-label="全選" onchange="selectMembers(this)"></label>'
+const pickHead='<label class="pickTarget"><input type="checkbox" class="pickAllRows" aria-label="全選" onchange="bulkAll(this)"></label>'
+// One bulk bar for every admin table. actions: [label, handler name, extra class, 'one' = needs exactly one selected row].
+function bulkBar(kind,actions=[]){
+ return '<section id="bulkBar" class="bulkBar" data-kind="'+kind+'" hidden aria-label="已選項目操作"><strong id="bulkCount" role="status"></strong><div>'+
+  '<button type="button" id="bulkAll" onclick="bulkToggleAll()">全選</button><button type="button" onclick="bulkClear()">取消選取</button>'+
+  actions.map(([label,fn,cls,only])=>'<button type="button" class="bulkAct '+(cls||'')+'" data-fn="'+fn+'"'+(only?' data-only="'+only+'"':'')+' onclick="bulkRun(this)">'+label+'</button>').join('')+'</div></section>'
+}
+function bulkRun(button){
+ const list=bulkIds()
+ if(!auth||!list.length)return
+ // Resolved at click time so every page's handler can live in its own file.
+ ;({removeCourses,copyCourse,cancelCourses,restoreCourses,removeForms,copyForm,exportForm,removePolls,removeShows,pinNews,unpinNews,removeNews})[button.dataset.fn](list)
+}
+function bulkIds(){return [...app.querySelectorAll('.pickRow:checked')].map(x=>+x.value)}
+function bulkChange(){
+ const bar=$('bulkBar')
+ if(!bar)return
+ const rows=[...app.querySelectorAll('.pickRow')],marked=rows.filter(x=>x.checked)
+ for(const all of app.querySelectorAll('.pickAllRows')){
+  all.checked=!!rows.length&&marked.length===rows.length
+  all.indeterminate=!!marked.length&&marked.length<rows.length
+ }
+ $('bulkCount').textContent='已選 '+marked.length+' 項'
+ $('bulkAll').textContent=rows.length&&marked.length===rows.length?'取消全選':'全選'
+ for(const b of bar.querySelectorAll('[data-only="one"]')){b.disabled=marked.length!==1;b.title=b.disabled?'一次只能選一項':''}
+ const opening=bar.hidden&&marked.length>0
+ bar.hidden=!marked.length
+ if(opening)flowAnimate(bar)
+}
+function bulkAll(box){for(const x of app.querySelectorAll('.pickRow'))x.checked=box.checked;bulkChange()}
+function bulkToggleAll(){
+ const rows=[...app.querySelectorAll('.pickRow')],on=rows.some(x=>!x.checked)
+ rows.forEach(x=>x.checked=on);bulkChange()
+}
+function bulkClear(){for(const x of app.querySelectorAll('.pickRow'))x.checked=false;bulkChange()}
+// First active member of the item's group, so the preview shows what that audience sees.
+function sampleMember(scope){
+ const j=scope&&scope!=='all'?db.codes.indexOf(scope):-1
+ const pool=j>=0?db.groups[j]:db.groups.flat()
+ return pool.find(u=>!db.off.includes(u))||pool[0]||''
+}
+// Render a member-facing view with auth switched off, then restore the admin session. Nothing is saved.
+function previewAs(scope,show){
+ if(!auth)return
+ const user=db.user,who=sampleMember(scope),before=modal.open?modal.innerHTML:''
+ auth=false;db.user=who;previewWho=memberName(who)||who
+ try{
+  show()
+ }finally{
+  auth=true;db.user=user
+ }
+ try{
+  if(!modal.open||modal.innerHTML===before)pop('學員預覽','<p>學員看不到這個項目，可能已取消，或不在對象群組內。</p>')
+ }finally{
+  previewWho=''
+ }
+}
+function previewItem(kind,i){
+ if(!auth)return
+ if(kind==='course')return previewAs(db.courses[i]?.[3],()=>course(i))
+ if(kind==='event'&&shows[i])return previewAs(shows[i][2],()=>pop(esc(shows[i][1]),calendarEvent(shows[i])))
+ if(kind==='poll'&&db.polls[i])return previewAs(db.polls[i][5],()=>openPoll(i))
+ if(kind==='news'&&db.news[i])return previewAs('all',()=>noticeView(i))
+ if(kind==='form'&&db.courses[i]){
+  previewWho=memberName(sampleMember(db.courses[i][3]))
+  try{previewQuestions(i)}finally{previewWho=''}
+ }
+}
+function nameList(list,label){
+ const names=list.slice(0,5).map(label).join('、')
+ return names+(list.length>5?' 等 '+list.length+' 項':'')
 }
 function field(label,name,value='',type='text',extra=''){
  return '<label>'+label+'<input type="'+type+'" name="'+name+'" value="'+esc(value)+'" '+extra+'></label>'
@@ -44,64 +165,72 @@ function dashboard(){
  const forms=ids().filter(i=>questions(i).length&&!formClosed(i)&&!meta(i).cancel)
  const todo=forms.reduce((n,i)=>n+missing(i).length,0)
  const metrics=[['在籍學員',db.groups.flat().filter(u=>!db.off.includes(u)).length,8,'共 '+db.groups.length+' 組'],['近期課程',coming.length,7,coming.length?esc(db.courses[coming[0]][0]+' · '+db.courses[coming[0]][1]):'目前沒有課程'],['待確認請假',pendingLeaves().length,10,'查看紀錄'],['未填人次',todo,9,'共 '+forms.length+' 份進行中']]
- return adminHeading('管理總覽',btn('學員視角','previewMember()')+btn('發布公告','edit()')+btn('＋ 新增課程','build()','btn'))+
+ return adminHeading('管理總覽')+
  '<div class="metrics">'+metrics.map(([t,n,p,h])=>btn(t+'<strong>'+n+'</strong><small>'+h+'</small>','go('+p+')')).join('')+'</div>'+
  '<div class="barTop"><h3>近期課程</h3>'+btn('全部課程','go(7)')+'</div>'+courseTable(coming.slice(0,5),true)+
  '<div class="pair"><section class="card"><h3>表單追蹤</h3>'+forms.slice(0,4).map(formProgress).join('')+'</section><section class="card"><h3>最近公告</h3>'+rows(3)+'</section></div>'
 }
 function courseTable(list,short=false){
  if(!list.length)return '<p class="flowEmpty">沒有符合條件的課程。'+(short?'':btn('清除篩選','clearLessonSearch()'))+'</p>'
- return table(['日期','課程','班別','請假','回覆','操作'],list.map(i=>{
+ const head=['日期','課程','班別','請假','回覆','操作']
+ return table(short?head:[pickHead,...head],list.map(i=>{
  const [d,t]=db.courses[i],n=Object.values(db.leave).filter(r=>r[1]===i).length
- return [d,btn(esc(t),'course('+i+')')+(meta(i).cancel?' 已取消':''),courseTags(i),n,questions(i).length?btn(submissions(i).length+'/'+enrolled(i).length,'survey('+i+')'):'—',short?btn('編輯','build('+i+')'):btn('編輯','build('+i+')')+btn('改期','moveLesson('+i+')')+btn('複製','build('+i+',true)')+btn('更多','moreCourse('+i+')')]
- }))
+ const row=[d,esc(t)+(meta(i).cancel?' <span class="statusPill done">已取消</span>':''),courseTags(i),n,questions(i).length?btn(submissions(i).length+'/'+enrolled(i).length,'survey('+i+')'):'—',btn('編輯','build('+i+')')]
+ return short?row:[pickCell(t,i),...row]
+ }),list.map(i=>openCall('course',i)))
 }
 function lessonAdmin(){
- return adminHeading('課程管理',btn('批次排課','build(-1,false,false,true)')+btn('＋ 新增課程','build()','btn'))+'<div class="filters"><input id="query" aria-label="搜尋課程" placeholder="搜尋課程名稱" oninput="filterCourses()"><select id="groupFilter" aria-label="篩選群組" onchange="filterCourses()"><option value="">所有群組</option>'+scopeOpts('')+'</select><select id="statusFilter" aria-label="篩選狀態" onchange="filterCourses()"><option value="">所有狀態</option><option>未結束</option><option>已結束</option><option>已取消</option></select><select id="kindFilter" aria-label="課程類型" onchange="filterCourses()"><option value="">所有類型</option><option>大班課</option><option>小班課</option></select></div><div id="courseTable">'+courseTable(ids().filter(canCourse))+'</div>'
+ return adminHeading('課程管理',btn('批次排課','build(-1,false,false,true)')+btn('＋ 新增課程','build()','btn'))+'<div class="filters"><input id="query" aria-label="搜尋課程" placeholder="搜尋課程名稱" oninput="filterCourses()"><select id="groupFilter" aria-label="篩選群組" onchange="filterCourses()"><option value="">所有群組</option>'+scopeOpts('')+'</select><select id="statusFilter" aria-label="篩選狀態" onchange="filterCourses()"><option value="">所有狀態</option><option>未結束</option><option>已結束</option><option>已取消</option></select><select id="kindFilter" aria-label="課程類型" onchange="filterCourses()"><option value="">所有類型</option><option>大班課</option><option>小班課</option></select></div><div id="courseTable">'+courseTable(ids().filter(canCourse))+'</div>'+bulkBar('courses',[['複製','copyCourse','','one'],['取消課程','cancelCourses'],['恢復課程','restoreCourses'],['刪除所選','removeCourses','removeSelected']])
 }
 function filterCourses(){
  adminFilters.courses=courseFilterIds.map(id=>$(id).value)
  const q=$('query').value.trim().toLowerCase(),g=$('groupFilter').value,state=$('statusFilter').value,k=$('kindFilter').value
  $('courseTable').innerHTML=courseTable(ids().filter(i=>{const [d,t,,scope]=db.courses[i];return !meta(i).standalone&&t.toLowerCase().includes(q)&&(!g||g===(scope||'all'))&&(!k||courseType(i)===k)&&(!state||state===(meta(i).cancel?'已取消':endTime(d)>Date.now()?'未結束':'已結束'))}))
+ bulkChange()
 }
-function moreCourse(i){
- if(!auth)return
- pop(esc(db.courses[i][1]),'<div class="tools">'+btn(meta(i).cancel?'恢復課程':'取消課程','courseState('+i+',false)')+btn('刪除課程','courseState('+i+',true)')+'</div>')
+function courseState(i){
+ ask(meta(i).cancel?'恢復課程':'取消課程',db.courses[i][1]+'。歷史資料會保留。',()=>{meta(i).cancel=!meta(i).cancel})
 }
-function courseState(i,del){ask(del?'刪除課程':'變更開課狀態',db.courses[i][1]+'。歷史資料會保留。',()=>{if(del)meta(i).removed=true;else meta(i).cancel=!meta(i).cancel})}
+function copyCourse(list){build(list[0],true)}
+// Cancel keeps the lesson and its history; delete hides it. Both act on the whole selection.
+function cancelCourses(list,restore=false){
+ const hit=list.filter(i=>!!meta(i).cancel===restore)
+ if(!hit.length)return flowNotice(restore?'所選課程都沒有被取消':'所選課程都已取消',true)
+ ask((restore?'恢復 ':'取消 ')+hit.length+' 堂課程',nameList(hit,i=>db.courses[i][1])+'。歷史資料會保留。',()=>{for(const i of hit)meta(i).cancel=!restore},restore?'確認恢復':'確認取消')
+}
+function restoreCourses(list){cancelCourses(list,true)}
+function removeCourses(list){
+ ask('刪除 '+list.length+' 堂課程',nameList(list,i=>db.courses[i][1])+'。歷史資料會保留。',()=>{for(const i of list)meta(i).removed=true},'確認刪除')
+}
 
 function clearLessonSearch(){
  for(const id of ['query','groupFilter','statusFilter','kindFilter'])$(id).value=''
  filterCourses()
 }
-function moveLesson(i){
- if(!auth||!canCourse(i))return
- const [date,title]=db.courses[i]
- panel('快速改期','<h3>'+esc(title)+'</h3><p>原日期 '+date+' · 19:00 – 21:00</p>'+
- field('新日期','day',date,'date','required min="'+demoConfig.calendar.start+'" max="'+demoConfig.calendar.end+'"')+
- '<p>請假與回覆會保留，表單開放及截止日期維持原設定。</p>',data=>{
-  if(!auth||!canCourse(i)||db.courses[i][0]!==date)return fail('課程已變更，請重新開啟。')
-  const next=data.get('day')
-  if(!validLessonDay(next)||next===date)return fail('請選擇行事曆範圍內的其他日期。')
-  db.courses[i][0]=next
-  if(!save()){db.courses[i][0]=date;return fail('無法儲存，仍保留原日期。')}
-  day=next;m=monthIndex(next)
-  modal.close();render();flowNotice('課程已改至 '+next)
- },'確認改期')
-}
 function settings(){
- return adminHeading('系統設定')+'<section class="card"><h3>'+esc(db.term)+'</h3>'+btn('修改學期名稱','termEdit()')+btn('以學員視角查看','previewMember()')+btn('切換帳號','account()')+btn('重設示範','resetDemo()')+'<p>本機示範資料只存於此瀏覽器。請勿填寫真實個資。</p></section>'
+ return adminHeading('系統設定')+'<section class="card"><h3>'+esc(db.term)+'</h3><div class="settingList">'+btn('修改學期名稱','termEdit()')+btn('以學員視角查看','previewMember()')+btn('切換帳號','account()')+btn('重設示範','resetDemo()')+'</div><p>本機示範資料只存於此瀏覽器。請勿填寫真實個資。</p></section>'
 }
 function termEdit(){if(auth)panel('學期名稱',field('名稱','term',db.term,'text','required maxlength="30"'),f=>{db.term=f.get('term').trim()||db.term;commit()})}
+// Group chips replace the old standalone roster page: filter, create, rename and delete groups here.
+function filterGroup(i){activeGroup=i;render()}
+function groupChips(){
+ const size=i=>i<0?db.groups.flat().length:db.groups[i].length
+ const chip=(label,i)=>'<button class="'+(activeGroup===i?'selected':'')+'" aria-pressed="'+(activeGroup===i)+'" onclick="filterGroup('+i+')">'+esc(label)+' <small>'+size(i)+'</small></button>'
+ const more=activeGroup>=0?moreMenu(db.labels[activeGroup]+' 群組',[['重新命名','manageGroup('+activeGroup+')'],['刪除並移轉學員','manageGroup('+activeGroup+',true)']]):''
+ return '<div class="actions staff groupTabs" role="group" aria-label="群組篩選">'+chip('全部',-1)+db.labels.map((l,i)=>chip(l,i)).join('')+btn('＋ 新增群組','manageGroup()','chipAdd')+more+'</div>'
+}
 function students(){
- const users=db.groups.flat()
+ let k=-1
+ const rows=db.groups.flatMap((g,j)=>g.map(u=>{k++;return activeGroup>=0&&activeGroup!==j?null:['<label class="pickTarget"><input type="checkbox" class="pick" aria-label="選取 '+esc(u)+'" value="'+esc(u)+'" onchange="memberCount()"></label>',esc(memberName(u)),esc(u),badge(db.codes[j]),db.off.includes(u)?'停用':'啟用',g[0]===u?'班長':btn('設為班長','leader('+k+')')]})).filter(Boolean)
  return adminHeading('學員管理',btn('匯出 CSV','exportMembers()')+btn('＋ 批次新增','bulkAdd()','btn'))+
- '<div class="tools memberSearch"><input id="memberQuery" type="search" placeholder="搜尋姓名、帳號或班別" aria-label="搜尋學員" oninput="findStudents(this.value)">'+btn('全選結果','selectMembers()','selectVisible')+'</div>'+
+ groupChips()+
+ '<div class="tools memberSearch"><input id="memberQuery" type="search" placeholder="搜尋姓名、帳號或班別" aria-label="搜尋學員" oninput="findStudents(this.value)"></div>'+
  '<p id="memberEmpty" class="flowEmpty" hidden>沒有符合的學員。'+btn('清除搜尋','clearMemberSearch()')+'</p>'+
- table(['選取','學員','帳號','分組','狀態','角色'],users.map((u,i)=>{const j=db.groups.findIndex(g=>g.includes(u));return ['<label class="pickTarget"><input type="checkbox" class="pick" aria-label="選取 '+esc(u)+'" value="'+esc(u)+'" onchange="memberCount()"></label>',esc(memberName(u)),esc(u),badge(db.codes[j]),db.off.includes(u)?'停用':'啟用',db.groups[j][0]===u?'班長':btn('設為班長','leader('+i+')')]}))+
+ table([pickHeadMembers,'學員','帳號','分組','狀態','角色'],rows)+
  '<section id="memberActions" hidden aria-label="已選學員操作"><div class="selectionHead"><strong id="selection" role="status"></strong>'+
  btn('取消選取','clearMembers()')+'</div><div class="selectionTools">'+
- btn('編輯','batchEdit()','btn')+'<button id="enableMembers" onclick="toggleStudents(true)">啟用</button>'+
+ btn('編輯','batchEdit()','btn')+'<select id="moveTo" class="moveGroup" aria-label="將所選學員移至群組" onchange="moveStudents(this)"><option value="">移至群組…</option>'+groupOpts(-1)+'</select>'+
+ '<button id="enableMembers" onclick="toggleStudents(true)">啟用</button>'+
  '<button id="disableMembers" onclick="toggleStudents(false)">停用</button>'+
  btn('移除','removeStudents()','removeSelected')+'</div></section>'
 }
@@ -113,9 +242,10 @@ function memberCount(){
  const marked=picks.filter(x=>x.checked),visible=picks.filter(x=>!x.closest('tr').hidden)
  const hidden=marked.filter(x=>x.closest('tr').hidden).length
  const disabled=marked.filter(x=>db.off.includes(x.value)).length
- const all=app.querySelector('.selectVisible')
- all.disabled=!visible.length
- all.textContent=visible.length&&visible.every(x=>x.checked)?'取消全選結果':'全選結果'
+ const head=app.querySelector('.pickAllMembers'),shown=visible.filter(x=>x.checked).length
+ head.disabled=!visible.length
+ head.checked=!!visible.length&&shown===visible.length
+ head.indeterminate=!!shown&&shown<visible.length
  $('selection').textContent='已選 '+marked.length+' 人'+(hidden?'（含未顯示 '+hidden+' 人）':'')
  $('enableMembers').disabled=!disabled
  $('disableMembers').disabled=disabled===marked.length
@@ -128,9 +258,8 @@ function clearMembers(){
  memberCount()
  $('memberQuery').focus({preventScroll:true})
 }
-function selectMembers(){
- const all=[...app.querySelectorAll('tr:not([hidden]) .pick')],check=all.some(x=>!x.checked)
- all.forEach(x=>x.checked=check)
+function selectMembers(box){
+ for(const x of app.querySelectorAll('tr:not([hidden]) .pick'))x.checked=box.checked
  memberCount()
 }
 function leader(i){
@@ -147,9 +276,22 @@ function toggleStudents(enable){
  const targets=users.filter(u=>db.off.includes(u)===enable)
  if(!targets.length)return
  const action=enable?'啟用':'停用'
- ask(action+' '+targets.length+' 位學員',targets.map(u=>memberName(u)+' ('+u+')').join('、'),()=>{
+ undoable('已'+action+' '+targets.length+' 位學員',()=>{
   db.off=enable?db.off.filter(u=>!targets.includes(u)):[...new Set(db.off.concat(targets))]
- },action)
+ })
+}
+// Moving between groups is reversible: apply at once and offer undo instead of asking first.
+function moveStudents(select){
+ if(!auth)return
+ const users=selected(),dest=select.value===''?-1:+select.value
+ select.value=''
+ if(!users.length||!db.groups[dest])return
+ const targets=users.filter(u=>!db.groups[dest].includes(u))
+ if(!targets.length)return flowNotice('所選學員已在「'+db.labels[dest]+'」。')
+ undoable('已將 '+targets.length+' 位學員移至「'+db.labels[dest]+'」',()=>{
+  db.groups=db.groups.map((g,i)=>i===dest?g:g.filter(u=>!targets.includes(u)))
+  db.groups[dest].push(...targets)
+ })
 }
 function removeStudents(){
  if(!auth)return
