@@ -286,3 +286,8 @@ dialog.studentPreview{border-top:4px solid #25695d}
 .previewNote{margin:0 0 12px;padding:8px 12px;border-radius:10px;background:#e3efe6;color:#1f4f47;font-size:14px}
 .previewBody{opacity:.96}
 .bulkBar button:disabled{opacity:.45;cursor:not-allowed}
+
+/* Keep editor actions against the scrollport edge, including short forms. */
+body.staffMode > #app:has(>.editorPage){display:flex;flex-direction:column;padding-bottom:0}
+#app>.editorPage{flex:1 0 auto}
+.editorPage .editorFooter{margin-top:auto}
