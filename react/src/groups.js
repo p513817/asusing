@@ -125,15 +125,16 @@ async function readRoster(input){
  const file=input.files[0];if(!auth||!file)return
  const rows=(await file.text()).replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim()).map(x=>x.split(',').map(v=>v.trim().replace(/^"|"$/g,'').replaceAll('""','"')))
  if(rows[0]?.[0]==='帳號')rows.shift()
- $('desk').elements.names.value=rows.map(parts=>parts.slice(0,2).join(',')).join('\n')
+ $('desk').elements.names.value=rows.map(parts=>parts.join(',')).join('\n')
 }
 function bulkAdd(){
  if(!auth)return
  panel('批次新增學員','<label>加入群組<select name="group">'+groupOpts(activeGroup)+'</select></label><label>匯入 CSV（帳號、顯示名稱）<input type="file" accept=".csv,text/csv" onchange="readRoster(this)"></label><label>每行一位，填入帳號或「帳號,顯示名稱」<textarea rows="6" name="names" required placeholder="Luna,小月&#10;Kei,小圭"></textarea></label><small>示範帳密相同，請使用虛構帳號。</small>',f=>{
  const seen=new Set([services.auth.reservedUser.toLowerCase(),...db.retired.map(x=>x.toLowerCase()),...db.groups.flat().map(x=>x.toLowerCase())]),list=[]
- for(const line of f.get('names').split(/\r?\n/).filter(x=>x.trim())){
+ for(const [index,line] of f.get('names').split(/\r?\n/).entries()){
+ if(!line.trim())continue
  const [u,name,...rest]=line.split(/[,，\t]/).map(x=>x.trim())
- if(!/^[\p{L}][\p{L}\p{N} ._-]{0,39}$/u.test(u)||rest.length||name?.length>40||seen.has(u.toLowerCase()))return fail('帳號重複或格式錯誤：'+line)
+ if(!/^[\p{L}][\p{L}\p{N} ._-]{0,39}$/u.test(u)||rest.length||name?.length>40||seen.has(u.toLowerCase()))return fail('第 '+(index+1)+' 列帳號重複或格式錯誤：'+line)
  seen.add(u.toLowerCase());list.push([u,name||u])
  }
  if(!list.length)return fail('請填寫學員資料')
