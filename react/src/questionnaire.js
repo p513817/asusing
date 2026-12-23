@@ -7,8 +7,23 @@ function surveyBtn(i){
  if(!auth&&!qs.length)return ''
  return '<div class="survey">'+(qs.length?'<button class="btn" onclick="survey('+i+')">'+(auth?'查看回覆（'+submissions(i).length+'）':answerOf(i)?'查看我的回答':'填寫表單 · '+qs.length+' 題')+'</button>':'')+(auth?'<button onclick="build('+i+')">編輯課程與表單</button>':'')+'</div>'
 }
+function changeQuestion(button,action){
+ const box=button.closest('.qbox')
+ if(action==='copy'){
+  const data={title:box.querySelector('.qt').value,kind:box.querySelector('.qk').value,
+   opts:box.querySelector('textarea').value.split('\n'),must:box.querySelector('.must').checked}
+  box.insertAdjacentHTML('afterend',qBox(data))
+  box.nextElementSibling.querySelector('.qt').focus()
+ }else if(action==='up' && box.previousElementSibling){
+  box.parentElement.insertBefore(box,box.previousElementSibling)
+  button.focus()
+ }else if(action==='down' && box.nextElementSibling){
+  box.parentElement.insertBefore(box.nextElementSibling,box)
+  button.focus()
+ }
+}
 function qBox(q={title:'',kind:'單選',opts:[],must:true}){
- return '<fieldset class="qbox"><legend>問題</legend><div class="questionFields"><label>題目<input class="qt" required maxlength="150" value="'+esc(q.title)+'"></label><label>題型<select class="qk" onchange="this.closest(&quot;fieldset&quot;).querySelector(&quot;.opts&quot;).hidden=![&quot;單選&quot;,&quot;複選&quot;,&quot;下拉&quot;].includes(this.value)">'+['單選','複選','簡答','短文字','日期','連結','下拉','評分'].map(k=>'<option '+(q.kind===k?'selected':'')+'>'+k+'</option>').join('')+'</select></label><div class="opts" '+(!['單選','複選','下拉'].includes(q.kind)?'hidden':'')+'><label>選項（每行一個）<textarea rows="2" placeholder="選項一&#10;選項二">'+esc(q.opts.join('\n'))+'</textarea></label></div><div class="flex"><label><input type="checkbox" class="must" '+(q.must?'checked':'')+'> 必填</label><button type="button" onclick="this.closest(&quot;fieldset&quot;).remove()">移除題目</button></div></div></fieldset>'
+ return '<fieldset class="qbox"><legend>問題</legend><div class="questionFields"><label>題目<input class="qt" required maxlength="150" value="'+esc(q.title)+'"></label><label>題型<select class="qk" onchange="this.closest(&quot;fieldset&quot;).querySelector(&quot;.opts&quot;).hidden=![&quot;單選&quot;,&quot;複選&quot;,&quot;下拉&quot;].includes(this.value)">'+['單選','複選','簡答','短文字','日期','連結','下拉','評分'].map(k=>'<option '+(q.kind===k?'selected':'')+'>'+k+'</option>').join('')+'</select></label><div class="opts" '+(!['單選','複選','下拉'].includes(q.kind)?'hidden':'')+'><label>選項（每行一個）<textarea rows="2" placeholder="選項一&#10;選項二">'+esc(q.opts.join('\n'))+'</textarea></label></div><div class="flex"><label><input type="checkbox" class="must" '+(q.must?'checked':'')+'> 必填</label><button type="button" onclick="changeQuestion(this,&quot;up&quot;)">上移</button><button type="button" onclick="changeQuestion(this,&quot;down&quot;)">下移</button><button type="button" onclick="changeQuestion(this,&quot;copy&quot;)">複製題目</button><button type="button" onclick="this.closest(&quot;fieldset&quot;).remove()">移除題目</button></div></div></fieldset>'
 }
 function build(i=-1,copy=false,standalone=false,batch=false){
  if(!auth)return
@@ -143,6 +158,8 @@ function bindLessonDraft(i,copy,standalone,locked){
     const chip=document.createElement('time')
     chip.dateTime=date
     chip.textContent=date.slice(0,4)===dates[0].slice(0,4)?date.slice(5).replace('-','/'):date.replaceAll('-','/')
+    const conflict=ids().some(j=>(j!==i||copy)&&!meta(j).standalone&&!meta(j).cancel&&db.courses[j][0]===date&&defaultRoom(j)===form.elements.place.value.trim())
+    if(conflict)chip.textContent+=' · 同教室已有課程'
     list.append(chip)
    }
    hint.append(list)
