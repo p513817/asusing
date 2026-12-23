@@ -37,7 +37,7 @@ function calendarModel(){
   const num=index+1,date=prefix+'-'+String(num).padStart(2,'0'),tags=entries.get(date)||[]
   const courseDay=tags.some(t=>t.type!=='活動')
   return {num,date,tags,nearest:date===next,today:date===today,closed:courseDay&&leaveClosed(date),
-   expired:courseDay?leaveClosed(date):date<today}
+   expired:date<today}
  })
  return {kind:'calendar',months:Array.from({length:finalMonth+1},(_,i)=>monthName(i)),
   offset:new Date(firstYear,firstMonth-1+m,1).getDay(),index:m,today:monthIndex(today),

@@ -29,7 +29,7 @@ function course(i){
  const key=db.user+':'+i,absent=!auth&&db.leave[key]
  const status=absent?'<p role="status">請假已送出 · '+(db.review[key]?'管理員已確認':'等待管理員確認')+'</p>':''
  const action=auth?'':absent?'<button onclick="cancelLeave('+i+')">撤回請假</button>':
-  leaveClosed(d)?'<span class="tag">已截止</span>':'<button onclick="leaveForm('+i+')">申請請假</button>'
+  leaveClosed(d)?'<span class="tag">請假已截止</span>':'<button onclick="leaveForm('+i+')">申請請假</button>'
  const download='<a download="練習單.txt" href="data:text/plain;charset=utf-8,'+encodeURIComponent(t+'\n'+outline(i))+'">下載練習單</a>'
  pop(cardTitle(t),'<section class="courseDetails dayContent">'+
   (auth?'<button onclick="swapType('+i+')">改為'+(courseType(i)==='大班課'?'小班課':'大班課')+'</button>':'')+

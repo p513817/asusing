@@ -65,10 +65,10 @@ function Month({months,index,today,offset,days,openNearest,choose,change,bind}:C
         return <button key={d.date} data-day={d.num} aria-current={d.today?'date':undefined}
           aria-label={d.date+' '+label+(d.nearest?' 最近課程':'')+(d.closed?' 請假已截止':'')}
           className={['day',label&&'active',d.expired&&'expired',d.nearest&&'nearest'].filter(Boolean).join(' ')}
-          onClick={()=>choose(d.num)}><span className="num">{d.num}</span><DayTags tags={d.tags}/></button>
+          title={d.closed ? "請假已截止" : undefined} onClick={()=>choose(d.num)}><span className="num">{d.num}</span><DayTags tags={d.tags}/></button>
       })}
     </div></div>
-    <div className="monthKey"><span>已過期或請假截止</span></div>
+    <div className="monthKey"><span>已過日期</span></div>
   </>
 }
 function CourseList({lessons,goTo,keyDown,stop}:Courses){
