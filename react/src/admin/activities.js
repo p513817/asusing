@@ -3,7 +3,12 @@ function eventAdmin(){
 }
 function participants(i){
  if(!auth)return
- pop('報名名單','<p>'+((db.rsvp[i]||[]).map(u=>esc(memberName(u))).join('、')||'尚無報名')+'</p>'+btn('匯出歌單','csvSongs('+i+')'))
+ pop('報名名單','<p>'+((db.rsvp[i]||[]).map(u=>esc(memberName(u))).join('、')||'尚無報名')+'</p>'+btn('匯出報名名單','csvParticipants('+i+')'))
+}
+function csvParticipants(i){
+ if(!auth||!shows[i]||shows[i][10])return
+ const rows=(db.rsvp[i]||[]).map(user=>[user,memberName(user)])
+ csv(shows[i][0]+' '+shows[i][1]+' 報名名單',[['帳號','姓名'],...rows])
 }
 function csvSongs(i){csv('活動歌單',[['填寫人','歌曲','原唱'],...db.songs.filter(r=>songFor(r,shows[i])).map(r=>[r.user,r.title,r.artist])])}
 function removeShow(i){
