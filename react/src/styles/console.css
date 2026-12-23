@@ -1,17 +1,17 @@
 
-:root{--muted:#506b72;--card:#fffdf8}
+
 .staffMode #app{padding-block:26px 50px}
 .staffMode #side #nav{gap:3px}
 .staffMode #side #nav button{height:45px;min-height:45px;font-size:15px}
 .staffMode #side #nav button.on:before{top:13px}
 .staffMode #side #nav button:nth-child(4),.staffMode #side #nav button:nth-child(8){margin-top:10px;border-top:1px solid var(--line)}
 .staffMode #nav:before{content:"社務管理";color:var(--red);font-size:13px;letter-spacing:.18em;padding:9px 18px}
-.staffMode .btn,.barTop button,.tools button{border-radius:9px}
+.staffMode .btn,.barTop button,.tools button{border-radius:var(--radius)}
 .barTop,.tools,.filters,.pair{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .barTop{justify-content:space-between;margin:0 0 18px}
 .barTop h2,.barTop h3{margin:3px 0}
 .tools button:not(.btn){border:1px solid var(--line);background:var(--card)}
-.tools button:hover,.sheet button:hover,.metrics button:hover{background:#fae7d9;color:#963719}
+.tools button:hover,.sheet button:hover,.metrics button:hover{background:var(--hover-surface);color:var(--accent-hover)}
 .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:24px 0 32px}
 .metrics button{background:var(--card);text-align:left;border:1px solid var(--line);border-top:3px solid #7a9597;padding:18px 20px;color:var(--muted)}
 .metrics button:nth-child(3){border-top-color:var(--red)}
@@ -35,7 +35,7 @@
 .resourceLink{display:block;margin:8px 0;background:#e6efed;color:#28535b;padding:12px;border-radius:10px;overflow-wrap:anywhere}
 .resource{margin:12px 0;border:1px solid var(--line);border-radius:10px;min-width:0}
 .resource button{color:var(--red)}
-dialog.editor{width:min(560px,100%);max-width:100%;height:100dvh;max-height:100dvh;margin:0 0 0 auto;border-radius:16px 0 0 16px;padding:0 26px}
+dialog.editor{width:min(560px,100%);max-width:100%;height:100dvh;max-height:100dvh;margin:0 0 0 auto;border-radius:var(--radius-panel) 0 0 16px;padding:0 26px}
 dialog.editor>.flex{position:sticky;top:0;z-index:3;background:var(--paper);border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:16px}
 dialog.editor h2{margin:0;font-size:23px}
 #desk [hidden]{display:none}
@@ -87,8 +87,8 @@ dialog.editor h2{margin:0;font-size:23px}
 .sheet tr:has(:is(.pick,.pickRow):checked){background:#faede1}
 #memberActions[hidden],#memberEmpty[hidden],.staffMode .sheet tr[hidden]{display:none!important}
 #memberActions,.selectionHead,.selectionTools{display:flex;align-items:center;justify-content:space-between;gap:8px}
-#memberActions{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 14px;color:var(--ink)}
-#memberActions{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:4;box-shadow:0 6px 24px #48372920;flex-wrap:wrap;margin:12px auto;max-width:880px}
+#memberActions{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-panel);padding:8px 14px;color:var(--ink)}
+#memberActions{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:4;box-shadow:var(--selection-shadow);flex-wrap:wrap;margin:12px auto;max-width:880px}
 #memberActions button{padding:6px 12px;border-radius:10px;white-space:nowrap}
 #memberActions button:disabled{opacity:.45;cursor:default}
 #memberActions .removeSelected{color:#a43923}
@@ -139,7 +139,7 @@ dialog.editor #desk :is(input,textarea,select,.addQ){scroll-margin-block:86px ca
  @keyframes moreIn{from{opacity:0;transform:translateY(-4px) scale(.98)}}
 }
 /* Batch selection bar shared by the course and form tables */
-.bulkBar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:4;max-width:780px;margin:12px auto;padding:8px 14px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 6px 24px #48372920;color:var(--ink)}
+.bulkBar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:4;max-width:780px;margin:12px auto;padding:8px 14px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-panel);box-shadow:var(--selection-shadow);color:var(--ink)}
 .bulkBar[hidden]{display:none}
 .bulkBar>div{display:flex;flex-wrap:wrap;gap:6px}
 .bulkBar button{min-height:44px;padding:6px 12px;border-radius:10px}
@@ -197,7 +197,7 @@ dialog.editor #desk :is(input,textarea,select,.addQ){scroll-margin-block:86px ca
 
 /* Standalone editor pages: create and edit flows are admin pages, every section stays visible */
 .editorPage{display:flex;flex-direction:column;gap:16px;margin-top:8px}
-.editorSection{min-width:0;padding:18px 20px;background:var(--card);border:1px solid var(--line);border-radius:16px}
+.editorSection{min-width:0;padding:var(--space-panel);background:var(--card);border:1px solid var(--line);border-radius:var(--radius-panel)}
 .editorSection[hidden]{display:none}
 .editorSection>h3{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:17px}
 .editorSection .count{margin-left:auto;color:var(--muted);font-size:14px;font-weight:400}

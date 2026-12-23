@@ -28,8 +28,8 @@
 .gigRegister button{min-height:44px}
 .gigRegister .withdraw{color:#685749;font-size:14px;text-decoration:underline;text-underline-offset:4px;margin-right:-8px}
 .gigRegister .withdraw:hover{color:#942f19;background:#f9e9df}
-.gigRegister .joinGig{width:100%;background:#af391f;color:white;font-weight:600;border-radius:11px;font-size:16px}
-.gigRegister .joinGig:hover{background:#90321b}
+.gigRegister .joinGig{width:100%;background:var(--accent);color:white;font-weight:600;border-radius:var(--radius);font-size:16px}
+.gigRegister .joinGig:hover{background:var(--accent-hover)}
 .gigLinks{padding:0 5% 5px}
 .gigLinks .survey{margin:0;padding:10px 0}
 .gigRow{display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;gap:9px;width:100%;text-align:left;min-height:54px;padding:9px 0;border-radius:0;border-top:1px solid #dcd9cb;color:#264d46}

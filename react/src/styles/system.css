@@ -1,4 +1,23 @@
 :root{
+  --type:"975HazyGo","PingFang TC","Microsoft JhengHei",sans-serif;
+  --paper:#faf7ef;
+  --ink:#352f2b;
+  --line:#d8d3c6;
+  --mint:#dbe8e8;
+  --peach:#ffe4d3;
+  --sky:#dce9ee;
+  --gold:#f9ebc5;
+  --tag-ink:#214a40;
+  --tag-soft:#e3eee8;
+  --tag-strong:#d1e5dc;
+  --card:#fffdf8;
+  --muted:#506b72;
+  --field-line:#bfcbbf;
+  --accent-hover:#912a12;
+  --radius-panel:16px;
+  --space-panel:20px;
+  --hover-surface:#fae7d9;
+  --selection-shadow:0 6px 24px #48372920;
   --surface:#fffcf5;
   --shell-line:#d8d9ce;
   --shell-shadow:#263c3210;
@@ -15,6 +34,12 @@
 }
 .scene{display:contents}
 body{font-family:var(--type);text-rendering:optimizeLegibility}
+:is(.sheet,.editorSection,.job,.metrics button,.duet article){border-radius:var(--radius-panel)}
+:is(.job,.metrics button,.editorSection,.sheet){background:var(--card)}
+:is(.bulkBar,#memberActions){border-radius:var(--radius-panel);box-shadow:var(--selection-shadow)}
+:is(.btn,.signSubmit,.joinGig){font-weight:600;letter-spacing:.02em}
+:is(input:not([type=checkbox],[type=radio]),select,textarea){min-height:var(--tap)}
+button:disabled{cursor:not-allowed}
 button,input,select,textarea{font-family:inherit}
 button,input,select,textarea,a{touch-action:manipulation}
 button:not(:disabled),input,textarea,select{
