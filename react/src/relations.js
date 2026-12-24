@@ -190,7 +190,7 @@ function openRelationDialog(button,kind){
  const rows=list.map(item=>['<label class="pickTarget"><input type="checkbox" class="pickRel" aria-label="選取 '+esc(item.title)+'" value="'+item.key+'" '+(chosen.has(item.key)?'checked':'')+' onchange="relationChange()"></label>',
   esc(item.title)+(courseEditor?relationPreview(item):''),esc(item.date||'—'),esc(item.group||'—')])
  pop('選擇'+relationKinds[kind],searchableItems(relationKinds[kind],head,rows)+
-  '<div class="relationDialogFooter"><button type="button" onclick="newRelated(&quot;'+kind+'&quot;)">＋ 新增額外'+relationKinds[kind]+'</button><span id="relationTotal" role="status"></span><button type="button" onclick="modal.close()">取消</button><button type="button" class="btn" onclick="applyRelationPick()">完成</button></div>')
+  '<div class="relationDialogFooter"><button id="createRelated" type="button" onclick="newRelated(&quot;'+kind+'&quot;)">＋ 新增'+relationKinds[kind]+'</button><span id="relationTotal" role="status"></span><button type="button" onclick="modal.close()">取消</button><button type="button" class="btn" onclick="applyRelationPick()">完成</button></div>')
  modal.className='wide'
  relationChange()
 }
@@ -214,6 +214,11 @@ function findRelations(q){
   if(!tr.hidden)matches++
  }
  modal.querySelector('#relationEmpty').hidden=matches>0
+ const create=modal.querySelector('#createRelated')
+ if(create&&relationPick){
+  const name=q.trim().replace(/^[@＠]/,'').trim()
+  create.textContent=name?'＋ 建立「'+name+'」':'＋ 新增'+relationKinds[relationPick.kind]
+ }
  if(modal.querySelector('.pickAllRel'))relationChange()
 }
 function applyRelationPick(){
@@ -225,15 +230,26 @@ function applyRelationPick(){
 // Jump to the creation page for the missing item; the parent editor returns afterwards with the new item linked.
 function newRelated(kind){
  const pick=relationPick
+ const name=modal.querySelector('input[type=search]')?.value.trim().replace(/^[@＠]/,'').trim()
  if(!pick?.box.isConnected)return modal.close()
  setRelationChips(pick.box,pick.kind,relationRowBoxes().filter(x=>x.checked).map(x=>x.value))
  relationPick=null
  modal.close()
- openChildEditor({course:()=>build(),event:()=>eventEdit(),poll:()=>newPoll(),form:()=>build(-1,false,true)}[kind],kind)
+ openChildEditor({course:()=>build(),event:()=>eventEdit(),poll:()=>newPoll(),form:()=>build(-1,false,true) }[kind],kind)
+ const field=$('desk')?.querySelector('[name="'+({event:'name',poll:'q'}[kind]||'title')+'"]')
+ if(field&&name){
+  field.value=name
+  field.dispatchEvent(new Event('input',{bubbles:true}))
+  field.focus()
+ }
 }
 function linkNewRelated(box,kind,before){
  const added=[...relationItems().values()].filter(item=>item.kind===kind&&!before.has(item.key)).map(item=>item.key)
- if(added.length)setRelationChips(box,kind,[...relationValues(box).filter(v=>v.startsWith(kind+':')),...added])
+ if(!added.length)return
+ setRelationChips(box,kind,[...relationValues(box).filter(v=>v.startsWith(kind+':')),...added])
+ box.querySelector('.pendingRelation')?.remove()
+ box.insertAdjacentHTML('beforeend','<p class="pendingRelation" role="status">'+relationKinds[kind]+'已建立，儲存此頁後才會連結。</p>')
+ box.dispatchEvent(new Event('change',{bubbles:true}))
 }
 
 function relationPreview(item){
