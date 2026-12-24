@@ -33,7 +33,7 @@ function bindSign(){
 function previewMember(){
  if(playMode)return openPlayControls()
  if(!auth||db.signedOut||staffPreview)return
- if(!leaveEditor(true))return
+ if(!leaveEditor(true,previewMember))return
  const available=db.groups.flat().filter(u=>!db.off.includes(u)&&!db.retired.includes(u))
  if(!available.length)return flowNotice('目前沒有可預覽的啟用學員。',true)
  staffPreview={state:JSON.stringify(db),page,month:m,day,group:activeGroup}

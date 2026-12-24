@@ -38,6 +38,7 @@ function login(user){return authenticate(user,user)}
 const home=()=>window.studio.page(homeModel())
 const events=()=>window.studio.page(eventModel())
 login('DemoStaff')
+window.studio.confirmAction=({title,body,label},accept)=>panel(title,body,accept,label)
 window.studio.confirmConflicts=(warnings,publish)=>panel('確認排程衝突',warnings.join('、'),publish)
 const annual=initialData(annualData)
 check(annual.courses.length===41&&annual.courses[0][2]==='體驗課','annual program includes trial and 40 scheduled lessons')

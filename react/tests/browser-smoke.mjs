@@ -289,7 +289,6 @@ try {
         // Lesson questionnaires moved into linked forms: the course editor owns no questions.
         assert.equal(await page.locator('#questions').count(), 0)
         assert.ok(await page.locator('#courseRelations').isVisible())
-        page.once('dialog', async prompt => {
           assert.equal(prompt.type(), 'confirm')
           await prompt.accept()
         })
@@ -534,8 +533,8 @@ async function checkPlayground(browser,url){
   for(const [label,id] of [['投票結束','closed'],['全站空白','empty']]){
     await trigger.click()
     await panel.getByRole('button',{name:label}).click()
-    page.once('dialog',dialog=>dialog.accept())
     await panel.locator('.btn').click()
+    await page.locator('.scheduleConfirm .btn').click()
     await page.waitForURL(url+'?demo=play&scene='+id)
     if(id==='closed')assert.match(await page.locator('.metrics').innerText(),/待確認請假\s*1/)
     await switchTo(id==='empty'?'#guest':'Demo01')
@@ -548,8 +547,8 @@ async function checkPlayground(browser,url){
     }
   }
   await trigger.click()
-  page.once('dialog',dialog=>dialog.accept())
   await panel.getByRole('button',{name:'結束體驗'}).click()
+  await page.locator('.scheduleConfirm .btn').click()
   await page.locator('.playEntry').waitFor()
   assert.deepEqual(await page.evaluate(()=>[Object.entries(localStorage),Object.entries(sessionStorage)]),
     [[['asusing_public_demo_v1','untouched']],[['draft','untouched']]])
@@ -572,7 +571,6 @@ async function checkScheduling(browser,url){
   await nameField.fill('小白')
   await teacherForm.getByText('儲存老師').click()
   assert.match(await teacherForm.locator('#err').innerText(),/同名/)
-  page.once('dialog',prompt=>prompt.dismiss())
   await teacherForm.getByText('取消',{exact:true}).click()
   assert.equal(await nameField.inputValue(),'小白')
   await nameField.fill('測試講師')
@@ -611,8 +609,12 @@ async function checkScheduling(browser,url){
   await dialog.getByText('返回調整').click()
   await dialog.waitFor({state:'hidden'})
   assert.equal(await page.evaluate(()=>db.courses.length),lesson+1)
-  page.once('dialog',prompt=>prompt.accept())
-  await page.evaluate(()=>{closeEditor();eventEdit()})
+  await page.evaluate(()=>closeEditor())
+  await page.locator('.scheduleConfirm button').first().click()
+  await page.evaluate(()=>closeEditor())
+  await page.locator('.scheduleConfirm .btn').click()
+  await page.locator('.scheduleConfirm').waitFor({state:'detached'})
+  await page.evaluate(()=>eventEdit())
   await desk.locator('[name=name]').fill('活動練習')
   await desk.locator('[name=d]').fill('2027-09-01')
   await desk.locator('[name=scope]').selectOption('en')

@@ -231,8 +231,5 @@ function bindLessonDraft(i,copy,standalone,locked){
  form.addEventListener('input',record)
  preview()
 }
-function allowEditorClose(){
- if(!lessonDraft?.dirty)return true
- return window.confirm('變更尚未發布。確定離開編輯？')
-}
+function allowEditorClose(){return !lessonDraft?.dirty}
 

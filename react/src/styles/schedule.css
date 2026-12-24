@@ -207,3 +207,10 @@ dialog.memberDetail button.teacherLink{margin:0 0 12px;padding-inline:14px;borde
  .monthList button.scheduleRow:active{scale:.99}
 }
 @keyframes monthArrival{from{opacity:.6}to{opacity:1}}
+
+dialog.scheduleConfirm{max-height:88dvh;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink)}
+#confirmBody{margin:16px 0;max-height:45dvh;overflow:auto;white-space:pre-line;overflow-wrap:anywhere;line-height:1.7}
+.scheduleConfirm .actions{display:flex;flex-wrap:wrap;gap:10px}
+.scheduleConfirm .actions button{padding-inline:16px;border-radius:12px}
+.scheduleConfirm .actions button:first-child{background:var(--tag-soft);color:var(--tag-ink)}
+@media(prefers-reduced-motion:no-preference){dialog.scheduleConfirm[open]{animation:showTools .16s ease-out}}

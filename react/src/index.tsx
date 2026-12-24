@@ -8,7 +8,7 @@ import {flushSync} from 'react-dom'
 import {gsap} from 'gsap'
 import type {Screen} from './model'
 import {PlayControls} from './PlayControls'
-import {SchedulePanel,confirmConflicts,type ScheduleProps} from './SchedulePanel'
+import {SchedulePanel,confirmAction,confirmConflicts,type ScheduleProps} from './SchedulePanel'
 import {Navigation,Profile,Page} from './Views'
 
 const main=document.getElementById('app')!
@@ -57,5 +57,5 @@ function paint(screen:Screen,retained:HTMLElement[]=[]){
   })
 }
 createRoot(document.body.appendChild(document.createElement("div"))).render(<Notices/>)
-Object.assign(window,{gsap,studio:{showNotice,paint,mountPaginationDots,mountSchedule,mountSections,mountFilters,showTeachers,confirmConflicts}})
+Object.assign(window,{gsap,studio:{confirmAction,showNotice,paint,mountPaginationDots,mountSchedule,mountSections,mountFilters,showTeachers,confirmConflicts}})
 

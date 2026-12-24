@@ -82,13 +82,14 @@ function openPlayControls(){
 function restartPlay(scene){
  if(!playMode)return
  const action=scene===null?'結束體驗':scene===playScene.id?'重設體驗':'切換情境'
- if(!window.confirm(action+'會清除本次操作和草稿，確定繼續？'))return
- resetEditors()
+ window.studio.confirmAction({title:action+'？',body:'本次體驗的操作和草稿都會清除。',label:action},()=>{
+  resetEditors()
  finishLessonDraft()
  location.replace(scene===null?location.pathname:'?demo=play&scene='+scene)
+ })
 }
 function switchPlayUser(user){
- if(!playMode||!leaveEditor(true))return
+ if(!playMode||!leaveEditor(true,()=>switchPlayUser(user)))return
  const wasAdmin=auth
  auth=user===''
  if(!auth)db.user=user

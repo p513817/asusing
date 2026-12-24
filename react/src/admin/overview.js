@@ -130,7 +130,7 @@ function field(label,name,value='',type='text',extra=''){
 function picker(g){return '<label>適用群組<select name="scope">'+scopeOpts(g)+'</select></label>'}
 function ask(title,body,fn,label='確認'){
  if(!auth)return
- panel(title,'<p>'+esc(body)+'</p>',()=>{if(auth){fn();commit()}},label)
+ window.studio.confirmAction({title,body,label},()=>{if(auth)runAdminEdit(()=>{fn();commit()})})
 }
 function csv(name,rows){
  if(!auth)return

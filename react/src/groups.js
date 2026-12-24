@@ -114,18 +114,31 @@ function editorHtml(){
 }
 // Ask before dropping typed-in work; returns true when the editor page may be left.
 // all=true abandons every parent editor too (navigating elsewhere).
-function leaveEditor(all=false){
+function leaveEditor(all,resume){
  if(!editor)return true
- const dirty=editor.dirty||lessonDraft?.dirty||(all&&editorStack.some(e=>e.dirty))
- if(dirty&&!(window.confirm?.('變更尚未儲存。確定離開？')??true))return false
- editor=null
- finishLessonDraft?.()
- if(all)editorStack.length=0
+ const current=editor
+ const discard=()=>{
+  editor=null
+  finishLessonDraft?.()
+  if(all)editorStack.length=0
+ }
+ if(editor.dirty||!allowEditorClose()||(all&&editorStack.some(e=>e.dirty))){
+  window.studio.confirmAction({title:'放棄未儲存的變更？',body:'離開後，這次編輯的內容將會遺失。',cancel:'繼續編輯',label:'放棄變更'},()=>{
+   if(editor!==current)return
+   discard()
+   resume()
+  })
+  return false
+ }
+ discard()
  return true
 }
 function closeEditor(){
  const nested=editorStack.length>0,back=editor?.scroll||0
- if(!leaveEditor())return
+ if(!leaveEditor(false,()=>returnToParent(nested,back)))return
+ returnToParent(nested,back)
+}
+function returnToParent(nested,back){
  if(nested)return resumeEditor()
  render()
  app.scrollTop=back

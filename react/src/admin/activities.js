@@ -36,14 +36,14 @@ function removeShows(list){
   const extra=[...peers(db.relations||[],key)].map(target=>items.get(target)).filter(Boolean)
   if(extra.length)lines.push('僅解除'+(list.length>1?'「'+event[1]+'」':'與此活動')+'的關聯：'+extra.map(item=>relationKinds[item.kind]+'「'+item.title+'」').join('、')+'。')
  }
- panel(list.length===1?'刪除活動':'刪除 '+list.length+' 場活動',lines.map(line=>'<p>'+esc(line)+'</p>').join(''),()=>{
+ window.studio.confirmAction({title:list.length===1?'刪除活動':'刪除 '+list.length+' 場活動',body:lines.join('\n'),label:'刪除活動'},()=>runAdminEdit(()=>{
   if(!auth)return
   for(const i of list){
    shows[i][10]=true
    db.relations=(db.relations||[]).filter(pair=>!pair.includes('event:'+i))
   }
   commit(list.length===1?'活動已刪除':'已刪除 '+list.length+' 場活動')
- },'刪除活動')
+ }))
 }
 function eventEdit(i=-1,date=shows[i]?.[0]||taipeiDay(),copy=false){
  if(!auth)return

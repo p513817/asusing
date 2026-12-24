@@ -98,25 +98,33 @@ function ScheduleNotice({check,event,previous,place,from,to}:Fields){
   </>}</div>
 }
 export function confirmConflicts(warnings:string[],publish:()=>void,action:string){
+  confirmAction({title:'確認排程衝突',body:<ConflictList warnings={warnings}/>,cancel:'返回調整',label:'仍要'+action,check:true},publish)
+}
+
+type ConfirmationOptions={title:string;body:React.ReactNode;label:string;cancel?:string;check?:boolean}
+export function confirmAction({title,body,label,cancel='取消',check=false}:ConfirmationOptions,accept:()=>void){
   const host=document.body.appendChild(document.createElement('div'))
   const root=createRoot(host)
   function Confirmation(){
     const dialog=useRef<HTMLDialogElement>(null)
     const [checked,setChecked]=useState(false)
-    useLayoutEffect(()=>{dialog.current!.showModal()},[])
-    return <dialog className="scheduleConfirm" ref={dialog} aria-labelledby="conflictHeading"
+    useLayoutEffect(()=>{
+      dialog.current!.showModal()
+      dialog.current!.querySelector('button')?.focus({preventScroll:true})
+    },[])
+    return <dialog className="scheduleConfirm" ref={dialog} aria-labelledby="confirmHeading" aria-describedby="confirmBody"
       onClose={e=>{
-        const confirmed=e.currentTarget.returnValue==='confirm'
+        const confirmed=e.currentTarget.returnValue==='confirm'&&(!check||checked)
         root.unmount()
         host.remove()
-        if(confirmed)publish()
+        if(confirmed)accept()
       }}>
-      <h2 id="conflictHeading">確認排程衝突</h2>
-      <ConflictList warnings={warnings}/>
-      <label className="teacherChoice"><input type="checkbox" checked={checked} onChange={e=>setChecked(e.target.checked)}/>我已確認以上衝突，仍要繼續</label>
+      <h2 id="confirmHeading">{title}</h2>
+      <div id="confirmBody">{body}</div>
+      {check&&<label className="teacherChoice"><input type="checkbox" checked={checked} onChange={e=>setChecked(e.target.checked)}/>我已確認以上衝突，仍要繼續</label>}
       <div className="actions">
-        <button type="button" onClick={()=>dialog.current!.close()}>返回調整</button>
-        <button type="button" className="btn" disabled={!checked} onClick={()=>dialog.current!.close('confirm')}>仍要{action}</button>
+        <button type="button" onClick={()=>dialog.current!.close()}>{cancel}</button>
+        <button type="button" className="btn" disabled={check&&!checked} onClick={()=>dialog.current!.close('confirm')}>{label}</button>
       </div>
     </dialog>
   }
