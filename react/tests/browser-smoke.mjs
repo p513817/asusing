@@ -468,7 +468,7 @@ try {
         await open.click({position:{x:24,y:24}})
         const event=page.locator('dialog[open] .calendarEvent')
         await checkSchedule('dialog[open] .calendarEvent',['時間','地點','說明'])
-        await event.locator('.eventVote').waitFor()
+        assert.equal(await event.locator('.relationLink[onclick^="openPoll"]').count(),1)
         await event.getByRole('button',{name:'我要報名'}).click()
         assert.match(await concert.innerText(),/已報名/)
         await open.press('Enter')

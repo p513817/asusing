@@ -2,10 +2,10 @@ function questions(i){return db.courses[i]?.[5]||[]}
 function submissions(i){return db.answers.filter(r=>r.i===i)}
 function answerOf(i){return submissions(i).find(r=>r.u===db.user)}
 function surveyBtn(i){
- const qs=questions(i)
- if(!auth&&qs.length&&formClosed(i))return answerOf(i)?btn('查看我的回答','readReply('+i+')'):'<p>表單未開放</p>'
- if(!auth&&!qs.length)return ''
- return '<div class="survey">'+(qs.length?'<button class="btn" onclick="survey('+i+')">'+(auth?'查看回覆（'+submissions(i).length+'）':answerOf(i)?'查看我的回答':'填寫表單 · '+qs.length+' 題')+'</button>':'')+(auth?'<button onclick="build('+i+')">'+(meta(i).standalone?'編輯表單':'編輯課程')+'</button>':'')+'</div>'
+ if(auth)return '<div class="survey">'+btn(meta(i).standalone?'編輯表單':'編輯課程','build('+i+')')+'</div>'
+ if(!questions(i).length||!formClosed(i)||answerOf(i))return ''
+ const start=meta(i).start
+ return '<p class="formState">表單 · '+(start>taipeiDay()?esc(start)+' 開放':'已截止')+'</p>'
 }
 function changeQuestion(button,action){
  const box=button.closest('.qbox')

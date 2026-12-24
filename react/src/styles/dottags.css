@@ -511,11 +511,9 @@ body.expanded #side{display:block}
 
 .duet .info h3{margin:0}
 
-.eventVote{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 6%;flex-wrap:wrap}
 
-.eventVote .btn{padding:8px 16px;font-size:14px}
 
-.eventVote small,.pollList small{letter-spacing:.02em;color:#506b72;font-size:13px}
+.pollList small{letter-spacing:.02em;color:#506b72;font-size:13px}
 
 .pollGroup{margin:24px 0 32px}
 
@@ -658,7 +656,6 @@ body.expanded #shade{opacity:1;pointer-events:auto}
 
 .calendarEvent{margin-top:16px}
 .calendarEvent .info h3{font-size:16px;color:var(--red);margin:0}
-.calendarEvent .eventVote{margin-top:20px;border-top:1px solid var(--line);padding:16px 0 0}
 
 .scope{display:inline-block;padding:3px 11px;font-size:13px;letter-spacing:.04em;margin:0 5px;white-space:nowrap}
 

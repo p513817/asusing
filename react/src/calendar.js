@@ -32,18 +32,11 @@ function upcoming(){
 }
 function canPoll(i){const s=shows.find(x=>x[3]===i);return (!s||(!s[10]&&allowed(s[2])))&&allowed(db.polls[i]?.[5])&&!db.polls[i]?.[8]}
 function showBody(s){
- const p=s[3]
  const ref=s[11]
- let related=''
- if(Number.isInteger(ref)&&db.courses[ref]&&allowed(db.courses[ref][3])&&!meta(ref).removed&&!meta(ref).cancel&&questions(ref).length){
-  const x=meta(ref),filled=answerOf(ref),closed=formClosed(ref)
-  if(auth)related=surveyBtn(ref)
-  else if(closed&&!filled)related='<p class="formState">問卷・'+(x.start>taipeiDay()?esc(x.start)+' 開放':'已截止')+'</p>'
-  else related=gigRow('vote',filled?'查看我的回答':'填寫問卷',filled?'已填寫':x.until?x.until.slice(5).replace('-','/')+' 截止':'', (closed?'readReply(':'survey(')+ref+')')
- }
- related+=relationSection('event',shows.indexOf(s))
- return '<div class="info">'+eventMeta(s,s[9])+teacherButton(s[12])+'</div>'+related+
-  (p==null||!db.polls[p]||!canPoll(p)?'':eventVote(p))+'<div class="detailActions joinedRow">'+eventRegistration(s)+'</div>'
+ return '<div class="info">'+eventMeta(s,s[9])+teacherButton(s[12])+'</div>'+
+  relationSection('event',shows.indexOf(s))+
+  (Number.isInteger(ref)&&db.courses[ref]&&allowed(db.courses[ref][3])&&!meta(ref).removed&&!meta(ref).cancel&&questions(ref).length?surveyBtn(ref):'')+
+  '<div class="detailActions joinedRow">'+eventRegistration(s)+'</div>'
 }
 function eventAgendaItem(s){
  return {title:s[1],time:s[6],tags:tagPair('活動',s[2]),body:()=>'<section class="calendarEvent">'+showBody(s)+'</section>'}

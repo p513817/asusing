@@ -2,7 +2,7 @@
   position:absolute;width:1px;height:1px;padding:0;margin:0;overflow:hidden;
   clip-path:inset(50%);white-space:nowrap
 }
-.gigInfo svg,.gigRow svg{width:19px;height:19px;flex:none}
+.gigInfo svg{width:19px;height:19px;flex:none}
 :is(.featuredCard,.managedActivities) .poster{padding:16px 5%;letter-spacing:.07em;min-height:100px;display:flex;flex-direction:column;justify-content:center}
 :is(.featuredCard,.managedActivities) .poster>div{display:flex;align-items:center;gap:10px;font-size:12px;flex-wrap:wrap}
 :is(.featuredCard,.managedActivities) .poster>div,:is(.featuredCard,.managedActivities) .poster h2{max-width:73%;overflow-wrap:anywhere}
@@ -31,16 +31,11 @@
 .managedEventActions .pickTarget{justify-content:center;min-width:44px;margin:0;cursor:pointer}
 .managedEventActions button{min-height:44px;padding:6px 10px}
 .gigLinks .survey{margin:0;padding:10px 0}
-.gigRow{display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;gap:9px;width:100%;text-align:left;min-height:54px;padding:9px 0;border-radius:0;border-top:1px solid #dcd9cb;color:#264d46}
-.gigRow strong{font-size:15px;overflow-wrap:anywhere}
-.gigRow span{font-size:13px;color:#5d675f}
-.gigRow:focus-visible{outline-offset:-3px}
 @media(max-width:860px){
  .featuredCard{align-items:flex-start}
  .featuredCard article{align-self:flex-start}
 }
 @media(max-width:365px){
- .gigRow{gap:5px}
  :is(.managedActivities .gigInfo,.activityMeta)>div{font-size:13px}
 }
 .eventEmpty{text-align:center;color:#576860;padding:36px 10px;border:1px dashed #ccc9bf;border-radius:14px}

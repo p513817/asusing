@@ -49,8 +49,8 @@ button:not(:disabled),input,textarea,select{
 :is(button,input,select,textarea,a):focus-visible,.monthChoice:focus-within{
   outline:3px solid var(--ring);outline-offset:3px
 }
-#app :is(.job,.row,.lesson,.gigRow) strong{overflow-wrap:anywhere;min-width:0}
-#app :is(.job,.lesson,.gigRow),dialog .row,#nav button,.signSubmit,.btn{min-height:var(--tap)}
+#app :is(.job,.row,.lesson) strong{overflow-wrap:anywhere;min-width:0}
+#app :is(.job,.lesson),dialog .row,#nav button,.signSubmit,.btn{min-height:var(--tap)}
 #app .btn,.signSubmit,dialog .btn{border-radius:var(--radius)}
 #nav button.on{font-weight:700}
 #app .monthFrame{touch-action:pan-y pinch-zoom}
@@ -297,9 +297,29 @@ dialog>.noticeDetail p{margin:0;white-space:pre-wrap;line-height:1.8;font-size:1
 .noticeLink svg{flex:none;margin-left:auto;width:18px;height:18px;stroke:currentColor;stroke-width:2;fill:none}
 .noticeLink:hover{background:#d1e5dc}
 
-.relationList { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-block: 1rem; }
-.relationList h3 { flex-basis: 100%; margin: 0; }
-.relationList button { min-height: 44px; max-width: 100%; overflow-wrap: anywhere; }
+.relationList{min-width:0;margin-block:12px}
+.relationHeading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+dialog .relationHeading h3{font-size:16px;margin:0;color:var(--tag-ink)}
+.relationHeading button,.relationList summary{min-height:44px;font-size:14px;font-weight:600;color:var(--tag-ink);cursor:pointer;align-content:center}
+.relationList .relationLink{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;min-height:56px;
+ padding:11px 4px;border-radius:0;border-top:1px solid var(--hairline);text-align:left;white-space:normal;
+ color:var(--ink);letter-spacing:normal;line-height:1.5;overflow-wrap:anywhere;scroll-margin-bottom:100px
+}
+.relationLink:has(b){grid-template-columns:minmax(0,1fr) auto auto}
+.relationLink :is(small,strong){display:block}
+.relationLink small{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.relationLink strong{font-size:15px;font-weight:600;margin-top:3px}
+.relationLink b{font-size:14px;color:var(--tag-ink);font-weight:600}
+.relationLink i{font:20px/1 system-ui;color:var(--muted)}
+.relationList summary{border-top:1px solid var(--hairline);scroll-margin-bottom:100px}
+.relationList :is(button,summary):focus-visible{outline-offset:-2px}
+@media(hover:hover){.relationList .relationLink:hover{background:var(--tag-soft)}}
+@media(max-width:480px){
+ .relationList .relationLink:has(b){grid-template-columns:minmax(0,1fr) auto;gap:3px 8px}
+ .relationLink b{grid-column:1}
+ .relationLink:has(b) i{grid-area:1/2/3/3}
+}
 
 @media (max-width:760px) {
  dialog .editorFooter { position: sticky; bottom: 0; z-index: 1; background: var(--paper,#fffaf1); padding-bottom: max(.5rem,env(safe-area-inset-bottom)); }

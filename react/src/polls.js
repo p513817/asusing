@@ -4,10 +4,6 @@ function openPoll(i){
  const body=poll(i)+relationSection('poll',i)
  pop(actionFor(i),'<div class="dayContent">'+body+'</div>',null,{detail:'poll'})
 }
-function eventVote(i){
- const state=ended(i)?'已截止':voted(i)?'已投票':deadlineFor(i)?deadlineFor(i).slice(5).replace('-','/')+' 截止':'開放中'
- return '<div class="eventVote"><small>'+esc(pollLabel(i))+' · '+state+'</small><button class="btn" onclick="openPoll('+i+')">'+actionFor(i)+'</button></div>'
-}
 function pollGroup(title,ids,desc){
  ids.sort((a,b)=>{const x=deadlineFor(a),y=deadlineFor(b);return !x||!y?Number(!!y)-Number(!!x):(desc?-1:1)*x.localeCompare(y)})
  return '<section class="pollGroup"><h3>'+title+'<span class="tag">'+ids.length+'</span><small>'+(desc?'截止日由新到舊':'最早截止優先')+'</small></h3><div class="pollList">'+(ids.map(i=>'<button onclick="openPoll('+i+')"><small>'+(deadlineFor(i)?deadlineFor(i).replaceAll('-','/')+(ended(i)?' 已截止':' 截止'):'無期限')+'</small><strong>'+esc(db.polls[i][0])+'</strong><span>'+actionFor(i)+'</span></button>').join('')||'<p>目前沒有符合的投票。</p>')+'</div></section>'

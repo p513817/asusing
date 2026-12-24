@@ -257,7 +257,7 @@ submit({title:'活動調查',day:'2026-12-18',scope:'jp',kind:'小班課',plan:'
 const fid=db.courses.length-1
 check(meta(fid).standalone&&!canCourse(fid),'standalone isolation')
 eventEdit(demoData.events.length);submit({d:'2027-01-12',a:'18:00',b:'19:00',name:'new',scope:'jp',where:'test',desc:'test',extraRelation:['form:'+fid]})
-login('Demo19');check(showBody(shows[demoData.events.length]).includes('survey('+fid+')'),'linked survey')
+login('Demo19');check(showBody(shows[demoData.events.length]).split('survey('+fid+')').length===2,'single linked survey')
 check(!onlineItems().some(t=>t.id==='form:'+fid),'no separate linked survey')
 survey(fid);submit({a0:['甲']});check(answerOf(fid).values[0][0]==='甲','standalone submission')
 check(!modal.innerHTML.includes('我的表單')&&showBody(shows[demoData.events.length]).includes('查看我的回答'),'correct confirmation and review')
@@ -310,7 +310,7 @@ change(monthIndex(taipeiDay()));check(day===taipeiDay(),'today navigation')
 go(3);filterEvents(0);check(app.innerHTML.includes('下期想加開'),'unlinked polls')
 check(app.innerHTML.includes('近期活動')&&app.innerHTML.includes('歷史活動')&&!app.innerHTML.includes('即將開始'),'two activity tabs')
 check(app.innerHTML.includes('冬日小唱會')&&app.innerHTML.indexOf('下期想加開')<app.innerHTML.indexOf('冬日小唱會'),'recent mixed ordering')
-check(!onlineItems().some(r=>r.id==='poll:0')&&showBody(shows[0]).split('openPoll(0)').length===2,'single embedded vote')
+check(!onlineItems().some(r=>r.id==='poll:0')&&showBody(shows[0]).split('openPoll(0)').length===2&&!showBody(shows[0]).includes("openRelation('poll:0')"),'single embedded vote')
 const locked=onlineCard({label:'問卷',title:'未開放測試',id:'form:future',group:'all',phase:1,due:'2027-03-17',state:'未開放',open:null})
 for(const count of [1,6,7]){
  const cards=Array.from({length:count},(_,i)=>({...locked,id:'form:'+i}))

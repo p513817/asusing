@@ -32,17 +32,41 @@ function peers(pairs, key) {
  return new Set(pairs.filter(pair => pair.includes(key)).map(pair => pair.find(value => value !== key)))
 }
 
+function relationLink(item) {
+ const {kind,index:i,title,date,group}=item
+ let context=[date,group].filter(Boolean).join(' · ')
+ let action=''
+ let run="openRelation('"+item.key+"')"
+ if(kind==='poll'){
+  context=ended(i)?'已截止':voted(i)?'已投票':deadlineFor(i)?deadlineFor(i).slice(5).replace('-','/')+' 截止':'開放中'
+  action=actionFor(i)
+  run='openPoll('+i+')'
+ }else if(kind==='form'){
+  const filled=!auth&&answerOf(i),until=meta(i).until
+  context=filled?'已填寫':until?until.slice(5).replace('-','/')+' 截止':questions(i).length+' 題'
+  action=auth?'查看回覆（'+submissions(i).length+'）':filled?'查看我的回答':'填寫表單'
+  run=(!auth&&formClosed(i)?'readReply(':'survey(')+i+')'
+ }
+ return '<button type="button" class="relationLink" onclick="'+run+'">'+
+  '<span><small>'+relationKinds[kind]+(context?' · '+esc(context):'')+'</small><strong>'+esc(title)+'</strong></span>'+
+  (action?'<b>'+esc(action)+'</b>':'')+'<i aria-hidden="true">›</i></button>'
+}
+
 function relationSection(kind, index) {
  const key = kind + ':' + index
  const items = relationItems()
  if (!items.has(key)) return ''
- const links = []
- for (const target of peers([...intrinsicRelations(), ...(db.relations || [])], key)) {
-  const item = items.get(target)
-  if (item) links.push('<button type="button" onclick="openRelation(\''+target+'\')">'+relationKinds[item.kind]+' · '+esc(item.title)+'</button>')
+ // Intrinsic links come first. A manually attached copy must not add a second action.
+ const links=[]
+ for(const target of peers([...intrinsicRelations(), ...(db.relations || [])],key)){
+  const item=items.get(target)
+  if(item)links.push(relationLink(item))
  }
- if (auth) links.push('<button type="button" onclick="editRelations(\''+key+'\')">管理關聯</button>')
- return links.length ? '<section class="relationList"><h3>相關項目</h3>'+links.join('')+'</section>' : ''
+ if(!links.length&&!auth)return ''
+ const manage=auth?'<button type="button" onclick="editRelations(\''+key+'\')">管理關聯</button>':''
+ const more=links.length>3?'<details><summary>其他 '+(links.length-3)+' 項</summary>'+links.slice(3).join('')+'</details>':''
+ return '<section class="relationList"><div class="relationHeading"><h3>相關項目'+
+  (links.length?' · '+links.length:'')+'</h3>'+manage+'</div>'+links.slice(0,3).join('')+more+'</section>'
 }
 
 function openRelation(key) {
