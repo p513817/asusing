@@ -71,13 +71,29 @@ function bindMonth(){
   if(block&&e.detail){e.preventDefault();e.stopPropagation()}
   block=false
  },true)
+ // Keep one Tab stop even after pointer focus or a keyboard month change.
+ on('focusin',e=>{
+  const current=e.target
+  if(!current.matches('.day')||current.tabIndex===0)return
+  const prior=grid.querySelector('.day[tabindex="0"]')
+  if(prior)prior.tabIndex=-1
+  current.tabIndex=0
+ })
  on('keydown',e=>{
-  if(!['PageUp','PageDown'].includes(e.key))return
-  const index=Array.from(frame.querySelectorAll('.day')).indexOf(e.target)
+  if(e.altKey||e.metaKey||e.ctrlKey||e.shiftKey||!e.target.matches('.day'))return
+  const date=Number(e.target.dataset.day)
+  const weekday=new Date(firstYear,firstMonth-1+m,date).getDay()
+  const steps={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7,Home:-weekday,End:6-weekday}
+  const pageStep=e.key==='PageDown'?1:e.key==='PageUp'?-1:0
+  if(!pageStep&&!Object.hasOwn(steps,e.key))return
   e.preventDefault()
-  change(m+(e.key==='PageUp'?-1:1))
+  const next=new Date(firstYear,firstMonth-1+m+pageStep,pageStep?1:date+steps[e.key])
+  const target=(next.getFullYear()-firstYear)*12+next.getMonth()-firstMonth+1
+  if(target<0||target>finalMonth)return
+  if(target!==m)change(target)
   const days=app.querySelectorAll('.calendar:not(.monthLeaving) .day')
-  days[Math.max(0,Math.min(index,days.length-1))]?.focus({preventScroll:true})
+  const number=pageStep?Math.min(date,days.length):next.getDate()
+  days[number-1]?.focus()
  })
  preference.addEventListener?.('change',reset)
  return ()=>{

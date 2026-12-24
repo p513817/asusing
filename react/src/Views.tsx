@@ -38,10 +38,19 @@ export function DayTags({tags}:{tags:Tag[]}){
   const kind=hidden.every(tag=>tag.type===hidden[0].type)?kindOf(hidden[0].type):'mixed'
   return <>
     {pills[0]}
-    <span className={'calPill calMore '+kind} aria-hidden="true">+{hidden.length}</span>
+    <span className={'calPill calMore '+kind}>+{hidden.length}</span>
     <span className="calRest">{pills.slice(1)}</span>
   </>
 }
+function compactDetails(tags:Tag[]){
+  const counts=new Map<string,number>()
+  for(const tag of tags){
+    const name=tag.scope.name+' '+tag.type
+    counts.set(name,(counts.get(name)??0)+1)
+  }
+  return Array.from(counts,([name,count])=>count===1?name:name+'共 '+count+' 項').join('、')
+}
+
 function Month({plan,filters,months,index,today,offset,days,openNearest,choose,change,bind}:Calendar){
   const [selected,setSelected]=useState('')
   const planner=selected&&plan?.(selected)
@@ -49,6 +58,7 @@ function Month({plan,filters,months,index,today,offset,days,openNearest,choose,c
     setSelected('')
     action()
   }
+  const entry=days.find(d=>d.today)??days.find(d=>d.nearest)??days.find(d=>d.tags.length)??days[0]
   const tags=days.flatMap(day=>day.tags)
   const events=tags.filter(tag=>tag.type==='活動').length
   useLayoutEffect(bind,[bind])
@@ -85,15 +95,33 @@ function Month({plan,filters,months,index,today,offset,days,openNearest,choose,c
         </button>)}
       </section>}
     </Dialog>}
-    <div className="weekRow">{[...'日一二三四五六'].map(w=><span key={w}>{w}</span>)}</div>
-    <div className="monthFrame" aria-label={months[index]+'行事曆'}><div className="calendar">
+    <div className="weekRow" aria-hidden="true">{[...'日一二三四五六'].map(w=><span key={w}>{w}</span>)}</div>
+    <span id="monthHelp" className="calendarHelp">方向鍵移動一天或一週，Home 和 End 移到週首或週末，Page Up 和 Page Down 切換月份。</span>
+    <div className="monthFrame" role="group" aria-describedby="monthHelp" aria-label={months[index]+'行事曆'}><div className="calendar">
       {Array.from({length:offset},(_,i)=><div key={i}/>)}
       {days.map(d=>{
-        const label=d.tags.map(t=>t.scope.name+' '+t.type+(t.tentative?' 暫定':'')+(t.conflict?' 排程衝突':'')).join(' ')
-        return <button key={d.date} data-day={d.num} aria-current={d.today?'date':undefined}
-          aria-label={d.date+(filters?' 查看或新增排程 ':' ')+label+(d.nearest?' 最近課程':'')+(d.closed?' 請假已截止':'')}
+        const label=compactDetails(d.tags)
+        const available=!!plan||d.tags.length>0
+        const weekday='日一二三四五六'[(offset+d.num-1)%7]
+        return <button key={d.date} data-day={d.num} tabIndex={d===entry?0:-1}
+          aria-disabled={available?undefined:true} aria-haspopup={available?'dialog':undefined} aria-current={d.today?'date':undefined}
           className={['day',label&&'active',d.expired&&'expired',d.nearest&&'nearest'].filter(Boolean).join(' ')}
-          title={d.closed ? "請假已截止" : undefined} onClick={()=>plan?setSelected(d.date):choose(d.num)}><span className="num">{d.num}</span><DayTags tags={d.tags}/></button>
+          title={d.closed ? "請假已截止" : undefined} onClick={()=>{
+            if(plan)setSelected(d.date)
+            else if(available)choose(d.num)
+          }}>
+          <span className="calendarHelp">{months[index]} </span>
+          <span className="num">{d.num}</span>
+          <DayTags tags={d.tags}/>
+          <span className="calendarHelp">
+            {!label&&'日 '}星期{weekday}
+            {label&&<span className="compactDayDetails">，{label}</span>}
+            {d.tags.some(t=>t.tentative)&&'，暫定'}
+            {d.tags.some(t=>t.conflict)&&'，排程衝突'}
+            {d.nearest&&'，最近課程'}{d.closed&&'，請假已截止'}
+            {plan?'，查看或新增排程':!available?'，無行程':''}
+          </span>
+        </button>
       })}
     </div></div>
     {!tags.length&&<p>本月沒有課程或活動。</p>}

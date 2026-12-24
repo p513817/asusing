@@ -23,11 +23,15 @@
 .weekRow{font-size:14px;text-align:center;color:#495950;margin-bottom:5px;padding:7px 0;background:#e9eee7;border-radius:9px;font-weight:600}
 .weekRow span:first-child{color:#ab3d23}
 .weekRow span:last-child{color:#396875}
+.compactDayDetails{display:none}
+@container (max-width:112px){.compactDayDetails{display:inline}}
+.calendarHelp{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.monthFrame .day[aria-disabled=true]{cursor:default}
 .monthFrame{position:relative;overflow:hidden;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
 .monthFrame .calendar{margin:0}
 .monthFrame .monthLeaving{position:absolute;inset:0 0 auto;pointer-events:none}
 .monthFrame .day{border:1px solid #ddd9cf;border-radius:10px;min-height:94px;padding:6px;background:#fffdf87a;align-items:stretch;transition:background-color .18s,border-color .18s}
-.monthFrame .day.expired{background:#64594808;border-color:#59482d13;color:#76736d}
+.monthFrame .day.expired{background:#64594808;border-color:#59482d13;color:#65635e}
 .monthFrame .day.active:not(.expired){border-color:#aac2b8;background:#fffdf8}
 .monthFrame .day .num{display:grid;place-items:center;align-self:flex-start;border-radius:50%;width:26px;height:26px;line-height:1;font-size:15px;text-decoration:none;letter-spacing:0;font-variant-numeric:tabular-nums}
 .monthFrame .calendar .day[aria-current]{background:#fff3e7}
