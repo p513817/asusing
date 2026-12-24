@@ -4,13 +4,13 @@ let previewWho=''
 function pop(title,body,tags=null,{detail=''}={}){
  studioMotion.cancelExit()
  studioMotion.resetDialog()
- const previewCourse=previewWho&&detail==='course'
+ const previewDetail=previewWho&&detail
  modal.className=[previewWho&&'studentPreview',detail&&'memberDetail'].filter(Boolean).join(' ')
  modal.scrollTop=0
  const labels=tags===null?'':'<div class="dayTags">'+tags+'</div>'
- modal.innerHTML='<div class="flex"><h2 id="dialogTitle">'+title+'</h2><button aria-label="關閉" onclick="studioMotion.dismiss()">✕</button>'+labels+'</div>'+(previewWho?'<p class="previewNote" role="status">學員預覽 · 以「'+esc(previewWho)+'」的視角顯示，操作已停用</p><div class="previewBody"'+(previewCourse?'':' inert')+'>'+body+'</div>':body)
- if(previewCourse){
-  // Keep the outline disclosure usable while disabling actions in the preview.
+ modal.innerHTML='<div class="flex"><h2 id="dialogTitle">'+title+'</h2><button aria-label="關閉" onclick="studioMotion.dismiss()">✕</button>'+labels+'</div>'+(previewWho?'<p class="previewNote" role="status">學員預覽 · 以「'+esc(previewWho)+'」的視角顯示，操作已停用</p><div class="previewBody"'+(previewDetail?' tabindex="0"':' inert')+'>'+body+'</div>':body)
+ if(previewDetail){
+  // Keep scrolling and native disclosures available in read-only details.
   for(const action of modal.querySelectorAll('.previewBody :is(button,a,input,select,textarea,[onclick])'))action.inert=true
  }
  if(!modal.open)modal.showModal()

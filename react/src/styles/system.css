@@ -199,8 +199,8 @@ body:not(.signedOut) > #app{padding-block:14px calc(16px + env(safe-area-inset-b
  body.signedOut > #app{--page-inset:max(3%, 50% - 235px)}
 }
 /* Course and calendar details */
-dialog:has(.courseDetails,.calendarEvent,.daySlides,.noticeDetail) #dialogTitle{font-size:21px;letter-spacing:.02em}
-dialog>:is(.courseDetails,.previewBody:has(>.courseDetails)){flex:auto}
+dialog.memberDetail #dialogTitle{font-size:21px;letter-spacing:.02em}
+dialog>.courseDetails{flex:auto}
 dialog :is(.courseDetails,.calendarEvent) p{margin:0;font-size:15px;line-height:1.65;letter-spacing:normal}
 .detailMeta{
  display:grid;grid-template-columns:max-content minmax(0,1fr);gap:9px 18px;align-items:baseline;
@@ -259,29 +259,29 @@ dialog :is(.courseDetails,.calendarEvent) :is(button:not(.btn),.survey button,a)
 dialog .calendarEvent .joinedRow>.btn{width:100%;min-height:46px}
 dialog .calendarEvent .joinedRow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0}
 dialog .calendarEvent .joinedRow strong{font-size:15px;color:var(--active)}
-dialog[open]:is(.memberDetail,:has(>.noticeDetail)){
+dialog.memberDetail[open]{
  display:flex;flex-direction:column;max-height:88dvh;overflow:hidden;padding:0;background:#fffdf6;border-radius:18px
 }
 dialog.memberDetail.studentPreview{border-top:0}
 dialog.memberDetail.studentPreview>.previewNote{flex:none;margin:0;padding:8px 22px;border-radius:0}
-dialog.memberDetail.studentPreview>.previewBody{min-height:0;overflow:auto;opacity:1;overscroll-behavior:contain}
+dialog.memberDetail.studentPreview>.previewBody{flex:auto;min-height:0;overflow:auto;opacity:1;overscroll-behavior:contain}
 dialog[open]:has(>.daySlides .dayPager){
  height:min(380px,100dvh - 128px - 2 * env(safe-area-inset-bottom));overflow:visible
 }
 dialog:has(>.daySlides .dayPager)>.flex:first-child{border-radius:18px 18px 0 0}
 .daySlides:has(.dayPager) .dayContent{overflow-x:hidden;border-radius:0 0 18px 18px}
-dialog[open]:is(.memberDetail,:has(>.noticeDetail))>.flex:first-child{
+dialog.memberDetail[open]>.flex:first-child{
  display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:4px 8px;flex:none;position:static;
  padding:12px 14px 16px 22px;margin:0;background:var(--green,#305953);color:#fffdf6;border:none
 }
-dialog:is(.memberDetail,:has(>.noticeDetail)) #dialogTitle{margin:0;color:inherit}
-dialog:is(.memberDetail,:has(>.noticeDetail))>.flex:first-child button[aria-label]{color:inherit;background:radial-gradient(circle,#ffffff20 52%,transparent 54%)}
-dialog:is(.memberDetail,:has(>.noticeDetail))>.flex :focus-visible{outline-color:white}
+dialog.memberDetail #dialogTitle{margin:0;color:inherit}
+dialog.memberDetail>.flex:first-child button[aria-label]{color:inherit;background:radial-gradient(circle,#ffffff20 52%,transparent 54%)}
+dialog.memberDetail>.flex :focus-visible{outline-color:white}
 .dayTags{grid-column:1/-1}
 .dayTags .tagPair{gap:8px}
 dialog .dayContent>.calendarEvent,dialog .dayContent .calendarEvent .info,dialog .dayContent>.card{margin:0;padding:0;background:none;border:none;box-shadow:none}
 @media(max-width:760px){
- dialog[open]:is(.memberDetail,:has(>.noticeDetail)){inset:0;margin:auto;width:min(510px,100% - 32px)}
+ dialog.memberDetail[open]{inset:0;margin:auto;width:min(510px,100% - 32px)}
 }
 
 /* Member profile and nested views */
