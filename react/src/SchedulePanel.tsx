@@ -74,8 +74,16 @@ function ScheduleNotice({check,event,previous,place,from,to}:Fields){
   const [warnings,setWarnings]=useState<string[]>([])
   useLayoutEffect(()=>{
     const form=box.current!.closest('form')!
-    const refresh=()=>{
+    const relevant=new Set([event?'d':'day',event?'name':'title','scope','a','b',event?'where':'place','teacherIds'])
+    let signature=''
+    const refresh=(source?:Event)=>{
+      const field=source?.target
+      if(field instanceof HTMLElement&&field!==form&&!relevant.has(field.getAttribute('name')||''))return
       const data=new FormData(form)
+      const next=JSON.stringify(Array.from(relevant,key=>data.getAll(key)))
+      // Native controls can emit both input and change for one edit.
+      if(source?.type!=='schedule-refresh'&&signature===next)return
+      signature=next
       setWarnings(check(data))
       setChanged(!!previous&&(data.get(event?'d':'day')!==previous.date||data.get('scope')!==previous.scope||
         data.get('a')!==from||data.get('b')!==to||data.get(event?'where':'place')!==place))

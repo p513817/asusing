@@ -18,6 +18,8 @@
 
 目前沒有 Firebase SDK、正式後端或已啟用的 Firebase 模式。選擇 Firebase 的主要考量是社團可能長期低流量，希望降低閒置維運負擔。免費額度與計費條件需在實際上線前重新核對。
 
+展示版 `scripts/demo.mjs` 以 esbuild 並行處理 React、手寫腳本與樣式。`club.js` 保留全域函式名稱，供 HTML 事件與測試呼叫。體驗中心開啟時才掛載選單，關閉後釋放。排程提示只在相關欄位異動或明確要求重新整理時重算，送出前再次檢查。
+
 `.github/workflows/verify.yml` 在推送與合併請求時驗證兩種建置及兩套瀏覽器，不會自動部署。
 
 正式建置由 `scripts/build.mjs` 呼叫 `scripts/production.mjs`，只將 `src/ready.html` 與 `src/shell.html` 的品牌插畫組合為靜態頁。正式頁不啟動 JavaScript、Mock、登入或瀏覽器儲存。下列應用程式流程只適用於開發與展示版。

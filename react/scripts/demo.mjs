@@ -1,5 +1,5 @@
 import {annualProgram} from './annual.mjs'
-import {build} from 'esbuild'
+import {build,transform} from 'esbuild'
 import {serviceBundle} from './services.mjs'
 import {readFileSync} from 'node:fs'
 const read = name => readFileSync(name,'utf8').trim()
@@ -58,7 +58,13 @@ export const html = read('src/shell.html')
  .replace('/* STYLES */',()=>['src/styles/dottags.css','src/styles/console.css','src/styles/motion.css','src/styles/member.css','src/styles/login.css','src/styles/events.css','src/styles/month.css','src/styles/system.css','src/styles/pagination-dots.css','src/styles/scrollbars.css','src/styles/schedule.css'].map(read).join('\n'))
 
 export async function demoFiles(){
-  const result=await build({entryPoints:['src/index.tsx'],bundle:true,format:'iife',write:false,
-    target:'es2022',jsx:'automatic',minify:true,define:{'process.env.NODE_ENV':'"production"'}})
-  return {'index.html':html,'ui.js':result.outputFiles[0].contents,'club.js':app}
+  // Inline handlers and the demo tests access classic script bindings by name.
+  const style=/<style>([\s\S]*?)<\/style>/
+  const [result,club,css]=await Promise.all([
+    build({entryPoints:['src/index.tsx'],bundle:true,format:'iife',write:false,
+      target:'es2022',jsx:'automatic',minify:true,define:{'process.env.NODE_ENV':'"production"'}}),
+    transform(app,{target:'es2022',charset:'utf8',minifyWhitespace:true,minifySyntax:true}),
+    transform(html.match(style)[1],{loader:'css',charset:'utf8',minifyWhitespace:true})
+  ])
+  return {'index.html':html.replace(style,()=>'<style>'+css.code+'</style>'),'ui.js':result.outputFiles[0].contents,'club.js':club.code}
 }
