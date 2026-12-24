@@ -103,18 +103,6 @@ dialog>.flex:first-child button[aria-label="關閉"]{
  display:grid;place-items:center;min-width:44px;min-height:44px;
  border-radius:50%;background:radial-gradient(circle,#274f460e 52%,transparent 54%)
 }
-@supports selector(:has(*)){
- #app .eventTabs{position:relative;isolation:isolate}
- #app .eventTabs::before{
-  content:"";position:absolute;z-index:1;inset:auto auto 4px 3px;width:calc(50% - 4px);
-  height:3px;background:#305952;border-radius:3px;
-  transition:transform var(--quick) var(--ui-ease);pointer-events:none
- }
- #app .eventTabs:has(button:last-child[aria-pressed=true])::before{transform:translateX(calc(100% + 2px))}
- #app .eventTabs button{position:relative;background:transparent;box-shadow:none;transition:none}
- #app .eventTabs button[aria-pressed=true]{background:#fffdf6;color:#244e45;box-shadow:none}
- #app .eventTabs button[aria-pressed=true] span{background:#304a4310}
-}
 @media(max-width:760px){
  body:not(.staffMode):not(.signedOut) #side{
   background:var(--surface);box-shadow:0 -4px 12px var(--shell-shadow);
