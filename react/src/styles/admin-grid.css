@@ -75,3 +75,31 @@ dialog.gridSheet{position:fixed;padding:0;inset:auto 0 0;margin:auto;width:100%;
  .gridPager{gap:5px}
  .gridPager button,.gridTools .gridOptions{padding-inline:8px}
 }
+
+.adminGrid .sheet .rowDetails{display:none}
+@media(max-width:800px){
+ .adminGrid .sheet tbody{background:var(--card);border:1px solid var(--line);border-radius:14px}
+ .adminGrid .sheet tbody:empty{display:none}
+ .adminGrid .sheet tr[data-list]{display:flex;flex-flow:row wrap;align-items:center;gap:4px 10px;margin:0;padding:3px 12px 10px 46px;border:0;border-radius:0;border-bottom:1px solid var(--line);background:transparent}
+ .adminGrid .sheet tr[data-list]:last-child{border-bottom:0}
+ .adminGrid .sheet tr[data-list]:has(input:checked){background:#faede1}
+ .adminGrid .sheet tr[data-list] td{display:flex;min-width:0;max-width:100%;width:auto;gap:4px;padding:0;margin:0;border:0;line-height:1.45;font-size:14px;overflow-wrap:anywhere}
+ .adminGrid .sheet tr[data-list] td:before,#courseTable .adminGrid tr[data-month]:before{display:none}
+ .adminGrid .sheet tr[data-list] td[data-label=""]{position:absolute;left:0;right:auto;top:3px}
+ .adminGrid .sheet tr[data-list] td.primary{order:-1;flex:1 0 100%;flex-wrap:nowrap;min-height:44px;justify-content:space-between;font-size:16px;color:var(--ink)}
+ .adminGrid .sheet td.primary>span{min-width:0;overflow-wrap:anywhere}
+ .adminGrid .sheet td.primary .rowDetails{display:grid;place-items:center;flex:none;width:44px;margin-right:-10px;background:transparent;color:var(--muted);border:0;padding:0}
+ .adminGrid .rowDetails[aria-expanded=true] svg{transform:rotate(180deg)}
+ .adminGrid .sheet tr[data-list] td[data-label="日期"]:has(.courseWhen){flex-basis:100%;justify-content:flex-start}
+ .adminGrid .courseWhen{gap:0 8px}
+ .adminGrid .sheet tr[data-list] td:is([data-label="請假"],[data-label="已投"],[data-label="報名人數"],[data-label="截止日"],[data-label="期限"]):before{display:inline;margin:0}
+ .adminGrid .sheet tr[data-list] td.extraCell{display:none}
+ .adminGrid .sheet tr[data-expanded=true] td.extraCell{display:flex;order:2;flex-basis:100%;border-top:1px solid var(--line);padding-top:7px;margin-top:4px}
+ .adminGrid .sheet tr[data-expanded=true] td.extraCell:not([data-label="操作"]):before{display:inline}
+ .adminGrid .sheet tr[data-list] td[data-label="操作"]{margin-left:auto;gap:8px}
+ .adminGrid .sheet tr[data-list="leaves"] td[data-label="課程"]{flex-basis:100%;justify-content:flex-start}
+ .adminGrid .sheet tr[data-list="leaves"] td[data-label="狀態"]{order:-1}
+ .adminGrid .sheet tr[data-list="leaves"] td.primary{flex:1 1 auto}
+ .adminGrid .sheet tr[data-list="leaves"] td[data-label="日期"]{order:0}
+ .adminGrid .sheet tr[data-list] td:empty{display:none}
+}

@@ -73,3 +73,7 @@
 
 .featuredCard .poster .cardArt{display:contents}
 .activityRowActions{display:inline-flex;gap:6px;white-space:nowrap}
+@media(min-width:801px) and (max-width:950px){
+ .activityRowActions{flex-direction:column}
+ .adminGrid .sheet tr[data-list="events"] td{padding-inline:4px;overflow-wrap:anywhere}
+}
