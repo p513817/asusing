@@ -82,7 +82,7 @@ function openDaySlides(items){
   const item=items[index]
   current=index
   const focused=root.contains(document.activeElement)
-  heading.querySelector('.cardTitle span').textContent=item.title
+  heading.querySelector('.cardTitle').textContent=item.title
   content.innerHTML=item.body()
   if(host)host.setAttribute('data-count',(index+1)+' / '+items.length)
   tags.innerHTML=item.tags

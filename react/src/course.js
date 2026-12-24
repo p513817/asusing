@@ -1,5 +1,5 @@
 function cardTitle(text){
- return '<span class="cardTitle" tabindex="0"><span>'+esc(text)+'</span></span>'
+ return '<span class="cardTitle">'+esc(text)+'</span>'
 }
 function swapType(i){
  if(!auth)return

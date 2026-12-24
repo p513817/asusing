@@ -107,14 +107,10 @@
 }
 #dialogTitle:has(.cardTitle){min-width:0;flex:1}
 #modal>.flex:has(.cardTitle){flex-wrap:nowrap}
-.cardTitle{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;container-type:inline-size;line-height:1.4;padding-block:8px;margin-block:-8px}
-.cardTitle:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
-@media(prefers-reduced-motion:no-preference){
- .cardTitle:is(:hover,:focus)>span{display:block;width:max-content;animation:readTitle 4s .35s linear forwards}
-}
-@keyframes readTitle{to{transform:translateX(min(0px,100cqw - 100%))}}
-@media(prefers-reduced-motion:reduce){
- .cardTitle{white-space:normal;overflow-wrap:anywhere}
+.cardTitle{display:block;white-space:normal;overflow-wrap:anywhere;line-height:1.4}
+.poster .cardTitle{
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+  overflow:hidden
 }
 
 :is(#rail,.managedActivities) .poster .cardArt{display:contents}

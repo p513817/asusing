@@ -187,18 +187,14 @@ try {
           assert.ok(Math.abs(bottom - initialShell[2][0]) < 1)
         }
         const title = page.locator('#rail .cardTitle').first()
-        const text = title.locator('span')
-        const original = await text.textContent()
-        await text.evaluate(el => { el.textContent = '超長標題測試'.repeat(10) })
-        if (width === 390) await title.tap()
-        else await title.hover()
-        if (reducedMotion === 'reduce') {
-          assert.equal(await title.evaluate(el => getComputedStyle(el).whiteSpace), 'normal')
-        } else {
-          assert.equal(await title.evaluate(el => getComputedStyle(el).textOverflow), 'ellipsis')
-          await page.waitForFunction(el => el.getBoundingClientRect().left < el.parentElement.getBoundingClientRect().left - 1, await text.elementHandle())
-        }
-        await text.evaluate((el, value) => { el.textContent = value }, original)
+        const original = await title.textContent()
+        await title.evaluate(el => { el.textContent = '超長標題測試'.repeat(30) })
+        assert.ok(await title.evaluate(el => {
+          const style = getComputedStyle(el)
+          return el.clientHeight <= 2 * parseFloat(style.lineHeight) + 1 &&
+            el.scrollHeight > el.clientHeight && style.animationName === 'none' && el.tabIndex === -1
+        }))
+        await title.evaluate((el, value) => { el.textContent = value }, original)
       }
       async function checkTabs(name) {
         const title = page.getByRole('heading', { name, exact: true, level: 2 })

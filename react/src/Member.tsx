@@ -86,7 +86,7 @@ function Card({title,scope,caption,variant='solo',className='',art,children}:{ti
   return <article className={className}>
     <div className={'poster '+variant}>
       {art?<span className="cardArt" dangerouslySetInnerHTML={{__html:art}}/>:null}
-      <h2><span className="cardTitle" tabIndex={0}><span>{title}</span></span></h2>
+      <h2><span className="cardTitle">{title}</span></h2>
       <div><Badge scope={scope}/>{caption}</div>
     </div>
     {children}
