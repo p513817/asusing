@@ -1,5 +1,11 @@
 import {useId,useLayoutEffect,useRef,useState,type ReactNode} from 'react'
 
+export function FilterIcon(){
+  return <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+<path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/>
+  </svg>
+}
+
 export function CalendarIcon(){
   return <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
     <rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 15h8"/>
@@ -72,9 +78,7 @@ function FilterMenu({groups,teachers,courses,initial,change}:ScheduleFiltersProp
   return <>
     <button type="button" className="filterIcon" aria-haspopup="dialog" aria-label={label+(count?'，已套用 '+count+' 項':'')}
       title={label} onClick={()=>{setDraft(initial);setOpen(true)}}>
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-        <path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/>
-      </svg>
+      <FilterIcon/>
       {!!count&&<span>{count}</span>}
     </button>
     {open&&<ScheduleDialog title={label} close={()=>setOpen(false)}>

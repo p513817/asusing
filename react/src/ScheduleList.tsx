@@ -1,6 +1,6 @@
-import {CalendarIcon} from './ScheduleFilters'
+import {CalendarIcon,FilterIcon} from './ScheduleFilters'
 import {gsap} from 'gsap'
-import {useLayoutEffect,useRef,useState,type ReactNode} from 'react'
+import {useId,useLayoutEffect,useRef,useState,type ReactNode} from 'react'
 import {ActivityCard,LessonCard,ScheduleStatus} from './Member'
 import type {Courses,Events} from './model'
 
@@ -45,16 +45,53 @@ function ScheduleList({label,tab,counts,filter,entries,featured}:ScheduleProps){
   }
   return <div className={tab?"scheduleList history":"scheduleList"}>
     <h2 className="tabTitle">{label==='課程'?label:'社團活動'}</h2>
-    <div className="scheduleToolbar">
-    <div className="eventTabs" role="group" aria-label={label+'狀態'}>
-      {['近期','歷史'].map((period,i)=><button key={i} aria-pressed={tab===i} onClick={()=>switchPeriod(i)}>
-        {period+label} <span>{counts[i]}</span>
-      </button>)}
-    </div>
-    {groups.size>1&&<MonthPicker months={[...groups.keys()]} value={month} select={select}/>}
-    </div>
+    <ScheduleTools label={label} tab={tab} counts={counts} filter={switchPeriod}
+      months={[...groups.keys()]} month={month} select={select}/>
     {entries.length?<MonthList key={tab} groups={groups} month={month} label={label} entries={entries} featured={featured}/>:
       <p className="eventEmpty">{(tab?'目前沒有歷史':'近期沒有')+label}</p>}
+  </div>
+}
+
+function ScheduleTools({label,tab,counts,filter,months,month,select}:Pick<ScheduleProps,'label'|'tab'|'counts'|'filter'> & {
+  months:string[];month:string;select:(key:string)=>void
+}){
+  const anchor=useRef<HTMLDivElement>(null)
+  const panel=useRef<HTMLDivElement>(null)
+  const [floating,setFloating]=useState(false)
+  const id=useId()
+  useLayoutEffect(()=>{
+    const host=anchor.current!
+    const root=host.closest('#app')
+    if(!root||!('showPopover' in HTMLElement.prototype)||typeof IntersectionObserver==='undefined')return
+    const observer=new IntersectionObserver(([entry])=>{
+      setFloating(!entry.isIntersecting&&entry.boundingClientRect.bottom<=root.getBoundingClientRect().top)
+    },{root})
+    observer.observe(host)
+    return ()=>observer.disconnect()
+  },[])
+  function returnToList(){
+    if(!floating)return
+    panel.current?.hidePopover()
+    const root=anchor.current?.closest('#app')
+    if(root)root.scrollTop=0
+    setFloating(false)
+    requestAnimationFrame(()=>panel.current?.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.focus({preventScroll:true}))
+  }
+  return <div ref={anchor} className="scheduleAnchor">
+    {floating&&<button type="button" className="scheduleFab" popoverTarget={id} aria-label={label+'工具列'}>
+      <FilterIcon/>
+    </button>}
+    <div ref={panel} id={id} className="schedulePanel" popover={floating?'auto':undefined}>
+      <div className="scheduleToolbar">
+        <div className="eventTabs" role="group" aria-label={label+'狀態'}>
+          {['近期','歷史'].map((period,i)=><button type="button" key={i} aria-pressed={tab===i} onClick={()=>{returnToList();filter(i)}}>
+            {period+label} <span>{counts[i]}</span>
+          </button>)}
+        </div>
+        {months.length>1&&<MonthPicker months={months} value={month} select={key=>{returnToList();select(key)}}/>}
+      </div>
+      {floating&&<button type="button" className="scheduleTop" onClick={returnToList}>↑ 回到頂端</button>}
+    </div>
   </div>
 }
 
