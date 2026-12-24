@@ -1,11 +1,11 @@
 function esc(s){return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')}
 // Name of the member a read-only preview is rendered for; empty for ordinary dialogs.
 let previewWho=''
-function pop(title,body,tags=null,{coursePreview=false}={}){
+function pop(title,body,tags=null,{detail=''}={}){
  studioMotion.cancelExit()
  studioMotion.resetDialog()
- const previewCourse=previewWho&&coursePreview
- modal.className=previewWho?(previewCourse?'studentPreview coursePreview':'studentPreview'):''
+ const previewCourse=previewWho&&detail==='course'
+ modal.className=[previewWho&&'studentPreview',detail&&'memberDetail'].filter(Boolean).join(' ')
  modal.scrollTop=0
  const labels=tags===null?'':'<div class="dayTags">'+tags+'</div>'
  modal.innerHTML='<div class="flex"><h2 id="dialogTitle">'+title+'</h2><button aria-label="關閉" onclick="studioMotion.dismiss()">✕</button>'+labels+'</div>'+(previewWho?'<p class="previewNote" role="status">學員預覽 · 以「'+esc(previewWho)+'」的視角顯示，操作已停用</p><div class="previewBody"'+(previewCourse?'':' inert')+'>'+body+'</div>':body)

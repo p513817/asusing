@@ -115,7 +115,7 @@ function previewAs(scope,show){
 function previewItem(kind,i){
  if(!auth)return
  if(kind==='course')return previewAs(db.courses[i]?.[3],()=>course(i))
- if(kind==='event'&&shows[i])return previewAs(shows[i][2],()=>pop(esc(shows[i][1]),calendarEvent(shows[i])))
+ if(kind==='event'&&shows[i])return previewAs(shows[i][2],()=>openEventDetails(shows[i]))
  if(kind==='poll'&&db.polls[i])return previewAs(db.polls[i][5],()=>openPoll(i))
  if(kind==='news'&&db.news[i])return previewAs('all',()=>noticeView(i))
  if(kind==='form'&&db.courses[i])return previewQuestions(i)

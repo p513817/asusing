@@ -51,7 +51,7 @@ function openRelation(key) {
  const i = item.index
  switch (item.kind) {
   case 'course': return course(i)
-  case 'event': return pop(esc(item.title), calendarEvent(shows[i]))
+  case 'event': return openEventDetails(shows[i])
   case 'poll': return openPoll(i)
   case 'form': return !auth && formClosed(i) ? readReply(i) : survey(i)
  }

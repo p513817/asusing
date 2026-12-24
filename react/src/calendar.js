@@ -43,26 +43,31 @@ function showBody(s,card=false){
  }
  related+=relationSection('event',shows.indexOf(s))
  if(card)return gigDetails(s,related)
- return eventIntro(s)+related+
+ return '<div class="info">'+eventMeta(s,s[9])+'<div class="joinedRow">'+eventRegistration(s)+'</div></div>'+related+
   (p==null||!db.polls[p]||!canPoll(p)?'':eventVote(p))
 }
-function calendarEvent(s){
- return '<section class="calendarEvent">'+tagPair('活動',s[2])+showBody(s)+'</section>'
+function eventAgendaItem(s){
+ return {title:s[1],time:s[6],tags:tagPair('活動',s[2]),body:()=>'<section class="calendarEvent">'+showBody(s)+'</section>'}
+}
+function openEventDetails(s){
+ if(s&&!s[10]&&allowed(s[2]))openDaySlides([eventAgendaItem(s)])
 }
 function chooseDay(j){
  day=month(m)+'-'+String(j).padStart(2,'0')
  const ids=agendaCourses(day),events=visibleShows().filter(s=>s[0]===day)
  if(ids.length===1&&!events.length)return course(ids[0])
- const items=ids.map(i=>({title:db.courses[i][1],time:'19:00',body:()=>courseCard(i,false)}))
- for(const s of events)items.push({title:s[1],time:s[6],body:()=>calendarEvent(s)})
+ const items=ids.map(i=>({title:db.courses[i][1],time:'19:00',tags:courseTags(i),body:()=>courseCard(i)}))
+ for(const s of events)items.push(eventAgendaItem(s))
  if(!items.length)return
  items.sort((a,b)=>a.time.localeCompare(b.time))
  openDaySlides(items)
 }
 function openDaySlides(items){
+ const first=items[0]
  const pagination=items.length>1?'<div class="dayPager" role="group" aria-label="切換行程"></div>':''
- pop(cardTitle(items[0].title),'<div class="daySlides" role="group" aria-label="當日行程">'+
-  '<div class="dayContent"></div>'+pagination+'</div>','')
+ pop(cardTitle(first.title),'<div class="daySlides" role="group" aria-label="當日行程">'+
+  '<div class="dayContent">'+first.body()+'</div>'+pagination+'</div>',first.tags,{detail:'agenda'})
+ if(!pagination)return
  const root=modal.querySelector('.daySlides')
  const host=root.querySelector('.dayPager'),content=root.querySelector('.dayContent')
  const labels=items.map((item,i)=>'第 '+(i+1)+' 筆，共 '+items.length+' 筆，'+item.title)
@@ -80,7 +85,7 @@ function openDaySlides(items){
   heading.querySelector('.cardTitle span').textContent=item.title
   content.innerHTML=item.body()
   if(host)host.setAttribute('data-count',(index+1)+' / '+items.length)
-  tags.replaceChildren(content.querySelector('.tagPair'))
+  tags.innerHTML=item.tags
   content.scrollTop=0
   if(!pager)return
   if(direction)studioMotion.dayShift(content.firstElementChild,'enter',direction)

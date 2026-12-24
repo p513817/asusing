@@ -27,7 +27,7 @@ function noticeTarget(link){
  }
  if(kind==='event'&&visibleShows().includes(shows[j])){
   const s=shows[j]
-  return {label:'活動',title:s[1],date:s[0],open:()=>openDaySlides([{title:s[1],body:()=>calendarEvent(s)}])}
+  return {label:'活動',title:s[1],date:s[0],open:()=>openEventDetails(s)}
  }
  if(kind==='poll'&&db.polls[j]&&canPoll(j))return {label:'投票',title:db.polls[j][0],open:()=>openPoll(j)}
  return null
@@ -61,11 +61,10 @@ function noticeView(i){
  const tags='<div class="noticeMeta">'+(pinned?'置頂 · ':'')+esc(category)+' · '+esc(date)+'</div>'
  pop(cardTitle(title),'<section class="noticeDetail dayContent"><p>'+esc(body)+'</p>'+action+'</section>',tags)
 }
-function courseCard(i,showTitle=true){
+function courseCard(i){
  if(!canCourse(i))return ''
  const absent=!auth&&db.leave[db.user+':'+i]
- return '<div class="card">'+courseTags(i)+(showTitle?'<h3>'+esc(db.courses[i][1])+'</h3>':'')+
-  courseMeta(i)+(absent?'<span class="tag">已請假</span>':'')+
+ return '<div class="card">'+courseMeta(i)+(absent?'<span class="tag">已請假</span>':'')+
   '<button class="btn" onclick="course('+i+')">查看課程規劃</button></div>'
 }
 

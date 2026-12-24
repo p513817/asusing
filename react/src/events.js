@@ -52,12 +52,18 @@ function eventMeta(s,description=''){
 function gigOverview(s){
  return (s[9]?'<h3>'+esc(s[9])+'</h3>':'')+eventMeta(s)
 }
+function eventRegistration(s,card=false){
+ const i=shows.indexOf(s),joined=enrolledShow(s)
+ const status=joined?'<strong>'+(card?gigIcon('check'):'')+'已報名</strong>':'<span>報名已截止</span>'
+ if(auth||showPhase(s)!==1)return status
+ const action='signup('+i+')'
+ if(!joined)return btn('我要報名',action,card?'joinGig':'btn')
+ return status+btn('取消報名',action,card?'withdraw':'secondary')
+}
 function gigDetails(s,related){
- const i=shows.indexOf(s),p=s[3],joined=enrolledShow(s),phase=showPhase(s)
- const status=joined?'<strong>'+gigIcon('check')+'已報名</strong>':phase===1||phase===2?'':'<span>報名已截止</span>'
- const registration=!auth&&phase===1?(joined?status+'<button class="withdraw" onclick="signup('+i+')">取消報名</button>':'<button class="joinGig" onclick="signup('+i+')">我要報名</button>'):status
+ const p=s[3]
  const poll=p!=null&&db.polls[p]&&canPoll(p)?gigRow('vote',pollLabel(p),voted(p)?'已投票 · 看結果':ended(p)?'查看結果':deadlineFor(p)?deadlineFor(p).slice(5).replace('-','/')+' 截止':'前往投票','openPoll('+p+')'):''
- return {info:gigOverview(s)+'<div class="gigRegister">'+registration+'</div>',links:related+poll}
+ return {info:gigOverview(s)+'<div class="gigRegister">'+eventRegistration(s,true)+'</div>',links:related+poll}
 }
 function restoreRail(pos){
  if(page!==3||!$('rail'))return

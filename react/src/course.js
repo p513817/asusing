@@ -41,7 +41,7 @@ function course(i,{leaveSubmitted=false}={}){
   '<div class="lessonPlan">'+planSection+
   '<h3>回家作業</h3><p>'+esc(meta(i).practice||demoConfig.practice)+'</p></div>'+
   '<div class="lessonLinks">'+(resourceList(i)||'<h3>課程資源</h3>')+download+'</div>'+
-  relationSection('course',i)+surveyBtn(i)+'<div class="lessonLeave"><div><p>請假截止　'+deadline+' 12:00</p>'+status+'</div>'+action+'</div></section>',courseTags(i),{coursePreview:true})
+  relationSection('course',i)+surveyBtn(i)+'<div class="lessonLeave"><div><p>請假截止　'+deadline+' 12:00</p>'+status+'</div>'+action+'</div></section>',courseTags(i),{detail:'course'})
  if(leaveSubmitted)$('leaveConfirmation')?.focus()
 }
 function leaveSummary(i){

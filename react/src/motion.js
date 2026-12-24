@@ -112,7 +112,7 @@ const studioMotion=(()=>{
   if(reduce.matches||!window.gsap?.timeline||closing||opening)return
   try{
    modal.classList.add('motionDialog')
-   if(modal.classList.contains('studentPreview')&&!modal.classList.contains('coursePreview')){
+   if(modal.classList.contains('studentPreview')&&!modal.classList.contains('memberDetail')){
     // Preview pop-up: rise and settle, then let the note and content follow one after another.
     opening=window.gsap.timeline()
     opening.from(modal,{opacity:0,y:18,scale:.96,duration:.26,ease:'power3.out'})

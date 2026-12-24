@@ -74,14 +74,6 @@ function signup(i){
  modal.close();render();restoreRail(pos)
  flowNotice(wasJoined?'已取消報名':'報名成功',false,true)
 }
-function eventIntro(s){
- const i=shows.indexOf(s),live=showPhase(s)===1
- const joined=db.rsvp[i]?.includes(db.user)
- const registration=!auth&&live
-  ?joined?'<div class="joinedRow"><strong>已報名</strong>'+btn('取消報名','signup('+i+')','secondary')+'</div>':btn('我要報名','signup('+i+')','btn')
-  :enrolledShow(s)?'已報名':'報名已截止'
- return '<div class="info">'+eventMeta(s,s[9])+registration+'</div>'
-}
 function bulletins(){
  return adminHeading('公告管理',btn('＋ 發布公告','edit()','btn'))+table([pickHead,'日期','標題','操作'],db.news.map(([d,k,t,b,p],i)=>[pickCell(t,i),d,esc(t)+(p?' <span class="statusPill pinned">置頂</span>':''),btn('編輯','edit(false,'+i+')')]),db.news.map((_,i)=>openCall('news',i)))+
   bulkBar('news',[['置頂','pinNews'],['取消置頂','unpinNews'],['刪除所選','removeNews','removeSelected']])
