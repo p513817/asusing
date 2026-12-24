@@ -4,7 +4,8 @@ import {Dialog} from './Dialog'
 import {CourseList,EventList} from './ScheduleList'
 import {memo,useLayoutEffect,useState} from 'react'
 import type {Screen,View,Calendar,Tag} from './model'
-import {ActivityCard,Dashboard,SignIn} from './Member'
+import {EventGrid} from './AdminDataTable'
+import {Dashboard,SignIn} from './Member'
 
 export function Navigation({links}:Screen){
   return <>{links.map(link=><NavButton key={link.id} {...link}/>)}</>
@@ -137,9 +138,7 @@ export function Page({view}:{view:View}){
     case 'events':return <EventList {...view}/>
     case 'managedEvents':return <>
       <div className="managedEventMarkup" dangerouslySetInnerHTML={{__html:view.header}}/>
-      {view.cards.length?<div className="duet managedActivities">
-        {view.cards.map(card=><ActivityCard key={card.id} card={card}/>)}
-      </div>:<p className="eventEmpty" role="status">尚未建立活動。可從上方「建立活動」安排第一場活動。</p>}
+      {view.cards.length?<EventGrid cards={view.cards} sync={view.sync}/>:<p className="eventEmpty" role="status">尚未建立活動。可從上方「建立活動」安排第一場活動。</p>}
       <div className="managedEventMarkup" dangerouslySetInnerHTML={{__html:view.bulk}}/>
     </>
     case 'admin':return null

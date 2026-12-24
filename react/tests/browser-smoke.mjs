@@ -33,6 +33,7 @@ try {
   await checkScheduling(browser,url)
   await checkPlayground(browser,url)
   await checkLeaveTable(browser,url)
+  await checkAdminGrid(browser,url)
   for (const [width, reducedMotion] of [[390, 'no-preference'], [390, 'reduce'], [1366, 'no-preference'], [1440, 'no-preference']]) {
     let memberCalendarStyle
     for (const admin of [false, true]) {
@@ -321,11 +322,11 @@ try {
         assert.match(await page.locator('#selection').innerText(), /已選 2 人.*未顯示 1 人/)
         await page.locator('#dropHidden').click()
         assert.equal(await page.locator('.pick:checked').count(),1)
-        assert.ok(await picks.nth(1).isChecked())
+        assert.ok(await page.locator('.pick:visible').isChecked())
         await page.locator('#pickShown').click()
         assert.equal(await page.locator('.pick:checked').count(),0)
         await page.locator('#pickShown').click()
-        assert.ok(await picks.nth(1).isChecked())
+        assert.ok(await page.locator('.pick:visible').isChecked())
         await page.locator('#disableMembers').click()
         const undoNotice = page.locator('#flowNotice')
         const undoAction = undoNotice.getByRole('button',{name:'復原',exact:true})
@@ -652,6 +653,51 @@ async function checkSessionSafety(browser,url){
     assert.match(await page.locator('.ballot .feedback').innerText(),/尚未儲存/)
     console.log('PASS cross-tab conflicts, editor exits, profile state and failed submissions')
   }finally{await context.close()}
+}
+
+async function checkAdminGrid(browser,url){
+  const p=await browser.newPage({viewport:{width:360,height:800},hasTouch:true,reducedMotion:'reduce'})
+  p.setDefaultTimeout(6500)
+  const errors=[]
+  p.on('pageerror',e=>errors.push(e.message))
+  try{
+    await p.goto(url+'?demo=play&scene=open')
+    await p.evaluate(()=>{switchPlayUser('');go(8)})
+    await p.locator('.gridOptions').click()
+    await p.getByLabel('每頁',{exact:true}).selectOption('10')
+    await p.locator('.pick').first().check()
+    await p.getByRole('button',{name:'下一頁',exact:true}).click()
+    assert.match(await p.locator('#selection').innerText(),/未顯示 1 人/)
+    await p.locator('#dropHidden').click()
+    await p.getByLabel('排序',{exact:true}).selectOption('帳號')
+    await p.getByText('升冪 ↑').click()
+    await p.locator('.pick').first().check()
+    assert.deepEqual(await p.evaluate(()=>selected()),['Demo20'])
+    await p.getByRole('checkbox',{name:'帳號',exact:true}).uncheck()
+    assert.equal(await p.locator('td[data-label="帳號"]').count(),0)
+    await p.locator('#memberQuery').fill('Demo02')
+    assert.match(await p.locator('#selection').innerText(),/未顯示 1 人/)
+    await p.locator('#dropHidden').click()
+    assert.equal(await p.locator('.pick').first().inputValue(),'Demo02')
+    await p.evaluate(()=>go(5))
+    await p.locator('.gridOptions').click()
+    await p.getByLabel('排序',{exact:true}).selectOption('日期')
+    await p.locator('.pickRow').first().check()
+    const id=await p.locator('.pickRow').first().inputValue()
+    assert.deepEqual(await p.evaluate(()=>bulkIds()),[Number(id)])
+    await p.locator('.gridTools input').fill('不符合的公告')
+    assert.equal(await p.locator('.pickRow').count(),0)
+    assert.ok(await p.locator('#bulkBar').isHidden())
+    await p.getByText('重設表格',{exact:true}).click()
+    assert.ok(await p.locator('.pickRow').count()>0)
+    for(const i of [7,12,3,9,4]){
+     await p.evaluate(i=>go(i),i)
+     await p.locator('.gridOptions').click()
+     assert.ok(await p.locator('.gridPanel').isVisible())
+     assert.ok(await p.evaluate(()=>document.getElementById('app').scrollWidth<=document.getElementById('app').clientWidth+1))
+    }
+    assert.deepEqual(errors,[])
+  }finally{await p.close()}
 }
 
 async function checkLeaveTable(browser,url){

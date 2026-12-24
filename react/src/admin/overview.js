@@ -9,6 +9,13 @@ function rowClick(e,tr){
  if(e.target.closest('button,a,input,select,textarea,label,summary'))return
  tr.querySelector('.rowOpen')?.click()
 }
+// Dashboard summaries and dialog pickers keep the lightweight renderer.
+let pendingSheet=null
+function mountAdminSheet(){
+ const host=$('adminTable')
+ window.studio?.mountGrid?.(host,pendingSheet)
+ pendingSheet=null
+}
 function table(head,rows,opens=null,months=[]){
  if(!rows.length){
   const hints={
@@ -24,6 +31,13 @@ function table(head,rows,opens=null,months=[]){
  const label=x=>String(x).replace(/<[^>]*>/g,'')
  // The first identifying column becomes the card title on phones.
  const primary=head.findIndex(x=>['學員','老師','課程','活動','表單','投票','標題','名稱'].includes(label(x)))
+ if(window.studio?.mountGrid&&auth&&(head[0]===pickHead||head[0]===pickHeadMembers||page===10&&opens)){
+  const member=page===8
+  const search=member?adminFilters.member:[7,10,12].includes(page)?'':undefined
+  const preferences=adminFilters.tables[page]??={}
+  pendingSheet={head,rows,opens,months,primary,member,search,preferences,sync:member?memberCount:bulkChange}
+  return '<div id="adminTable"></div>'
+ }
  return '<div class="sheet"><table><thead><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map((cols,r)=>'<tr'+(months[r]?' data-month="'+esc(months[r])+'"':'')+(opens?' class="openable" onclick="rowClick(event,this)"':'')+'>'+cols.map((v,j)=>'<td '+(j===primary?'class="primary" ':'')+'data-label="'+label(head[j])+'">'+(opens&&j===primary?'<button type="button" class="rowOpen" onclick="'+opens[r]+'">'+v+'</button>':v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
 }
 // Row overflow menu: an icon button that opens a small popup next to it (top layer, so tables never clip it).
@@ -52,6 +66,7 @@ function moreToggle(menu,e){
   return
  }
  if(!trigger)return
+ menu.dataset.openScroll=String(app.scrollTop)
  const at=trigger.getBoundingClientRect(),w=menu.offsetWidth,h=menu.offsetHeight
  const below=at.bottom+6
  menu.style.left=Math.max(8,Math.min(innerWidth-w-8,at.right-w))+'px'
@@ -59,8 +74,11 @@ function moreToggle(menu,e){
  menu.querySelector(menu.dataset.edge==='last'?'button:last-child':'button')?.focus({preventScroll:true})
  delete menu.dataset.edge
 }
-function dismissOpenMenu(){
- app.querySelector?.('.moreList:popover-open')?.hidePopover()
+function dismissOpenMenu(event){
+ const menu=app.querySelector?.('.moreList:popover-open')
+ // Ignore queued scroll events from a previous render when the anchor has not moved.
+ if(event?.type==='scroll'&&menu?.dataset.openScroll===String(app.scrollTop))return
+ menu?.hidePopover()
 }
 app.addEventListener?.('scroll',dismissOpenMenu)
 window.addEventListener?.('resize',dismissOpenMenu)
@@ -80,7 +98,7 @@ function moreKey(e){
  if(next===undefined)return
  e.preventDefault();items[next].focus()
 }
-// Batch selection shared by the course and form tables: checkbox column plus a sticky action bar.
+// Management lists share a checkbox column and a sticky batch action bar.
 function pickCell(name,id){
  return '<label class="pickTarget"><input type="checkbox" class="pickRow" aria-label="選取 '+esc(name)+'" value="'+id+'" onchange="bulkChange()"></label>'
 }
@@ -123,6 +141,7 @@ function updateSelectionBar(bar,count){
  if(opening)flowAnimate(bar)
 }
 function bulkChange(){
+ window.studio?.gridActions?.capture?.()
  const bar=$('bulkBar')
  if(!bar)return
  const rows=app.querySelectorAll('.pickRow')
@@ -253,6 +272,7 @@ function filterCourses(){
   return !status||states.includes(status)
  })
  $('courseTable').innerHTML=courseTable(list)
+ mountAdminSheet()
  bulkChange()
 }
 function courseState(i){
@@ -336,6 +356,7 @@ function teacherProfile(i){
 function findTeachers(query){
  adminFilters.teacher.query=query
  $('teacherManager').innerHTML=teacherTable()
+ mountAdminSheet()
  bulkChange()
 }
 function filterTeacherStatus(status,clear=false){
@@ -389,6 +410,7 @@ function students(){
 }
 function selected(){return [...document.querySelectorAll('.pick:checked')].map(x=>x.value)}
 function memberCount(){
+ window.studio?.gridActions?.capture?.()
  const bar=$('memberActions')
  if(!bar)return
  const head=app.querySelector('.pickAllMembers')
@@ -519,6 +541,7 @@ function filterLeaves(tab=adminFilters.leave.tab||0){
   button.setAttribute('aria-pressed',String(i===tab))
  })
  $('leaveTable').innerHTML=leaveTable()
+ mountAdminSheet()
  bulkChange()
 }
 function reviewLeaves(ids){
@@ -557,6 +580,7 @@ function clearMemberSearch(){
 }
 function findStudents(q){
  adminFilters.member=q
+ if(window.studio?.gridActions?.search)return window.studio.gridActions.search(q)
  let matches=0
  const query=q.trim().toLowerCase()
  for(const tr of app.querySelectorAll('.sheet tbody tr')){

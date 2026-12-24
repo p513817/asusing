@@ -1,8 +1,8 @@
 function managedEventModel(){
  const list=shows.flatMap((s,i)=>s[10]?[]:[i])
- return {kind:'managedEvents',
+ return {kind:'managedEvents',sync:bulkChange,
   header:adminHeading('活動管理',btn('＋ 建立活動','eventEdit()','btn'))+
-   (list.length?'<label class="managedEventSelect"><input type="checkbox" class="pickAllRows" onchange="bulkAll(this.checked)">全選活動</label>':''),
+   (list.length?'<label class="managedEventSelect"><input type="checkbox" class="pickAllRows" onchange="bulkAll(this.checked)">全選本頁活動</label>':''),
   cards:list.map(i=>liveCard(shows[i],{
    info:'<div>已報名 '+(db.rsvp[i]||[]).length+' 人</div>',
    links:'<div class="managedEventActions">'+pickCell(shows[i][1],i)+
@@ -79,7 +79,7 @@ function signup(i){
  }})
 }
 function bulletins(){
- return adminHeading('公告管理',btn('＋ 發布公告','edit()','btn'))+table([pickHead,'日期','標題','操作'],db.news.map(([d,k,t,b,p],i)=>[pickCell(t,i),d,esc(t)+(p?' <span class="statusPill pinned">置頂</span>':''),btn('編輯','edit(false,'+i+')')]),db.news.map((_,i)=>openCall('news',i)))+
+ return adminHeading('公告管理',btn('＋ 發布公告','edit()','btn'))+table([pickHead,'日期','標題','分類','置頂','操作'],db.news.map(([d,k,t,b,p],i)=>[pickCell(t,i),esc(d),esc(t),esc(k),p?'<span class="statusPill pinned">置頂</span>':'一般',btn('編輯','edit(false,'+i+')')]),db.news.map((_,i)=>openCall('news',i)))+
   bulkBar('news',[['置頂','pinNews'],['取消置頂','unpinNews'],['刪除所選','removeNews','removeSelected']])
 }
 function pinNews(list,on=true){

@@ -25,7 +25,7 @@ export type Events = {
   kind:'events'; tab:number; counts:number[]; cards:MemberActivity[]
   filter:(tab:number)=>void
 }
-export type ManagedEvents = {kind:'managedEvents';header:string;cards:ActivityCardModel[];bulk:string}
+export type ManagedEvents = {kind:'managedEvents';sync:()=>void;header:string;cards:ActivityCardModel[];bulk:string}
 export type View = Login | Home | Courses | Calendar | Events | ManagedEvents | {kind:'admin';html:string}
 type Scene = {id:string;label:string;date:string;hint:string}
 export type Playground = {

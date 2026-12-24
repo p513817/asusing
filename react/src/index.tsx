@@ -1,3 +1,4 @@
+import {AdminDataTable,sheetModel,gridActions,type Sheet} from './AdminDataTable'
 import {Notices,showNotice} from './Notice'
 import {ScheduleFilters,type ScheduleFiltersProps} from './ScheduleFilters'
 import {LessonSections,type Section} from './LessonSections'
@@ -24,6 +25,12 @@ function mountPanel(host:HTMLElement,panel:React.ReactNode){
   const root=createRoot(host)
   panels.set(host,root)
   flushSync(()=>root.render(panel))
+}
+function mountGrid(host:HTMLElement|null,spec:Sheet|null){
+  for(const [node,root] of panels){
+    if(!node.isConnected&&node.id==='adminTable'){root.unmount();panels.delete(node)}
+  }
+  if(host&&spec)mountPanel(host,<AdminDataTable grid={sheetModel(spec)}/>)
 }
 function mountSchedule(host:HTMLElement,props:ScheduleProps){
   mountPanel(host,<SchedulePanel {...props}/>)
@@ -63,5 +70,5 @@ function paint(screen:Screen,retained:HTMLElement[]=[]){
   })
 }
 createRoot(document.body.appendChild(document.createElement("div"))).render(<Notices/>)
-Object.assign(window,{gsap,studio:{confirmAction,showNotice,paint,mountPaginationDots,mountSchedule,mountSections,mountFilters,showTeachers,confirmConflicts}})
+Object.assign(window,{gsap,studio:{mountGrid,gridActions,confirmAction,showNotice,paint,mountPaginationDots,mountSchedule,mountSections,mountFilters,showTeachers,confirmConflicts}})
 
