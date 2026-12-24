@@ -56,10 +56,17 @@ button.teacherLink{color:var(--tag-ink);background:var(--tag-soft);min-height:44
 .scheduleFab[data-filtered=true]:after{content:"";position:absolute;top:1px;right:1px;background:var(--red);width:10px;height:10px;border:2px solid var(--card);border-radius:50%}
 .schedulePanel :is(.periodSwitch,.timelineFilter){position:relative;display:flex;width:100%;min-height:48px;align-items:center;gap:11px;margin:0;padding:8px 12px;border-radius:12px;color:var(--tag-ink);letter-spacing:0;font-size:15px;cursor:pointer}
 .periodSwitch span{margin-left:auto;font-size:13px;min-width:23px;line-height:23px;background:var(--tag-soft);border-radius:12px}
-.timelineFilter svg:last-of-type{margin-left:auto}
-.timelineFilter select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0;font-size:16px}
+.timelineFilter span:last-child{margin-left:auto}
+.schedulePanel:has(.monthChoices){width:min(264px,100vw - 32px);overflow:auto;overscroll-behavior:contain}
+.monthChoices [role=group]{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+.monthChoices strong{grid-column:1/-1;padding:12px 10px 4px;color:var(--muted);font-size:14px}
+.schedulePanel .monthChoices button{min-height:44px;width:100%;font-size:15px;color:var(--tag-ink);border-radius:12px}
+.monthChoices>button:first-child{text-align:left;padding-left:12px}
+.schedulePanel .monthChoices button:hover{background:var(--tag-soft)}
+.schedulePanel .monthChoices button[aria-pressed=true]{background:var(--tag-ink);color:var(--card)}
+@media(prefers-reduced-motion:no-preference){.monthChoices{animation:showTools .16s ease-out}}
 .timelineFilter[data-active=true],.schedulePanel :is(.periodSwitch,.timelineFilter):hover{background:var(--tag-soft)}
-.schedulePanel :is(.periodSwitch:focus-visible,.timelineFilter:has(:focus-visible)){outline:2px solid var(--ring);outline-offset:-2px}
+.schedulePanel :is(.periodSwitch:focus-visible,.timelineFilter:focus-visible,.monthChoices button:focus-visible){outline:2px solid var(--ring);outline-offset:-2px}
 .scheduleAnchor:has(:popover-open) .scheduleFab svg{display:none}
 .scheduleAnchor:has(:popover-open) .scheduleFab:before{content:"×";font:24px/1 sans-serif}
 @media(max-width:760px){

@@ -59,6 +59,7 @@ function ScheduleTools({label,tab,counts,filter,months,month,select}:Pick<Schedu
   const trigger=useRef<HTMLButtonElement>(null)
   const panel=useRef<HTMLDivElement>(null)
   const id=useId()
+  const [choosing,choose]=useState(false)
   const target=tab===0?1:0
   const current=(tab?'歷史':'近期')+label
   const destination=(target?'歷史':'近期')+label
@@ -75,7 +76,8 @@ function ScheduleTools({label,tab,counts,filter,months,month,select}:Pick<Schedu
         <circle cx="4" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="20" cy="12" r="2"/>
       </svg>
     </button>
-    <div ref={panel} id={id} className="schedulePanel" popover="auto" role="group" aria-label={label+'工具列'}>
+    <div ref={panel} id={id} className="schedulePanel" popover="auto" onToggle={e=>{if(e.newState==="closed")choose(false)}} role="group" aria-label={label+'工具列'}>
+      {choosing?<MonthPicker months={months} value={month} back={()=>choose(false)} select={key=>{finish();select(key)}}/>:<>
       <button type="button" className="periodSwitch" onClick={()=>{finish();filter(target)}}>
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M12 7v5l3 2"/>
@@ -83,7 +85,10 @@ function ScheduleTools({label,tab,counts,filter,months,month,select}:Pick<Schedu
         </svg>
         {destination}<span>{counts[target]}</span>
       </button>
-      {months.length>0&&<MonthPicker months={months} value={month} select={key=>{finish();select(key)}}/>}
+      {months.length>0&&<button type="button" className="timelineFilter" data-active={month!=='*'} onClick={()=>choose(true)}>
+        <FilterIcon/><span>{month==='*'?'篩選月份':caption(month)}</span><span aria-hidden="true">›</span>
+      </button>}
+      </>}
     </div>
   </div>
 }
@@ -94,19 +99,29 @@ function monthCode(key:string){
   return monthCodes[Number(key.slice(5))-1]
 }
 
-function MonthPicker({months,value,select}:{months:string[];value:string;select:(key:string)=>void}){
-  const caption=(key:string)=>key?monthCode(key)+' '+key.slice(0,4):'未定日期'
-  return <label className="timelineFilter" data-active={value!=='*'}>
-    <FilterIcon/>
-    <span aria-hidden="true">{value==='*'?'篩選月份':caption(value)}</span>
-    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.6">
-      <path d="m3 5 4 4 4-4"/>
-    </svg>
-    <select aria-label="按月查看" value={value} onChange={e=>select(e.target.value)}>
-      <option value="*">所有月份</option>
-      {months.map(key=><option key={key} value={key}>{caption(key)}</option>)}
-    </select>
-  </label>
+const caption=(key:string)=>key?monthCode(key)+' '+key.slice(0,4):'未定日期'
+
+function MonthPicker({months,value,select,back}:{months:string[];value:string;select:(key:string)=>void;back:()=>void}){
+  const box=useRef<HTMLDivElement>(null)
+  useLayoutEffect(()=>{box.current?.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.focus()},[])
+  function choice(key:string,text:string){
+    return <button type="button" key={key} aria-pressed={key===value} aria-label={key==='*'?text:caption(key)}
+      onClick={()=>select(key)}>{text}</button>
+  }
+  return <div className="monthChoices" ref={box}>
+    <button type="button" onClick={()=>{
+      const parent=box.current?.parentElement
+      back()
+      requestAnimationFrame(()=>parent?.querySelector<HTMLButtonElement>('.timelineFilter')?.focus())
+    }}>←　篩選月份</button>
+    {choice('*','所有月份')}
+    {[...new Set(months.filter(Boolean).map(m=>m.slice(0,4)))].map(year=>
+      <div role="group" key={year} aria-label={year+' 年'}>
+        <strong>{year}</strong>
+        {months.filter(m=>m.startsWith(year)).map(m=>choice(m,monthCode(m)))}
+      </div>)}
+    {months.includes('')&&choice('','未定日期')}
+  </div>
 }
 
 function MonthHeading({period,compact,count}:{period:string;compact:boolean;count:string}){
