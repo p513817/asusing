@@ -73,7 +73,7 @@ button.teacherLink{color:var(--tag-ink);background:var(--tag-soft);min-height:44
  .scheduleAnchor{--dock:calc(82px + env(safe-area-inset-bottom))}
 }
 @media(prefers-reduced-motion:no-preference){
- .scheduleFab,.schedulePanel:popover-open{animation:showTools .2s cubic-bezier(.2,.75,.3,1)}
+ .schedulePanel:popover-open{animation:showTools .2s cubic-bezier(.2,.75,.3,1)}
 }
 @keyframes showTools{from{opacity:0;transform:translateY(6px) scale(.94)}}
 .timelineMonth h3{position:sticky;top:-14px;z-index:1;background:#f3f4ee}

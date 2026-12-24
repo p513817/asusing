@@ -872,7 +872,25 @@ async function checkAnnualProgram(browser,url){
   assert.equal(await page.evaluate(()=>JSON.stringify(shows.slice(0,-1))),original)
   assert.equal(await page.evaluate(()=>shows.at(-1)[1]),JSON.parse(original).find(row=>row[1].includes('夏季歌唱交流日'))[1])
   await page.goto(url+'?demo=play&scene=summer')
-  await page.evaluate(()=>{switchPlayUser('Demo01');go(3)})
+  await page.setViewportSize({width:470,height:900})
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  await page.evaluate(()=>switchPlayUser('Demo01'))
+  for(const route of [7,3]){
+    const offsets=await page.evaluate(async route=>{
+      go(route)
+      const button=document.querySelector('.scheduleFab')
+      const positions=new Set()
+      const start=performance.now()
+      do{
+        const {right,bottom}=button.getBoundingClientRect()
+        positions.add([Math.round(innerWidth-right),Math.round(innerHeight-bottom)].join(','))
+        await new Promise(requestAnimationFrame)
+      }while(performance.now()-start<450)
+      return [...positions]
+    },route)
+    assert.deepEqual(offsets,['16,82'],'schedule tools stay docked throughout navigation')
+  }
+  await page.emulateMedia({reducedMotion:'reduce'})
   await page.locator('.cardOpen').filter({hasText:''}).first().waitFor()
   assert.match(await page.locator('.featuredCard').innerText(),/夏季歌唱交流日/)
   assert.equal(await page.locator('.timelineDay').count(),1)

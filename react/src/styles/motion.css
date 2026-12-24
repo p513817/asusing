@@ -9,7 +9,8 @@ button,.option,.lesson{transition:background-color .16s,color .16s,border-color 
 @media(prefers-reduced-motion:no-preference){
  #app.sequenced :is(.vista,.hero) .train,dialog.motionDialog[open],dialog.motionDialog.editor[open],dialog.motionDialog[open] .bar div{animation:none!important}
  :root{--glide:cubic-bezier(.22,.75,.22,1)}
- #app.fresh:not(.sequenced)>:not(.hero){animation:studioIn .32s var(--glide) backwards}
+ /* A transformed schedule list would anchor its fixed tools to the content. */
+ #app.fresh:not(.sequenced)>:not(.hero,.scheduleList){animation:studioIn .32s var(--glide) backwards}
  #app.fresh:not(.sequenced) .hero :is(h1,p,.label){animation:studioIn .5s var(--glide) backwards}
  #app.fresh:not(.sequenced) .hero p{animation-delay:.1s}
  dialog[open]:not(.editor){animation:popupIn .12s var(--glide)}
