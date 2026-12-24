@@ -109,7 +109,7 @@ dialog.editor h2{margin:0;font-size:23px}
 .sheet .pickTarget{display:inline-flex;align-items:center;justify-content:center;min-width:44px;margin:0;cursor:pointer;scroll-margin-bottom:138px}
 .sheet .pickTarget input{width:19px;height:19px;margin:0;accent-color:var(--red)}
 .sheet tr:has(:is(.pick,.pickRow):checked){background:#faede1}
-#memberActions[hidden],#memberEmpty[hidden],.staffMode .sheet tr[hidden]{display:none!important}
+#memberActions[hidden],.staffMode .sheet tr[hidden]{display:none!important}
 #memberActions,.selectionHead,.selectionTools{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #memberActions{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-panel);padding:8px 14px;color:var(--ink)}
 #memberActions{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:4;box-shadow:var(--selection-shadow);flex-wrap:wrap;margin:12px auto;max-width:880px}

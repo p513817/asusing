@@ -33,9 +33,9 @@ function table(head,rows,opens=null,months=[]){
  const primary=head.findIndex(x=>['學員','老師','課程','活動','表單','投票','標題','名稱'].includes(label(x)))
  if(window.studio?.mountGrid&&auth&&(head[0]===pickHead||head[0]===pickHeadMembers||page===10&&opens)){
   const member=page===8
-  const search=member?adminFilters.member:[7,10,12].includes(page)?'':undefined
+  const kind=({7:'courses',8:'members',10:'leaves',12:'teachers'})[page]
   const preferences=adminFilters.tables[page]??={}
-  pendingSheet={head,rows,opens,months,primary,member,search,preferences,sync:member?memberCount:bulkChange}
+  pendingSheet={head,rows,opens,months,primary,kind,preferences,sync:member?memberCount:bulkChange}
   return '<div id="adminTable"></div>'
  }
  return '<div class="sheet"><table><thead><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map((cols,r)=>'<tr'+(months[r]?' data-month="'+esc(months[r])+'"':'')+(opens?' class="openable" onclick="rowClick(event,this)"':'')+'>'+cols.map((v,j)=>'<td '+(j===primary?'class="primary" ':'')+'data-label="'+label(head[j])+'">'+(opens&&j===primary?'<button type="button" class="rowOpen" onclick="'+opens[r]+'">'+v+'</button>':v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
@@ -315,7 +315,7 @@ function editTeacher(index=-1){
   const result=updateTeacher({...teacher,name:data.get('teacherName'),specialty:data.get('specialty'),
    biography:data.get('biography'),experience:data.get('experience'),active:!!data.get('active')})
   if(typeof result==='string')return fail(result)
-  if(index<0)adminFilters.teacher={query:'',status:-1}
+  if(index<0)delete adminFilters.tables[12]
   commit(index<0?'已新增老師':'已更新老師資料')
  },'儲存老師')
 }
@@ -326,23 +326,13 @@ function filterChip(label,count,selected,action){
  return '<button class="'+(selected?'selected':'')+'" aria-pressed="'+selected+'" onclick="'+action+'">'+esc(label)+' <small>'+count+'</small></button>'
 }
 function teacherAdmin(){
- const {status,query}=adminFilters.teacher
- const enabled=db.teachers.filter(t=>t.active).length
- const chips=[['全部',-1,db.teachers.length],['啟用中',1,enabled],['已停用',0,db.teachers.length-enabled]]
  return adminHeading('老師管理',btn('＋ 新增老師','editTeacher()','btn'))+
-  '<div class="actions staff groupTabs" role="group" aria-label="老師狀態">'+
-  chips.map(([label,value,n])=>filterChip(label,n,status===value,'filterTeacherStatus('+value+')')).join('')+'</div>'+
-  '<div class="tools memberSearch"><input id="teacherQuery" type="search" value="'+esc(query)+'" placeholder="搜尋姓名或專長" aria-label="搜尋姓名或專長" oninput="findTeachers(this.value)"></div>'+
   '<div id="teacherManager">'+teacherTable()+'</div>'+
   bulkBar('teachers',[['啟用','enableTeachers'],['停用','disableTeachers']])
 }
 function teacherTable(){
- const {status,query}=adminFilters.teacher
- const key=scheduleKey(query)
- const indices=db.teachers.flatMap((t,i)=>(status<0||Number(t.active)===status)&&
-  (scheduleKey(t.name).includes(key)||scheduleKey(t.specialty).includes(key))?[i]:[])
+ const indices=db.teachers.map((_,i)=>i)
  if(!db.teachers.length)return '<p class="flowEmpty">新增第一位老師後，即可在課程與活動中指派。</p>'
- if(!indices.length)return '<p class="flowEmpty">找不到符合條件的老師。'+btn('清除篩選','filterTeacherStatus(-1,true)')+'</p>'
  return table([pickHead,'老師','專長','近期安排','狀態','操作'],indices.map(i=>{
   const t=db.teachers[i]
   return [pickCell(t.name,i),esc(t.name),esc(t.specialty)||'—',teacherAgenda(t.id).length+' 場',accountStatus(t.active),
@@ -352,18 +342,6 @@ function teacherTable(){
 function teacherProfile(i){
  const t=db.teachers[i]
  if(auth&&t)window.studio.showTeachers([t],teacherAgenda(t.id))
-}
-function findTeachers(query){
- adminFilters.teacher.query=query
- $('teacherManager').innerHTML=teacherTable()
- mountAdminSheet()
- bulkChange()
-}
-function filterTeacherStatus(status,clear=false){
- adminFilters.teacher.status=status
- if(clear)adminFilters.teacher.query=''
- render()
- app.querySelector?.(clear?'#teacherQuery':'.groupTabs [aria-pressed=true]')?.focus({preventScroll:true})
 }
 function enableTeachers(list){setTeachersActive(list,true)}
 function disableTeachers(list){setTeachersActive(list,false)}
@@ -397,9 +375,8 @@ function students(){
  const rows=db.groups.flatMap((g,j)=>g.map(u=>{k++;return activeGroup>=0&&activeGroup!==j?null:['<label class="pickTarget"><input type="checkbox" class="pick" aria-label="選取 '+esc(u)+'" value="'+esc(u)+'" onchange="memberCount()"></label>',esc(memberName(u)),esc(u),badge(db.codes[j]),accountStatus(!db.off.includes(u)),g[0]===u?'班長':btn('設為班長','leader('+k+')')]})).filter(Boolean)
  return adminHeading('學員管理',btn('匯出 CSV','exportMembers()')+btn('＋ 批次新增','bulkAdd()','btn'))+
  groupChips()+
- '<div class="tools memberSearch"><input id="memberQuery" type="search" placeholder="搜尋姓名、帳號或班別" aria-label="搜尋學員" oninput="findStudents(this.value)">'+
+ '<div class="tools memberSearch">'+
  '<button type="button" id="pickShown" onclick="toggleShownMembers()"></button></div>'+
- '<p id="memberEmpty" class="flowEmpty" hidden>沒有符合的學員。'+btn('清除搜尋','clearMemberSearch()')+'</p>'+
  table([pickHeadMembers,'學員','帳號','分組','狀態','角色'],rows)+
  '<section id="memberActions" hidden aria-label="已選學員操作"><div class="selectionHead"><strong id="selection" role="status"></strong>'+
  '<button type="button" id="dropHidden" hidden onclick="dropHiddenMembers()">排除未顯示</button>'+btn('取消選取','clearMembers()')+'</div><div class="selectionTools">'+
@@ -495,36 +472,24 @@ function removeStudents(){
 }
 function exportMembers(){csv('社員名單',[['帳號','姓名','群組','狀態'],...db.groups.flatMap((g,i)=>g.map(u=>[u,memberName(u),db.labels[i],db.off.includes(u)?'停用':'啟用']))])}
 function leaveAdmin(){
- const {tab=0,month='',query=''}=adminFilters.leave
- const entries=leaveRecords()
- const tabs=leaveTabs.map((label,n)=>
-  filterChip(label,entries.filter(([k])=>!n||leaveStatusText(k)===label).length,tab===n,'filterLeaves('+n+')'))
- const months=[...new Set(entries.map(([,r])=>db.courses[r[1]][0].slice(0,7)))].sort()
  return adminHeading('請假管理')+'<section id="leaveQueue" tabindex="-1">'+
-  '<div class="actions staff groupTabs" role="group" aria-label="請假狀態">'+tabs.join('')+'</div>'+
-  '<div class="tools memberSearch"><input id="leaveQuery" aria-label="搜尋學員或課程" type="search" value="'+esc(query)+'" placeholder="搜尋學員或課程" oninput="filterLeaves()">'+
-  '<select id="leaveMonth" aria-label="月份" onchange="filterLeaves()"><option value="">全部月份</option>'+
-  months.map(m=>'<option'+(m===month?' selected':'')+'>'+esc(m)+'</option>').join('')+'</select></div>'+
   '<p id="reviewStatus" role="alert"></p><div id="leaveTable">'+leaveTable()+'</div></section>'+
   bulkBar('leaves',[['確認收到','reviewLeaves']])
 }
-const leaveTabs=['全部','待確認','已確認','已撤回']
 function leaveTable(){
- const {tab=0,month='',query=''}=adminFilters.leave
  const pending=new Set(pendingLeaves())
  const entries=leaveRecords().map(([key,[user,i,why]],id)=>{
   const [date,title]=db.courses[i]
   return {id,key,user,name:memberName(user),date,title,why,state:leaveStatusText(key)}
- }).filter(r=>(!tab||r.state===leaveTabs[tab])&&r.date.startsWith(month)&&
-  [r.user,r.name,r.title].some(s=>s.toLowerCase().includes(query.trim().toLowerCase())))
+ })
  entries.sort((a,b)=>Number(pending.has(b.key))-Number(pending.has(a.key))||b.date.localeCompare(a.date))
  if(!entries.length)return '<p class="flowEmpty" role="status">沒有符合條件的請假紀錄。</p>'
  const selectable=entries.some(r=>pending.has(r.key))
- return table([...(selectable?[pickHead]:[]),'學員','日期','課程','原因','狀態','操作'],entries.map(({id,key,name,date,title,why,state})=>{
+ return table([...(selectable?[pickHead]:[]),'學員','日期','課程','原因','狀態','操作'],entries.map(({id,key,user,name,date,title,why,state})=>{
   const active=pending.has(key),label=name+' '+date+' '+title
   const action=active?'<button class="leaveReview" aria-label="確認收到 '+esc(label)+'" data-entry="'+esc(key)+'" onclick="reviewLeave(this)">確認收到</button>':btn('查看','leaveDetail('+id+')')
   const badge='<span class="statusPill'+(state==='已撤回'?' done':state==='待確認'?' pinned':'')+'">'+state+'</span>'
-  const row=[esc(name),esc(date),esc(title),esc(why.length>24?why.slice(0,24)+'…':why),badge,action]
+  const row=['<span data-account="'+esc(user)+'">'+esc(name)+'</span>',esc(date),esc(title),esc(why.length>24?why.slice(0,24)+'…':why),badge,action]
   return selectable?[active?pickCell(label,id):'',...row]:row
  }),entries.map(r=>'leaveDetail('+r.id+')'))
 }
@@ -533,16 +498,6 @@ function leaveDetail(id){
  const [key,[user,i,why]]=leaveRecords()[id]
  const [date,title]=db.courses[i]
  pop('請假詳情','<p>'+esc(memberName(user))+' · '+leaveStatusText(key)+'</p><p>'+esc(date+' '+title)+'</p><h3>請假原因</h3><p>'+esc(why)+'</p>')
-}
-function filterLeaves(tab=adminFilters.leave.tab||0){
- adminFilters.leave={tab,query:$('leaveQuery').value,month:$('leaveMonth').value}
- $('leaveQueue').querySelectorAll('.groupTabs button').forEach((button,i)=>{
-  button.classList.toggle('selected',i===tab)
-  button.setAttribute('aria-pressed',String(i===tab))
- })
- $('leaveTable').innerHTML=leaveTable()
- mountAdminSheet()
- bulkChange()
 }
 function reviewLeaves(ids){
  if(!auth)return
@@ -571,24 +526,4 @@ function reviewLeave(button){
  render()
  flowNotice('已確認 '+memberName(user)+' '+db.courses[i][0]+' 的申請。',false,true)
  ;(app.querySelector('.leaveReview')||$('leaveQueue')).focus()
-}
-
-function clearMemberSearch(){
- $('memberQuery').value=''
- findStudents('')
- $('memberQuery').focus()
-}
-function findStudents(q){
- adminFilters.member=q
- if(window.studio?.gridActions?.search)return window.studio.gridActions.search(q)
- let matches=0
- const query=q.trim().toLowerCase()
- for(const tr of app.querySelectorAll('.sheet tbody tr')){
-  if(!tr.querySelector('.pick'))continue
-  tr.dataset.search??=Array.from(tr.cells).slice(1,4).map(cell=>cell.textContent).join(' ').toLowerCase()
-  tr.hidden=!tr.dataset.search.includes(query)
-  if(!tr.hidden)matches++
- }
- $('memberEmpty').hidden=matches>0||!q.trim()||!app.querySelector('.pickAllMembers')
- memberCount()
 }

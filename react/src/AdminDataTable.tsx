@@ -17,15 +17,22 @@ type Item={
   id:string; values:Record<string,string>; html:string[]; month?:string
   pick?:string; card?:ActivityCardModel
 }
-type Preferences={sorting?:{id:string;desc:boolean}[];columnVisibility?:Record<string,boolean>;pageSize?:number}
+type ListKind='members'|'teachers'|'leaves'|'courses'
+const searches={
+  members:{id:'memberQuery',fields:['學員','帳號','分組'],placeholder:'搜尋姓名、帳號或班別'},
+  teachers:{id:'teacherQuery',fields:['老師','專長'],placeholder:'搜尋姓名或專長'},
+  leaves:{id:'leaveQuery',fields:['學員','課程'],placeholder:'搜尋學員或課程'}
+}
+const normalize=(s:string)=>s.normalize('NFKC').replace(/\s+/g,'').toLowerCase()
+type Preferences={query?:string;filters?:{id:string;value:unknown}[];sorting?:{id:string;desc:boolean}[];columnVisibility?:Record<string,boolean>;pageSize?:number}
 type Grid={
   preferences?:Preferences
   labels:string[]; primary:string; items:Item[]; facets:string[]
-  member?:boolean; search?:string; sync:()=>void
+  kind?:ListKind; sync:()=>void
 }
 export type Sheet={
   preferences:Preferences; head:string[]; rows:(string|number)[][]; opens:string[]|null; months:string[]
-  primary:number; member:boolean; search?:string; sync:()=>void
+  primary:number; kind?:ListKind; sync:()=>void
 }
 const helper=createColumnHelper<typeof features,Item>()
 const compare=new Intl.Collator('zh-Hant',{numeric:true,sensitivity:'base'})
@@ -33,7 +40,7 @@ const fixed=(label:string)=>!label||label==='操作'
 
 // Only the existing admin renderers supply markup. Use text values for table operations.
 export function sheetModel(spec:Sheet):Grid{
-  const {head,rows,opens,months,primary,member,search,sync,preferences}=spec
+  const {head,rows,opens,months,primary,kind,sync,preferences}=spec
   const labels=head.map(h=>h.startsWith('<')?'':h)
   const template=document.createElement('template')
   let month=''
@@ -52,14 +59,16 @@ export function sheetModel(spec:Sheet):Grid{
       if(!label)pick=cell.querySelector('input')?.value
       if(!fixed(label))values[label]=cell.querySelector<HTMLElement>('[data-value]')?.dataset.value||
         cell.querySelector('time')?.dateTime||cell.textContent?.trim()||''
+      if(kind==='leaves'&&label==='學員')values[label]+=' '+(cell.querySelector<HTMLElement>('[data-account]')?.dataset.account||'')
       if(label==='角色'&&cell.querySelector('button'))values[label]='學員'
       return opens&&j===primary?'<button type="button" class="rowOpen" onclick="'+opens[i]+'">'+markup+'</button>':markup
     })
+    if(kind==='leaves')values['月份']=values['日期'].slice(0,7)
     if(months[i])month=months[i]
     return {id:pick===undefined?'static:'+i:'row:'+pick,values,html,pick,month}
   })
-  const facets=member?['狀態','角色']:search===undefined?['對象','狀態','分類','置頂'].filter(k=>labels.includes(k)):[]
-  return {items,labels,primary:labels[primary],member,search,sync,facets,preferences}
+  const facets=kind==='leaves'?['月份','狀態']:['對象','狀態','角色','分類','置頂'].filter(k=>labels.includes(k))
+  return {items,labels,primary:labels[primary],kind,sync,facets,preferences}
 }
 
 export function EventGrid({cards,sync}:{cards:ActivityCardModel[];sync:()=>void}){
@@ -71,27 +80,29 @@ export function EventGrid({cards,sync}:{cards:ActivityCardModel[];sync:()=>void}
   return <AdminDataTable grid={grid}/>
 }
 
-// Bridge the existing batch actions and the member search field to the mounted table.
-export const gridActions:{capture?:()=>void; search?:(value:string)=>void}={}
+// Bridge the existing batch actions to the mounted table.
+export const gridActions:{capture?:()=>void}={}
 
 export function AdminDataTable({grid}:{grid:Grid}){
-  const {labels,items,facets,member,primary,preferences}=grid
+  const {labels,items,facets,kind,primary,preferences}=grid
+  const member=kind==='members'
+  const input=kind&&kind!=='courses'?searches[kind]:undefined
   const cards=!!items[0]?.card
   const root=useRef<HTMLDivElement>(null)
   const [panel,setPanel]=useState(false)
   const columns=useMemo(()=>helper.columns([...new Set([...labels,...facets])].map(label=>
     helper.accessor(row=>row.values[label]||'',{
       id:label||'pick',header:label,enableSorting:!fixed(label),
-      enableHiding:!fixed(label)&&label!==primary,enableGlobalFilter:!fixed(label),
+      enableHiding:!fixed(label)&&label!==primary,enableGlobalFilter:input?input.fields.includes(label):!fixed(label),
       sortFn:(a,b,id)=>compare.compare(a.getValue<string>(id),b.getValue<string>(id)),
       filterFn:(row,id,value)=>row.getValue(id)===value
-    }))),[labels,facets,primary])
+    }))),[labels,facets,primary,input])
   const table=useTable({
     features,columns,data:items,getRowId:item=>item.id,
     enableRowSelection:row=>row.original.pick!==undefined,
-    globalFilterFn:(row,id,value)=>row.getValue<string>(id).toLowerCase().includes(String(value).trim().toLowerCase()),
+    globalFilterFn:(row,id,value)=>normalize(row.getValue<string>(id)).includes(normalize(String(value))),
     initialState:{sorting:preferences?.sorting||[],columnVisibility:preferences?.columnVisibility||{},
-      pagination:{pageIndex:0,pageSize:preferences?.pageSize||50},globalFilter:member?grid.search||'':''},
+      pagination:{pageIndex:0,pageSize:preferences?.pageSize||50},globalFilter:preferences?.query||'',columnFilters:preferences?.filters||[]},
     autoResetPageIndex:false
   })
   const {pagination,sorting,columnFilters,columnVisibility,globalFilter,rowSelection}=table.state
@@ -114,24 +125,19 @@ export function AdminDataTable({grid}:{grid:Grid}){
   const key=sorting[0]
   const hidden=Object.values(columnVisibility).filter(v=>v===false).length
   useLayoutEffect(()=>{
-    if(preferences)Object.assign(preferences,{sorting,columnVisibility,pageSize:pagination.pageSize})
+    if(preferences)Object.assign(preferences,{sorting,columnVisibility,pageSize:pagination.pageSize,query:globalFilter,filters:columnFilters})
     const host=root.current!
     const boxes=()=>host.querySelectorAll<HTMLInputElement>('.pick,.pickRow')
     const id=(box:HTMLInputElement)=>cards?'event:'+box.value:'row:'+box.value
     for(const box of boxes())box.checked=!!rowSelection[id(box)]
-    gridActions.search=search
     gridActions.capture=()=>{
       const selected:Record<string,true>={}
       for(const box of boxes())if(box.checked)selected[id(box)]=true
       if(Object.keys(selected).length!==Object.keys(rowSelection).length||Object.keys(selected).some(k=>!rowSelection[k]))
         table.setRowSelection(selected)
     }
-    if(member){
-      const empty=document.getElementById('memberEmpty')
-      if(empty)empty.hidden=total>0
-    }
     grid.sync()
-    return ()=>{delete gridActions.capture;delete gridActions.search}
+    return ()=>{delete gridActions.capture}
   })
   const toggleSort=(label:string)=>{
     if(!member)table.resetRowSelection()
@@ -142,9 +148,9 @@ export function AdminDataTable({grid}:{grid:Grid}){
     if(!member)table.resetRowSelection()
     table.setPageIndex(pagination.pageIndex+delta)
   }
-  const toolbar=grid.search!==undefined?document.querySelector('#app .memberSearch'):null
+  const toolbar=member?document.querySelector('#app .memberSearch'):null
   const tools=<div className="gridTools">
-      {grid.search===undefined&&<input type="search" aria-label={'搜尋'+primary} placeholder={'搜尋'+primary}
+      {kind!=='courses'&&<input type="search" id={input?.id} aria-label={input?.placeholder||'搜尋'+primary} placeholder={input?.placeholder||'搜尋'+primary}
         value={globalFilter||''} onChange={e=>search(e.target.value)}/>}
       <span role="status">{total} 筆</span>
       <button type="button" className="gridOptions" aria-expanded={panel} onClick={()=>setPanel(!panel)}>
@@ -161,8 +167,9 @@ export function AdminDataTable({grid}:{grid:Grid}){
     }}>
       {facets.map(label=>{
         const column=table.getColumn(label)!
-        const choices=[...new Set(items.map(r=>r.values[label]))].filter(Boolean).sort(compare.compare)
-        return <label key={label}>{label}<select aria-label={label} value={String(column.getFilterValue()||'')} onChange={e=>{
+        const selected=String(column.getFilterValue()||'')
+        const choices=[...new Set([...items.map(r=>r.values[label]),selected])].filter(Boolean).sort(compare.compare)
+        return <label key={label}>{label}<select aria-label={label} value={selected} onChange={e=>{
           resetPage();column.setFilterValue(e.target.value||undefined)
         }}><option value="">全部</option>{choices.map(v=><option key={v}>{v}</option>)}</select></label>
       })}
@@ -176,7 +183,7 @@ export function AdminDataTable({grid}:{grid:Grid}){
         const col=table.getColumn(v)!
         return <label key={v}><input type="checkbox" checked={col.getIsVisible()} onChange={()=>col.toggleVisibility()}/>{v}</label>
       })}</fieldset>}
-      <button className="gridReset" type="button" onClick={()=>{resetPage();table.resetColumnFilters();table.resetSorting(true);table.resetColumnVisibility(true);table.setPageSize(50);if(grid.search===undefined)table.setGlobalFilter('')}}>重設表格</button>
+      <button className="gridReset" type="button" onClick={()=>{resetPage();table.resetColumnFilters(true);table.resetSorting(true);table.resetColumnVisibility(true);table.setPageSize(50);table.setGlobalFilter('')}}>重設表格</button>
     </section>}
     {cards?<div className="duet managedActivities">{current.map(r=><ActivityCard key={r.id} card={r.original.card!}/>)}</div>:
     <div className="sheet"><table aria-label={primary+'管理'}><thead><tr>{labels.map(label=>{
@@ -197,7 +204,9 @@ export function AdminDataTable({grid}:{grid:Grid}){
           <td key={label} className={label===primary?'primary':undefined} data-label={label} dangerouslySetInnerHTML={{__html:item.html[j]}}/>)}
       </tr>
     })}</tbody></table></div>}
-    {!total&&!member&&<p className="flowEmpty">沒有符合條件的資料。</p>}
+    {!total&&<p className="flowEmpty" role="status">沒有符合條件的資料。<button type="button" onClick={()=>{
+      resetPage();table.resetColumnFilters(true);table.setGlobalFilter('')
+    }}>清除篩選</button></p>}
     {count>1&&<nav aria-label="表格分頁" className="gridPager">
       <button disabled={!table.getCanPreviousPage()} onClick={()=>page(-1)}>上一頁</button>
       <span>{pagination.pageIndex+1} / {count}</span>

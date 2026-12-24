@@ -2,11 +2,10 @@ import { readFileSync } from 'node:fs'
 const source=name=>readFileSync(new URL('../src/'+name+'.js',import.meta.url),'utf8')
 const admin=source('admin/overview')
 const functions=[
- admin.slice(admin.indexOf('function filterChip('),admin.indexOf('function teacherAdmin(')),
  admin.slice(admin.indexOf('function pickCell('),admin.indexOf('function bulkRun(')),
  source('leave'),source('course'),
  admin.slice(admin.indexOf('function pendingLeaves('),admin.indexOf('function dashboard(')),
- admin.slice(admin.indexOf('function leaveAdmin('),admin.indexOf('function findStudents(')),
+ admin.slice(admin.indexOf('function leaveAdmin(')),
  source('polls')
 ]
 const cases=`
@@ -18,7 +17,7 @@ const teacherNames=()=>'',teacherButton=()=>''
 const lessonFrom=()=>'19:00',lessonTo=()=>'21:00'
 const save=()=>ok,leaveClosed=()=>closed,canCourse=i=>i===0
 const esc=String,memberName=String,render=()=>{},pop=(title,body)=>{html=body}
-const btn=String,flowNotice=()=>{},adminFilters={leave:{}},adminHeading=String,table=(_,rows)=>rows.flat().join(' ')
+const btn=String,flowNotice=()=>{},adminHeading=String,table=(_,rows)=>rows.flat().join(' ')
 const relationSection=()=>''
 const courseTags=()=>'',surveyBtn=()=>'',resourceList=()=>'',meta=()=>({}),demoConfig={},outline=()=>'',defaultRoom=()=>''
 const FormData=class{constructor(data){this.get=k=>data[k]}}
@@ -43,13 +42,13 @@ reviewLeave(button)
 check(!db.review['Demo01:0'],'member cannot review')
 auth=true
 db.leave['Alex:0']=['Alex',0,'work','Amy']
-check(leaveAdmin().includes('待確認 <small>2'),'queue count')
+check(pendingLeaves().length===2,'queue count')
 ok=false
 reviewLeave(button)
 check(!db.review['Demo01:0'],'review rollback')
 ok=true
 reviewLeave(button)
-check(db.review['Demo01:0']&&!db.review['Alex:0']&&leaveAdmin().includes('待確認 <small>1'),'stable review identity')
+check(db.review['Demo01:0']&&!db.review['Alex:0']&&pendingLeaves().length===1,'stable review identity')
 auth=false
 course(0)
 check(html.includes('管理員已確認'),'member confirmation')
