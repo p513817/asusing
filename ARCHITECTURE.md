@@ -58,6 +58,23 @@ Mock 公告的第六欄儲存選填連結，格式為 `course:索引`、`event:�
 
 ## 3. Firebase 目標架構（尚未實作）
 
+### 體驗站與正式站的整合邊界
+
+目前 `npm run build:demo` 產出的展示站支援兩條路徑。帳密登入沿用上節的瀏覽器儲存。免登入體驗 `?demo=play` 在載入時選用 `createPlayProvider()`，用分頁記憶體中的 Map 供 Mock 存取資料與草稿。只有這個展示站會執行 `boot.js` 的免登入初始化。一般管理員的「學員視角」仍是返回時復原的預覽。體驗站切換角色則共用這次的資料，方便驗證雙向流程。
+
+| 維護位置 | 責任與驗收 |
+| --- | --- |
+| `react/src/seed.js` | 管理情境、虛構姓名、範例紀錄和 `clubNow()`。新增情境時核對 `data/demo.json` 的日期與群組。業務期限使用情境時鐘，動畫與效能計時使用實際時間。 |
+| `react/src/presenter.js`、`react/src/model.ts` | 組裝可選身分及回呼。切換時讀取目前啟用名單。保留未分班體驗者 `#guest`，只套用全社可見範圍。 |
+| `react/src/PlayControls.tsx` | React 負責原生對話框、選項、確認與焦點。情境切換重新載入，身分切換留在同一份記憶體。 |
+| `react/tests/browser-smoke.mjs`、`react/tests/production.mjs` | 回歸測試涵蓋請假往返、情境、儲存隔離及正式建置隔離。 |
+
+後續接入 Firebase 時，保留獨立展示站與建置目標。可將 `dist-demo/` 發布至獨立靜態站點，履歷連結指向該站的 `/?demo=play`。體驗站只載入虛構資料與 Mock，避免初始化正式 Auth、Firestore、分析追蹤或寄信服務。若需測試多人同步，另用 Emulator Suite 或獨立測試專案。
+
+正式站以獨立入口初始化 Firebase，由後端驗證角色與資料範圍。正式程式包應排除展示帳密、情境、角色切換與免登入啟動碼。新增正式登入後，擴充正式版測試，直接帶入 `?demo=play` 驗證訪客仍需登入。在展示站攔截網路請求，驗證寫入流程沒有連到正式服務。
+
+### 正式站服務規劃
+
 ```mermaid
 flowchart TD
   UI["React 與 GSAP"] --> Services["非同步服務層"]
