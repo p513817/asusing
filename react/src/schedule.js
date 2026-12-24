@@ -127,15 +127,5 @@ function scheduleFilters(view){
  const teachers=db.teachers.map(({id,name})=>({id,name}))
  const initial=adminFilters[view]
  if(!groups.some(g=>g.id===initial.group))delete initial.group
- const props={groups,teachers,initial,change:value=>{
-  adminFilters[view]=value
-  if(view==='courses')filterCourses()
-  else render()
- }}
- if(view==='courses'){
-  const months=[...new Set(ids().filter(canCourse).map(i=>db.courses[i][0].slice(0,7)))]
-  if(!months.includes(initial.month))delete initial.month
-  props.courses={months,kinds:lessonKinds,nearest:()=>openNearest()}
- }else props.calendar=true
- return props
+ return {groups,teachers,initial,change:value=>{adminFilters[view]=value;render()}}
 }

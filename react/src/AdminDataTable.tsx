@@ -1,10 +1,13 @@
 import {createPortal} from 'react-dom'
-import {useLayoutEffect,useMemo,useRef,useState} from 'react'
+import {ArrowUpDown,CirclePlus,SlidersHorizontal} from 'lucide-react'
+import {ResponsivePopover} from './ResponsivePopover'
+import {useCallback,useLayoutEffect,useMemo,useRef,useState} from 'react'
 import {
   tableFeatures,useTable,createColumnHelper,columnFilteringFeature,columnVisibilityFeature,
   globalFilteringFeature,rowSortingFeature,rowPaginationFeature,rowSelectionFeature,
   createFilteredRowModel,createSortedRowModel,createPaginatedRowModel
 } from '@tanstack/react-table'
+import {DateRange,type DateInterval} from './ScheduleFilters'
 import {ActivityCard} from './Member'
 import type {ActivityCardModel} from './model'
 
@@ -13,12 +16,16 @@ const features=tableFeatures({
   rowSortingFeature,rowPaginationFeature,filteredRowModel:createFilteredRowModel(),
   sortedRowModel:createSortedRowModel(),paginatedRowModel:createPaginatedRowModel()
 })
+type Attributes=Record<string,string[]>
+type Roster={groups:string[];active:number;change:(i:number)=>void}
 type Item={
+  attributes?:Attributes
   id:string; values:Record<string,string>; html:string[]; month?:string
   pick?:string; card?:ActivityCardModel
 }
 type ListKind='members'|'teachers'|'leaves'|'courses'
 const searches={
+  courses:{id:'query',fields:['課程'],placeholder:'搜尋課程名稱'},
   members:{id:'memberQuery',fields:['學員','帳號','分組'],placeholder:'搜尋姓名、帳號或班別'},
   teachers:{id:'teacherQuery',fields:['老師','專長'],placeholder:'搜尋姓名或專長'},
   leaves:{id:'leaveQuery',fields:['學員','課程'],placeholder:'搜尋學員或課程'}
@@ -26,11 +33,13 @@ const searches={
 const normalize=(s:string)=>s.normalize('NFKC').replace(/\s+/g,'').toLowerCase()
 type Preferences={query?:string;filters?:{id:string;value:unknown}[];sorting?:{id:string;desc:boolean}[];columnVisibility?:Record<string,boolean>;pageSize?:number}
 type Grid={
+  roster?:Roster
   preferences?:Preferences
   labels:string[]; primary:string; items:Item[]; facets:string[]
   kind?:ListKind; sync:()=>void
 }
 export type Sheet={
+  roster?:Roster;attributes:Attributes[]
   preferences:Preferences; head:string[]; rows:(string|number)[][]; opens:string[]|null; months:string[]
   primary:number; kind?:ListKind; sync:()=>void
 }
@@ -65,10 +74,10 @@ export function sheetModel(spec:Sheet):Grid{
     })
     if(kind==='leaves')values['月份']=values['日期'].slice(0,7)
     if(months[i])month=months[i]
-    return {id:pick===undefined?'static:'+i:'row:'+pick,values,html,pick,month}
+    return {attributes:spec.attributes[i],id:pick===undefined?'static:'+i:'row:'+pick,values,html,pick,month}
   })
-  const facets=kind==='leaves'?['月份','狀態']:['對象','狀態','角色','分類','置頂'].filter(k=>labels.includes(k))
-  return {items,labels,primary:labels[primary],kind,sync,facets,preferences}
+  const facets=kind==='courses'?['月份','群組','老師','狀態','類型']:kind==='leaves'?['月份','狀態']:['對象','狀態','角色','分類','置頂'].filter(k=>labels.includes(k))
+  return {roster:spec.roster,items,labels,primary:labels[primary],kind,sync,facets,preferences}
 }
 
 export function EventGrid({cards,sync}:{cards:ActivityCardModel[];sync:()=>void}){
@@ -83,19 +92,46 @@ export function EventGrid({cards,sync}:{cards:ActivityCardModel[];sync:()=>void}
 // Bridge the existing batch actions to the mounted table.
 export const gridActions:{capture?:()=>void}={}
 
+type Panel='facet'|'columns'|'sort'|'group'|'range'
+type OpenPanel={mode:Panel;label:string;anchor:HTMLButtonElement}
+const valuesFor=(item:Item,label:string)=>item.attributes?.[label]||[item.values[label]]
+function FacetChoices({label,items,selected,change}:{label:string;items:Item[];selected:string[];change:(values:string[])=>void}){
+  const [query,setQuery]=useState('')
+  const counts=new Map<string,number>()
+  for(const item of items)for(const value of valuesFor(item,label)){
+    if(value)counts.set(value,(counts.get(value)||0)+1)
+  }
+  const options=[...new Set([...counts.keys(),...selected])].sort(compare.compare)
+  const matches=options.filter(v=>normalize(v).includes(normalize(query)))
+  return <>
+    {options.length>6&&<input type="search" placeholder={'搜尋'+label} aria-label={'搜尋'+label} value={query} onChange={e=>setQuery(e.target.value)}/>}
+    <div className="gridChoices">{matches.map(v=><label key={v}>
+      <input type="checkbox" aria-label={v} checked={selected.includes(v)} onChange={e=>change(e.target.checked?[...selected,v]:selected.filter(s=>s!==v))}/>
+      {v}<small>{counts.get(v)||0}</small>
+    </label>)}{!matches.length&&<span>沒有符合的選項</span>}</div>
+  </>
+}
+
 export function AdminDataTable({grid}:{grid:Grid}){
   const {labels,items,facets,kind,primary,preferences}=grid
   const member=kind==='members'
-  const input=kind&&kind!=='courses'?searches[kind]:undefined
+  const input=kind?searches[kind]:undefined
   const cards=!!items[0]?.card
   const root=useRef<HTMLDivElement>(null)
-  const [panel,setPanel]=useState(false)
+  const [panel,setPanel]=useState<OpenPanel|null>(null)
+  const close=useCallback(()=>setPanel(null),[])
   const columns=useMemo(()=>helper.columns([...new Set([...labels,...facets])].map(label=>
     helper.accessor(row=>row.values[label]||'',{
       id:label||'pick',header:label,enableSorting:!fixed(label),
       enableHiding:!fixed(label)&&label!==primary,enableGlobalFilter:input?input.fields.includes(label):!fixed(label),
       sortFn:(a,b,id)=>compare.compare(a.getValue<string>(id),b.getValue<string>(id)),
-      filterFn:(row,id,value)=>row.getValue(id)===value
+      filterFn:(row,id,value)=>{
+        if(id==='日期'){
+          const date=row.original.values[id]
+          return (!value.start||date>=value.start)&&(!value.end||date<=value.end)
+        }
+        return valuesFor(row.original,id).some(v=>value.includes(v))
+      }
     }))),[labels,facets,primary,input])
   const table=useTable({
     features,columns,data:items,getRowId:item=>item.id,
@@ -149,42 +185,88 @@ export function AdminDataTable({grid}:{grid:Grid}){
     table.setPageIndex(pagination.pageIndex+delta)
   }
   const toolbar=member?document.querySelector('#app .memberSearch'):null
+  const chosen=(name:string):string[]=>table.getColumn(name)?.getFilterValue() as string[]||[]
+  const facet=panel?.label||''
+  const range=(kind==='courses'?table.getColumn('日期')?.getFilterValue():null) as DateInterval|undefined
+  const rangeLabel=range?[range.start,range.end].filter(Boolean).join(' – '):''
+  const trigger=(mode:Panel,label:string,summary='')=>{
+    const active=panel?.label===label
+    const plus=mode==='facet'||mode==='group'||mode==='range'
+    const Icon=plus?CirclePlus:mode==='sort'?ArrowUpDown:SlidersHorizontal
+    return <button key={label} type="button" className={'gridOptions grid-'+mode+(mode==='group'?' groupPicker':'')} data-field={label}
+      aria-haspopup="dialog" aria-expanded={active} onClick={e=>setPanel(active?null:{
+        mode,label,anchor:e.currentTarget
+      })}>
+      <Icon size={16} aria-hidden="true" data-icon="inline-start"/>
+      {label}{summary&&<small>{summary}</small>}
+    </button>
+  }
+  const clear=()=>{
+    resetPage()
+    table.resetColumnFilters(true)
+    table.setGlobalFilter('')
+    if(group&&group.active>=0){
+      if(preferences)Object.assign(preferences,{filters:[],query:''})
+      group.change(-1)
+    }
+  }
+  const group=grid.roster
   const tools=<div className="gridTools">
-      {kind!=='courses'&&<input type="search" id={input?.id} aria-label={input?.placeholder||'搜尋'+primary} placeholder={input?.placeholder||'搜尋'+primary}
-        value={globalFilter||''} onChange={e=>search(e.target.value)}/>}
-      <span role="status">{total} 筆</span>
-      <button type="button" className="gridOptions" aria-expanded={panel} onClick={()=>setPanel(!panel)}>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
-          <path d="M2 6h5m4 0h11M2 18h11m4 0h5"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="18" r="2"/>
-        </svg>
-        {facets.length?'篩選與顯示':'排序與欄位'}{columnFilters.length+hidden>0?' · '+(columnFilters.length+hidden):''}
-      </button>
+    <input type="search" id={input?.id} aria-label={input?.placeholder||'搜尋'+primary} placeholder={(input?.placeholder||'搜尋'+primary)+'…'}
+      value={globalFilter||''} onChange={e=>search(e.target.value)}/>
+    {group&&trigger('group','分組',group.groups[group.active])}
+    {facets.map(label=>{
+      const values=chosen(label)
+      return trigger('facet',label,values.length>1?values.length+' 項':values[0])
+    })}
+    {kind==='courses'&&trigger('range','日期區間',rangeLabel)}
+    {(columnFilters.length>0||globalFilter||(group&&group.active>=0))&&<button type="button" className="gridClear" onClick={clear}>清除篩選 ×</button>}
+    <div className="gridViews">
+      {trigger('sort','排序',key?key.id+(key.desc?' ↓':' ↑'):'')}
+      {!cards&&trigger('columns','欄位',hidden?String(hidden):'')}
     </div>
-  return <div className="adminGrid" ref={root}>
+  </div>
+  const type=panel?.mode
+  const finish=()=>{close();panel?.anchor.focus({preventScroll:true})}
+  return <div className={'adminGrid'+(cards?' cardGrid':'')} ref={root}>
     {toolbar?createPortal(tools,toolbar):tools}
-    {panel&&<section className="gridPanel" aria-label="表格設定" onKeyDown={e=>{
-      if(e.key==='Escape'){setPanel(false);(toolbar||root.current)?.querySelector<HTMLButtonElement>('.gridOptions')?.focus()}
-    }}>
-      {facets.map(label=>{
-        const column=table.getColumn(label)!
-        const selected=String(column.getFilterValue()||'')
-        const choices=[...new Set([...items.map(r=>r.values[label]),selected])].filter(Boolean).sort(compare.compare)
-        return <label key={label}>{label}<select aria-label={label} value={selected} onChange={e=>{
-          resetPage();column.setFilterValue(e.target.value||undefined)
-        }}><option value="">全部</option>{choices.map(v=><option key={v}>{v}</option>)}</select></label>
-      })}
-      <label>排序<select aria-label="排序" value={key?.id||''} onChange={e=>{
-        resetPage();table.setSorting(e.target.value?[{id:e.target.value,desc:false}]:[])
-      }}><option value="">原始順序</option>{sortable.map(v=><option key={v}>{v}</option>)}</select></label>
-      {key&&<button type="button" onClick={()=>{resetPage();table.setSorting([{id:key.id,desc:!key.desc}])}}>{key.desc?'降冪 ↓':'升冪 ↑'}</button>}
-      <label>每頁<select aria-label="每頁" value={pagination.pageSize} onChange={e=>{resetPage();table.setPageSize(+e.target.value)}}>
-        {[10,20,50,100].map(n=><option key={n}>{n}</option>)}</select></label>
-      {!cards&&<fieldset><legend>顯示欄位</legend>{sortable.filter(v=>v!==primary).map(v=>{
-        const col=table.getColumn(v)!
-        return <label key={v}><input type="checkbox" checked={col.getIsVisible()} onChange={()=>col.toggleVisibility()}/>{v}</label>
-      })}</fieldset>}
-      <button className="gridReset" type="button" onClick={()=>{resetPage();table.resetColumnFilters(true);table.resetSorting(true);table.resetColumnVisibility(true);table.setPageSize(50);table.setGlobalFilter('')}}>重設表格</button>
-    </section>}
+    {panel&&<ResponsivePopover key={facet} anchor={panel.anchor} title={type==='columns'?'顯示欄位':type==='sort'?'排序方式':facet} close={close}>
+      <div className="gridFields">
+        {type==='group'&&group&&<div className="gridChoices">
+          {['全部',...group.groups].map((name,i)=>
+            <button key={i} aria-pressed={group.active===i-1} onClick={()=>{close();group.change(i-1)}}>{name}</button>)}
+        </div>}
+        {type==='facet'&&<FacetChoices label={facet} items={items} selected={chosen(facet)} change={values=>{
+          resetPage()
+          if(facet==='月份'&&range)table.getColumn('日期')?.setFilterValue(undefined)
+          table.getColumn(facet)?.setFilterValue(values.length?values:undefined)
+        }}/>}
+        {type==='range'&&<DateRange initial={range||{}} apply={value=>{
+          resetPage()
+          table.getColumn('月份')?.setFilterValue(undefined)
+          table.getColumn('日期')?.setFilterValue(value.start||value.end?value:undefined)
+          finish()
+        }}/>}
+        {type==='sort'&&<>
+          <label>排序<select aria-label="排序" value={key?.id||''} onChange={e=>{
+            resetPage();table.setSorting(e.target.value?[{id:e.target.value,desc:false}]:[])
+          }}><option value="">原始順序</option>{sortable.map(v=><option key={v}>{v}</option>)}</select></label>
+          {key&&<button type="button" onClick={()=>{resetPage();table.setSorting([{id:key.id,desc:!key.desc}])}}>{key.desc?'降冪 ↓':'升冪 ↑'}</button>}
+        </>}
+        {type==='columns'&&<fieldset aria-label="顯示欄位">{sortable.filter(v=>v!==primary).map(v=>{
+          const col=table.getColumn(v)!
+          return <label key={v}><input type="checkbox" checked={col.getIsVisible()} onChange={()=>col.toggleVisibility()}/>{v}</label>
+        })}</fieldset>}
+      </div>
+      {type!=='range'&&type!=='group'&&<footer>
+        <button className="gridReset" type="button" onClick={()=>{
+          if(type==='facet'){resetPage();table.getColumn(facet)?.setFilterValue(undefined)}
+          if(type==='sort'){resetPage();table.resetSorting(true)}
+          if(type==='columns')table.resetColumnVisibility(true)
+        }}>{type==='facet'?'清除條件':'恢復預設'}</button>
+        <button type="button" className="gridDone" onClick={finish}>顯示 {total} 筆結果</button>
+      </footer>}
+    </ResponsivePopover>}
     {cards?<div className="duet managedActivities">{current.map(r=><ActivityCard key={r.id} card={r.original.card!}/>)}</div>:
     <div className="sheet"><table aria-label={primary+'管理'}><thead><tr>{labels.map(label=>{
       const col=table.getColumn(label||'pick')!
@@ -205,12 +287,17 @@ export function AdminDataTable({grid}:{grid:Grid}){
       </tr>
     })}</tbody></table></div>}
     {!total&&<p className="flowEmpty" role="status">沒有符合條件的資料。<button type="button" onClick={()=>{
-      resetPage();table.resetColumnFilters(true);table.setGlobalFilter('')
-    }}>清除篩選</button></p>}
-    {count>1&&<nav aria-label="表格分頁" className="gridPager">
+      clear()
+    }}>清除搜尋與條件</button></p>}
+    <div className="gridPager" role="group" aria-label="表格分頁">
+      <span role="status">{total} 筆</span>
+      <label>每頁<select aria-label="每頁" value={pagination.pageSize} onChange={e=>{resetPage();table.setPageSize(+e.target.value)}}>
+        {[10,20,50,100].map(n=><option key={n}>{n}</option>)}</select></label>
+      {count>1&&<>
       <button disabled={!table.getCanPreviousPage()} onClick={()=>page(-1)}>上一頁</button>
       <span>{pagination.pageIndex+1} / {count}</span>
       <button disabled={!table.getCanNextPage()} onClick={()=>page(1)}>下一頁</button>
-    </nav>}
+      </>}
+    </div>
   </div>
 }

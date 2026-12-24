@@ -16,7 +16,7 @@ function mountAdminSheet(){
  window.studio?.mountGrid?.(host,pendingSheet)
  pendingSheet=null
 }
-function table(head,rows,opens=null,months=[]){
+function table(head,rows,opens=null,months=[],attributes=[]){
  if(!rows.length){
   const hints={
    學員:db.groups.length?'此群組尚無學員。可使用「批次新增」加入學員。':'請先新增群組，再加入學員。',
@@ -35,7 +35,8 @@ function table(head,rows,opens=null,months=[]){
   const member=page===8
   const kind=({7:'courses',8:'members',10:'leaves',12:'teachers'})[page]
   const preferences=adminFilters.tables[page]??={}
-  pendingSheet={head,rows,opens,months,primary,kind,preferences,sync:member?memberCount:bulkChange}
+  const roster=member?{groups:db.labels,active:activeGroup,change:filterGroup}:undefined
+  pendingSheet={roster,attributes,head,rows,opens,months,primary,kind,preferences,sync:member?memberCount:bulkChange}
   return '<div id="adminTable"></div>'
  }
  return '<div class="sheet"><table><thead><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map((cols,r)=>'<tr'+(months[r]?' data-month="'+esc(months[r])+'"':'')+(opens?' class="openable" onclick="rowClick(event,this)"':'')+'>'+cols.map((v,j)=>'<td '+(j===primary?'class="primary" ':'')+'data-label="'+label(head[j])+'">'+(opens&&j===primary?'<button type="button" class="rowOpen" onclick="'+opens[r]+'">'+v+'</button>':v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
@@ -244,7 +245,7 @@ function dashboard(){
  '<div class="pair"><section class="card"><h3>表單追蹤</h3>'+forms.slice(0,4).map(formProgress).join('')+'</section><section class="card"><h3>最近公告</h3>'+rows(3)+'</section></div>'
 }
 function courseTable(list,short=false){
- if(!list.length)return '<p class="flowEmpty" role="status">'+(short?'目前沒有近期課程。':Object.values(adminFilters.courses).some(Boolean)?'沒有符合條件的課程。':'尚未新增課程。')+'</p>'
+ if(!list.length)return '<p class="flowEmpty" role="status">'+(short?'目前沒有近期課程。':'尚未新增課程。')+'</p>'
  const conflicts=conflictIds()
  const year=taipeiDay().slice(0,4)
  const head=['日期','課程','班別','請假','回覆','操作']
@@ -256,24 +257,15 @@ function courseTable(list,short=false){
  }),list.map(i=>openCall('course',i)),short?[]:list.map((i,n)=>{
   const key=db.courses[i][0].slice(0,7)
   return n&&db.courses[list[n-1]][0].startsWith(key)?'':monthName(monthIndex(key))
+ }),short?[]:list.map(i=>{
+  const [date,,,group]=db.courses[i],x=meta(i)
+  return {'月份':[date.slice(0,7)],'群組':[groupLabel(group)],'類型':[courseType(i)],
+   '老師':(x.teacherIds||[]).map(id=>teacherNames([id])).filter(Boolean),
+   '狀態':x.cancel?['已取消']:[x.tentative?'暫定':'已確認',lessonEnd(i)>clubNow()?'未結束':'已結束']}
  }))
 }
 function lessonAdmin(){
- return adminHeading('課程管理',btn('＋ 新增課程','build()','btn'))+'<div id="courseFilters"></div><div id="courseTable">'+courseTable(ids().filter(canCourse))+'</div>'+bulkBar('courses',[['複製','copyCourse','','one'],['取消課程','cancelCourses'],['恢復課程','restoreCourses'],['刪除所選','removeCourses','removeSelected']])
-}
-function filterCourses(){
- const {query='',month='',start,end,kind,status}=adminFilters.courses
- const list=ids().filter(i=>{
-  const [date,title,,scope]=db.courses[i],x=meta(i)
-  if(x.standalone||!matchesSchedule(adminFilters.courses,scope,x.teacherIds))return false
-  if(!date.startsWith(month)||start&&date<start||end&&date>end)return false
-  if(kind&&courseType(i)!==kind||!title.toLowerCase().includes(query.trim().toLowerCase()))return false
-  const states=x.cancel?['已取消']:[x.tentative?'暫定':'已確認',lessonEnd(i)>clubNow()?'未結束':'已結束']
-  return !status||states.includes(status)
- })
- $('courseTable').innerHTML=courseTable(list)
- mountAdminSheet()
- bulkChange()
+ return adminHeading('課程管理',btn('最近課程','openNearest()')+btn('＋ 新增課程','build()','btn'))+'<div id="courseTable">'+courseTable(ids().filter(canCourse))+'</div>'+bulkBar('courses',[['複製','copyCourse','','one'],['取消課程','cancelCourses'],['恢復課程','restoreCourses'],['刪除所選','removeCourses','removeSelected']])
 }
 function courseState(i){
  cancelCourses([i],!!meta(i).cancel)
@@ -322,9 +314,6 @@ function editTeacher(index=-1){
 function accountStatus(enabled){
  return '<span class="statusPill '+(enabled?'live':'done')+'">'+(enabled?'啟用':'停用')+'</span>'
 }
-function filterChip(label,count,selected,action){
- return '<button class="'+(selected?'selected':'')+'" aria-pressed="'+selected+'" onclick="'+action+'">'+esc(label)+' <small>'+count+'</small></button>'
-}
 function teacherAdmin(){
  return adminHeading('老師管理',btn('＋ 新增老師','editTeacher()','btn'))+
   '<div id="teacherManager">'+teacherTable()+'</div>'+
@@ -358,23 +347,20 @@ function settings(){
  return adminHeading('系統設定')+'<section class="card"><h3>'+esc(db.term)+'</h3><div class="settingList">'+btn('修改學期名稱','termEdit()')+(playMode?btn('切換體驗身分','openPlayControls()'):btn('以學員視角查看','previewMember()')+btn('切換帳號','account()'))+btn('重設示範','resetDemo()')+'</div><p>'+(playMode?'體驗資料只保留至重新整理或關閉分頁。':'本機示範資料只存於此瀏覽器。')+'請勿填寫真實個資。</p></section>'
 }
 function termEdit(){if(auth)panel('學期名稱',field('名稱','term',db.term,'text','required maxlength="30"'),f=>{db.term=f.get('term').trim()||db.term;commit()})}
-// Group chips replace the old standalone roster page: filter, create, rename and delete groups here.
 function filterGroup(i){
  activeGroup=i
  render()
- app.querySelector?.('.groupTabs [aria-pressed=true]')?.focus({preventScroll:true})
+ app.querySelector?.('.groupPicker')?.focus({preventScroll:true})
 }
-function groupChips(){
- const size=i=>i<0?db.groups.flat().length:db.groups[i].length
- const chip=(label,i)=>filterChip(label,size(i),activeGroup===i,'filterGroup('+i+')')
+function rosterTools(){
  const more=activeGroup>=0?moreMenu(db.labels[activeGroup]+' 群組',[['重新命名','manageGroup('+activeGroup+')'],['刪除並移轉學員','manageGroup('+activeGroup+',true)']]):''
- return '<div class="actions staff groupTabs" role="group" aria-label="群組篩選">'+chip('全部',-1)+db.labels.map((l,i)=>chip(l,i)).join('')+btn('＋ 新增群組','manageGroup()','chipAdd')+more+'</div>'
+ return btn('＋ 新增群組','manageGroup()')+more
 }
 function students(){
  let k=-1
  const rows=db.groups.flatMap((g,j)=>g.map(u=>{k++;return activeGroup>=0&&activeGroup!==j?null:['<label class="pickTarget"><input type="checkbox" class="pick" aria-label="選取 '+esc(u)+'" value="'+esc(u)+'" onchange="memberCount()"></label>',esc(memberName(u)),esc(u),badge(db.codes[j]),accountStatus(!db.off.includes(u)),g[0]===u?'班長':btn('設為班長','leader('+k+')')]})).filter(Boolean)
- return adminHeading('學員管理',btn('匯出 CSV','exportMembers()')+btn('＋ 批次新增','bulkAdd()','btn'))+
- groupChips()+
+ return adminHeading('學員管理',rosterTools()+btn('匯出 CSV','exportMembers()')+btn('＋ 批次新增','bulkAdd()','btn'))+
+ (activeGroup>=0&&!db.groups[activeGroup].length?btn('返回全部學員','filterGroup(-1)','groupPicker'):'')+
  '<div class="tools memberSearch">'+
  '<button type="button" id="pickShown" onclick="toggleShownMembers()"></button></div>'+
  table([pickHeadMembers,'學員','帳號','分組','狀態','角色'],rows)+

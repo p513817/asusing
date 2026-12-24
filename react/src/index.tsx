@@ -1,6 +1,5 @@
 import {AdminDataTable,sheetModel,gridActions,type Sheet} from './AdminDataTable'
 import {Notices,showNotice} from './Notice'
-import {ScheduleFilters,type ScheduleFiltersProps} from './ScheduleFilters'
 import {LessonSections,type Section} from './LessonSections'
 import {showTeachers} from './Teachers'
 import {mountPaginationDots} from './PaginationDots'
@@ -35,9 +34,6 @@ function mountGrid(host:HTMLElement|null,spec:Sheet|null){
 function mountSchedule(host:HTMLElement,props:ScheduleProps){
   mountPanel(host,<SchedulePanel {...props}/>)
 }
-function mountFilters(host:HTMLElement,props:ScheduleFiltersProps){
-  mountPanel(host,<ScheduleFilters {...props}/>)
-}
 function mountSections(host:HTMLElement,initial:Section[]){
   mountPanel(host,<LessonSections initial={initial}/>)
 }
@@ -70,5 +66,5 @@ function paint(screen:Screen,retained:HTMLElement[]=[]){
   })
 }
 createRoot(document.body.appendChild(document.createElement("div"))).render(<Notices/>)
-Object.assign(window,{gsap,studio:{mountGrid,gridActions,confirmAction,showNotice,paint,mountPaginationDots,mountSchedule,mountSections,mountFilters,showTeachers,confirmConflicts}})
+Object.assign(window,{gsap,studio:{mountGrid,gridActions,confirmAction,showNotice,paint,mountPaginationDots,mountSchedule,mountSections,showTeachers,confirmConflicts}})
 

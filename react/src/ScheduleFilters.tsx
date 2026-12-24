@@ -9,56 +9,13 @@ export function FilterIcon(){
   </svg>
 }
 
-export function CalendarIcon(){
-  return <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
-    <rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 15h8"/>
-  </svg>
-}
-
-type Criteria={group?:string,teacher?:string,query?:string,status?:string,kind?:string,month?:string,start?:string,end?:string}
+type Criteria={group?:string,teacher?:string}
 type Option={id:string,name:string}
 export type ScheduleFiltersProps={
   groups:Option[],teachers:Option[],initial:Criteria,change:(value:Criteria)=>void
-  courses?:{months:string[],kinds:string[],nearest:()=>void}
-  calendar?:boolean
-}
-export function ScheduleFilters({groups,teachers,initial,change,courses,calendar}:ScheduleFiltersProps){
-  const [local,setValue]=useState(initial)
-  const value=calendar?initial:local
-  const [editing,setEditing]=useState(false)
-  const close=()=>setEditing(false)
-  function update(patch:Criteria){
-    const next={...value,...patch}
-    setValue(next)
-    change(next)
-  }
-  const reset=Object.values(value).some(Boolean)&&<button type="button" className="clearSchedule"
-    onClick={()=>{setValue({});change({});document.getElementById('query')?.focus()}}>清除篩選</button>
-  const filters=<FilterMenu groups={groups} teachers={teachers} courses={courses} initial={value} change={update}/>
-  if(calendar)return filters
-  if(!courses)return null
-  return <div className="courseFilters">
-    <div className="scheduleFilters">
-      <input id="query" type="search" aria-label="搜尋課程" placeholder="搜尋課程名稱" value={value.query||''} onChange={e=>update({query:e.target.value})}/>
-      <Choice label="篩選月份" value={value.month||''} change={month=>update({month,start:'',end:''})}
-        options={[{value:'',label:'所有月份'},...courses.months.map(m=>({label:m,value:m}))]}/>
-      {filters}
-    </div>
-    <AppliedFilters groups={groups} teachers={teachers} initial={value} change={update}/>
-    <div className="scheduleActions">
-      <button type="button" className={value.start||value.end?"scheduleTrigger hasRange":"scheduleTrigger"} aria-haspopup="dialog" onClick={()=>setEditing(true)}>
-        <CalendarIcon/>
-        {value.start||value.end?rangeText(value):'日期區間'}
-      </button>
-      {editing&&<Dialog title="日期區間" close={close}>
-        <DateRange initial={value} apply={range=>{update(range);close()}}/>
-      </Dialog>}
-      <button type="button" onClick={courses.nearest}>最近課程</button>{reset}
-    </div>
-  </div>
 }
 
-const filterLabels={group:'群組',teacher:'老師',status:'狀態',kind:'類型'} as const
+const filterLabels={group:'群組',teacher:'老師'} as const
 const filterKeys=Object.keys(filterLabels) as (keyof typeof filterLabels)[]
 
 export function FilterChip({name,label,remove}:{name:string;label:string;remove:()=>void}){
@@ -85,13 +42,12 @@ export function AppliedFilters({initial,groups,teachers,change}:ScheduleFiltersP
   </div>
 }
 
-function FilterMenu({groups,teachers,courses,initial,change}:ScheduleFiltersProps){
+export function ScheduleFilters({groups,teachers,initial,change}:ScheduleFiltersProps){
   const [open,setOpen]=useState(false)
   const [draft,setDraft]=useState<Criteria>({})
   const count=filterKeys.filter(key=>initial[key]).length
-  const label=courses?'篩選課程':'篩選行事曆'
+  const label='篩選行事曆'
   const fields:[keyof typeof filterLabels,(Option|string)[]][]=[['group',groups],['teacher',teachers]]
-  if(courses)fields.push(['status',['未結束','已結束','已取消','暫定','已確認']],['kind',courses.kinds])
   return <>
     <button type="button" className="filterIcon" aria-haspopup="dialog" aria-label={label+(count?'，已套用 '+count+' 項':'')}
       onClick={()=>{setDraft(initial);setOpen(true)}}>
@@ -109,23 +65,20 @@ function FilterMenu({groups,teachers,courses,initial,change}:ScheduleFiltersProp
         <button type="button" onClick={()=>setDraft({})}>重設條件</button>
         <button type="button" className="btn" onClick={()=>{
           setOpen(false)
-          change({group:draft.group,teacher:draft.teacher,status:draft.status,kind:draft.kind})
+          change(draft)
         }}>套用篩選</button>
       </div>
     </Dialog>}
   </>
 }
 
-function rangeText({start,end}:Criteria){
-  return (start&&end?start+' 至 '+end:start?start+' 起':end+' 以前').replaceAll('-','/')
-}
-
-function DateRange({initial,apply}:{initial:Criteria;apply:(range:Criteria)=>void}){
+export type DateInterval={start?:string;end?:string}
+export function DateRange({initial,apply}:{initial:DateInterval;apply:(range:DateInterval)=>void}){
   const [start,setStart]=useState(initial.start||'')
   const [end,setEnd]=useState(initial.end||'')
   const errorId=useId()
   const reversed=!!(start&&end&&start>end)
-  return <form onSubmit={e=>{e.preventDefault();if(!reversed)apply({month:'',start,end})}}>
+  return <form onSubmit={e=>{e.preventDefault();if(!reversed)apply({start,end})}}>
     <p>可只填開始或結束日期。套用後會取代月份篩選。</p>
     <div className="scheduleDates">
       <label>開始日期<input type="date" value={start} onChange={e=>setStart(e.target.value)}/></label>

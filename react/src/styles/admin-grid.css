@@ -1,32 +1,64 @@
 .adminGrid{min-width:0;margin-block:12px}
-.gridTools,.gridPanel,.gridPager,.gridPanel fieldset{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
-.gridTools{justify-content:flex-end;color:var(--muted);font-size:14px}
-.memberSearch .gridTools{flex:1 1 250px;order:-1}
-.gridTools input{flex:1 1 180px;min-width:0;max-width:360px;margin-right:auto}
-.gridTools button,.gridPanel button,.gridPager button,.gridPanel select{min-height:42px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--active)}
-.gridTools .gridOptions{display:inline-flex;align-items:center;gap:6px;color:var(--active)}
-.gridTools .gridOptions[aria-expanded=true]{background:var(--active);color:white}
-.gridPanel{padding:10px 0;border-block:1px solid var(--line);margin-top:10px;align-items:end}
-.gridPanel label{display:flex;align-items:center;gap:6px;margin:0;font-size:14px}
-.gridPanel select{width:auto;max-width:100%;min-width:0}
-.gridPanel fieldset{min-width:0;flex:1 1 70%;border:0;padding:0}
-.gridPanel fieldset label{min-height:40px;padding-right:10px}
-.gridPanel .gridReset{margin-left:auto}
-.staffMode #app .gridPanel select{
+.gridTools,.gridPager{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.gridTools{color:var(--ink);font-size:14px;gap:7px}
+.memberSearch .gridTools{flex:1 1 300px;order:-1}
+.staffMode #app .gridTools>input[type=search]{flex:0 1 215px;min-width:150px;height:38px;border-radius:8px;background:var(--card);border:1px solid var(--line);padding:7px 11px;font-size:14px}
+.gridTools button,.gridPanel button,.gridPager button,.gridPager select,.gridPanel select{min-height:38px;padding:6px 11px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-size:14px}
+.gridViews,.gridTools .gridOptions{display:inline-flex;align-items:center;gap:6px;max-width:100%;white-space:nowrap}
+.gridViews{margin-left:auto}
+.staffMode #app .gridTools :is(.grid-facet,.grid-range,.grid-group){border:1px dashed var(--field-line);background:transparent}
+.gridTools .gridOptions:hover,.gridTools .gridOptions[aria-expanded=true],.gridChoices label:hover,.gridChoices button:hover,.gridChoices button[aria-pressed=true]{background:var(--hover-surface);color:var(--active)}
+.gridTools .gridOptions small{border-radius:5px;background:var(--mint);color:var(--active);padding:2px 6px;max-width:110px;text-overflow:ellipsis;overflow:hidden}
+.gridTools .gridClear{border:none;background:transparent;color:var(--muted);padding-inline:5px}
+.gridTools .grid-sort{display:none}
+.cardGrid .grid-sort{display:inline-flex}
+.gridPanel{border:1px solid var(--line);color:var(--ink);background:var(--card);padding:0;overflow:auto;overscroll-behavior:contain;font-size:15px}
+.gridPopover{max-height:var(--radix-popover-content-available-height);width:min(280px,calc(100vw - 20px));z-index:100;border-radius:16px;box-shadow:0 10px 36px #14312c29}
+.gridPopover>h2,.gridSheet>header,.gridPanel footer{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:var(--card)}
+.gridPopover>h2{padding-bottom:0;margin:0;font-size:15px}
+.gridFields{display:grid;gap:12px;padding:16px 18px}
+.gridPanel label,.gridPager label{display:flex;align-items:center;gap:10px;margin:0;font-size:14px;min-width:0}
+.gridPanel select,.gridPager select{width:auto;max-width:100%;min-width:0}
+.gridFields>label select{flex:1}
+.gridPanel fieldset{min-width:0;border:0;padding:0;margin:0;display:grid;grid-template-columns:minmax(0,1fr)}
+.gridPanel legend{padding:0;color:var(--muted);font-size:13px}
+.gridPanel fieldset label{min-height:44px;cursor:pointer}
+.gridPanel footer{gap:10px;position:sticky;bottom:0;border-top:1px solid var(--line)}
+.gridPanel .gridReset{flex:1}
+.gridPopover .gridDone{display:none}
+.gridPanel .gridDone{flex:2;background:var(--active);color:white}
+dialog.gridSheet{position:fixed;padding:0;inset:auto 0 0;margin:auto;width:100%;max-width:none;max-height:85dvh;border-radius:22px 22px 0 0}
+.gridSheet>header{position:sticky;top:0;z-index:1;padding-block:8px}
+.gridSheet>header button{font-size:24px;border:0}
+.gridSheet footer{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+@media(prefers-reduced-motion:no-preference){
+ dialog.gridSheet[open]:not(.editor){animation:showGridSheet .18s ease-out}
+ @keyframes showGridSheet{from{transform:translateY(32px);opacity:0}}
+}
+.staffMode .gridPanel select,.staffMode #app .gridPager select{
  appearance:none;color:var(--active);padding-inline:10px 28px;
  background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23315953' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 9px center
 }
-.gridPanel input{width:18px;height:18px;margin:0;accent-color:var(--red)}
+.gridChoices{display:grid;gap:2px}
+.gridPanel .gridChoices :is(button,label),.gridPanel fieldset label{display:flex;align-items:center;min-height:38px;width:100%;padding:6px 8px;border:0;border-radius:7px;cursor:pointer;overflow-wrap:anywhere}
+.gridChoices small{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+.gridPanel .scheduleDates{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.gridPanel .scheduleDates label{display:grid}
+.gridPanel .scheduleDates input{min-width:0;max-width:100%}
+.gridPanel input[type=checkbox]{width:17px;height:18px;margin:0;accent-color:var(--red)}
 .adminGrid .sheet th .gridSort{display:inline-flex;gap:5px;align-items:center;padding:0;border:0;background:none;color:inherit;font:inherit;min-height:36px}
 .gridSort span{color:var(--muted)}
 .adminGrid th[aria-sort] .gridSort{color:var(--red)}
-.gridPager{justify-content:center;margin-block:14px}
+.gridPager{justify-content:flex-end;margin-block:14px;font-size:14px}
+.gridPager label{margin-right:auto}
 .gridPager button:disabled{opacity:.5}
 @media(max-width:800px){
- .gridTools input{flex:1 1 130px;max-width:none}
-
- .gridTools .gridOptions{font-size:14px;padding-inline:10px}
- .gridPanel fieldset{flex-basis:100%}
- .gridTools button,.gridPanel button,.gridPager button,.gridPanel select{min-height:44px}
- .gridPanel>label{max-width:100%}
+ .staffMode #app .gridTools>input[type=search]{flex-basis:100%;height:44px;font-size:16px}
+ .gridTools .grid-sort{display:inline-flex}
+ .gridTools,.gridViews{gap:6px}
+ .gridViews{flex-wrap:wrap}
+ .gridPanel fieldset{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .gridTools .gridOptions,.gridPanel button,.gridPager button,.gridPanel select,.gridPanel .gridChoices :is(button,label),.gridPanel fieldset label{min-height:44px}
+ .gridPager{gap:5px}
+ .gridPager button,.gridTools .gridOptions{padding-inline:8px}
 }
