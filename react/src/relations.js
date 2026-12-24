@@ -32,7 +32,7 @@ function peers(pairs, key) {
  return new Set(pairs.filter(pair => pair.includes(key)).map(pair => pair.find(value => value !== key)))
 }
 
-function relationLink(item) {
+function relationLink(item,source) {
  const {kind,index:i,title,date,group}=item
  let context=[date,group].filter(Boolean).join(' · ')
  let action=''
@@ -47,7 +47,7 @@ function relationLink(item) {
   action=auth?'查看回覆（'+submissions(i).length+'）':filled?'查看我的回答':'填寫表單'
   run=(!auth&&formClosed(i)?'readReply(':'survey(')+i+')'
  }
- return '<button type="button" class="relationLink" onclick="'+run+'">'+
+ return '<button type="button" class="relationLink" data-source="'+source+'" data-target="'+item.key+'" onclick="'+run+'">'+
   '<span><small>'+relationKinds[kind]+(context?' · '+esc(context):'')+'</small><strong>'+esc(title)+'</strong></span>'+
   (action?'<b>'+esc(action)+'</b>':'')+'<i aria-hidden="true">›</i></button>'
 }
@@ -60,7 +60,7 @@ function relationSection(kind, index, compact=false) {
  const links=[]
  for(const target of peers([...intrinsicRelations(), ...(db.relations || [])],key)){
   const item=items.get(target)
-  if(item)links.push(relationLink(item))
+  if(item)links.push(relationLink(item,key))
  }
  if(!links.length&&!auth)return ''
  const manage=auth?'<button type="button" onclick="editRelations(\''+key+'\')">管理關聯</button>':''

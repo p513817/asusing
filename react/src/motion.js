@@ -98,6 +98,11 @@ const studioMotion=(()=>{
   dayTween=g.fromTo(node,{x:offset,opacity:mode==='enter' ? .55 : 1-Math.abs(offset)/240},
    {x:0,opacity:1,duration:mode==='enter' ? .28 : .2,ease,clearProps:'transform,opacity'})
  }
+ function takePager(){
+  const pager=dayPager
+  dayPager=null
+  return pager
+ }
  function cancelExit(){
   dayPager?.destroy()
   dayPager=null
@@ -165,6 +170,6 @@ const studioMotion=(()=>{
   if(closing){cancelExit();modal.close()}
   resetDialog()
  })
- return {beforePaint,enter,dismiss,cancelExit,resetDialog,reveal,dayShift,mountDayPager}
+ return {takePager,restorePager:pager=>{dayPager=pager},beforePaint,enter,dismiss,cancelExit,resetDialog,reveal,dayShift,mountDayPager}
 })()
 

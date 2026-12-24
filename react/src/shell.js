@@ -1,7 +1,50 @@
 function esc(s){return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')}
 // Name of the member a read-only preview is rendered for; empty for ordinary dialogs.
 let previewWho=''
+// Keep live controls and pager handlers while reading related items.
+const detailTrail=[]
+let detailStep=null
+function clearTrail(){
+ for(const frame of detailTrail)frame.pager?.destroy()
+ detailTrail.length=0
+}
+modal.addEventListener?.('close',()=>{if(!modal.open)clearTrail()})
+modal.addEventListener?.('click',event=>{
+ const link=event.target.closest('.relationLink[data-target]')
+ if(auth||!link||!modal.contains(link)||event.defaultPrevented)return
+ event.preventDefault()
+ event.stopPropagation()
+ const {source,target}=link.dataset
+ followDetail(source,target,link,()=>openRelation(target))
+},true)
+function followDetail(source,target,link,open){
+ const index=detailTrail.findIndex(frame=>frame.source===target)
+ if(index>=0)return returnDetail(index)
+ detailStep={source,link}
+ try{open()}finally{detailStep=null}
+}
+function rememberDetail(){
+ const content=modal.querySelector('.dayContent')
+ detailTrail.push({...detailStep,nodes:[...modal.childNodes],classes:modal.className,
+  pager:studioMotion.takePager(),top:modal.scrollTop,content,offset:content?.scrollTop})
+}
+function returnDetail(index=detailTrail.length-1){
+ const [frame,...discard]=detailTrail.splice(index)
+ if(!frame)return
+ for(const item of discard)item.pager?.destroy()
+ studioMotion.cancelExit()
+ studioMotion.resetDialog()
+ modal.className=frame.classes
+ modal.replaceChildren(...frame.nodes)
+ studioMotion.restorePager(frame.pager)
+ modal.scrollTop=frame.top
+ if(frame.content)frame.content.scrollTop=frame.offset
+ frame.link.focus({preventScroll:true})
+ studioMotion.dayShift(frame.content,'enter',-1)
+}
 function pop(title,body,tags=null,{detail=''}={}){
+ if(detailStep&&modal.open)rememberDetail()
+ else clearTrail()
  studioMotion.cancelExit()
  studioMotion.resetDialog()
  const previewDetail=previewWho&&detail
@@ -9,6 +52,12 @@ function pop(title,body,tags=null,{detail=''}={}){
  modal.scrollTop=0
  const labels=tags===null?'':'<div class="dayTags">'+tags+'</div>'
  modal.innerHTML='<div class="flex"><h2 id="dialogTitle">'+title+'</h2><button aria-label="關閉" onclick="studioMotion.dismiss()">✕</button>'+labels+'</div>'+(previewWho?'<p class="previewNote" role="status">學員預覽 · 以「'+esc(previewWho)+'」的視角顯示，操作已停用</p><div class="previewBody"'+(previewDetail?' tabindex="0"':' inert')+'>'+body+'</div>':body)
+ if(detailTrail.length){
+  const kind=detailStep.source.split(':')[0]
+  const label=kind==='notice'?'公告':relationKinds[kind]
+  const header=modal.firstElementChild
+  header.insertAdjacentHTML('afterbegin','<button type="button" class="profileBack" aria-label="返回'+label+'" onclick="returnDetail()">'+profileIcon('back')+'</button>')
+ }
  if(previewDetail){
   // Keep scrolling and native disclosures available in read-only details.
   for(const action of modal.querySelectorAll('.previewBody :is(button,a,input,select,textarea,[onclick])'))action.inert=true
@@ -16,7 +65,8 @@ function pop(title,body,tags=null,{detail=''}={}){
  if(!modal.open)modal.showModal()
  else {
   modal.querySelector?.('button[aria-label="關閉"]')?.focus({preventScroll:true})
-  studioMotion.reveal()
+  if(detailStep)studioMotion.dayShift(modal.querySelector('.dayContent'),'enter',1)
+  else studioMotion.reveal()
  }
 }
 const narrow=matchMedia('(max-width:760px)')

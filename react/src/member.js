@@ -34,7 +34,8 @@ function noticeTarget(link){
 }
 function openNoticeTarget(i){
  const target=noticeTarget(db.news[i]?.[5])
- if(target)target.open(i)
+ if(target&&db.news[i][5]!=='class'&&!auth)followDetail('notice:'+i,db.news[i][5],modal.querySelector('.noticeLink'),()=>target.open(i))
+ else if(target)target.open(i)
  else notice(i)
 }
 function noticeReadKey(i){

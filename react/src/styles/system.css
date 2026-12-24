@@ -254,6 +254,8 @@ dialog.memberDetail[open]>.flex:first-child{
  display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:4px 8px;flex:none;position:static;
  padding:12px 14px 16px 22px;margin:0;background:var(--green,#305953);color:#fffdf6;border:none
 }
+dialog.memberDetail[open]>.flex:first-child:has(.profileBack){grid-template-columns:44px minmax(0,1fr) 44px;padding-inline:14px}
+dialog.memberDetail[open]>.flex .profileBack{margin:0}
 dialog.memberDetail #dialogTitle{margin:0;color:inherit}
 dialog.memberDetail>.flex:first-child button[aria-label]{color:inherit;background:radial-gradient(circle,#ffffff20 52%,transparent 54%)}
 dialog.memberDetail>.flex :focus-visible{outline-color:white}
