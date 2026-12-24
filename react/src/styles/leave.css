@@ -1,12 +1,5 @@
 #reviewStatus:empty{display:none}
-.leaveTabs,.leaveTools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-.leaveTabs button{border-radius:20px;padding:8px 12px}
-.leaveTabs [aria-pressed=true]{color:#fff;background:#315953}
-.leaveTools input{flex:1 1 230px;min-width:0}
-.leaveTools select{flex:1 1 106px;width:auto;min-width:0}
-#leaveQueue article:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:16px 4px;border-top:1px solid #dcd8cc;overflow-wrap:anywhere}
-#leaveQueue summary{cursor:pointer;line-height:1.8}
-#leaveQueue article>span{padding-inline:10px}
-@media(max-width:640px){
- .leaveTabs button{flex:1 1 42%}
-}
+#leaveQueue .memberSearch{flex-wrap:wrap}
+#leaveMonth{width:auto}
+#leaveTable .leaveReview{white-space:nowrap}
+@media(max-width:800px){#leaveTable td[data-label=""]:empty{display:none}}

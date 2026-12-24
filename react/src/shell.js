@@ -156,7 +156,6 @@ function restoreAdminView(){
  }
  // The editor page replaces the list, so its search and filter fields are absent.
  if(!auth||editor)return
- if(page===10&&$('leaveQueue'))filterLeaves(null,true)
  if(page===8){
   $('memberQuery').value=adminFilters.member
   findStudents(adminFilters.member)

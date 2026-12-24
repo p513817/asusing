@@ -32,6 +32,7 @@ try {
   await checkAnnualProgram(browser,url)
   await checkScheduling(browser,url)
   await checkPlayground(browser,url)
+  await checkLeaveTable(browser,url)
   for (const [width, reducedMotion] of [[390, 'no-preference'], [390, 'reduce'], [1366, 'no-preference'], [1440, 'no-preference']]) {
     let memberCalendarStyle
     for (const admin of [false, true]) {
@@ -651,6 +652,48 @@ async function checkSessionSafety(browser,url){
     assert.match(await page.locator('.ballot .feedback').innerText(),/尚未儲存/)
     console.log('PASS cross-tab conflicts, editor exits, profile state and failed submissions')
   }finally{await context.close()}
+}
+
+async function checkLeaveTable(browser,url){
+ const p=await browser.newPage({hasTouch:true})
+ try{
+  for(const width of [390,1440]){
+   await p.setViewportSize({width,height:850})
+   await p.emulateMedia({reducedMotion:width===390?'reduce':'no-preference'})
+   await p.goto(url+'?demo=play&scene=open')
+   await p.evaluate(()=>{
+    switchPlayUser('')
+    for(const u of ['Demo01','Demo02','Demo03'])db.leave[u+':3']=[u,3,'出差'.repeat(25)]
+    db.review['Demo03:3']=true
+    db.leaveLog=[['Demo04',4,'事假']]
+    go(10)
+   })
+   assert.equal(await p.locator('#leaveTable .sheet tbody tr').count(),4)
+   assert.equal(await p.locator('#leaveTable .pickRow').count(),2)
+   assert.ok(await p.locator('#leaveTable .sheet').evaluate(e=>e.scrollWidth<=e.clientWidth+1))
+   await p.locator('#leaveTable .rowOpen').first().click()
+   assert.match(await p.locator('#modal').innerText(),/出差/)
+   await p.keyboard.press('Escape')
+   await p.locator('#modal').waitFor({state:'hidden'})
+   await p.fill('#leaveQuery','Demo01')
+   assert.equal(await p.locator('#leaveTable tbody tr').count(),1)
+   await p.locator('#leaveTable .pickRow').first().check()
+   await p.fill('#leaveQuery','')
+   await p.locator('#bulkBar').waitFor({state:'hidden'})
+   await p.locator('#leaveQueue .groupTabs button').nth(1).click()
+   await p.locator('#leaveTable .pickRow').first().check()
+   await p.click('#bulkAll')
+   await p.click('#bulkBar .bulkAct')
+   await p.locator('.scheduleConfirm').getByText('確認收到',{exact:true}).click()
+   await p.locator('#leaveTable .flowEmpty').waitFor()
+   await p.locator('#leaveQueue .groupTabs button').nth(2).click()
+   assert.equal(await p.locator('#leaveTable tbody tr').count(),3)
+   await p.selectOption('#leaveMonth','2027-01')
+   await p.locator('#leaveTable .flowEmpty').waitFor()
+   await p.locator('#leaveQueue .groupTabs button').nth(3).click()
+   assert.equal(await p.locator('#leaveTable tbody tr').count(),1)
+  }
+ }finally{await p.close()}
 }
 
 async function checkPlayground(browser,url){
