@@ -106,7 +106,8 @@ export function LessonCard({c,near}:{c:Lesson;near:boolean}){
     </div>
     <div className="courseFooter">
       <span className="courseStage">{c.absent&&'已請假 · '}{c.past?'已結束':c.live?'上課中':near?'最近一堂':'未開始'}</span>
-      <button className="courseOpen" onClick={c.open} aria-haspopup="dialog">查看課程</button>
+      <span aria-hidden="true">›</span>
     </div>
+    <button type="button" className="courseOpen" aria-label={'查看課程：'+c.title} aria-haspopup="dialog" onClick={c.open}/>
   </Card>
 }
