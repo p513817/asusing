@@ -29,6 +29,7 @@ try {
   const url = 'http://127.0.0.1:' + server.address().port + '/club/'
   await checkPlayground(browser,url)
   for (const [width, reducedMotion] of [[390, 'no-preference'], [390, 'reduce'], [1366, 'no-preference'], [1440, 'no-preference']]) {
+    let memberCalendarStyle
     for (const admin of [false, true]) {
       const page = await browser.newPage({
         viewport: { width, height: 844 },
@@ -364,6 +365,15 @@ try {
         const prefix = dot.display === 'none' || dot.content === 'none' ? 0 : parseFloat(dot.width) + parseFloat(style.columnGap)
         return Math.abs(offset - parseFloat(style.paddingLeft) - prefix) < 1
       }), 'calendar labels start at the left padding')
+      const calendarStyle = await page.evaluate(()=>{
+        const selectors=['.monthNav','#agendaControls button','.weekRow','.calendar:not(.monthLeaving) .day[aria-current]']
+        return selectors.map(selector=>{
+          const style=getComputedStyle(document.querySelector(selector))
+          return [style.backgroundColor,style.border,style.borderRadius,style.padding]
+        })
+      })
+      if(admin)assert.deepEqual(calendarStyle,memberCalendarStyle)
+      else memberCalendarStyle=calendarStyle
       const before = await month.inputValue()
       await page.locator('#nextMonth').click()
       await page.waitForFunction(value => document.querySelector('#chooseMonth')?.value === value, String(Number(before) + 1))

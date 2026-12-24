@@ -782,11 +782,11 @@ body.expanded #shade{opacity:1;pointer-events:auto}
 @container (max-width:88px){
  .calPill b{display:none}
  .calPill{max-width:60px;align-self:center;width:calc(100% - 4px);font-weight:600}
- .staffMode .calPill{gap:2px}
- .staffMode .calPill:not(.calMore):before{content:"";flex:none;width:5px;height:5px;background:var(--dot);border-radius:50%}
+ .calPill{gap:2px}
+ .calPill:not(.calMore):before{content:"";flex:none;width:5px;height:5px;background:var(--dot);border-radius:50%}
 }
 @container (max-width:37px){
- .staffMode .calPill:not(.calMore):before{display:none}
+ .calPill:not(.calMore):before{display:none}
  .calPill{padding:0;width:100%;font-size:11px}
 }
 @media(max-width:660px){
