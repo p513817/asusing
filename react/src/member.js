@@ -15,7 +15,7 @@ function homework(){
 }
 function allNotices(){pop('全部公告',rows(db.news.length))}
 function rows(n){return db.news.slice(0,n).map(([d,k,t],i)=>'<button class="row" onclick="notice('+i+')"><time>'+d+'</time><span class="tag">'+esc(k)+'</span><strong>'+esc(t)+'</strong></button>').join('')}
-function news(){return heading('NEWS','公告欄')+rows(db.news.length)}
+function news(){return heading('公告欄')+rows(db.news.length)}
 function noticeTarget(link){
  if(link==='class')return {label:'我的班級',title:'',open:i=>ownClass(()=>{noticeView(i);modal.querySelector('.noticeLink')?.focus()},'返回公告')}
  const match=/^(course|event|poll):(\d+)$/.exec(link)

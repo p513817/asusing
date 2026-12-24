@@ -167,5 +167,5 @@ function render(){
  restoreAdminView()
  studioMotion.enter()
 }
-function heading(k,t){return (auth?'<small>'+k+'</small>':'')+'<h2>'+t+'</h2>'}
+function heading(t){return '<h2>'+t+'</h2>'}
 

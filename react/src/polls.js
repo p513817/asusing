@@ -28,7 +28,7 @@ function removePolls(list){
 function polls(){
  if(auth)return pollAdmin()
  const ids=db.polls.map((_,i)=>i).filter(canPoll),open=ids.filter(i=>!voted(i)&&!ended(i)),past=ids.filter(i=>!voted(i)&&ended(i))
- return heading('POLLS','投票中心')+pollGroup('尚未投票',open,false)+pollGroup('已經投票',ids.filter(voted),true)+(past.length?pollGroup('已截止未投',past,true):'')
+ return heading('投票中心')+pollGroup('尚未投票',open,false)+pollGroup('已經投票',ids.filter(voted),true)+(past.length?pollGroup('已截止未投',past,true):'')
 }
 function pollVoters(i){return [...new Set(db.groups.flat())].filter(u=>db.votes[u+':'+i])}
 function pollTotal(i){return (db.polls[i][7]||0)+pollVoters(i).length}
