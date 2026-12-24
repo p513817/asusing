@@ -25,7 +25,7 @@ export type Events = {
   filter:(tab:number)=>void
 }
 export type View = Login | Home | Courses | Calendar | Events | {kind:'admin';html:string}
-type Scene = {id:string;label:string;date:string;hint:string}
+type Scene = {id:string;category:string;label:string;date:string;hint:string}
 export type Playground = {
   scene:Scene; scenes:Scene[]; current:string
   members:(scene:Scene)=>{user:string;label:string}[]

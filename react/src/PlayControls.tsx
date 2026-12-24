@@ -29,16 +29,19 @@ export function PlayControls({scene,scenes,current,members,switchUser,restart}:P
     {opened&&createPortal(<Dialog close={()=>setOpened(false)} className="playPanel" title="Demo 體驗中心">
       <fieldset>
         <legend>示範情境</legend>
-        <div className="sceneChoices">
-          {scenes.map(s=><button key={s.id} aria-pressed={s.id===choice.id} onClick={()=>{
-            selectScene(s)
-            if(!members(s).some(m=>m.user===user))selectUser('')
-          }}>{s.label}</button>)}
-        </div>
-        <div className="sceneInfo">
+        {[...new Set(scenes.map(s=>s.category))].map(category=><div key={category} role="group" aria-label={category}>
+          <div className="sceneCategory">{category}</div>
+          <div className="sceneChoices">
+            {scenes.filter(s=>s.category===category).map(s=><button key={s.id} aria-pressed={s.id===choice.id} onClick={()=>{
+              selectScene(s)
+              if(!members(s).some(m=>m.user===user))selectUser('')
+            }}>{s.label}</button>)}
+          </div>
+        </div>)}
+        <div className="sceneInfo" aria-live="polite">
           <strong>台北時間 · {choice.date} 12:00</strong>
           <p>{choice.hint}</p>
-          {choice.date.startsWith('2027')&&<small>時段與班別配置僅供體驗，請以正式公告為準。</small>}
+          {choice.date.startsWith('2027')&&<small>時段與分班僅供示範。</small>}
         </div>
       </fieldset>
       <label htmlFor="playUser">檢視身分</label>

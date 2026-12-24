@@ -371,7 +371,8 @@ dialog.playPanel{
 .playPanel label,.playPanel legend{font-size:15px;font-weight:600;margin:0;padding:0}
 .playPanel select{width:100%;min-height:48px;margin:6px 0 18px;font-size:16px}
 .playPanel fieldset{border:0;min-width:0;padding:0;margin:0}
-.sceneChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:6px 0 12px}
+.sceneCategory{font-size:13px;color:var(--muted);margin-top:8px}
+.sceneChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:3px 0 8px}
 .sceneChoices button{border:1px solid var(--line);border-radius:10px;padding:4px;font-size:14px}
 .sceneChoices [aria-pressed=true],.playPanel .btn{background:#285349;color:white}
 .sceneInfo{padding:14px;background:#edf3ed;border-radius:12px;font-size:14px}
@@ -388,4 +389,5 @@ dialog.playPanel{
  header:has(#playTrigger) .brand{font-size:0;gap:0}
  header:has(#playTrigger) .brandNote{display:block}
  dialog.playPanel{padding:16px 16px 8px}
+ dialog.playPanel>.flex:first-child{margin:-16px -16px 12px;top:-16px;padding-inline:16px 10px}
 }
