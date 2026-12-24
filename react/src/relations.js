@@ -195,13 +195,8 @@ function openRelationDialog(button,kind){
  relationChange()
 }
 function relationChange(){
- const boxes=relationRowBoxes(),shown=boxes.filter(x=>!x.closest('tr').hidden),head=modal.querySelector('.pickAllRel')
- modal.querySelector('#relationTotal').textContent='已選 '+boxes.filter(x=>x.checked).length+' 項'
- if(!head)return
- const on=shown.filter(x=>x.checked).length
- head.disabled=!shown.length
- head.checked=!!shown.length&&on===shown.length
- head.indeterminate=!!on&&on<shown.length
+ const {marked,hidden}=syncSelection(relationRowBoxes(),modal.querySelector('.pickAllRel'))
+ modal.querySelector('#relationTotal').textContent='已選 '+marked.length+' 項'+(hidden?'（含未顯示 '+hidden+' 項）':'')
 }
 function relationAll(head){
  for(const x of relationRowBoxes())if(!x.closest('tr').hidden)x.checked=head.checked

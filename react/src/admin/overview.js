@@ -79,14 +79,33 @@ function bulkRun(button){
  ;({enableTeachers,disableTeachers,removeCourses,copyCourse,cancelCourses,restoreCourses,removeForms,copyForm,exportForm,removePolls,removeShows,pinNews,unpinNews,removeNews})[button.dataset.fn](list)
 }
 function bulkIds(){return [...app.querySelectorAll('.pickRow:checked')].map(x=>+x.value)}
+// Header controls reflect visible rows only. Hidden checks stay in the batch.
+function syncSelection(rows,head){
+ const marked=[],visible=[]
+ let checked=0
+ for(const row of rows){
+  if(row.checked)marked.push(row)
+  if(row.closest('tr')?.hidden)continue
+  visible.push(row)
+  if(row.checked)checked++
+ }
+ if(head){
+  head.disabled=!visible.length
+  head.checked=!!visible.length&&checked===visible.length
+  head.indeterminate=!!checked&&checked<visible.length
+ }
+ return {marked,visible,hidden:marked.length-checked}
+}
+function updateSelectionBar(bar,count){
+ const opening=bar.hidden&&count>0
+ bar.hidden=!count
+ if(opening)flowAnimate(bar)
+}
 function bulkChange(){
  const bar=$('bulkBar')
  if(!bar)return
- const rows=[...app.querySelectorAll('.pickRow')],marked=rows.filter(x=>x.checked)
- for(const all of app.querySelectorAll('.pickAllRows')){
-  all.checked=!!rows.length&&marked.length===rows.length
-  all.indeterminate=!!marked.length&&marked.length<rows.length
- }
+ const rows=app.querySelectorAll('.pickRow')
+ const {marked}=syncSelection(rows,app.querySelector('.pickAllRows'))
  $('bulkCount').textContent='已選 '+marked.length+' 項'
  const all=$('bulkAll')
  const selectedAll=marked.length===rows.length
@@ -101,9 +120,7 @@ function bulkChange(){
   const applies=actions[button.dataset.fn]
   button.hidden=button.dataset.only==='one'?marked.length!==1:!!applies&&!marked.some(row=>applies(+row.value))
  }
- const opening=bar.hidden&&marked.length>0
- bar.hidden=!marked.length
- if(opening)flowAnimate(bar)
+ updateSelectionBar(bar,marked.length)
 }
 function bulkAll(checked){
  for(const row of app.querySelectorAll('.pickRow'))row.checked=checked
@@ -348,19 +365,14 @@ function selected(){return [...document.querySelectorAll('.pick:checked')].map(x
 function memberCount(){
  const bar=$('memberActions')
  if(!bar)return
- const picks=[...app.querySelectorAll('.pick')]
- const marked=picks.filter(x=>x.checked),visible=picks.filter(x=>!x.closest('tr').hidden)
- const hidden=marked.filter(x=>x.closest('tr').hidden).length
+ const head=app.querySelector('.pickAllMembers')
+ const {marked,visible,hidden}=syncSelection(app.querySelectorAll('.pick'),head)
  const disabled=marked.filter(x=>db.off.includes(x.value)).length
- const head=app.querySelector('.pickAllMembers'),shown=visible.filter(x=>x.checked).length
  if(!head){
   $('pickShown').hidden=true
   bar.hidden=true
   return
  }
- head.disabled=!visible.length
- head.checked=!!visible.length&&shown===visible.length
- head.indeterminate=!!shown&&shown<visible.length
  const toggle=$('pickShown')
  toggle.hidden=!visible.length
  toggle.textContent=(head.checked?'取消全選':'全選')+' '+visible.length+' 人'
@@ -374,9 +386,7 @@ function memberCount(){
  for(const option of move.options){
   if(option.value!=='')option.disabled=marked.every(row=>db.groups[+option.value].includes(row.value))
  }
- const opening=bar.hidden&&marked.length>0
- bar.hidden=!marked.length
- if(opening)flowAnimate(bar)
+ updateSelectionBar(bar,marked.length)
 }
 function toggleShownMembers(){
  selectMembers({checked:!app.querySelector('.pickAllMembers').checked})
