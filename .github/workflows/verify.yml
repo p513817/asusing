@@ -22,6 +22,13 @@ jobs:
       - run: npm run build:demo
       - run: npx playwright install --with-deps chromium webkit
       - run: node tests/browser-smoke.mjs
+      - name: 行事曆手勢與鍵盤
+        run: |
+          PORT=5173 node scripts/serve.mjs --demo &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --retry 8 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:5173/ -o /dev/null
+          node tests/calendar-preview.mjs
       - run: node tests/browser-smoke.mjs
         env:
           BROWSER: webkit
