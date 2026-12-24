@@ -94,18 +94,26 @@ function useTimelineMotion(month:string,dates:string){
       const reveal=context.add('reveal',(rows:Element[])=>{
         gsap.from(rows,{y:14,opacity:.4,duration:.36,stagger:.035,ease:'power2.out',clearProps:'transform,opacity'})
       })
+      const rollMonth=context.add('rollMonth',(heading:Element)=>{
+        const letters=heading.querySelectorAll('.monthCode span')
+        gsap.timeline({defaults:{ease:'power3.out',clearProps:'transform,opacity'}})
+          .from(letters,{yPercent:95,rotationX:-65,opacity:.25,duration:.42,stagger:.045})
+          .from(heading.querySelector('.monthRule'),{scaleX:0,duration:.48},.08)
+      })
       const observer=new IntersectionObserver(entries=>{
+        if(!active)return
         const rows=[]
         for(const entry of entries){
           if(!entry.isIntersecting)continue
           observer.unobserve(entry.target)
           if(entry.boundingClientRect.top>(entry.rootBounds?.top??0)&&!entry.target.matches(':focus-within')){
-            rows.push(entry.target)
+            if(entry.target.matches('h3'))rollMonth(entry.target)
+            else rows.push(entry.target)
           }
         }
-        if(active&&rows.length)reveal(rows)
+        if(rows.length)reveal(rows)
       },{root:list.closest('#app')})
-      list.querySelectorAll('.timelineDay').forEach(row=>observer.observe(row))
+      list.querySelectorAll('.timelineDay,.timelineMonth h3:has(.monthCode)').forEach(row=>observer.observe(row))
       return ()=>{active=false;observer.disconnect()}
     })
     return ()=>media.revert()

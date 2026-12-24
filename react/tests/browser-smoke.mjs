@@ -730,6 +730,7 @@ async function checkAnnualProgram(browser,url){
   await page.locator('.monthList select').selectOption('2027-05')
   assert.equal(await page.locator('.timelineMonth').count(),1)
   assert.equal(await page.locator('.monthCode').textContent(),'MAY')
+  assert.equal(await page.locator('.monthCode span').first().evaluate(el=>getComputedStyle(el).transform),'none')
   assert.equal(await page.locator('.monthList option:checked').innerText(),'MAY 2027')
   assert.match(await page.locator('.timelineMonth h3').getAttribute('aria-label'),/2027 年 5 月/)
   await page.locator('.monthList button').filter({hasText:'英文歌唱練習'}).click()
@@ -774,10 +775,17 @@ async function checkAnnualProgram(browser,url){
       if(el.style.transform)el.dataset.revealed='true'
     })
     observer.observe(el,{attributes:true,attributeFilter:['style']})
+    const heading=el.closest('.timelineMonth').querySelector('h3')
+    const letters=new MutationObserver(()=>{
+      if(heading.querySelector('.monthCode span').style.transform)heading.dataset.rolled='true'
+    })
+    letters.observe(heading,{subtree:true,attributes:true,attributeFilter:['style']})
     el.scrollIntoView({block:'center',behavior:'instant'})
   })
   await desktop.locator('.timelineDay[data-revealed]').waitFor({timeout:3000})
-  await desktop.waitForTimeout(600)
+  await desktop.locator('h3[data-rolled]').waitFor({timeout:3000})
+  await desktop.waitForTimeout(750)
+  assert.ok(await desktop.locator('h3[data-rolled] .monthCode span').evaluateAll(nodes=>nodes.every(el=>!el.style.transform&&!el.style.opacity)))
   assert.ok(await finalDay.evaluate(el=>!el.style.transform&&!el.style.opacity))
   await desktop.close()
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)
