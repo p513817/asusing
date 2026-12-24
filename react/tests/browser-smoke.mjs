@@ -91,17 +91,8 @@ try {
           }))
           await page.waitForFunction(() => getComputedStyle(document.querySelector('dialog[open]')).opacity === '1')
         }
-        const outline = page.locator('.lessonOutline')
-        const outlineToggle = outline.locator('summary')
-        assert.equal(await outline.evaluate(el => el.open), false)
+        await checkVisibleOutline(page.locator('#modal'))
         assert.ok(await page.getByRole('heading', {name:'回家作業',exact:true}).isVisible())
-        await outlineToggle.press('Enter')
-        assert.equal(await outline.evaluate(el => el.open), true)
-        assert.ok(await outlineToggle.evaluate(el => el === document.activeElement))
-        assert.equal(await outlineToggle.evaluate(el => getComputedStyle(el, '::after').transitionDuration),
-          reducedMotion === 'reduce' ? '0s' : '0.16s')
-        await outlineToggle.press('Space')
-        assert.equal(await outline.evaluate(el => el.open), false)
         await page.getByRole('button', {name:'申請請假',exact:true}).click()
         await page.locator('#lf [name=why]').fill('示範請假')
         await page.locator('#lf [name=contact]').fill('Demo')
@@ -294,10 +285,7 @@ try {
         const coursePreview = page.locator('dialog[open].memberDetail.studentPreview')
         await coursePreview.locator('.previewNote').waitFor()
         assert.equal(await coursePreview.locator(':scope > .flex').evaluate(el => getComputedStyle(el).display), 'grid')
-        const previewOutline = coursePreview.locator('.lessonOutline')
-        assert.equal(await previewOutline.evaluate(el => el.open), false)
-        await previewOutline.locator('summary').press('Enter')
-        assert.equal(await previewOutline.evaluate(el => el.open), true)
+        await checkVisibleOutline(coursePreview)
         assert.equal(await coursePreview.locator('a[download]').evaluate(el => el.inert), true)
         await page.keyboard.press('Escape')
         await coursePreview.waitFor({state:'hidden'})
@@ -677,6 +665,15 @@ async function checkScheduling(browser,url){
   console.log('PASS teacher management, co-teaching, copy and event conflict overrides')
 }
 
+async function checkVisibleOutline(dialog){
+  const heading=dialog.getByRole('heading',{name:'上課大綱',exact:true})
+  assert.ok(await heading.isVisible())
+  const text=dialog.locator('.lessonPlan > h3:first-child + p')
+  assert.ok(await text.isVisible())
+  assert.ok((await text.innerText()).trim())
+  assert.equal(await dialog.locator('summary').filter({hasText:'上課大綱'}).count(),0)
+}
+
 async function checkAnnualProgram(browser,url){
   const page=await browser.newPage({viewport:{width:360,height:800},hasTouch:true,reducedMotion:'reduce'})
   page.setDefaultTimeout(6000)
@@ -721,7 +718,25 @@ async function checkAnnualProgram(browser,url){
   await page.locator('#modal').waitFor({state:'hidden'})
   await page.getByRole('button',{name:/歷史課程/}).click()
   await page.locator('.courseCard .cardOpen').last().click()
-  assert.equal(await page.locator('.lessonOutline').count(),6)
+  await checkVisibleOutline(page.locator('#modal'))
+  const sections=page.locator('.lessonOutline')
+  assert.equal(await sections.count(),5)
+  async function checkMaterials(section,duration){
+    const toggle=section.locator('summary')
+    assert.equal(await toggle.evaluate(el=>getComputedStyle(el,'::after').transitionDuration),duration)
+    await toggle.press('Enter')
+    assert.ok(await section.evaluate(el=>el.open))
+    assert.ok(await toggle.evaluate(el=>el===document.activeElement))
+    await toggle.press('Space')
+    assert.equal(await section.evaluate(el=>el.open),false)
+  }
+  await checkMaterials(sections.first(),'0s')
+  const desktop=await browser.newPage({viewport:{width:1366,height:844},reducedMotion:'no-preference'})
+  await desktop.goto(url+'?demo=play')
+  await desktop.evaluate(()=>{switchPlayUser('Demo01');course(0)})
+  await checkVisibleOutline(desktop.locator('#modal'))
+  await checkMaterials(desktop.locator('.lessonOutline').first(),'0.16s')
+  await desktop.close()
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)
   await page.setViewportSize({width:1366,height:844})
   await page.goto(url+'?demo=play&scene=yearEnd')

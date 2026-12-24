@@ -205,7 +205,7 @@ dialog :is(.courseDetails,.calendarEvent) p{margin:0;font-size:15px;line-height:
 dialog .calendarEvent .detailMeta{padding-bottom:15px;border-bottom:1px solid var(--hairline)}
 dialog .courseDetails h3{font-size:16px;margin:0 0 4px;letter-spacing:.02em;color:var(--active)}
 dialog .lessonPlan,.lessonLeave{border-top:1px solid var(--hairline);padding-top:16px}
-dialog .lessonPlan p{margin-bottom:14px;white-space:pre-wrap}
+dialog .lessonPlan p{margin-bottom:14px;white-space:pre-wrap;overflow-wrap:anywhere}
 dialog .lessonOutline{margin-bottom:10px}
 dialog .lessonOutline summary{
   display:flex;align-items:center;justify-content:space-between;gap:12px;

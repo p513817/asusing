@@ -35,10 +35,10 @@ function course(i,{leaveSubmitted=false}={}){
  const action=auth?'':absent?'<button onclick="cancelLeave('+i+')">撤回請假</button>':
   leaveClosed(d)?'<span class="tag">請假已截止</span>':'<button onclick="leaveForm('+i+')">申請請假</button>'
  const plan=outline(i),{practice,sections=[]}=meta(i)
- const block=(title,text)=>auth?'<h3>'+esc(title)+'</h3><p>'+esc(text)+'</p>':
-  '<details class="lessonOutline"><summary>'+esc(title)+'</summary><p>'+esc(text)+'</p></details>'
- const content=(plan?block('上課大綱',plan):'')+sections.map(([title,text])=>block(title,text)).join('')+
-  (practice?'<h3>回家作業</h3><p>'+esc(practice)+'</p>':'')
+ const block=(title,text)=>text?'<h3>'+esc(title)+'</h3><p>'+esc(text)+'</p>':''
+ const materials=sections.map(([title,text])=>
+  '<details class="lessonOutline"><summary>'+esc(title)+'</summary><p>'+esc(text)+'</p></details>').join('')
+ const content=block('上課大綱',plan)+block('回家作業',practice)+(materials?'<h3>補充教材</h3>'+materials:'')
  const resources=resourceList(i)
  const sheet=[t,plan,...sections.flat(),practice].filter(Boolean).join('\n\n')
  const download=content?'<a download="練習單.txt" href="data:text/plain;charset=utf-8,'+encodeURIComponent(sheet)+'">下載練習單</a>':''
