@@ -177,7 +177,7 @@ function dashboard(){
  '<div class="pair"><section class="card"><h3>表單追蹤</h3>'+forms.slice(0,4).map(formProgress).join('')+'</section><section class="card"><h3>最近公告</h3>'+rows(3)+'</section></div>'
 }
 function courseTable(list,short=false){
- if(!list.length)return '<p class="flowEmpty">沒有符合條件的課程。'+(short?'':btn('清除篩選','clearLessonSearch()'))+'</p>'
+ if(!list.length)return '<p class="flowEmpty">'+(short?'目前沒有近期課程。':Object.values(adminFilters.courses).some(Boolean)?'沒有符合條件的課程。':'尚未新增課程。')+'</p>'
  const conflicts=conflictIds()
  const year=taipeiDay().slice(0,4)
  const head=['日期','課程','班別','請假','回覆','操作']
@@ -229,10 +229,7 @@ function removeCourses(list){
  ask('刪除 '+list.length+' 堂課程',nameList(list,i=>db.courses[i][1])+'。歷史資料會保留。',()=>{for(const i of list)meta(i).removed=true},'確認刪除')
 }
 
-function clearLessonSearch(){
- adminFilters.courses={}
- render()
-}
+
 function editTeacher(index=-1){
  if(!auth)return
  const teacher=index<0?{active:true}:db.teachers[index]

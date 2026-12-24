@@ -22,7 +22,8 @@ export type ScheduleFiltersProps={
   calendar?:boolean
 }
 export function ScheduleFilters({groups,teachers,initial,change,courses,calendar}:ScheduleFiltersProps){
-  const [value,setValue]=useState(initial)
+  const [local,setValue]=useState(initial)
+  const value=calendar?initial:local
   const [editing,setEditing]=useState(false)
   const close=()=>setEditing(false)
   function update(patch:Criteria){
@@ -30,8 +31,8 @@ export function ScheduleFilters({groups,teachers,initial,change,courses,calendar
     setValue(next)
     change(next)
   }
-  const reset=<button type="button" className="clearSchedule" disabled={!Object.values(value).some(Boolean)}
-    onClick={()=>{setValue({});change({})}}>清除篩選</button>
+  const reset=Object.values(value).some(Boolean)&&<button type="button" className="clearSchedule"
+    onClick={()=>{setValue({});change({});document.getElementById('query')?.focus()}}>清除篩選</button>
   const filters=<FilterMenu groups={groups} teachers={teachers} courses={courses} initial={value} change={update}/>
   if(calendar)return filters
   if(!courses)return null
@@ -42,6 +43,7 @@ export function ScheduleFilters({groups,teachers,initial,change,courses,calendar
         options={[{value:'',label:'所有月份'},...courses.months.map(m=>({label:m,value:m}))]}/>
       {filters}
     </div>
+    <AppliedFilters groups={groups} teachers={teachers} initial={value} change={update}/>
     <div className="scheduleActions">
       <button type="button" className={value.start||value.end?"scheduleTrigger hasRange":"scheduleTrigger"} aria-haspopup="dialog" onClick={()=>setEditing(true)}>
         <CalendarIcon/>
@@ -69,13 +71,35 @@ export function ScheduleDialog({title,close,children}:{title:string;close:()=>vo
   </dialog>
 }
 
+const filterLabels={group:'群組',teacher:'老師',status:'狀態',kind:'類型'} as const
+const filterKeys=Object.keys(filterLabels) as (keyof typeof filterLabels)[]
+
+export function AppliedFilters({initial,groups,teachers,change}:ScheduleFiltersProps){
+  const active=filterKeys.filter(key=>initial[key])
+  if(!active.length)return null
+  return <div className="appliedFilters" role="group" aria-label="已套用篩選">
+    {active.map(key=>{
+      const value=initial[key]
+      const options=key==='group'?groups:key==='teacher'?teachers:[]
+      const label=options.find(o=>o.id===value)?.name||value
+      return <button key={key} type="button" aria-label={'移除'+filterLabels[key]+'篩選：'+label}
+        onClick={e=>{
+          const button=e.currentTarget
+          const target=button.nextElementSibling||button.previousElementSibling||document.querySelector('.filterIcon')
+          change({...initial,[key]:''})
+          if(target instanceof HTMLElement)target.focus({preventScroll:true})
+        }}>{label}<span aria-hidden="true">×</span></button>
+    })}
+  </div>
+}
+
 function FilterMenu({groups,teachers,courses,initial,change}:ScheduleFiltersProps){
   const [open,setOpen]=useState(false)
   const [draft,setDraft]=useState<Criteria>({})
-  const count=[initial.group,initial.teacher,initial.kind,initial.status].filter(Boolean).length
+  const count=filterKeys.filter(key=>initial[key]).length
   const label=courses?'篩選課程':'篩選行事曆'
-  const fields:[keyof Criteria,string,(Option|string)[]][]=[['group','群組',groups],['teacher','老師',teachers]]
-  if(courses)fields.push(['status','狀態',['未結束','已結束','已取消','暫定','已確認']],['kind','類型',courses.kinds])
+  const fields:[keyof typeof filterLabels,(Option|string)[]][]=[['group',groups],['teacher',teachers]]
+  if(courses)fields.push(['status',['未結束','已結束','已取消','暫定','已確認']],['kind',courses.kinds])
   return <>
     <button type="button" className="filterIcon" aria-haspopup="dialog" aria-label={label+(count?'，已套用 '+count+' 項':'')}
       onClick={()=>{setDraft(initial);setOpen(true)}}>
@@ -84,9 +108,9 @@ function FilterMenu({groups,teachers,courses,initial,change}:ScheduleFiltersProp
     </button>
     {open&&<ScheduleDialog title={label} close={()=>setOpen(false)}>
       <div className="filterFields">
-        {fields.map(([key,name,items])=>
-          <div key={key}>{name}<Choice label={'篩選'+name} value={draft[key]||''} search={key==='teacher'||items.length>8}
-            change={v=>setDraft({...draft,[key]:v})} options={[{value:'',label:'所有'+name},
+        {fields.map(([key,items])=>
+          <div key={key}>{filterLabels[key]}<Choice label={'篩選'+filterLabels[key]} value={draft[key]||''} search={key==='teacher'||items.length>8}
+            change={v=>setDraft({...draft,[key]:v})} options={[{value:'',label:'所有'+filterLabels[key]},
               ...items.map(item=>typeof item==='string'?{label:item,value:item}:{value:item.id,label:item.name})]}/></div>)}
       </div>
       <div className="scheduleChoices dialogActions">
@@ -116,7 +140,7 @@ function DateRange({initial,apply}:{initial:Criteria;apply:(range:Criteria)=>voi
     </div>
     {reversed&&<p role="alert">結束日期不可早於開始日期。</p>}
     <div className="scheduleChoices dialogActions">
-      <button type="button" onClick={()=>apply({start:'',end:''})}>清除區間</button>
+      <button type="button" hidden={!initial.start&&!initial.end} onClick={()=>apply({start:'',end:''})}>清除區間</button>
       <button type="submit" className="btn" disabled={reversed||(!start&&!end)}>套用區間</button>
     </div>
   </form>
