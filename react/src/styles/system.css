@@ -326,7 +326,6 @@ dialog .relationHeading h3{font-size:16px;margin:0;color:var(--tag-ink)}
  dialog input:not([type=checkbox]):not([type=radio]), dialog select, dialog textarea, #sign input { font-size: max(16px,1em); }
  dialog .flex > button[aria-label="關閉"] { min-width:44px; min-height:44px; }
 }
-.dayPager[data-count]::after { content:attr(data-count); display:block; text-align:center; white-space:nowrap; font-variant-numeric:tabular-nums; }
 .unreadDot { color:var(--active,#244e45); font-size:.65em; vertical-align:middle; }
 .relationPicker [hidden]{display:none!important}
 
