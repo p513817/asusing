@@ -74,6 +74,7 @@ function splitLessonSurveys(state){
 function loadState(source,saved){return splitLessonSurveys(loadStateBase(source,saved))}
 const demoParams=typeof location!=='undefined'?new URLSearchParams(location.search):null
 const playMode=demoParams?.get('demo')==='play'
+const playNames=['沐晴','子謙','以安','思妤','庭宇','若彤','昀辰','予真','安禾','予恩','佳音','書維','珮瑜','昕妍','品言','允哲','樂晴','宇凡','千夏','悠真']
 const playScenes=[
  {id:'term',label:'年度課程',annual:true,date:'2027-03-12',hint:'選擇不同班級查看課表，或從歷史課程回顧體驗課。時段及分班為示範。'},
  {id:'start',label:'分班前',annual:true,date:'2027-01-08',hint:'切換到尚未分班的新學員，查看聲音鑑定與全社課程。'},
@@ -103,8 +104,7 @@ if(playMode){
   db=loadState({term:'新學期',groups:[],courses:[],events:[],polls:[],announcements:[]},null)
   db.user=''
  }else{
-  const names=['沐晴','子謙','以安','思妤','庭宇','若彤','昀辰','予真','安禾','予恩','佳音','書維','珮瑜','昕妍','品言','允哲','樂晴','宇凡','千夏','悠真']
-  db.nick=db.groups.flat().slice(0,names.length).map((user,i)=>[user,names[i]])
+  db.nick=db.groups.flat().slice(0,playNames.length).map((user,i)=>[user,playNames[i]])
   if(playScene.annual){
    if(playScene.id==='summer'){
     db.polls.push(['交流日想聽哪個主題？',1,['節奏練習','舞台表現','英文咬字'],[0,0,0],'2027-06-16','all','交流日主題',0])

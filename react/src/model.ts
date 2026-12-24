@@ -30,9 +30,9 @@ export type View = Login | Home | Courses | Calendar | Events | ManagedEvents | 
 type Scene = {id:string;label:string;date:string;hint:string}
 export type Playground = {
   scene:Scene; scenes:Scene[]; current:string
-  members:{user:string;label:string}[]
+  members:(scene:Scene)=>{user:string;label:string}[]
   switchUser:(user:string)=>void
-  restart:(scene:string|null)=>void
+  restart:(scene:string|null,user?:string)=>void
 }
 export type Screen = {
   play:Playground|null

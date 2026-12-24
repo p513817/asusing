@@ -79,13 +79,13 @@ function openPlayControls(){
  modal.close()
  $('playTrigger').click()
 }
-function restartPlay(scene){
+function restartPlay(scene,user=''){
  if(!playMode)return
  const action=scene===null?'結束體驗':scene===playScene.id?'重設體驗':'切換情境'
  window.studio.confirmAction({title:action+'？',body:'本次體驗的操作和草稿都會清除。',label:action},()=>{
   resetEditors()
   finishLessonDraft()
-  location.replace(scene===null?location.pathname:'?demo=play&scene='+scene)
+  location.replace(scene===null?location.pathname:'?demo=play&scene='+scene+(user?'&member='+encodeURIComponent(user):''))
  })
 }
 function switchPlayUser(user){
@@ -98,11 +98,19 @@ function switchPlayUser(user){
  clearAdminFilters()
  go(auth?6:wasAdmin?0:page)
 }
-function playModel(){
- const members=db.groups.flatMap((group,i)=>group.flatMap((user,j)=>{
-  if(db.off.includes(user)||db.retired.includes(user))return []
-  return [{user,label:db.labels[i]+' · '+(j===0?'班長':'學員')+' · '+memberName(user)}]
+function playMembers(scene){
+ const live=scene.id===playScene.id
+ const source=scene.id==='empty'?[]:(scene.annual?annualData:demoData).groups
+ const groups=live?db.groups:source.map(g=>g.members)
+ const labels=live?db.labels:source.map(g=>g.label)
+ const names=new Map(groups.flat().map((user,i)=>[user,playNames[i]||user]))
+ const members=groups.flatMap((group,i)=>group.flatMap((user,j)=>{
+  if(live&&(db.off.includes(user)||db.retired.includes(user)))return []
+  return [{user,label:labels[i]+' · '+(j===0?'班長':'學員')+' · '+(live?memberName(user):names.get(user))}]
  }))
  members.push({user:'#guest',label:'尚未分班 · 新學員'})
- return {scene:playScene,scenes:playScenes,members,current:auth?'':db.user,switchUser:switchPlayUser,restart:restartPlay}
+ return members
+}
+function playModel(){
+ return {scene:playScene,scenes:playScenes,members:playMembers,current:auth?'':db.user,switchUser:switchPlayUser,restart:restartPlay}
 }

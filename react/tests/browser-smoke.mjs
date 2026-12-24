@@ -556,11 +556,12 @@ async function checkPlayground(browser,url){
   for(const [label,id] of [['投票結束','closed'],['全站空白','empty']]){
     await trigger.click()
     await panel.getByRole('button',{name:label}).click()
+    await choose(page,panel.locator('#playUser'),id==='empty'?'#guest':'')
     await panel.locator('.btn').click()
     await page.locator('.scheduleConfirm .btn').click()
     await page.waitForURL(url+'?demo=play&scene='+id)
     if(id==='closed')assert.match(await page.locator('.metrics').innerText(),/待確認請假\s*1/)
-    await switchTo(id==='empty'?'#guest':'Demo01')
+    if(id==='closed')await switchTo('Demo01')
     if(id==='empty')assert.match(await page.locator('.flowSummary').innerText(),/尚未排課/)
     else{
       await page.locator('.updates .row').first().click()

@@ -14,7 +14,7 @@ export function PlayControls({scene,scenes,current,members,switchUser,restart}:P
     panel.current?.showModal()
   }
   function apply(){
-    if(changing)return restart(choice.id)
+    if(changing)return restart(choice.id,user)
     panel.current?.close()
     if(user!==current)switchUser(user)
   }
@@ -30,13 +30,13 @@ export function PlayControls({scene,scenes,current,members,switchUser,restart}:P
         <h2 id="playTitle">Demo 體驗中心</h2>
         <button aria-label="關閉" onClick={()=>panel.current?.close()}>✕</button>
       </div>
-      <label htmlFor="playUser">檢視身分</label>
-      <Choice id="playUser" label="檢視身分" value={changing?'':user} disabled={changing} search change={selectUser}
-        options={[{value:'',label:'管理員'},...members.map(m=>({value:m.user,label:m.label}))]}/>
       <fieldset>
         <legend>示範情境</legend>
         <div className="sceneChoices">
-          {scenes.map(s=><button key={s.id} aria-pressed={s.id===choice.id} onClick={()=>selectScene(s)}>{s.label}</button>)}
+          {scenes.map(s=><button key={s.id} aria-pressed={s.id===choice.id} onClick={()=>{
+            selectScene(s)
+            if(!members(s).some(m=>m.user===user))selectUser('')
+          }}>{s.label}</button>)}
         </div>
         <div className="sceneInfo">
           <strong>台北時間 · {choice.date} 12:00</strong>
@@ -44,7 +44,10 @@ export function PlayControls({scene,scenes,current,members,switchUser,restart}:P
           {choice.date.startsWith('2027')&&<small>時段與班別配置僅供體驗，請以正式公告為準。</small>}
         </div>
       </fieldset>
-      <p role="status">{changing?'切換情境會清空進度，並以管理員身分重新開始。':'切換身分會保留操作。重新整理或關閉分頁後，資料與草稿都會清空。'}</p>
+      <label htmlFor="playUser">檢視身分</label>
+      <Choice id="playUser" label="檢視身分" value={user} search change={selectUser}
+        options={[{value:'',label:'管理員'},...members(choice).map(m=>({value:m.user,label:m.label}))]}/>
+      <p role="status">{changing?'切換情境會清空目前進度，並以所選身分開始。':'切換身分會保留操作。重新整理或關閉分頁後，資料與草稿都會清空。'}</p>
       <button className="btn" onClick={apply}>{changing?'切換情境':user===current?'繼續體驗':user?'進入學員視角':'返回管理端'}</button>
       <div className="playActions">
         <button onClick={()=>restart(scene.id)}>重設體驗</button>

@@ -1,7 +1,10 @@
 db.signedOut=!playMode
 if(playMode){
- auth=true
- page=6
+ const requested=demoParams.get('member')
+ auth=!requested||!playMembers(playScene).some(m=>m.user===requested)
+ if(!auth)db.user=requested
+ page=auth?6:0
+ if(requested)history.replaceState(null,'','?demo=play&scene='+playScene.id)
  window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()})
 }
 render()
