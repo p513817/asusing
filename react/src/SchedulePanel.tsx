@@ -3,7 +3,10 @@ import {useLayoutEffect,useRef,useState} from 'react'
 import {flushSync} from 'react-dom'
 
 type Teacher={id:string,name:string,specialty:string,active:boolean}
-type Fields={event:boolean,from:string,to:string,places:string[],place:string,selected:string[],check:(data:FormData)=>string[]}
+type Fields={
+  previous:{date:string,scope:string,count:number}|null
+  teachersNow:()=>Teacher[]
+  event:boolean,from:string,to:string,places:string[],place:string,selected:string[],check:(data:FormData)=>string[]}
 export type ScheduleProps={
   teachers:Teacher[]
   store:(teacher:Teacher)=>string|{teachers:Teacher[],id:string}
@@ -19,6 +22,13 @@ export function SchedulePanel({teachers,store,fields}:ScheduleProps){
   const [editing,setEditing]=useState<Teacher|null>(null)
   const [query,setQuery]=useState('')
   const search=useRef<HTMLInputElement>(null)
+  useLayoutEffect(()=>{
+    const form=search.current?.form
+    if(!fields||!form)return
+    const refresh=()=>{setList(fields.teachersNow());setQuery('')}
+    form.addEventListener('schedule-refresh',refresh)
+    return ()=>form.removeEventListener('schedule-refresh',refresh)
+  },[fields])
   function save(teacher:Teacher){
     const result=store(teacher)
     if(typeof result==='string'){setMessage(result);return}
@@ -58,7 +68,7 @@ export function SchedulePanel({teachers,store,fields}:ScheduleProps){
     <datalist id="schedulePlaces">{places.map(p=><option key={p} value={p}/>)}</datalist>
     <fieldset className="teacherPicker">
       <legend>老師（選填，可複選）</legend>
-      <input ref={search} type="search" aria-label="搜尋老師" placeholder="搜尋姓名、專長，或輸入新老師姓名" maxLength={32} value={query}
+      <input ref={search} type="search" aria-label="搜尋老師" placeholder="搜尋老師或輸入新姓名" maxLength={32} value={query}
         onChange={e=>{setQuery(e.target.value);setMessage('')}} onKeyDown={e=>{if(e.key==='Enter')e.preventDefault()}}/>
       <div className="teacherChoices">
         {options.map(t=><label key={t.id} hidden={!matches(t)} className="teacherChoice">
@@ -69,19 +79,25 @@ export function SchedulePanel({teachers,store,fields}:ScheduleProps){
       {query.trim()&&!options.some(matches)&&<button type="button" onClick={()=>save({...blank,name:query})}>立即新增「{query.trim()}」並選取</button>}
       <div role="status">{message}</div>
     </fieldset>
-    <ScheduleNotice check={fields.check}/>
+    <ScheduleNotice {...fields}/>
   </>
 }
 
 function ConflictList({warnings}:{warnings:string[]}){
   return <ul className="scheduleWarnings">{warnings.map((item,i)=><li key={i}>{item}</li>)}</ul>
 }
-function ScheduleNotice({check}:Pick<Fields,'check'>){
+function ScheduleNotice({check,event,previous,place,from,to}:Fields){
+  const [changed,setChanged]=useState(false)
   const box=useRef<HTMLDivElement>(null)
   const [warnings,setWarnings]=useState<string[]>([])
   useLayoutEffect(()=>{
     const form=box.current!.closest('form')!
-    const refresh=()=>setWarnings(check(new FormData(form)))
+    const refresh=()=>{
+      const data=new FormData(form)
+      setWarnings(check(data))
+      setChanged(!!previous&&(data.get(event?'d':'day')!==previous.date||data.get('scope')!==previous.scope||
+        data.get('a')!==from||data.get('b')!==to||data.get(event?'where':'place')!==place))
+    }
     refresh()
     form.addEventListener('input',refresh)
     form.addEventListener('change',refresh)
@@ -91,8 +107,10 @@ function ScheduleNotice({check}:Pick<Fields,'check'>){
       form.removeEventListener('change',refresh)
       form.removeEventListener('schedule-refresh',refresh)
     }
-  },[check])
-  return <div ref={box} role="status">{warnings.length>0&&<>
+  },[check,event,previous,place,from,to])
+  return <div ref={box} role="status">
+    {changed&&previous&&<p className="rescheduleHint">{previous.count>0&&<>原有 {previous.count} 筆{event?'報名':'請假'}紀錄會保留。</>}儲存後請通知相關學員與老師，系統不會自動發送通知。</p>}
+    {warnings.length>0&&<>
     <strong>有 {warnings.length} 筆排程衝突</strong>
     <ConflictList warnings={warnings}/>
   </>}</div>

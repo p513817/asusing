@@ -59,7 +59,9 @@ function bindSchedule(kind,i,copy=false){
  }
  editor.check=check
  window.studio.mountSchedule(host,{...teacherProps(),fields:{
-  check,
+  check,teachersNow:()=>db.teachers,
+  previous:i<0||copy?null:event?{date:row[0],scope:row[2],count:db.rsvp[i]?.length||0}:
+   {date:db.courses[i][0],scope:db.courses[i][3],count:Object.values(db.leave).filter(r=>r[1]===i).length},
   event,places,selected:ids.filter(id=>!copy||db.teachers.some(t=>t.id===id&&t.active)),
   from:i<0?'19:00':event?row[6]:lessonFrom(i),to:i<0?'21:00':event?row[7]:lessonTo(i),
   place:event?row?.[8]||'':i<0?demoConfig.room:defaultRoom(i)

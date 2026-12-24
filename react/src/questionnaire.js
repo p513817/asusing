@@ -183,21 +183,23 @@ function bindLessonDraft(i,copy,standalone,locked){
     if(Array.isArray(data.related)){
      setRelations(form,'courseRelation',data.related)
     }
+    let missing=''
     if(!data.version)data.values.splice(7,!standalone&&(i<0||copy)?1:0,'19:00','21:00')
     if(!data.version||data.version<3){
      const [name]=data.values.splice(5,standalone?4:1)
      data.teacherIds=db.teachers.filter(t=>t.name===name).map(t=>t.id)
-     if(!standalone&&name&&!data.teacherIds.length)throw Error()
+     if(!standalone&&name&&!data.teacherIds.length)missing='名單中找不到「'+name+'」，請重新指定老師。'
     }
     for(const el of form.querySelectorAll('[name=teacherIds]'))el.checked=data.teacherIds?.includes(el.value)
+    if(data.teacherIds?.length>form.querySelectorAll('[name=teacherIds]:checked').length)missing='草稿有已停用或找不到的老師，請重新確認。'
     controls().forEach((el,j)=>{
      if(el.disabled)return
      if(el.type==='checkbox')el.checked=data.values[j]===true
      else el.value=data.values[j]??''
     })
     for(const q of form.querySelectorAll('.qbox'))q.querySelector('.opts').hidden=!['單選','複選','下拉'].includes(q.querySelector('.qk').value)
-    form.dispatchEvent(new Event('schedule-refresh'))
-    preview();prior=read();draft.dirty=true;status.textContent='已還原草稿，尚未發布。';resume.remove()
+    form.dispatchEvent?.(new Event('schedule-refresh'))
+    preview();prior=read();draft.dirty=true;status.textContent='已還原草稿，尚未發布。'+missing;resume.remove()
    }catch{status.textContent='無法讀取草稿，請重新開啟編輯。'}
   }
  }

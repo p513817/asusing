@@ -21,3 +21,5 @@ dialog.scheduleConfirm{margin:auto;width:min(510px,92vw);padding:22px}
 .scheduleConfirm .actions{justify-content:flex-end}
 .scheduleConfirm button{min-height:44px}
 .scheduleConfirm button:disabled{opacity:.48;cursor:not-allowed}
+
+.rescheduleHint{color:var(--tag-ink);background:var(--tag-soft);padding:12px;border-radius:12px}

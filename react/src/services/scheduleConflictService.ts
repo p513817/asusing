@@ -3,6 +3,8 @@ export type Slot={
 }
 const key=(value:string)=>value.normalize('NFKC').replace(/\s+/g,'').toLowerCase()
 
+const venue=(value:string)=>key(value).replace(/^(\d+)音樂教室$/,'$1')
+
 // Compare half-open intervals, including pairs within a batch restore.
 export function conflicts(candidates:Slot[],existing:Slot[]){
   const results=[]
@@ -12,7 +14,7 @@ export function conflicts(candidates:Slot[],existing:Slot[]){
     for(const other of others){
       if(slot.date!==other.date||slot.to<=other.from||other.to<=slot.from)continue
       const teachers=slot.teacherIds.filter(id=>other.teacherIds.includes(id))
-      const room=!!key(slot.place)&&key(slot.place)===key(other.place)
+      const room=!!venue(slot.place)&&venue(slot.place)===venue(other.place)
       const group=slot.scope===other.scope||slot.scope==='all'||other.scope==='all'
       const duplicate=slot.from===other.from&&slot.to===other.to&&!!key(slot.title)&&key(slot.title)===key(other.title)
       if(teachers.length||room||group||duplicate)results.push({slot,other,teachers,room,group,duplicate})
