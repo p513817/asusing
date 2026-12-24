@@ -104,6 +104,13 @@ function addQ(){
  question.scrollIntoView({block:'center',behavior:'instant'})
  question.querySelector('.qt').focus()
 }
+function surveyFields(i,answers=[]){
+ const {anon,once}=meta(i)
+ return relationSection('form',i)+'<h3>'+esc(db.courses[i][1])+'</h3><p>'+
+  (anon?'回覆統計不顯示姓名。':'具名回覆。')+(once?'送出後不得修改。':'可再次修改。')+'</p>'+
+  questions(i).map((q,j)=>'<fieldset class="qbox"><legend>'+(j+1)+'．'+esc(q.title)+
+   '</legend><small>'+q.kind+(q.must?' · 必填':' · 選填')+'</small>'+answerInput(q,j,answers[j]||[])+'</fieldset>').join('')
+}
 function survey(i){
  if(!db.courses[i]||!allowed(db.courses[i][3])||(!auth&&(formClosed(i)||!linkedVisible(i))))return
  const qs=questions(i),title=esc(db.courses[i][1]),related=relationSection('form',i),rows=submissions(i)
@@ -114,10 +121,7 @@ function survey(i){
  }
  const old=answerOf(i)
  if(old&&meta(i).once)return pop('已送出',related+qs.map((q,j)=>'<p>'+esc(q.title)+' · '+esc(old.values[j].join('、'))+'</p>').join(''))
- panel('填寫表單',related+'<h3>'+title+'</h3><p>'+(meta(i).anon?'回覆統計不顯示姓名。':'具名回覆。')+(meta(i).once?'送出後不得修改。':'可再次修改。')+'</p>'+qs.map((q,j)=>{
- const a=old?.values[j]||[]
- return '<fieldset class="qbox"><legend>'+(j+1)+'．'+esc(q.title)+'</legend><small>'+q.kind+(q.must?' · 必填':' · 選填')+'</small>'+answerInput(q,j,a)+'</fieldset>'
- }).join(''),f=>{
+ panel('填寫表單',surveyFields(i,old?.values),f=>{
  if(formClosed(i))return fail('表單已截止')
  const values=qs.map((q,j)=>f.getAll('a'+j).map(x=>x.trim()).filter(Boolean))
  const missing=qs.findIndex((q,j)=>q.must&&!values[j].length)

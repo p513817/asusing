@@ -84,6 +84,5 @@ function answerInput(q,j,a){
 
 function previewQuestions(i){
  if(!auth || !questions(i).length)return
- const fields=questions(i).map((q,j)=>'<fieldset><legend>'+esc(q.title)+(q.must?' · 必填':'')+'</legend>'+answerInput(q,j,[])+'</fieldset>').join('')
- pop(esc(db.courses[i][1]),fields)
+ previewAs(db.courses[i][3],()=>pop('填寫表單',panelBody(surveyFields(i),'送出回答')))
 }

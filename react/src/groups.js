@@ -172,8 +172,11 @@ function resumeEditor(){
  markEditorChips()
  app.scrollTop=parent.scroll||0
 }
+function panelBody(body,button){
+ return '<form id="desk">'+body+'<div class="editorFooter"><p id="err" role="alert" class="feedback"></p><button class="btn" type="submit">'+button+'</button></div></form>'
+}
 function panel(title,body,submit,button='儲存'){
- pop(title,'<form id="desk">'+body+'<div class="editorFooter"><p id="err" role="alert" class="feedback"></p><button class="btn" type="submit">'+button+'</button></div></form>')
+ pop(title,panelBody(body,button))
  modal.scrollTop=0
  if(auth)modal.className="editor"
  $('desk').onsubmit=e=>{
