@@ -14,7 +14,10 @@ function pop(title,body,tags=null,{detail=''}={}){
   for(const action of modal.querySelectorAll('.previewBody :is(button,a,input,select,textarea,[onclick])'))action.inert=true
  }
  if(!modal.open)modal.showModal()
- else studioMotion.reveal()
+ else {
+  modal.querySelector?.('button[aria-label="關閉"]')?.focus({preventScroll:true})
+  studioMotion.reveal()
+ }
 }
 const narrow=matchMedia('(max-width:760px)')
 let menuMotion=null

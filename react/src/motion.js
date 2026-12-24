@@ -134,25 +134,26 @@ const studioMotion=(()=>{
  }
  function dismiss(){
   if(closing)return
-  if(reduce.matches){modal.close();return}
-  if(window.gsap?.to&&modal.nodeType){
-   const pending=closing={cancel:()=>{pending.tween?.revert();opening?.play()}}
-   try{
-    opening?.pause()
-    const editor=modal.classList.contains('editor')
-    pending.tween=window.gsap.to(modal,{opacity:0,x:editor?40:0,scale:editor?1:.985,
-     duration:editor ? .15 : .12,ease:'power2.in',onComplete:()=>{
-      if(closing!==pending)return
-      modal.close()
-      cancelExit()
-      resetDialog()
-     }})
-    return
-   }catch{cancelExit();resetDialog()}
+  if(reduce.matches||!modal.animate){modal.close();return}
+  try{
+   opening?.pause()
+   const {opacity,transform}=getComputedStyle(modal)
+   const target=modal.classList.contains('editor')?'translateX(40px)':'scale(.985)'
+   const exit=modal.animate([{opacity,transform},{opacity:0,transform:target}],{
+    duration:120,easing:'cubic-bezier(.33,.17,.67,.5)',fill:'forwards'
+   })
+   const pending=closing={cancel:()=>{exit.cancel();opening?.play()}}
+   exit.onfinish=()=>{
+    if(closing!==pending)return
+    modal.close()
+    cancelExit()
+    resetDialog()
+   }
+  }catch{
+   modal.close()
+   cancelExit()
+   resetDialog()
   }
-  if(!modal.animate){modal.close();return}
-  const exit=closing=modal.animate([{opacity:1,transform:'none'},{opacity:0,transform:modal.classList.contains('editor')?'translateX(36px)':'scale(.985)'}],{duration:motionTime("quick")*1000,easing:'ease-in'})
-  exit.onfinish=()=>{if(exit===closing){closing=null;modal.close()}}
  }
  modal.addEventListener?.('cancel',e=>{e.preventDefault();dismiss()})
  reduce.addEventListener('change',()=>{

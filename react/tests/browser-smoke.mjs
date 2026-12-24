@@ -75,6 +75,18 @@ try {
         nextLessonSchedule = await page.locator('dialog[open] .detailMeta').innerHTML()
         assert.equal(await page.locator('dialog[open] .dayPager').count(), 0)
         await checkCenteredDialog()
+        if (reducedMotion !== 'reduce') {
+          const lessonSummary = page.locator('.flowSummary > button:first-child')
+          assert.ok(await lessonSummary.evaluate(opener => {
+            const dialog = document.querySelector('dialog[open]')
+            dialog.querySelector('button[aria-label="關閉"]').click()
+            const exit = dialog.getAnimations().find(animation => animation.effect?.getTiming().fill === 'forwards')
+            if (!exit) return false
+            opener.click()
+            return exit.playState === 'idle' && dialog.open && dialog.contains(document.activeElement)
+          }))
+          await page.waitForFunction(() => getComputedStyle(document.querySelector('dialog[open]')).opacity === '1')
+        }
         const outline = page.locator('.lessonOutline')
         const outlineToggle = outline.locator('summary')
         assert.equal(await outline.evaluate(el => el.open), false)
