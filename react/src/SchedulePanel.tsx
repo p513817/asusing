@@ -12,18 +12,19 @@ export type ScheduleProps={
   store:(teacher:Teacher)=>string|{teachers:Teacher[],id:string}
   fields:Fields
 }
-function TeacherLabel({teacher:t}:{teacher:Teacher}){
-  return <span>{t.name}{t.specialty&&<small> · {t.specialty}</small>}{!t.active&&<small>（已停用）</small>}</span>
-}
 export function SchedulePanel({teachers,store,fields}:ScheduleProps){
   const [list,setList]=useState(teachers)
   const [message,setMessage]=useState('')
   const [query,setQuery]=useState('')
+  const [picked,setPicked]=useState(fields.selected)
+  function syncPicked(form:HTMLFormElement){
+    setPicked(Array.from(form.querySelectorAll<HTMLInputElement>('[name=teacherIds]:checked'),el=>el.value))
+  }
   const search=useRef<HTMLInputElement>(null)
   useLayoutEffect(()=>{
     const form=search.current?.form
     if(!form)return
-    const refresh=()=>{setList(fields.teachersNow());setQuery('')}
+    const refresh=()=>{setList(fields.teachersNow());syncPicked(form);setQuery('')}
     form.addEventListener('schedule-refresh',refresh)
     return ()=>form.removeEventListener('schedule-refresh',refresh)
   },[fields])
@@ -40,7 +41,7 @@ export function SchedulePanel({teachers,store,fields}:ScheduleProps){
   }
   const {from,to,event,place,places,selected}=fields
   const options=list.filter(t=>t.active||selected.includes(t.id))
-  const matches=(t:Teacher)=>(t.name+' '+t.specialty).toLowerCase().includes(query.trim().toLowerCase())
+  const matches=(t:Teacher)=>t.name.toLowerCase().includes(query.trim().toLowerCase())
   return <>
     <div className="lessonPair">
       <label>開始時間<input type="time" name="a" required defaultValue={from}/></label>
@@ -48,19 +49,19 @@ export function SchedulePanel({teachers,store,fields}:ScheduleProps){
     </div>
     <label>地點<input name={event?'where':'place'} list="schedulePlaces" defaultValue={place} placeholder="輸入或選擇地點，留空為待定"/></label>
     <datalist id="schedulePlaces">{places.map(p=><option key={p} value={p}/>)}</datalist>
-    <fieldset className="teacherPicker">
-      <legend>老師（選填，可複選）</legend>
+    <details className="teacherPicker" onToggle={e=>{if(!e.currentTarget.open){setQuery('');setMessage('')}}}>
+      <summary><span>老師（選填，可複選）</span><strong>{options.filter(t=>picked.includes(t.id)).map(t=>t.name).join('、')||'選擇老師'}</strong></summary>
       <input ref={search} type="search" aria-label="搜尋老師" placeholder="搜尋老師或輸入新姓名" maxLength={32} value={query}
         onChange={e=>{setQuery(e.target.value);setMessage('')}} onKeyDown={e=>{if(e.key==='Enter')e.preventDefault()}}/>
       <div className="teacherChoices">
         {options.map(t=><label key={t.id} hidden={!matches(t)} className="teacherChoice">
-          <input type="checkbox" name="teacherIds" value={t.id} defaultChecked={selected.includes(t.id)}/>
-          <TeacherLabel teacher={t}/>
+          <input type="checkbox" name="teacherIds" value={t.id} defaultChecked={selected.includes(t.id)} onChange={e=>syncPicked(e.currentTarget.form!)}/>
+          <span>{t.name}</span>
         </label>)}
       </div>
       {query.trim()&&!options.some(matches)&&<button type="button" onClick={()=>save({...blankTeacher,name:query})}>立即新增「{query.trim()}」並選取</button>}
       <div role="status">{message}</div>
-    </fieldset>
+    </details>
     <ScheduleNotice {...fields}/>
   </>
 }

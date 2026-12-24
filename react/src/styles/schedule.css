@@ -1,8 +1,13 @@
-.teacherPicker small{color:var(--muted)}
 .teacherChoice,.teacherChoices{display:flex;align-items:center;gap:10px}
 .teacherChoice span,.teacherPicker button{overflow-wrap:anywhere;min-width:0;white-space:normal}
 .teacherPicker button{min-height:44px}
-#desk .teacherPicker{margin:18px 0 12px;padding:12px;border:1px solid var(--line);border-radius:14px;min-width:0}
+#desk .teacherPicker{margin:14px 0 0;min-width:0}
+#desk .teacherPicker summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:46px;padding:9px 12px;border:1px solid var(--field-line);border-radius:12px;color:var(--ink);font-size:15px;list-style:none}
+.teacherPicker summary::-webkit-details-marker{display:none}
+.teacherPicker summary strong{color:var(--tag-ink);overflow-wrap:anywhere;text-align:right;flex:1}
+#desk .teacherPicker summary:is(:hover,:focus-visible),#desk .teacherPicker[open] summary{background:var(--tag-soft);border-color:var(--active)}
+#desk .teacherPicker summary:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.teacherPicker input[type=search]{margin-top:8px}
 .teacherChoices{flex-wrap:wrap;gap:6px;max-height:14rem;overflow:auto;padding:5px}
 #desk .teacherChoice{display:flex;align-items:center;gap:8px;margin:0;padding:6px 10px;min-height:44px;border-radius:10px;cursor:pointer}
 #desk .teacherChoice[hidden]{display:none}
