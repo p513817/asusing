@@ -98,6 +98,8 @@ function openDaySlides(items){
  }
  display(0)
  if(!pager)return
+ // Native link dragging would cancel the pager's pointer gesture.
+ content.ondragstart=e=>e.preventDefault()
  root.onpointerdown=e=>{
   swiped=false
   if(e.target.closest('.dayPager'))return

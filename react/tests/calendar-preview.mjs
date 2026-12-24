@@ -118,6 +118,22 @@ try {
   await page.waitForFunction(()=>getComputedStyle(document.querySelector('.dayContent section')).transform==='none')
   await checkFooterDots()
   await checkIndicator(1)
+  // Drag across the registration label far enough to overflow the card's padding.
+  const register=content.getByRole('button',{name:'我要報名'})
+  const box=await register.boundingBox()
+  const startX=box.x+box.width/2-24,midY=box.y+box.height/2
+  await page.mouse.move(startX,midY)
+  await page.mouse.down()
+  await page.mouse.move(startX+102,midY,{steps:12})
+  assert.deepEqual(await content.evaluate(el=>[
+    window.getSelection().toString(),getComputedStyle(el).overflowX,
+    getComputedStyle(el).overflowY,el.scrollLeft,el.offsetHeight-el.clientHeight
+  ]),['','hidden','auto',0,0])
+  await page.mouse.up()
+  assert.equal(await title.innerText(),'晨間暖聲')
+  await next.click()
+  assert.equal(await title.innerText(),'午後合唱排練')
+  assert.ok(await register.isVisible())
   await page.keyboard.press('ArrowRight')
   await page.keyboard.press('ArrowLeft')
   await page.waitForFunction(()=>document.querySelector('.paginationWorm').style.getPropertyValue('--inset')==='5px')

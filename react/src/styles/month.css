@@ -63,6 +63,10 @@
 }
 
 .daySlides{display:flex;flex-direction:column;flex:1;min-height:0;touch-action:pan-y pinch-zoom}
+/* Keep translated slides inside the vertical scroller during dragging and entry. */
+.daySlides:has(>.dayPager)>.dayContent{
+ overflow-x:hidden;overflow-y:auto;-webkit-user-select:none;user-select:none
+}
 .daySlides .dayPager{
  --pagination-active:var(--active);--pagination-idle:#b8c9c3;
  flex:none;align-self:center;max-width:100%;padding-block:4px
