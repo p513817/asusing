@@ -48,7 +48,10 @@ button.teacherLink{color:var(--tag-ink);background:var(--tag-soft);min-height:44
 .nextLesson span{font-size:14px;line-height:1.6;letter-spacing:normal}
 .scheduleList{width:min(100%,820px);margin:0 auto 32px}
 .monthList>label{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:14px}
-.monthList select{width:auto;min-height:44px;margin:0}
+.monthList>label strong{font-size:17px;color:var(--tag-ink);letter-spacing:.03em}
+.monthList select{width:auto;min-height:44px;margin:0;font-size:14px;background-color:var(--card);border-radius:12px}
+.timelineMonth h3{position:sticky;top:0;z-index:1;background:#f3f4ee}
+.timelineMonth :is(button,.scheduleRow){scroll-margin-block:52px 12px}
 .timelineMonth{--axis:54px;--node:24px;margin:12px 0 18px}
 .timelineMonth h3{display:flex;align-items:center;gap:12px;margin:0 0 4px;padding:8px 0;color:var(--tag-ink);font-size:16px}
 .timelineMonth h3:after{content:"";height:1px;flex:1;background:var(--line)}

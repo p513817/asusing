@@ -72,14 +72,16 @@ function MonthList({entries,featured,label}:Pick<ScheduleProps,'entries'|'featur
   const groups=groupEntries(entries,7)
   const month=groups.has(selected)?selected:'*'
   const visible=Array.from(groups).filter(([key])=>month==='*'||key===month)
+  const years=[...new Set(visible.map(([key])=>key.slice(0,4)).filter(Boolean))].sort()
+  const compact=groups.size>1&&years.length===1
   if(entries.length===1&&featured)return <section className="monthList"><div className="featuredCard">{featured}</div></section>
   return <section className="monthList">
-    {groups.size>1&&<label>按月查看<select value={month} onChange={e=>select(e.target.value)}>
+    {groups.size>1&&<label><strong>{years.join(" – ")} 年</strong><select aria-label="按月查看" value={month} onChange={e=>select(e.target.value)}>
       <option value="*">所有月份</option>
       {Array.from(groups.keys(),key=><option key={key} value={key}>{monthLabel(key)}</option>)}
     </select></label>}
     {visible.map(([key,items])=><section className="timelineMonth" key={key}>
-      <h3>{monthLabel(key)}<small>{items.length}{label==='課程'?' 堂':' 項'}</small></h3>
+      <h3>{compact&&key?Number(key.slice(5))+" 月":monthLabel(key)}<small>{items.length}{label==='課程'?' 堂':' 項'}</small></h3>
       {Array.from(groupEntries(items,10),([date,day])=><div className="timelineDay" key={date}>
         <DayStamp date={date}/>
         <div className="dayItems">
