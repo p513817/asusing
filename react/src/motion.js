@@ -112,6 +112,12 @@ const studioMotion=(()=>{
   closing=null
   pending.cancel()
  }
+ function shiftDetail(node,direction){
+  clearDay()
+  if(!node||reduce.matches||!window.gsap?.fromTo)return
+  dayTween=window.gsap.fromTo(node,{x:direction*12,opacity:.75},
+   {x:0,opacity:1,duration:.16,ease,clearProps:'transform,opacity'})
+ }
  function reveal(){
   if(!modal.open){cancelExit();resetDialog();return}
   if(reduce.matches||!window.gsap?.timeline||closing||opening)return
@@ -170,6 +176,6 @@ const studioMotion=(()=>{
   if(closing){cancelExit();modal.close()}
   resetDialog()
  })
- return {takePager,restorePager:pager=>{dayPager=pager},beforePaint,enter,dismiss,cancelExit,resetDialog,reveal,dayShift,mountDayPager}
+ return {shiftDetail,takePager,restorePager:pager=>{dayPager=pager},beforePaint,enter,dismiss,cancelExit,resetDialog,reveal,dayShift,mountDayPager}
 })()
 

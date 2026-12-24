@@ -9,14 +9,14 @@ function clearTrail(){
  detailTrail.length=0
 }
 modal.addEventListener?.('close',()=>{if(!modal.open)clearTrail()})
-modal.addEventListener?.('click',event=>{
+function followRelationClick(event){
  const link=event.target.closest('.relationLink[data-target]')
  if(auth||!link||!modal.contains(link)||event.defaultPrevented)return
  event.preventDefault()
  event.stopPropagation()
  const {source,target}=link.dataset
  followDetail(source,target,link,()=>openRelation(target))
-},true)
+}
 function followDetail(source,target,link,open){
  const index=detailTrail.findIndex(frame=>frame.source===target)
  if(index>=0)return returnDetail(index)
@@ -39,8 +39,16 @@ function returnDetail(index=detailTrail.length-1){
  studioMotion.restorePager(frame.pager)
  modal.scrollTop=frame.top
  if(frame.content)frame.content.scrollTop=frame.offset
+ if(frame.link.dataset.target?.startsWith('poll:')){
+  const item=relationItems().get(frame.link.dataset.target)
+  if(item){
+   const template=document.createElement('template')
+   template.innerHTML=relationLink(item,frame.source)
+   frame.link.replaceChildren(...template.content.firstElementChild.childNodes)
+  }
+ }
  frame.link.focus({preventScroll:true})
- studioMotion.dayShift(frame.content,'enter',-1)
+ studioMotion.shiftDetail(frame.content,-1)
 }
 function pop(title,body,tags=null,{detail=''}={}){
  if(detailStep&&modal.open)rememberDetail()
@@ -52,6 +60,11 @@ function pop(title,body,tags=null,{detail=''}={}){
  modal.scrollTop=0
  const labels=tags===null?'':'<div class="dayTags">'+tags+'</div>'
  modal.innerHTML='<div class="flex"><h2 id="dialogTitle">'+title+'</h2><button aria-label="關閉" onclick="studioMotion.dismiss()">✕</button>'+labels+'</div>'+(previewWho?'<p class="previewNote" role="status">學員預覽 · 以「'+esc(previewWho)+'」的視角顯示，操作已停用</p><div class="previewBody"'+(previewDetail?' tabindex="0"':' inert')+'>'+body+'</div>':body)
+ // Handle links inside the pager so its swipe guard runs first.
+ if(!auth&&!previewDetail){
+  const links=modal.querySelector?.('.dayContent,.relationList')
+  links?.addEventListener?.('click',followRelationClick,true)
+ }
  if(detailTrail.length){
   const kind=detailStep.source.split(':')[0]
   const label=kind==='notice'?'公告':relationKinds[kind]
@@ -65,7 +78,7 @@ function pop(title,body,tags=null,{detail=''}={}){
  if(!modal.open)modal.showModal()
  else {
   modal.querySelector?.('button[aria-label="關閉"]')?.focus({preventScroll:true})
-  if(detailStep)studioMotion.dayShift(modal.querySelector('.dayContent'),'enter',1)
+  if(detailStep)studioMotion.shiftDetail(modal.querySelector('.dayContent'),1)
   else studioMotion.reveal()
  }
 }
