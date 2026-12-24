@@ -291,3 +291,9 @@ dialog.studentPreview{border-top:4px solid #25695d}
 body.staffMode > #app:has(>.editorPage){display:flex;flex-direction:column;padding-bottom:0}
 #app>.editorPage{flex:1 0 auto}
 .editorPage .editorFooter{margin-top:auto}
+@media(max-width:760px){
+ .leaveActions,.editorPage .editorFooter{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:8px}
+ .editorPage .editorFooter .feedback{grid-column:1/-1}
+ .editorPage .editorFooter .btn{min-width:0}
+ .leaveActions button,.editorPage .editorFooter button{width:100%;padding-inline:8px}
+}
