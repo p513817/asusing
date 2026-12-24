@@ -125,9 +125,15 @@ function survey(i){
  const values=qs.map((q,j)=>f.getAll('a'+j).map(x=>x.trim()).filter(Boolean))
  const missing=qs.findIndex((q,j)=>q.must&&!values[j].length)
  if(missing>=0)return fieldError($('desk').querySelector?.('[name=a'+missing+']'),'請回答第 '+(missing+1)+' 題。')
+ const previous=old?.values
  if(old)old.values=values;else db.answers.push({i,u:db.user,values})
+ if(!save()){
+  if(old)old.values=previous
+  else db.answers.pop()
+  return fail(services.state.isStale()?staleMessage:'回答尚未儲存，請保留此頁再試一次。')
+ }
  surveyDrafts.delete(key)
- commit('回答已儲存。'+(meta(i).once?'本次回答已鎖定。':'可在截止前修改。'))
+ finishCommit('回答已儲存。'+(meta(i).once?'本次回答已鎖定。':'可在截止前修改。'))
  },old?'更新回答':'送出回答','form')
  const form=$('desk')
  const remember=()=>{

@@ -71,13 +71,16 @@ function commit(msg,undo=null){
   if(pendingAdminEdit){
    restoreClubState(pendingAdminEdit.data)
    activeGroup=pendingAdminEdit.group
-   const warning='儲存失敗，原有資料已保留。請再試一次。'
+   const warning=services.state.isStale()?staleMessage:'儲存失敗，原有資料已保留。請再試一次。'
    if((modal.open||editor)&&$('err'))return fail(warning)
    return flowNotice(warning,true)
   }
   resetEditors();modal.close();render()
   return pop('儲存提醒','目前瀏覽器不支援儲存，重新整理將會遺失變更。')
  }
+ finishCommit(msg,undo)
+}
+function finishCommit(msg,undo=null){
  const back=editor?.scroll,nested=editorStack.length>0
  editor=null;modal.close()
  if(nested)resumeEditor()

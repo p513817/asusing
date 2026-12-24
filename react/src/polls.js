@@ -69,8 +69,12 @@ function vote(i,b){if(auth||!canPoll(i))return;
  b.textContent='確認送出';b.previousElementSibling.hidden=false;return
  }
  db.votes[k]=a
- let note=playMode?'投票成功，已記錄於本次體驗。':'投票成功，已儲存在此瀏覽器。'
- if(!save())note='已計入本次示範，瀏覽器無法儲存，重新整理後會遺失。'
+ if(!save()){
+  delete db.votes[k]
+  msg.textContent=services.state.isStale()?staleMessage:'投票尚未儲存，請再試一次。'
+  return
+ }
+ const note=playMode?'投票成功，已記錄於本次體驗。':'投票成功，已儲存在此瀏覽器。'
  if(modal.open){
  render()
  modal.querySelector('h2').textContent='投票結果'

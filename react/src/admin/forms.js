@@ -62,7 +62,7 @@ function schedule(i,row,f,copy,standalone,locked){
   db.courses=previous.courses
   db.details=previous.details
   db.relations=previous.relations
-  return fail('儲存失敗，請保留此頁再試一次。')
+  return fail(services.state.isStale()?staleMessage:'儲存失敗，請保留此頁再試一次。')
  }
  finishLessonDraft(true)
  const nested=editorStack.length>0
