@@ -1,4 +1,4 @@
-function questions(i){return db.courses[i]?.[5]||[]}
+function questions(i){return services.courses.questions(db.courses[i])}
 function submissions(i){return db.answers.filter(r=>r.i===i)}
 function answerOf(i){return submissions(i).find(r=>r.u===db.user)}
 function surveyBtn(i){

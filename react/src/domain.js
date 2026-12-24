@@ -12,7 +12,7 @@ function tagPair(type,group){
 function courseTags(i){
  return tagPair(courseType(i),db.courses[i][3])+(meta(i).tentative&&!meta(i).cancel?'<span class="tentativeTag">暫定</span>':'')
 }
-function outline(i){return db.courses[i][4]||''}
+function outline(i){return services.courses.outline(db.courses[i])}
 function defaultRoom(i){return meta(i).place??demoConfig.groupDefaults?.[db.courses[i][3]]?.room??demoConfig.room}
 function lessonFrom(i){return meta(i).from||'19:00'}
 function lessonTo(i){return meta(i).to||'21:00'}

@@ -1,8 +1,16 @@
 import type {Activity, Scope} from '../providers/contract'
+import type {Slot} from './scheduleConflictService'
 
 export function activityService() {
   return {
-    visible(rows: Activity[], allowed: Scope) {
+    slots(rows: readonly Activity[]): Slot[] {
+      return rows.flatMap(([date,title,scope,,,,from,to,place,,removed,,teacherIds],i) =>
+        removed ? [] : [{
+          id:'event:'+i,date,title,scope,from:from??'',to:to??'',
+          place:place??'',teacherIds:teacherIds??[]
+        }])
+    },
+    visible(rows: readonly Activity[], allowed: Scope) {
       return rows.filter(row => !row[10] && allowed(row[2]))
         .sort((a,b) => a[0].localeCompare(b[0]) || String(a[6]).localeCompare(String(b[6])))
     },

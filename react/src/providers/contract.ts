@@ -3,8 +3,23 @@ export type Identity = {role: Role; user: string}
 export type Accounts = {groups: string[][]; off: string[]; retired: string[]}
 export type Admin = {user: string; password: string}
 export type Scope = (group: string | undefined) => boolean
-export type Course = [string, string, string?, string?, ...unknown[]]
-export type Activity = [string, string, string, ...unknown[]]
+// Named tuple positions preserve the legacy storage layout.
+export type Question = {
+  title: string
+  kind: '單選' | '複選' | '簡答' | '短文字' | '日期' | '連結' | '下拉' | '評分'
+  opts: string[]
+  must: boolean
+}
+export type Course = readonly [
+  date: string, title: string, kind?: string, scope?: string,
+  outline?: string, questions?: Question[]
+]
+export type Activity = readonly [
+  date: string, title: string, scope: string, poll?: number | null,
+  style?: number, subtitle?: string, from?: string, to?: string,
+  place?: string | null, description?: string, removed?: boolean,
+  form?: number | null, teacherIds?: string[] | null
+]
 export type BrowserStore = Pick<Storage,'getItem'|'setItem'|'removeItem'>
 
 // Synchronous contract for the local demo. Remote operations need async UI handling.

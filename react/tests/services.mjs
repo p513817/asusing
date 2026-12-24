@@ -40,6 +40,14 @@ check(!service.courses.visible(lesson,{removed:true},true,allowed),'removed cour
 check(service.courses.nearest([['2'],['1']],()=>true,i=>[2,1][i],1,i=>[2,1][i])===0,'exclude ended courses')
 const entries=[['2027','B','B'],['2027','A','A'],['2026','C','A']]
 check(service.activities.visible(entries,allowed)[0]===entries[2]&&entries[0][1]==='B','sorted view')
+check(service.courses.outline(lesson)===''&&!service.courses.questions(lesson).length,'legacy course fields')
+const slots=service.activities.slots([
+  ['2026','Deleted','A',null,2,'','09:00','10:00','','',true],
+  ['2026','Live','B',null,2,'','10:00','11:00','Room','',false,null,['T1']]
+])
+check(slots.length===1&&slots[0].id==='event:1'&&slots[0].teacherIds[0]==='T1'&&slots[0].place==='Room','keep original event indexes and teachers')
+const legacySlot=service.activities.slots([['2026','Legacy','A',null,2,'','10:00','11:00',null,'',false,null,null]])[0]
+check(legacySlot.place===''&&legacySlot.teacherIds.length===0,'nullable event fields')
 const registrations={}
 check(service.activities.toggle(registrations,0,'User',()=>false)==='failed'&&!(0 in registrations),'rollback new RSVP')
 check(service.activities.toggle(registrations,0,'User',()=>true)==='joined','join')

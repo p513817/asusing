@@ -93,10 +93,7 @@ function activeSlots(){
   const x=meta(i)
   return x.standalone||x.removed||x.cancel?[]:[courseSlot(i)]
  })
- shows.forEach(([date,title,scope,,,,from,to,place,,removed,,teacherIds],i)=>{
-  if(!removed)slots.push({id:'event:'+i,date,title,scope,from,to,place:place||'',teacherIds:teacherIds||[]})
- })
- return slots
+ return slots.concat(services.activities.slots(shows))
 }
 function conflictIds(prefix=''){
  const slots=activeSlots().filter(s=>s.date.startsWith(prefix))
