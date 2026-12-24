@@ -173,13 +173,19 @@ try {
         assert.equal(initialShell[2][1], 844)
         assert.equal(await main.evaluate(el => el.getBoundingClientRect().bottom), initialShell[2][0])
       }
+      const savedScroll = new Map()
+      let currentSection
       async function navigate(label) {
         const link = page.locator('#nav,nav').getByText(label, { exact: true }).first()
         const menu = page.locator('#mobile:visible')
         if (admin && await menu.count() && await menu.getAttribute('aria-expanded') !== 'true')
           await menu.click()
+        if (currentSection) savedScroll.set(currentSection, await main.evaluate(el => el.scrollTop))
         await link.click()
-        assert.equal(await main.evaluate(el => el.scrollTop), 0)
+        currentSection = label
+        const expected = savedScroll.get(label) ?? 0
+        const {top, max} = await main.evaluate(el => ({top: el.scrollTop, max: el.scrollHeight - el.clientHeight}))
+        assert.equal(top, Math.min(expected, max), label + " scroll position")
       }
       async function checkList() {
         const count=Number((await page.locator('.scheduleFab').getAttribute('aria-label')).match(/\d+/)[0])
