@@ -92,16 +92,18 @@ function profileMenu(restore){
  $('profile').setAttribute('aria-expanded','true')
  modal.onclose=()=>$('profile').setAttribute('aria-expanded','false')
 }
-function profileDetail(title,body,source){
+function profileDetail(title,body,backLabel,onBack){
  pop(title,'<section class="profileDetail">'+body+'</section>')
  const header=modal.querySelector?.('.flex')
  if(!header)return
- header.insertAdjacentHTML('afterbegin','<button class="profileBack" aria-label="返回個人資訊" onclick="profileMenu(\''+source+'\')">'+profileIcon('back')+'</button>')
- header.querySelector('.profileBack').focus()
+ header.insertAdjacentHTML('afterbegin','<button class="profileBack" aria-label="'+esc(backLabel)+'">'+profileIcon('back')+'</button>')
+ const back=header.querySelector('.profileBack')
+ back.onclick=onBack
+ back.focus()
 }
-function ownClass(){
+function ownClass(onBack=()=>profileMenu('group'),backLabel='返回個人資訊'){
  const list=db.groups.find(g=>g.includes(db.user))||[]
- profileDetail(list.length?esc(groupLabel(myClass())):'我的班級',list.map((u,i)=>'<div class="profileMember"><strong>'+esc(memberName(u))+'</strong>'+(!i?'<span>班長</span>':'')+(u===db.user?'<span>我</span>':'')+'</div>').join('')||'<p>尚未分班</p>','group')
+ profileDetail(list.length?esc(groupLabel(myClass())):'我的班級',list.map((u,i)=>'<div class="profileMember"><strong>'+esc(memberName(u))+'</strong>'+(!i?'<span>班長</span>':'')+(u===db.user?'<span>我</span>':'')+'</div>').join('')||'<p>尚未分班</p>',backLabel,onBack)
 }
 function leaveHistory(){
  const list=Object.entries(db.leave).filter(([,r])=>r[0]===db.user).sort((a,b)=>db.courses[b[1][1]][0].localeCompare(db.courses[a[1][1]][0]))
@@ -109,7 +111,7 @@ function leaveHistory(){
   const [date,title]=db.courses[i]
   const t='<strong><small>'+esc(date.replaceAll('-','/'))+'</small>'+esc(title)+'</strong><span>'+(db.review[k]?'已確認':'已送出')+'</span>'
   return canCourse(i)?btn(t+profileIcon('next'),'course('+i+')','profileMember'):'<div class="profileMember">'+t+'</div>'
- }).join('')||'<p>目前沒有請假紀錄。</p>','history')
+ }).join('')||'<p>目前沒有請假紀錄。</p>','返回個人資訊',()=>profileMenu('history'))
 }
 function signOut(){
  endMemberPreview()
