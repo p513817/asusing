@@ -23,7 +23,8 @@ export type Events = {
   filter:(tab:number)=>void; goTo:(index:number)=>void
   keyDown:(event:React.KeyboardEvent<HTMLDivElement>)=>void
 }
-export type View = Login | Home | Courses | Calendar | Events | {kind:'admin';html:string}
+export type ManagedEvents = {kind:'managedEvents';header:string;cards:ActivityCardModel[];bulk:string}
+export type View = Login | Home | Courses | Calendar | Events | ManagedEvents | {kind:'admin';html:string}
 export type Screen = {
   view:View; identity:string; admin:boolean
   links:{id:number;label:string;icon:string;active:boolean;open:Action}[]

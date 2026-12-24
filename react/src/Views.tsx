@@ -141,6 +141,13 @@ export function Page({view}:{view:View}){
     case 'courses':return <CourseList {...view}/>
     case 'calendar':return <Month key={view.index} {...view}/>
     case 'events':return <CardDeck {...view}/>
+    case 'managedEvents':return <>
+      <div className="managedEventMarkup" dangerouslySetInnerHTML={{__html:view.header}}/>
+      {view.cards.length?<div className="duet managedActivities">
+        {view.cards.map(card=><ActivityCard key={card.id} card={card}/>)}
+      </div>:<p className="eventEmpty">目前沒有活動。</p>}
+      <div className="managedEventMarkup" dangerouslySetInnerHTML={{__html:view.bulk}}/>
+    </>
     case 'admin':return null
   }
 }

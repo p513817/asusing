@@ -55,7 +55,7 @@ function currentView(){
   hint:db.groups.flat().includes(demoConfig.demoUser)&&!db.off.includes(demoConfig.demoUser)?demoConfig.demoUser:''}
  if(auth&&editor)return {kind:'admin',html:editorHtml()}
  if(page===1)return calendarModel()
- if(auth)return {kind:'admin',html:(adminPages[page]||polls)()}
+ if(auth)return page===3?managedEventModel():{kind:'admin',html:(adminPages[page]||polls)()}
  if(page===3)return eventModel()
  if(page===7)return {kind:'courses',goTo:slideEvent,keyDown:railKey,stop:()=>railMotion?.stop(),
   lessons:db.courses.map((_,i)=>i).filter(canCourse).map(lessonInfo).sort((a,b)=>a.date.localeCompare(b.date))}

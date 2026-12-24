@@ -374,6 +374,23 @@ try {
       await navigate(admin ? '活動管理' : '活動')
       await month.waitFor({ state: 'hidden' })
       await page.locator('#app,main').filter({ hasText: /活動/ }).first().waitFor({ state: 'visible' })
+      if (admin) {
+        const card = page.locator('.managedActivities article').first()
+        await card.locator('.poster .cardTitle').waitFor()
+        await checkSchedule('.managedActivities .gigInfo', ['時間','地點'])
+        await card.locator('.pickRow').check()
+        assert.equal(await page.locator('#bulkCount').innerText(), '已選 1 項')
+        await page.getByRole('button',{name:'取消選取',exact:true}).click()
+        assert.equal(await card.locator('.pickRow').isChecked(), false)
+        await card.getByRole('button',{name:'學員預覽',exact:true}).click()
+        await page.locator('dialog[open].studentPreview .previewBody[inert]').waitFor()
+        await page.keyboard.press('Escape')
+        await page.locator('dialog[open]').waitFor({state:'hidden'})
+        await card.getByRole('button',{name:'名單',exact:true}).click()
+        await page.getByRole('heading',{name:'報名名單',exact:true}).waitFor()
+        await page.keyboard.press('Escape')
+        await page.locator('dialog[open]').waitFor({state:'hidden'})
+      }
       if (!admin) {
         await checkTabs('社團活動')
         await checkSchedule('#rail .gigInfo', ['時間','地點'])

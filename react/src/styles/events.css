@@ -10,17 +10,17 @@
 #app .eventTabs [aria-pressed=true] span{background:#ffffff24}
 #rail{margin:0;padding:0 0 10px}
 #rail article{scroll-snap-stop:always}
-#rail .poster{padding:16px 5%;letter-spacing:.07em;min-height:100px;display:flex;flex-direction:column;justify-content:center}
-#rail .poster>div{display:flex;align-items:center;gap:10px;font-size:12px;flex-wrap:wrap}
-#rail .poster>div,#rail .poster h2{max-width:73%;overflow-wrap:anywhere}
-#rail .poster h2{font-size:22px;line-height:1.35;margin:8px 0 0;color:inherit;letter-spacing:.06em;text-align:left}
-#rail .poster:after{top:50%;right:4%;transform:translateY(-54%) rotate(14deg);font-size:92px;line-height:1}
-#rail .poster:not(.solo):not(.coffee){background:radial-gradient(circle at 84% 50%,#e87949 0 26px,transparent 27px),#214e45}
-#rail .coffee{background:#803d2c}
+:is(#rail,.managedActivities) .poster{padding:16px 5%;letter-spacing:.07em;min-height:100px;display:flex;flex-direction:column;justify-content:center}
+:is(#rail,.managedActivities) .poster>div{display:flex;align-items:center;gap:10px;font-size:12px;flex-wrap:wrap}
+:is(#rail,.managedActivities) .poster>div,:is(#rail,.managedActivities) .poster h2{max-width:73%;overflow-wrap:anywhere}
+:is(#rail,.managedActivities) .poster h2{font-size:22px;line-height:1.35;margin:8px 0 0;color:inherit;letter-spacing:.06em;text-align:left}
+:is(#rail,.managedActivities) .poster:after{top:50%;right:4%;transform:translateY(-54%) rotate(14deg);font-size:92px;line-height:1}
+:is(#rail,.managedActivities) .poster:not(.solo):not(.coffee){background:radial-gradient(circle at 84% 50%,#e87949 0 26px,transparent 27px),#214e45}
+:is(#rail,.managedActivities) .coffee{background:#803d2c}
 .gigInfo{padding:16px 5% 8px;flex:1;overflow-wrap:anywhere}
-#rail .gigInfo h3{display:inline-block;max-width:100%;font-size:15px;line-height:1.55;background:#fae3d2;color:#82331c;padding:4px 10px;border-radius:6px;margin:0 0 9px;letter-spacing:.02em}
-#rail .coffee+.gigInfo h3{background:#f7e9c7;color:#664525}
-#rail .solo+.gigInfo h3{background:#deedef;color:#294f57}
+:is(#rail,.managedActivities) .gigInfo h3{display:inline-block;max-width:100%;font-size:15px;line-height:1.55;background:#fae3d2;color:#82331c;padding:4px 10px;border-radius:6px;margin:0 0 9px;letter-spacing:.02em}
+:is(#rail,.managedActivities) .coffee+.gigInfo h3{background:#f7e9c7;color:#664525}
+:is(#rail,.managedActivities) .solo+.gigInfo h3{background:#deedef;color:#294f57}
 .gigInfo>div,.gigRegister strong{display:flex;gap:8px;align-items:center;min-height:28px;color:#435950;font-size:14px}
 .gigInfo time{word-break:normal;overflow-wrap:normal}
 .gigInfo .gigRegister{margin-top:10px;justify-content:space-between;min-height:44px}
@@ -31,6 +31,19 @@
 .gigRegister .joinGig{width:100%;background:var(--accent);color:white;font-weight:600;border-radius:var(--radius);font-size:16px}
 .gigRegister .joinGig:hover{background:var(--accent-hover)}
 .gigLinks{padding:0 5% 5px}
+.managedEventMarkup{display:contents}
+.managedEventSelect,.managedEventActions,.managedEventActions .pickTarget{
+  display:flex;align-items:center;gap:8px
+}
+.managedEventSelect{width:fit-content;min-height:44px;margin:0;cursor:pointer}
+.managedEventSelect input,.managedEventActions input{width:19px;height:19px;margin:0;accent-color:var(--red)}
+#app .managedActivities{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));
+  gap:14px;margin:6px 0 12px;overflow:visible
+}
+.managedEventActions{flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--line)}
+.managedEventActions .pickTarget{justify-content:center;min-width:44px;margin:0;cursor:pointer}
+.managedEventActions button{min-height:44px;padding:6px 10px}
 .gigLinks .survey{margin:0;padding:10px 0}
 .gigRow{display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;gap:9px;width:100%;text-align:left;min-height:54px;padding:9px 0;border-radius:0;border-top:1px solid #dcd9cb;color:#264d46}
 .gigRow strong{font-size:15px;overflow-wrap:anywhere}
@@ -64,7 +77,7 @@
  .eventDots{display:block}
 }
 
-#rail .poster h2{margin:0 0 8px}
+:is(#rail,.managedActivities) .poster h2{margin:0 0 8px}
 #rail .courseCard .poster{background:linear-gradient(120deg,#244e45,var(--green,#305953));color:var(--paper)}
 #rail .courseCard .poster:after{content:none}
 #rail .courseCard .poster :is(h2,div){max-width:100%}
@@ -104,4 +117,4 @@
  .cardTitle{white-space:normal;overflow-wrap:anywhere}
 }
 
-#rail .poster .cardArt{display:contents}
+:is(#rail,.managedActivities) .poster .cardArt{display:contents}

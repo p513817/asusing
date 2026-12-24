@@ -49,12 +49,15 @@ function gigRow(icon,title,caption,run){
 function eventMeta(s,description=''){
  return detailMeta(s[0],s[6],s[7],s[8]||'地點待定','說明',description)
 }
+function gigOverview(s){
+ return (s[9]?'<h3>'+esc(s[9])+'</h3>':'')+eventMeta(s)
+}
 function gigDetails(s,related){
  const i=shows.indexOf(s),p=s[3],joined=enrolledShow(s),phase=showPhase(s)
  const status=joined?'<strong>'+gigIcon('check')+'已報名</strong>':phase===1||phase===2?'':'<span>報名已截止</span>'
  const registration=!auth&&phase===1?(joined?status+'<button class="withdraw" onclick="signup('+i+')">取消報名</button>':'<button class="joinGig" onclick="signup('+i+')">我要報名</button>'):status
  const poll=p!=null&&db.polls[p]&&canPoll(p)?gigRow('vote',pollLabel(p),voted(p)?'已投票 · 看結果':ended(p)?'查看結果':deadlineFor(p)?deadlineFor(p).slice(5).replace('-','/')+' 截止':'前往投票','openPoll('+p+')'):''
- return {info:(s[9]?'<h3>'+esc(s[9])+'</h3>':'')+eventMeta(s)+'<div class="gigRegister">'+registration+'</div>',links:related+poll}
+ return {info:gigOverview(s)+'<div class="gigRegister">'+registration+'</div>',links:related+poll}
 }
 function restoreRail(pos){
  if(page!==3||!$('rail'))return
@@ -82,11 +85,12 @@ function onlineCard(t){
   variant:'solo',className:'onlineCard',info:'<div>'+gigIcon('date')+date+'</div><div>'+gigIcon('vote')+t.state+'</div>',
   links:t.run?gigRow('vote',action,'',t.run):''}
 }
-function liveCard(s){
+function liveCard(s,management=null){
  const phase=showPhase(s)
+ const body=management?{info:gigOverview(s)+management.info,links:management.links}:showBody(s,true)
  return {id:'event:'+shows.indexOf(s),title:s[1],scope:scopeInfo(s[2]),caption:phase===2?'已結束':phase===0?'進行中':'開放報名',
   variant:s[4]===1?'coffee':s[4]===2?'solo':'',className:'',art:s[4]===1?'<svg class="cup" viewBox="0 0 150 150" aria-hidden="true"><path d="M100 84Q154 65 133 101Q125 112 100 109" stroke="#fff0cf" stroke-width="8" fill="none"/><ellipse cx="74" cy="128" rx="62" ry="8" fill="#edaf78"/><path d="M24 75Q25 134 73 129Q117 128 119 75" fill="#fff0cf"/><ellipse cx="71" cy="75" rx="46" ry="11" stroke="#fff0cf" stroke-width="5" fill="#562c23"/><path d="M49 57Q31 47 48 32M83 51Q66 40 86 23" fill="none" stroke="#fff0cf" stroke-width="3"/><text x="57" y="117" fill="#803d2c" font-size="34">♫</text></svg>':'',
-  ...showBody(s,true)}
+  ...body}
 
 }
 function eventIndex(){

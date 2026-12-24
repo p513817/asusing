@@ -1,9 +1,15 @@
-function eventAdmin(){
+function managedEventModel(){
  const list=shows.flatMap((s,i)=>s[10]?[]:[i])
- return adminHeading('活動管理',btn('＋ 建立活動','eventEdit()','btn'))+table([pickHead,'日期','活動','群組','報名','操作'],list.map(i=>{
-  const s=shows[i]
-  return [pickCell(s[1],i),s[0],esc(s[1]),badge(s[2]),(db.rsvp[i]||[]).length,btn('編輯','eventEdit('+i+')')+btn('名單','participants('+i+')')]
- }),list.map(i=>openCall('event',i)))+bulkBar('events',[['刪除所選','removeShows','removeSelected']])
+ return {kind:'managedEvents',
+  header:adminHeading('活動管理',btn('＋ 建立活動','eventEdit()','btn'))+
+   (list.length?'<label class="managedEventSelect"><input type="checkbox" class="pickAllRows" onchange="bulkAll(this)">全選活動</label>':''),
+  cards:list.map(i=>liveCard(shows[i],{
+   info:'<div>已報名 '+(db.rsvp[i]||[]).length+' 人</div>',
+   links:'<div class="managedEventActions">'+pickCell(shows[i][1],i)+
+    btn('學員預覽',openCall('event',i))+btn('編輯','eventEdit('+i+')')+btn('名單','participants('+i+')')+'</div>'
+  })),
+  bulk:bulkBar('events',[['刪除所選','removeShows','removeSelected']])
+ }
 }
 function participants(i){
  if(!auth)return
