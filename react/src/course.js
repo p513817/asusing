@@ -23,11 +23,12 @@ function detailMeta(date,from,to,place,label,text){
 function courseMeta(i){
  return detailMeta(db.courses[i][0],'19:00','21:00',defaultRoom(i)+' 音樂教室','講師',meta(i).teacher||demoConfig.teacher)
 }
-function course(i){
+function course(i,{leaveSubmitted=false}={}){
  if(!canCourse(i))return
  const [d,t]=db.courses[i],deadline=new Date(Date.parse(d)-86400000).toISOString().slice(0,10)
  const key=db.user+':'+i,absent=!auth&&db.leave[key]
- const status=absent?'<p role="status">請假已送出 · '+(db.review[key]?'管理員已確認':'等待管理員確認')+'</p>':''
+ const status=absent?'<p class="leaveStatus'+(leaveSubmitted?' flowSuccess':'')+'" role="status"'+
+  (leaveSubmitted?' id="leaveConfirmation" tabindex="-1"':'')+'>請假已送出 · '+(db.review[key]?'管理員已確認':'等待管理員確認')+'</p>':''
  const action=auth?'':absent?'<button onclick="cancelLeave('+i+')">撤回請假</button>':
   leaveClosed(d)?'<span class="tag">請假已截止</span>':'<button onclick="leaveForm('+i+')">申請請假</button>'
  const download='<a download="練習單.txt" href="data:text/plain;charset=utf-8,'+encodeURIComponent(t+'\n'+outline(i))+'">下載練習單</a>'
@@ -38,6 +39,7 @@ function course(i){
   '<h3>回家作業</h3><p>'+esc(meta(i).practice||demoConfig.practice)+'</p></div>'+
   '<div class="lessonLinks">'+(resourceList(i)||'<h3>課程資源</h3>')+download+'</div>'+
   relationSection('course',i)+surveyBtn(i)+'<div class="lessonLeave"><div><p>請假截止　'+deadline+' 12:00</p>'+status+'</div>'+action+'</div></section>',courseTags(i))
+ if(leaveSubmitted)$('leaveConfirmation')?.focus()
 }
 function leaveSummary(i){
  const [date,title]=db.courses[i]
@@ -79,7 +81,7 @@ function leaveForm(i){
    return fail('瀏覽器無法儲存，已保留填寫內容，請再試一次。')
   }
   render()
-  course(i)
+  course(i,{leaveSubmitted:true})
  }
 }
 function cancelLeave(i){

@@ -211,7 +211,11 @@ dialog .lessonLinks a{display:inline-flex;align-items:center;min-height:44px;mar
 dialog :is(.courseDetails,.calendarEvent) .survey{margin:8px 0 0;background:none;padding:0}
 dialog .lessonLeave{margin-top:16px;justify-content:space-between}
 dialog .lessonLeave p{font-size:14px}
-dialog .lessonLeave [role=status]{color:var(--active);font-weight:600}
+dialog .lessonLeave .leaveStatus{
+  display:inline-block;margin-top:6px;padding:4px 8px;border-radius:8px;
+  background:#e3eee8;color:#244e45;font-weight:600
+}
+dialog .lessonLeave .leaveStatus:focus{outline:2px solid var(--active);outline-offset:2px}
 dialog :is(.lessonLeave button,.courseDetails>button,.calendarEvent .secondary,.courseDetails .survey button,.calendarEvent .survey button){
  background:transparent;border:1px solid #728a81;color:var(--active);min-height:44px;padding:8px 16px;border-radius:var(--radius);font-size:15px;letter-spacing:normal
 }
