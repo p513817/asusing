@@ -117,6 +117,7 @@ function leaveHistory(){
  }).join('')||'<p>目前沒有請假紀錄。</p>','返回個人資訊',()=>profileMenu('history'))
 }
 function signOut(){
+ surveyDrafts.clear()
  if(playMode)return restartPlay(null)
  endMemberPreview()
  clearAdminFilters()

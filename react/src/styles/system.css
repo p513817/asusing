@@ -259,6 +259,9 @@ dialog.memberDetail[open]>.flex .profileBack{margin:0}
 dialog.memberDetail #dialogTitle{margin:0;color:inherit}
 dialog.memberDetail>.flex:first-child button[aria-label]{color:inherit;background:radial-gradient(circle,#ffffff20 52%,transparent 54%)}
 dialog.memberDetail>.flex :focus-visible{outline-color:white}
+.fieldError{color:var(--brand,#a53d25);font-size:14px;margin:8px 0 0;grid-column:1/-1}
+.qbox:has(.fieldError){border-color:var(--brand,#a53d25)}
+.surveyHint{display:block;margin-bottom:12px;color:var(--muted)}
 .dayTags{grid-column:1/-1}
 .dayTags .tagPair{gap:8px}
 dialog .dayContent>.calendarEvent,dialog .dayContent .calendarEvent .info,dialog .dayContent>.card{margin:0;padding:0;background:none;border:none;box-shadow:none}

@@ -46,7 +46,7 @@ function schedule(i,row,f,copy,standalone,locked){
  const links=readResources(f)
  if(links.some(([n,u])=>!n||!linkSafe(u)))return fail('請填寫完整資源名稱及 HTTP 或 HTTPS 連結。')
  const start=f.get('start'),until=f.get('until')
- if(start&&until&&start>until)return fail('截止日需晚於或等於開始日')
+ if(start&&until&&start>until)return fieldError($('desk').querySelector?.('[name=until]'),'截止日需晚於或等於開始日')
  if(standalone&&!row[5].length)return fail('請至少新增一道題目')
  if(!auth)return
  const from=f.get('a')??'19:00',to=f.get('b')??'21:00'

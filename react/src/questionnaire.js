@@ -75,7 +75,7 @@ function build(i=-1,copy=false,standalone=false,date=db.courses[i]?.[0]||taipeiD
  if(!locked&&standalone)for(const el of $('questions').children){
  const title=el.querySelector('.qt').value.trim(),kind=el.querySelector('.qk').value,must=el.querySelector('.must').checked
  const opts=kind==='評分'?['1','2','3','4','5']:!['單選','複選','下拉'].includes(kind)?[]:el.querySelector('textarea').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean)
- if(!title||['單選','複選','下拉'].includes(kind)&&(opts.length<2||opts.length!==new Set(opts).size))return fail('第 '+(qs.length+1)+' 題需要題目及至少兩個不同的選項。')
+ if(!title||['單選','複選','下拉'].includes(kind)&&(opts.length<2||opts.length!==new Set(opts).size))return fieldError(el.querySelector(title?'textarea':'.qt'),'第 '+(qs.length+1)+' 題需要題目及至少兩個不同的選項。')
  qs.push({title,kind,must,opts})
  }
  const name=f.get('title').trim()
@@ -106,6 +106,7 @@ function surveyFields(i,answers=[]){
   questions(i).map((q,j)=>'<fieldset class="qbox"><legend>'+(j+1)+'．'+esc(q.title)+
    '</legend><small>'+q.kind+(q.must?' · 必填':' · 選填')+'</small>'+answerInput(q,j,answers[j]||[])+'</fieldset>').join('')
 }
+const surveyDrafts=new Map()
 function survey(i){
  if(!db.courses[i]||!allowed(db.courses[i][3])||(!auth&&(formClosed(i)||!linkedVisible(i))))return
  const qs=questions(i),title=esc(db.courses[i][1]),rows=submissions(i)
@@ -116,27 +117,25 @@ function survey(i){
  }
  const old=answerOf(i)
  if(old&&meta(i).once)return pop('已送出','<h3>'+title+'</h3>'+qs.map((q,j)=>'<p>'+esc(q.title)+' · '+esc(old.values[j].join('、'))+'</p>').join('')+relationSection('form',i))
- panel('填寫表單',surveyFields(i,old?.values),f=>{
+ const key=JSON.stringify([db.user,i,db.courses[i][1],qs])
+ const draft=surveyDrafts.get(key)
+ const hint=draft?'已還原未送出的回答。':'關閉視窗後會暫存回答，重新整理後清除。'
+ panel('填寫表單','<small class="surveyHint">'+hint+'</small>'+surveyFields(i,draft||old?.values),f=>{
  if(formClosed(i))return fail('表單已截止')
  const values=qs.map((q,j)=>f.getAll('a'+j).map(x=>x.trim()).filter(Boolean))
  const missing=qs.findIndex((q,j)=>q.must&&!values[j].length)
- if(missing>=0)return fail('請回答第 '+(missing+1)+' 題。')
+ if(missing>=0)return fieldError($('desk').querySelector?.('[name=a'+missing+']'),'請回答第 '+(missing+1)+' 題。')
  if(old)old.values=values;else db.answers.push({i,u:db.user,values})
+ surveyDrafts.delete(key)
  commit('回答已儲存。'+(meta(i).once?'本次回答已鎖定。':'可在截止前修改。'))
  },old?'更新回答':'送出回答','form')
  const form=$('desk')
- form.addEventListener?.('input',()=>{form.dataset.changed='true'})
- form.addEventListener?.('click',event=>{
-  const link=event.target.closest('.relationLink')
-  if(!link||!form.dataset.changed)return
-  event.preventDefault()
-  event.stopPropagation()
-  window.studio.confirmAction({title:'離開填寫中的表單？',body:'開啟相關項目後，尚未送出的回答將會遺失。',cancel:'繼續填寫',label:'放棄回答'},()=>{
-   if(!modal.open||!link.isConnected)return
-   delete form.dataset.changed
-   link.click()
-  })
- },true)
+ const remember=()=>{
+  const data=new FormData(form)
+  surveyDrafts.set(key,qs.map((_,j)=>data.getAll('a'+j)))
+ }
+ form.addEventListener?.('input',remember)
+ form.addEventListener?.('change',remember)
 }
 
 let lessonDraft=null

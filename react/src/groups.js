@@ -23,6 +23,30 @@ function flowAnimate(node,{fadeOnly=false}={}){
 function flowNotice(text,error=false,success=false,action=null){
  window.studio?.showNotice?.(text,error?'error':success?'success':'info',action)
 }
+function fieldError(field,message){
+ if(!field?.closest||!field.form)return fail(message)
+ const box=field.closest('.qbox')||field.closest('label')||field.parentElement
+ field.form.clearError?.()
+ const note=document.createElement('p')
+ note.id=note.className='fieldError'
+ note.setAttribute('role','alert')
+ note.textContent=message
+ box.append(note)
+ field.setAttribute('aria-invalid','true')
+ field.setAttribute('aria-errormessage',note.id)
+ const clear=()=>{
+  note.remove()
+  field.removeAttribute('aria-invalid')
+  field.removeAttribute('aria-errormessage')
+  box.removeEventListener('input',clear)
+  box.removeEventListener('change',clear)
+ }
+ field.form.clearError=clear
+ box.addEventListener('input',clear)
+ box.addEventListener('change',clear)
+ field.focus({preventScroll:true})
+ field.scrollIntoView({block:'center'})
+}
 function fail(t){
  const err=$('err')
  err.textContent=t
