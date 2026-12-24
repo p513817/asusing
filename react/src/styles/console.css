@@ -187,6 +187,8 @@ dialog.editor #desk :is(input,textarea,select,.addQ){scroll-margin-block:86px ca
 
 /* Course editor */
 #desk .lessonPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0;align-items:end}
+#desk .lessonPair select:is([name=scope],[name=tentative]){appearance:none;cursor:pointer}
+#desk .lessonPair select:is([name=scope],[name=tentative])::picker-icon{display:none}
 #desk .lessonPair[hidden]{display:none}
 #desk .lessonPair>:only-child,#desk .lessonPair>label:has(+[hidden]){grid-column:1/-1}
 #desk .lessonPair label,#desk .lessonKinds{margin:0;min-width:0}

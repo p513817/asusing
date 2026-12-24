@@ -5,7 +5,7 @@
 .monthBar button:disabled{opacity:.4;transform:none}
 .monthBar svg{width:20px;height:20px;flex:none}
 .monthNav .monthChoice{position:relative;justify-content:center;gap:8px;margin:0;padding:0 8px;min-height:44px;font-size:22px;font-weight:700;letter-spacing:.02em;color:#223f39;white-space:nowrap}
-.monthChoice svg{width:16px;transform:rotate(90deg);color:#a13d24}
+.monthChoice .choice__dropdown-indicator{display:none}
 #agendaControls{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px 0 10px;flex-wrap:wrap;color:#636b63}
 #agendaControls :is(button,small){font-size:13px;letter-spacing:0;white-space:nowrap}
 #agendaControls button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 10px;color:#475e56;background:var(--surface);border:1px solid var(--shell-line);border-radius:10px;font-weight:400}
@@ -17,7 +17,6 @@
  .monthNav button:enabled:hover,#agendaControls button:enabled:hover{background:#e9eee9}
  .monthNav .monthChoice:hover{color:#973a20}
 }
-.monthChoice .clubChoice svg{transform:none}
 .monthChoice:focus-within{outline:2px solid #326b60;border-radius:6px}
 .weekRow,.monthFrame .calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
 .weekRow{font-size:14px;text-align:center;color:#495950;margin-bottom:5px;padding:7px 0;background:#e9eee7;border-radius:9px;font-weight:600}
