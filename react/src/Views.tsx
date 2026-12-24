@@ -125,7 +125,7 @@ function CardDeck(props:Deck){
   },[count,label,goTo])
   useLayoutEffect(update,[cards,count])
   return <>
-    <h2 className="tabTitle">{props.kind==='courses'?'我的課程':'社團活動'}</h2>
+    <h2 className="tabTitle">{props.kind==='courses'?'課程':'社團活動'}</h2>
     <div className="eventTabs" role="group" aria-label={label+'狀態'}>
       {['近期','歷史'].map((period,i)=><button key={i} aria-pressed={tab===i} onClick={()=>{if(tab!==i)filter(i)}}>{period+label} <span>{counts[i]}</span></button>)}
     </div>

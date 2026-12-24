@@ -230,8 +230,8 @@ try {
         assert.ok(Math.abs(tabs.x - rail.x) < 1 && Math.abs(tabs.width - rail.width) < 1)
       }
       if (!admin) {
-        await navigate('我的課程')
-        await checkTabs('我的課程')
+        await navigate('課程')
+        await checkTabs('課程')
         await checkSchedule('#rail .courseCard', ['時間','地點','講師'])
         assert.equal(await page.locator('#rail .courseCard .detailMeta').first().innerHTML(), nextLessonSchedule)
         await checkDeck()

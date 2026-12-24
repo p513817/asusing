@@ -65,7 +65,7 @@ const routeActions=new Map(adminRoutes.map(i=>[i,()=>go(i)]))
 function present(){
  const routes=db.signedOut?[]:auth?adminRoutes:memberRoutes
  return {play:playMode?playModel():null,view:currentView(),identity:db.signedOut?'':auth?'管理員':memberName(db.user),admin:auth,
-  links:routes.map(i=>({id:i,label:auth?adminNames[i]:i===7?'我的課程':names[i],
+  links:routes.map(i=>({id:i,label:auth?adminNames[i]:i===7?'課程':names[i],
    icon:i===7?'M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20':paths[i]||extraIcons[i],
    active:page===i||page===6&&i===0,open:routeActions.get(i)}))}
 }
