@@ -31,9 +31,16 @@ let moreSerial=0
 const dotsIcon='<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>'
 function moreMenu(name,items){
  const id='more'+(++moreSerial),label=esc(name)+'的更多操作'
- return '<span class="moreMenu"><button type="button" class="moreBtn" aria-label="'+label+'" aria-haspopup="menu" aria-expanded="false" popovertarget="'+id+'">'+dotsIcon+'</button>'+
+ return '<span class="moreMenu"><button type="button" class="moreBtn" aria-label="'+label+'" aria-haspopup="menu" aria-expanded="false" aria-controls="'+id+'" onkeydown="openMoreWithKey(event)" popovertarget="'+id+'">'+dotsIcon+'</button>'+
   '<div id="'+id+'" class="moreList" role="menu" aria-label="'+label+'" popover ontoggle="moreToggle(this,event)" onkeydown="moreKey(event)">'+
-  items.map(([text,click])=>'<button type="button" role="menuitem" onclick="this.closest(\'.moreList\').hidePopover();'+click+'">'+text+'</button>').join('')+'</div></span>'
+  items.map(([text,click])=>'<button type="button" role="menuitem" tabindex="-1" onclick="this.closest(\'.moreList\').hidePopover();'+click+'">'+text+'</button>').join('')+'</div></span>'
+}
+function openMoreWithKey(e){
+ if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return
+ e.preventDefault()
+ const button=e.currentTarget,menu=$(button.getAttribute('popovertarget'))
+ menu.dataset.edge=e.key==='ArrowUp'?'last':'first'
+ button.click()
 }
 function moreToggle(menu,e){
  const trigger=document.querySelector('[popovertarget="'+menu.id+'"]')
@@ -49,11 +56,25 @@ function moreToggle(menu,e){
  const below=at.bottom+6
  menu.style.left=Math.max(8,Math.min(innerWidth-w-8,at.right-w))+'px'
  menu.style.top=(below+h>innerHeight-8?Math.max(8,at.top-h-6):below)+'px'
- menu.querySelector('button')?.focus({preventScroll:true})
- const close=()=>{if(menu.matches(':popover-open'))menu.hidePopover()}
- app.addEventListener('scroll',close,{once:true});addEventListener('resize',close,{once:true})
+ menu.querySelector(menu.dataset.edge==='last'?'button:last-child':'button')?.focus({preventScroll:true})
+ delete menu.dataset.edge
 }
+function dismissOpenMenu(){
+ app.querySelector?.('.moreList:popover-open')?.hidePopover()
+}
+app.addEventListener?.('scroll',dismissOpenMenu)
+window.addEventListener?.('resize',dismissOpenMenu)
 function moreKey(e){
+ if(e.key==='Escape'){
+  e.preventDefault()
+  e.currentTarget.hidePopover()
+  return
+ }
+ if(e.key==='Tab'){
+  const menu=e.currentTarget
+  requestAnimationFrame(()=>{if(menu.matches(':popover-open')&&!menu.contains(document.activeElement))menu.hidePopover()})
+  return
+ }
  const items=[...e.currentTarget.querySelectorAll('button')],k=items.indexOf(document.activeElement)
  const next={ArrowDown:(k+1)%items.length,ArrowUp:(k-1+items.length)%items.length,Home:0,End:items.length-1}[e.key]
  if(next===undefined)return
@@ -321,6 +342,7 @@ function filterTeacherStatus(status,clear=false){
  adminFilters.teacher.status=status
  if(clear)adminFilters.teacher.query=''
  render()
+ app.querySelector?.(clear?'#teacherQuery':'.groupTabs [aria-pressed=true]')?.focus({preventScroll:true})
 }
 function enableTeachers(list){setTeachersActive(list,true)}
 function disableTeachers(list){setTeachersActive(list,false)}
@@ -338,7 +360,11 @@ function settings(){
 }
 function termEdit(){if(auth)panel('學期名稱',field('名稱','term',db.term,'text','required maxlength="30"'),f=>{db.term=f.get('term').trim()||db.term;commit()})}
 // Group chips replace the old standalone roster page: filter, create, rename and delete groups here.
-function filterGroup(i){activeGroup=i;render()}
+function filterGroup(i){
+ activeGroup=i
+ render()
+ app.querySelector?.('.groupTabs [aria-pressed=true]')?.focus({preventScroll:true})
+}
 function groupChips(){
  const size=i=>i<0?db.groups.flat().length:db.groups[i].length
  const chip=(label,i)=>filterChip(label,size(i),activeGroup===i,'filterGroup('+i+')')
@@ -376,7 +402,7 @@ function memberCount(){
  const toggle=$('pickShown')
  toggle.hidden=!visible.length
  toggle.textContent=(head.checked?'取消全選':'全選')+' '+visible.length+' 人'
- toggle.setAttribute('aria-label',(head.checked?'取消選取':'全選')+'目前顯示的 '+visible.length+' 人')
+ toggle.setAttribute('aria-label',toggle.textContent+'，只影響目前顯示的學員')
  $('dropHidden').hidden=!hidden
  $('selection').textContent='已選 '+marked.length+' 人'+(hidden?'（含未顯示 '+hidden+' 人）':'')
  $('enableMembers').hidden=!disabled

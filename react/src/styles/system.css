@@ -32,6 +32,10 @@
   --red:var(--accent);
   --glide:var(--ui-ease);
 }
+#app:focus-visible{outline:3px solid var(--ring);outline-offset:-3px}
+.skipMain{position:fixed;inset:8px auto auto 8px;z-index:1100;padding:10px 16px;background:var(--active);color:var(--card);border-radius:var(--radius)}
+.skipMain:not(:focus){clip-path:inset(50%);width:1px;height:1px;padding:0;overflow:hidden;white-space:nowrap}
+body.expanded .skipMain{display:none}
 .scene{display:contents}
 body{font-family:var(--type);text-rendering:optimizeLegibility}
 :is(.sheet,.editorSection,.job,.metrics button,.duet article){border-radius:var(--radius-panel)}

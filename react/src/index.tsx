@@ -41,6 +41,12 @@ function paint(screen:Screen,retained:HTMLElement[]=[]){
     panels.delete(host)
   }
   const {view}=screen
+  const section=screen.links.find(link=>link.active)?.label
+  const title=view.kind==='login'?'登入':section||'社團管理'
+  if(main.getAttribute('aria-label')!==title){
+    main.setAttribute('aria-label',title)
+    document.title=title+' · ASUSING 華碩歌唱社'
+  }
   if(view.kind==='admin'){
     content?.unmount()
     content=undefined
