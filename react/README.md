@@ -106,6 +106,12 @@ npm.cmd run dev
 - src/admin、src/session.js、src/events.js、src/questionnaire.js 等保留舊版業務流程。scripts/demo.mjs 依相依順序合併這些傳統腳本，讓原有事件仍可運作。請修改原始檔，避免直接修改 dist。
 - SPEC.md 保存原有功能規格。建置和執行方式以本 README 為準。
 
+## 鍵盤操作
+
+- 第一個 Tab 可聚焦「跳至主要內容」，按 Enter 略過導覽。
+- 行事曆的日期區只占一個 Tab 停駐點。左右鍵移動一天，上下鍵移動一週，Home、End 移到當週的週日、週六。Page Up、Page Down 切換月份，若次月沒有同一天則停在月底。按 Enter 開啟當日內容，按 Esc 關閉。
+- 管理員選擇學員群組後，在「更多操作」按下方向鍵可從第一項開始，按上方向鍵可從最後一項開始。Esc 返回按鈕，Tab 離開選單。
+
 ## 瀏覽器驗證
 
 Playwright 版本由鎖檔固定。GitHub Actions 會在推送和提出合併請求時，以 Node.js 22 執行模擬測試、兩種建置及 Chromium、WebKit 檢查。工作流程只做驗證，沒有發布步驟。

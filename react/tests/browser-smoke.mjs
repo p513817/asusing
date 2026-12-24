@@ -27,6 +27,7 @@ try {
   const engine = process.env.BROWSER === 'webkit' ? webkit : chromium
   browser = await engine.launch()
   const url = 'http://127.0.0.1:' + server.address().port + '/club/'
+  await checkKeyboardAccess(browser,url)
   await checkSessionSafety(browser,url)
   await checkAnnualProgram(browser,url)
   await checkScheduling(browser,url)
@@ -518,6 +519,61 @@ try {
   await browser?.close()
 }
 
+async function checkKeyboardAccess(browser,url){
+  const page=await browser.newPage({viewport:{width:1366,height:840},reducedMotion:'reduce'})
+  page.setDefaultTimeout(5000)
+  const errors=[]
+  page.on('pageerror',error=>errors.push(error.message))
+  const focused=selector=>page.waitForFunction(s=>document.activeElement?.matches(s),selector)
+  try{
+    await page.goto(url+'?demo=play&scene=open')
+    await page.locator('.skipMain').press('Enter')
+    await focused('#app')
+    await page.evaluate(()=>go(1))
+    assert.equal(await page.getByRole('main',{name:'行事曆'}).count(),1)
+    const days=page.locator('.monthFrame .day[tabindex="0"]')
+    assert.equal(await days.count(),1)
+    await page.setViewportSize({width:360,height:800})
+    assert.match(await page.locator('.day[data-day="25"]').ariaSnapshot(),/25 活動 \+2.*全社 活動共 3 項/)
+    await page.setViewportSize({width:1366,height:840})
+    await page.locator('.day[data-day="18"]').focus()
+    for(const [key,day] of [['ArrowRight',19],['Home',13],['End',19],['ArrowUp',12],['ArrowDown',19]]){
+      await page.keyboard.press(key)
+      assert.equal(await days.getAttribute('data-day'),String(day))
+    }
+    await page.locator('.day[data-day="31"]').focus()
+    await page.keyboard.press('ArrowRight')
+    assert.match(await days.ariaSnapshot(),/2027 年 1 月\s*1\s*日 星期五/)
+    await page.keyboard.press('ArrowLeft')
+    await page.keyboard.press('PageDown')
+    await page.keyboard.press('PageDown')
+    assert.match(await days.ariaSnapshot(),/2027 年 2 月\s*28\s*日/)
+    await page.keyboard.press('PageUp')
+    await page.keyboard.press('Enter')
+    await page.getByRole('dialog',{name:'2027/01/28'}).waitFor()
+    await page.keyboard.press('Escape')
+    await focused('.day[data-day="28"]')
+    await page.evaluate(()=>go(8))
+    const select=page.locator('#pickShown')
+    assert.ok((await select.getAttribute('aria-label')).startsWith(await select.innerText()))
+    await page.locator('.groupTabs button').nth(1).press('Enter')
+    await focused('.groupTabs [aria-pressed=true]')
+    await page.locator('.moreBtn').press('ArrowUp')
+    await focused('.moreList button:last-child')
+    await page.keyboard.press('ArrowDown')
+    await focused('.moreList button:first-child')
+    await page.keyboard.press('Escape')
+    await focused('.moreBtn')
+    await page.locator('.moreBtn[aria-expanded=false]').waitFor()
+    await page.keyboard.press('ArrowDown')
+    await focused('.moreList button:first-child')
+    await page.keyboard.press('Tab')
+    await page.locator('.moreList').waitFor({state:'hidden'})
+    assert.deepEqual(errors,[])
+    console.log('PASS skip link, calendar keyboard navigation, dialog focus and menu controls')
+  }finally{await page.close()}
+}
+
 async function checkSessionSafety(browser,url){
   const context=await browser.newContext({viewport:{width:360,height:800},reducedMotion:'reduce'})
   context.setDefaultTimeout(5000)
@@ -699,7 +755,9 @@ async function checkScheduling(browser,url){
   assert.match(await page.locator('#rosterPreview').innerText(),/第 3 列.*重複/)
   await page.locator('#desk button[type=submit]').click()
   assert.equal(await roster.evaluate(el=>el.value.slice(el.selectionStart,el.selectionEnd)),'testa,重複')
+  assert.equal(await roster.getAttribute('aria-describedby'),'rosterPreview desk-fieldError')
   await roster.fill('TestA,小測\nTestB,小試')
+  assert.equal(await roster.getAttribute('aria-describedby'),'rosterPreview')
   assert.equal(await roster.getAttribute('aria-invalid'),null)
   assert.match(await page.locator('#rosterPreview').innerText(),/預計新增 2 人/)
   await page.evaluate(()=>go(12))
@@ -1080,6 +1138,7 @@ async function checkDialogActions(page){
   assert.ok(await modal.getByText('我要報名').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight))
   await links.filter({hasText:'填寫表單'}).click()
   const answer=modal.locator('.qbox input').first()
+  assert.equal(await modal.getByRole('textbox',{name:/歌曲或給老師的留言/}).count(),1)
   await modal.getByText('送出回答').click()
   assert.equal(await answer.getAttribute('aria-invalid'),'true')
   await answer.check()
