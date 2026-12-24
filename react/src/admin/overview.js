@@ -323,11 +323,12 @@ function students(){
  const rows=db.groups.flatMap((g,j)=>g.map(u=>{k++;return activeGroup>=0&&activeGroup!==j?null:['<label class="pickTarget"><input type="checkbox" class="pick" aria-label="選取 '+esc(u)+'" value="'+esc(u)+'" onchange="memberCount()"></label>',esc(memberName(u)),esc(u),badge(db.codes[j]),accountStatus(!db.off.includes(u)),g[0]===u?'班長':btn('設為班長','leader('+k+')')]})).filter(Boolean)
  return adminHeading('學員管理',btn('匯出 CSV','exportMembers()')+btn('＋ 批次新增','bulkAdd()','btn'))+
  groupChips()+
- '<div class="tools memberSearch"><input id="memberQuery" type="search" placeholder="搜尋姓名、帳號或班別" aria-label="搜尋學員" oninput="findStudents(this.value)"></div>'+
+ '<div class="tools memberSearch"><input id="memberQuery" type="search" placeholder="搜尋姓名、帳號或班別" aria-label="搜尋學員" oninput="findStudents(this.value)">'+
+ '<button type="button" id="pickShown" onclick="toggleShownMembers()"></button></div>'+
  '<p id="memberEmpty" class="flowEmpty" hidden>沒有符合的學員。'+btn('清除搜尋','clearMemberSearch()')+'</p>'+
  table([pickHeadMembers,'學員','帳號','分組','狀態','角色'],rows)+
  '<section id="memberActions" hidden aria-label="已選學員操作"><div class="selectionHead"><strong id="selection" role="status"></strong>'+
- btn('取消選取','clearMembers()')+'</div><div class="selectionTools">'+
+ '<button type="button" id="dropHidden" hidden onclick="dropHiddenMembers()">排除未顯示</button>'+btn('取消選取','clearMembers()')+'</div><div class="selectionTools">'+
  btn('編輯','batchEdit()','btn')+'<select id="moveTo" class="moveGroup" aria-label="將所選學員移至群組" onchange="moveStudents(this)"><option value="">移至群組…</option>'+groupOpts(-1)+'</select>'+
  '<button id="enableMembers" onclick="toggleStudents(true)">啟用</button>'+
  '<button id="disableMembers" onclick="toggleStudents(false)">停用</button>'+
@@ -345,6 +346,11 @@ function memberCount(){
  head.disabled=!visible.length
  head.checked=!!visible.length&&shown===visible.length
  head.indeterminate=!!shown&&shown<visible.length
+ const toggle=$('pickShown')
+ toggle.hidden=!visible.length
+ toggle.textContent=(head.checked?'取消全選':'全選')+' '+visible.length+' 人'
+ toggle.setAttribute('aria-label',(head.checked?'取消選取':'全選')+'目前顯示的 '+visible.length+' 人')
+ $('dropHidden').hidden=!hidden
  $('selection').textContent='已選 '+marked.length+' 人'+(hidden?'（含未顯示 '+hidden+' 人）':'')
  $('enableMembers').hidden=!disabled
  $('disableMembers').hidden=disabled===marked.length
@@ -356,6 +362,14 @@ function memberCount(){
  const opening=bar.hidden&&marked.length>0
  bar.hidden=!marked.length
  if(opening)flowAnimate(bar)
+}
+function toggleShownMembers(){
+ selectMembers({checked:!app.querySelector('.pickAllMembers').checked})
+}
+function dropHiddenMembers(){
+ for(const el of app.querySelectorAll('tr[hidden] .pick:checked'))el.checked=false
+ memberCount()
+ $('memberQuery').focus({preventScroll:true})
 }
 function clearMembers(){
  for(const el of app.querySelectorAll('.pick'))el.checked=false
@@ -451,9 +465,11 @@ function clearMemberSearch(){
 function findStudents(q){
  adminFilters.member=q
  let matches=0
+ const query=q.trim().toLowerCase()
  for(const tr of app.querySelectorAll('.sheet tbody tr')){
-  const fields=Array.from(tr.cells).slice(1,4).map(cell=>cell.textContent)
-  tr.hidden=!fields.join(' ').toLowerCase().includes(q.trim().toLowerCase())
+  if(!tr.querySelector('.pick'))continue
+  tr.dataset.search??=Array.from(tr.cells).slice(1,4).map(cell=>cell.textContent).join(' ').toLowerCase()
+  tr.hidden=!tr.dataset.search.includes(query)
   if(!tr.hidden)matches++
  }
  $('memberEmpty').hidden=matches>0||!q.trim()

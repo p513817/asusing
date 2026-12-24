@@ -100,6 +100,13 @@ dialog.editor h2{margin:0;font-size:23px}
 .ballot .option:has(input:disabled){color:#69635c;background:#f4f1eb;cursor:default}
 .ballot .option:focus-within,.leaveActions button:focus-visible,.leaveReview:focus-visible,.leaveArchive summary:focus-visible{outline:2px solid #24574b;outline-offset:3px}
 .memberSearch input{flex:1 1 160px;min-width:0}
+#pickShown{font-size:14px;min-width:88px;padding-inline:10px;font-variant-numeric:tabular-nums}
+#pickShown[hidden]{display:none}
+#memberActions #dropHidden{color:var(--accent-hover);text-decoration:underline;text-underline-offset:3px}
+@media(max-width:760px){
+ #memberActions .selectionHead:has(#dropHidden:not([hidden])) strong{width:100%}
+ #memberActions .selectionHead:has(#dropHidden:not([hidden])) button{flex:1}
+}
 .memberSearch button,.pickTarget,#previewBanner button,#memberView,#memberActions button{min-height:44px}
 .sheet .pickTarget{display:inline-flex;align-items:center;justify-content:center;min-width:44px;margin:0;cursor:pointer;scroll-margin-bottom:138px}
 .sheet .pickTarget input{width:19px;height:19px;margin:0;accent-color:var(--red)}
