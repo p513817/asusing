@@ -2,7 +2,11 @@ body.signedOut{padding:0;background:radial-gradient(ellipse at 14% 95%,#dbe7df88
 body.signedOut>header{display:none}
 .signedOut #app{width:min(1120px,92%);margin:auto;padding:32px 0;display:grid;align-items:center}
 #app .boarding{display:grid;grid-template-columns:55% 45%;overflow:hidden;border:1px solid #57321821;border-radius:24px;box-shadow:0 24px 65px #59361912,0 4px 12px #50342108;background:#fffdf7;animation:none}
-.vista{position:relative;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(#fff3d9,#ffdbb4 44%);overflow:hidden}
+.vista{
+ position:relative;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;
+ background:radial-gradient(ellipse 70% 56% at 26% 14%,#fffdf8b3,transparent),
+  linear-gradient(#fff3d9,#ffdbb4 44%)
+}
 .vista .mast{padding:clamp(32px,4vw,58px) 9% 12px;position:relative;z-index:1}
 .vista .wordmark{display:flex;align-items:center;gap:11px;color:#a53720;font-size:18px;font-weight:700;letter-spacing:.14em}
 .wordmark i{display:grid;place-items:center;width:34px;height:34px;background:#b33d24;color:white;border-radius:56% 44% 52% 43%;font:23px/1 Georgia}
