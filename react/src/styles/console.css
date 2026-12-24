@@ -33,8 +33,13 @@
 .filters>*{flex:1;min-width:120px;margin:0}
 .filters input{flex:2}
 .resourceLink{display:block;margin:8px 0;background:#e6efed;color:#28535b;padding:12px;border-radius:10px;overflow-wrap:anywhere}
-.resource{margin:12px 0;border:1px solid var(--line);border-radius:10px;min-width:0}
-.resource button{color:var(--red)}
+.resource{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;align-items:end;gap:12px;padding:16px;margin:12px 0;border:1px solid var(--line);border-radius:10px;min-width:0}
+.resource>label{min-width:0;margin:0}
+.resource>label input{margin-bottom:0;width:100%}
+.resource button{justify-self:end;min-height:44px;color:var(--red)}
+@media(max-width:760px){
+ .resource{grid-template-columns:minmax(0,1fr)}
+}
 dialog.editor{width:min(560px,100%);max-width:100%;height:100dvh;max-height:100dvh;margin:0 0 0 auto;border-radius:var(--radius-panel) 0 0 16px;padding:0 26px}
 dialog.editor>.flex{position:sticky;top:0;z-index:3;background:var(--paper);border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:16px}
 dialog.editor h2{margin:0;font-size:23px}
@@ -182,9 +187,9 @@ dialog.editor #desk :is(input,textarea,select,.addQ){scroll-margin-block:86px ca
 }
 
 /* Compact question editor */
-#desk .qbox{padding:10px 12px 4px;margin:10px 0}
+#desk .qbox{padding:14px 16px 18px;margin:10px 0}
 #desk .qbox legend{font-size:14px;padding:0 4px}
-.questionFields{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:8px 10px}
+.questionFields{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:16px 12px}
 .questionFields label{min-width:0;margin:0;font-size:14px;line-height:1.45}
 .questionFields :is(.opts,.optSummary,.qTools){grid-column:1/-1}
 #desk .questionFields :is(.qt,.qk,textarea){width:100%;min-width:0;margin:4px 0 0;padding:8px 10px;font-size:16px;line-height:1.4}
@@ -253,8 +258,8 @@ dialog.editor #desk :is(input,textarea,select,.addQ){scroll-margin-block:86px ca
 .qbox .optSummary[hidden]{display:none}
 .qbox:not(:focus-within) :is(.opts,.qTools){display:none}
 .qbox:focus-within .optSummary{display:none}
-.qbox:focus-within{border-color:var(--active);box-shadow:inset 4px 0 0 var(--active)}
-.qTools{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:6px}
+
+.qTools{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:12px}
 .qTools .qMust{display:flex;align-items:center;gap:8px;min-height:44px;margin:0}
 .qActions{display:flex;gap:2px}
 .qIcon{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:10px;background:transparent;color:var(--muted);cursor:pointer}
