@@ -43,8 +43,8 @@ function showBody(s,card=false){
  }
  related+=relationSection('event',shows.indexOf(s))
  if(card)return gigDetails(s,related)
- return '<div class="info">'+eventMeta(s,s[9])+'<div class="joinedRow">'+eventRegistration(s)+'</div></div>'+related+
-  (p==null||!db.polls[p]||!canPoll(p)?'':eventVote(p))
+ return '<div class="info">'+eventMeta(s,s[9])+'</div>'+related+
+  (p==null||!db.polls[p]||!canPoll(p)?'':eventVote(p))+'<div class="detailActions joinedRow">'+eventRegistration(s)+'</div>'
 }
 function eventAgendaItem(s){
  return {title:s[1],time:s[6],tags:tagPair('活動',s[2]),body:()=>'<section class="calendarEvent">'+showBody(s)+'</section>'}
