@@ -133,7 +133,7 @@ export function ScheduleCard({item}:{item:Lesson|MemberActivity}){
       {lesson&&item.form&&<ScheduleStatus text={item.form}/>}
     </div>
     <CardAction label={label} open={item.open}>
-      {lesson?<>{item.tentative&&<ScheduleStatus text="暫定"/>}{item.arrangement&&<ScheduleStatus text={item.arrangement}/>}
+      {lesson?<>{item.tentative&&<ScheduleStatus text="暫定"/>}{item.absent&&<ScheduleStatus text="已請假"/>}
         {item.live?'上課中':'最近一堂'}</>:<ScheduleStatus text={item.status}/>}
     </CardAction>
   </Card>

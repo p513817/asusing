@@ -1,4 +1,4 @@
-const adminNames={0:'總覽',1:'行事曆',3:'活動管理',4:'投票管理',5:'公告管理',7:'課程管理',8:'學員管理',9:'表單管理',10:'請假與調課',11:'設定',12:'老師管理'}
+const adminNames={0:'總覽',1:'行事曆',3:'活動管理',4:'投票管理',5:'公告管理',7:'課程管理',8:'學員管理',9:'表單管理',10:'請假管理',11:'設定',12:'老師管理'}
 const adminPages={5:bulletins,6:dashboard,7:lessonAdmin,8:students,9:formsPage,10:leaveAdmin,11:settings,12:teacherAdmin}
 const extraIcons={8:'M3 5H21V19H3ZM7 10H11M7 14H17',9:'M5 3H19V21H5ZM8 8H16M8 12H16M8 16H13',10:'M4 5H20V21H4ZM8 3V7M16 3V7M8 14L11 17L16 11',11:'M4 6H20M4 12H20M4 18H20M9 4V8M16 10V14M8 16V20',12:'M2 9L12 4L22 9L12 14ZM6 11V16Q12 21 18 16V11M22 9V16'}
 function btn(label,click,cls=''){return '<button class="'+cls+'" onclick="'+click+'">'+label+'</button>'}
@@ -212,7 +212,7 @@ function formProgress(i){
   '<span class="formCount">已填 '+done+' / '+total+'</span>':''
  return btn('<span>'+esc(db.courses[i][1])+'</span><b>'+status+'</b>'+track,'survey('+i+')','row formProgress'+(pending?'':' settled'))
 }
-function pendingLeaves(){return Object.keys(db.leave).filter(k=>!db.review[k]&&leaveEffective(db.leave[k])&&canCourse(db.leave[k][1]))}
+function pendingLeaves(){return Object.keys(db.leave).filter(k=>!db.review[k]&&canCourse(db.leave[k][1]))}
 function dashboard(){
  if(!auth)return ''
  const coming=ids().filter(i=>canCourse(i)&&!meta(i).cancel&&lessonEnd(i)>clubNow())
@@ -230,7 +230,7 @@ function courseTable(list,short=false){
  const year=taipeiDay().slice(0,4)
  const head=['日期','課程','班別','請假','回覆','操作']
  return table(short?head:[pickHead,...head],list.map(i=>{
- const [d,t]=db.courses[i],n=Object.values(db.leave).filter(r=>leaveEffective(r)&&(r[1]===i||r[4]?.other===i)).length
+ const [d,t]=db.courses[i],n=Object.values(db.leave).filter(r=>r[1]===i).length
  const when='<span class="courseWhen">'+scheduleDate(d,d.startsWith(year))+'<small>'+esc(lessonFrom(i)+'–'+lessonTo(i))+'</small></span>'
  const row=[when,esc(t)+(conflicts.has('course:'+i)?' <span class="statusPill conflictKey">排程衝突</span>':'')+(meta(i).cancel?' <span class="statusPill done">已取消</span>':''),courseTags(i),n,questions(i).length?btn(submissions(i).length+'/'+enrolled(i).length,'survey('+i+')'):'—',btn('編輯','build('+i+')')]
  return short?row:[pickCell(t,i),...row]
@@ -473,22 +473,20 @@ function removeStudents(){
 }
 function exportMembers(){csv('社員名單',[['帳號','姓名','群組','狀態'],...db.groups.flatMap((g,i)=>g.map(u=>[u,memberName(u),db.labels[i],db.off.includes(u)?'停用':'啟用']))])}
 function leaveAdmin(){
- const entries=[...Object.entries(db.leave),...(db.leaveLog||[]).map(r=>['',r])]
- const status=([,r])=>leaveStatusText(r)
+ const entries=leaveRecords()
+ const status=([k])=>leaveStatusText(k)
  entries.sort((a,b)=>Number(status(b)==='待確認')-Number(status(a)==='待確認')||db.courses[b[1][1]][0].localeCompare(db.courses[a[1][1]][0]))
- const tabs=['全部','待確認','待回覆','已確認'].map(t=>'<button aria-pressed="'+((adminFilters.leave.tab||'全部')===t)+'" onclick="filterLeaves(this)" data-tab="'+t+'">'+t+' · '+entries.filter(e=>t==='全部'||status(e)===t).length+'</button>').join('')
+ const tabs=['全部','待確認','已確認','已撤回'].map(t=>'<button aria-pressed="'+((adminFilters.leave.tab||'全部')===t)+'" onclick="filterLeaves(this)" data-tab="'+t+'">'+t+' · '+entries.filter(e=>t==='全部'||status(e)===t).length+'</button>').join('')
  const select=(title,name,values)=>'<select aria-label="'+title+'" name="'+name+'" onchange="filterLeaves()"><option value="">'+title+'</option>'+values.map(v=>'<option>'+esc(v)+'</option>').join('')+'</select>'
  const months=[...new Set(entries.map(([,r])=>db.courses[r[1]][0].slice(0,7)))].sort()
  const rows=entries.map(([k,r])=>{
-  const [user,i,why,contact,a]=r,[date,title]=db.courses[i],state=leaveStatusText(r)
-  const detail=a?.peer?exchangeSummary(r):''
+  const [user,i,why]=r,[date,title]=db.courses[i],state=leaveStatusText(k)
   const review=k&&state==='待確認'&&canCourse(i)?'<button class="btn leaveReview" aria-label="確認收到 '+esc(memberName(user)+' '+date+' '+title)+'" data-entry="'+esc(k)+'" onclick="reviewLeave(this)">確認收到</button>':'<span>'+state+'</span>'
-  return '<article data-state="'+state+'" data-month="'+date.slice(0,7)+'" data-kind="'+leaveKind(r)+'" data-search="'+esc([user,memberName(user),title,a?.peer,detail].join(' '))+'">'+
-   '<details><summary>'+esc(memberName(user))+' · '+esc(date)+'<br>'+esc(title)+'</summary><p>原因　'+esc(why)+'</p>'+(contact?'<p>舊聯絡資料　'+esc(contact)+'</p>':'')+(detail?'<p>'+esc(detail)+'</p>':'')+'</details>'+
-   '<div>'+leaveKind(r)+(a?.peer?' · '+esc(memberName(a.peer)):'')+(a?.state==='accepted'?'<br>已生效':'')+'</div>'+review+'</article>'
+  return '<article data-state="'+state+'" data-month="'+date.slice(0,7)+'" data-search="'+esc([user,memberName(user),title].join(' '))+'">'+
+   '<details><summary>'+esc(memberName(user))+' · '+esc(date)+'<br>'+esc(title)+'</summary><p>原因　'+esc(why)+'</p></details>'+review+'</article>'
  }).join('')
- return adminHeading('請假與調課')+'<section id="leaveQueue" tabindex="-1"><div class="leaveTabs">'+tabs+'</div>'+
-  '<div class="leaveTools"><input aria-label="搜尋學員或課程" type="search" placeholder="搜尋學員或課程" oninput="filterLeaves()">'+select('全部月份','month',months)+select('全部方式','kind',['單純請假','同學代課','交換課程'])+'</div>'+
+ return adminHeading('請假管理')+'<section id="leaveQueue" tabindex="-1"><div class="leaveTabs">'+tabs+'</div>'+
+  '<div class="leaveTools"><input aria-label="搜尋學員或課程" type="search" placeholder="搜尋學員或課程" oninput="filterLeaves()">'+select('全部月份','month',months)+'</div>'+
   '<p id="reviewStatus" role="alert"></p>'+rows+'<p id="leaveEmpty"'+(entries.length?' hidden':'')+'>沒有符合條件的紀錄。</p></section>'
 }
 function filterLeaves(button,restore=false){
@@ -502,7 +500,7 @@ function filterLeaves(button,restore=false){
  }
  for(const row of root.querySelectorAll('article')){
   const d=row.dataset
-  row.hidden=!!((f.tab&&f.tab!=='全部'&&d.state!==f.tab)||(f.month&&d.month!==f.month)||(f.kind&&d.kind!==f.kind)||!d.search.toLowerCase().includes(f.query.trim().toLowerCase()))
+  row.hidden=!!((f.tab&&f.tab!=='全部'&&d.state!==f.tab)||(f.month&&d.month!==f.month)||!d.search.toLowerCase().includes(f.query.trim().toLowerCase()))
  }
  $('leaveEmpty').hidden=!!root.querySelector('article:not([hidden])')
 }

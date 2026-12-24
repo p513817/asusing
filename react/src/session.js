@@ -122,13 +122,11 @@ function ownClass(onBack=()=>profileMenu('group'),backLabel='返回個人資訊'
  profileDetail(list.length?esc(groupLabel(myClass())):'我的班級',list.map((u,i)=>'<div class="profileMember"><strong>'+esc(memberName(u))+'</strong>'+(!i?'<span>班長</span>':'')+(u===db.user?'<span>我</span>':'')+'</div>').join('')||'<p>尚未分班</p>',backLabel,onBack)
 }
 function leaveHistory(){
- const list=personalLeaves().sort((a,b)=>db.courses[b[1]][0].localeCompare(db.courses[a[1]][0]))
- profileDetail('請假紀錄',list.map(r=>{
-  const [user,i,,,a]=r,received=user!==db.user
+ const list=personalLeaves().sort((a,b)=>db.courses[b[1][1]][0].localeCompare(db.courses[a[1][1]][0]))
+ profileDetail('請假紀錄',list.map(([k,[,i]])=>{
   const [date,title]=db.courses[i]
-  const t='<strong><small>'+esc(date.replaceAll('-','/'))+'</small>'+esc(title)+' · '+leaveKind(r)+(a?.peer?'<br>'+esc(exchangeSummary(r)):'')+'</strong><span>'+(leaveEffective(r)&&a?'已生效 · ':'')+leaveStatusText(r)+'</span>'
-  if(received&&leaveState(r)==='waiting')return '<button class="profileMember" data-key="'+esc(user+':'+i)+'" onclick="replyLeave(this.dataset.key)">'+t+'</button>'
-  return canCourse(i)&&db.leave[user+':'+i]===r?btn(t+profileIcon('next'),'course('+i+')','profileMember'):'<div class="profileMember">'+t+'</div>'
+  const t='<strong><small>'+esc(date.replaceAll('-','/'))+'</small>'+esc(title)+'</strong><span>'+leaveStatusText(k)+'</span>'
+  return k&&canCourse(i)?btn(t+profileIcon('next'),'course('+i+')','profileMember'):'<div class="profileMember">'+t+'</div>'
  }).join('')||'<p>目前沒有請假紀錄。</p>','返回個人資訊',()=>profileMenu('history'))
 }
 function signOut(){

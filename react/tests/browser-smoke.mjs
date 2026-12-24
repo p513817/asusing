@@ -27,7 +27,6 @@ try {
   const engine = process.env.BROWSER === 'webkit' ? webkit : chromium
   browser = await engine.launch()
   const url = 'http://127.0.0.1:' + server.address().port + '/club/'
-  await checkArrangements(browser,url)
   await checkKeyboardAccess(browser,url)
   await checkSessionSafety(browser,url)
   await checkAnnualProgram(browser,url)
@@ -97,6 +96,7 @@ try {
         await checkVisibleOutline(page.locator('#modal'))
         assert.ok(await page.getByRole('heading', {name:'回家作業',exact:true}).isVisible())
         await page.getByRole('button', {name:'申請請假',exact:true}).click()
+        assert.equal(await page.locator('#lf [name]').count(),1)
         await page.locator('#lf [name=why]').fill('示範請假')
         await page.getByRole('button', {name:'確認送出',exact:true}).click()
         const confirmation = page.locator('#leaveConfirmation')
@@ -517,56 +517,6 @@ try {
 } finally {
   server.close()
   await browser?.close()
-}
-
-async function checkArrangements(browser,url){
-  const page=await browser.newPage({viewport:{width:360,height:800},reducedMotion:'reduce',hasTouch:true})
-  page.setDefaultTimeout(5000)
-  const errors=[]
-  page.on('pageerror',error=>errors.push(error.message))
-  const switchTo=user=>page.evaluate(u=>{switchPlayUser(u);go(0)},user)
-  try{
-    await page.goto(url+'?demo=play&scene=open')
-    for(const kind of ['cover','swap']){
-      await switchTo('Demo01')
-      await page.evaluate(()=>leaveForm(3))
-      await page.selectOption('#lf [name=kind]',kind)
-      assert.equal(await page.locator('[name=peer] option[value=Demo17], [name=peer] option[value=Demo01]').count(),0)
-      await page.selectOption('#lf [name=peer]','Demo09')
-      await page.fill('#lf textarea','私人原因')
-      await page.click('#lf .btn')
-      assert.match(await page.locator('.leaveStatus').innerText(),/待回覆/)
-      await switchTo('Demo09')
-      await page.getByText('回覆邀請',{exact:true}).click()
-      assert.doesNotMatch(await page.locator('#modal').innerText(),/私人原因/)
-      if(kind==='cover'){
-        await page.click('#declineLeave')
-        await switchTo('Demo01')
-        await page.evaluate(()=>course(3))
-        await page.locator('#modal').getByText('重新安排',{exact:true}).click()
-        assert.equal(await page.inputValue('#lf textarea'),'私人原因')
-        continue
-      }
-      await page.click('#acceptLeave')
-      assert.deepEqual(await page.evaluate(()=>[canCourse(3),leaveSlot(db.user,3),leaveSlot(db.user,7)]),[true,'換課','已換出'])
-      await switchTo('')
-      await page.evaluate(()=>go(10))
-      await page.fill('#leaveQueue input','查無此人')
-      assert.equal(await page.locator('.leaveReview:visible').count(),0)
-      await page.fill('#leaveQueue input','Demo09')
-      assert.ok(await page.evaluate(()=>document.getElementById('leaveQueue').scrollWidth<=document.getElementById('leaveQueue').clientWidth))
-      await page.click('.leaveReview')
-      await page.setViewportSize({width:1440,height:900})
-      await switchTo('Demo01')
-      assert.deepEqual(await page.evaluate(()=>[canCourse(7),leaveSlot(db.user,3)]),[true,'已換出'])
-      await page.evaluate(()=>cancelLeave(3))
-      await page.click('#withdrawLeave')
-      assert.equal(await page.evaluate(()=>canCourse(7)),false)
-      await switchTo('Demo09')
-      assert.equal(await page.evaluate(()=>canCourse(3)),false)
-    }
-    assert.deepEqual(errors,[])
-  }finally{await page.close()}
 }
 
 async function checkKeyboardAccess(browser,url){

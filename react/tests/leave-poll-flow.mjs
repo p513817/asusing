@@ -35,7 +35,7 @@ send('work')
 check(!db.leave['Demo01:0']&&$('leaveError').textContent.includes('保留'),'rollback failed save')
 ok=true
 send('work')
-check(db.leave['Demo01:0'][3]===''&&html.includes('等待管理員確認'),'pending')
+check(db.leave['Demo01:0'].length===3&&html.includes('等待管理員確認'),'pending')
 const button={dataset:{entry:'Demo01:0'}}
 reviewLeave(button)
 check(!db.review['Demo01:0'],'member cannot review')
@@ -60,38 +60,12 @@ check(db.review['Demo01:0']&&db.leave['Demo01:0'],'withdrawal rollback')
 ok=true
 $('withdrawLeave').onclick()
 check(!db.review['Demo01:0']&&!db.leave['Demo01:0'],'withdrawal cleanup')
-Object.assign(db,{groups:[['Demo01','Alex'],['Bee'],['Charlie']],codes:['A','B','en'],off:[],retired:[]})
-db.courses[0][3]='A'
-db.courses.push(['2027-01-04','Other','','B'])
-const lessonStart=i=>Date.parse(db.courses[i][0]),lessonEnd=i=>lessonStart(i)+7200000
-closed=false
-check(canArrange('Demo01',0,'cover','Bee',null),'eligible cover')
-check(!canArrange('Demo01',0,'cover','Alex',null),'already in class')
-check(!canArrange('Demo01',0,'cover','Charlie',null),'language scope')
-db.off.push('Bee')
-check(!canArrange('Demo01',0,'cover','Bee',null),'inactive peer')
-db.off=[]
-check(canArrange('Demo01',0,'swap','Bee',1),'valid swap')
-const request=['Demo01',0,'private','',{kind:'cover',peer:'Bee',state:'waiting',other:null}]
-db.leave['Demo01:0']=request
-check(!pendingLeaves().includes('Demo01:0'),'no premature review')
-closed=true
-check(leaveState(request)==='expired'&&!leaveEffective(request),'expired invitation')
-closed=false
-db.user='Bee'
-const modal={close(){}}
-replyLeave('Demo01:0')
-ok=false
-$('acceptLeave').onclick()
-check(leaveState(request)==='waiting','reply rollback')
-ok=true
-db.courses[1][0]=db.courses[0][0]
-$('acceptLeave').onclick()
-check(leaveState(request)==='waiting','conflict on reply')
-db.courses[1][0]='2027-01-04'
-$('acceptLeave').onclick()
-check(leaveSlot('Bee',0)==='代課'&&leaveSlot('Demo01',0)==='已請假','cover applied')
-check(!canArrange('Alex',0,'cover','Bee',null),'double booking')
+check(personalLeaves().length===1&&leaveStatusText(personalLeaves()[0][0])==='已撤回','withdrawal history')
+db.leave['Demo01:0']=['Demo01',0,'legacy','',{state:'accepted'}]
+db.review['Demo01:0']=true
+normalizeLeaves(db)
+check(!db.leave['Demo01:0']&&!db.review['Demo01:0']&&db.leave['Alex:0'],'isolate old requests')
+check(!leaveAdmin().includes('Amy')&&!html.includes('name="contact"'),'no contact fields')
 const inputs=[{checked:true},{checked:true},{checked:false}]
 const msg={},submit={dataset:{confirm:'0,1'},previousElementSibling:{}}
 const card={dataset:{poll:'0'},querySelector:s=>s==='.btn'?submit:msg,querySelectorAll:()=>inputs}

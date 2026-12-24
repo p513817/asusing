@@ -20,7 +20,7 @@ export function CourseList({lessons}:Courses){
   const entries=current.map(c=>({
     id:String(c.i),date:c.date,title:c.tentative?c.title.replace(/（暫定）$/,''):c.title,open:c.open,
     detail:[c.hours,c.scope.name,c.type],states:[c.live?'上課中':'',c.tentative?'暫定':'',
-      c.arrangement||'',c.form].filter(Boolean)
+      c.absent?'已請假':'',c.form].filter(Boolean)
   }))
   return <ScheduleList label="課程" tab={tab} counts={groups.map(g=>g.length)} filter={setTab}
     entries={entries} featured={tab===0&&current[0]&&<ScheduleCard item={current[0]}/>}/>

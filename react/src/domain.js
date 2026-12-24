@@ -1,6 +1,6 @@
 function myClass(){return db.codes[db.groups.findIndex(g=>g.includes(db.user))]}
 function allowed(g){return auth||!g||g==='all'||g===myClass()}
-function canCourse(i){return !!db.courses[i]&&services.courses.visible(db.courses[i],meta(i),auth,g=>allowed(g)||['代課','換課'].includes(leaveSlot(db.user,i)))}
+function canCourse(i){return !!db.courses[i]&&services.courses.visible(db.courses[i],meta(i),auth,allowed)}
 function groupTone(g){return ({A:0,B:1,en:2,jp:3})[g]??(g&&g!=='all'?4+Number(g.slice(1))%3:7)
 }
 function badge(g){

@@ -75,6 +75,6 @@ check(title.value==='New song','restore draft')
 finishLessonDraft(true)
 check(memory.size===0&&allowEditorClose(),'discard on publish')
 return count`
-const run=new Function([setup,serviceBundle,"const services=ClubServices.create(ClubServices.mockProvider(key,{user:'test-admin',password:'fixture'},()=>localStorage,()=>sessionStorage))",src('domain'),src('leave'),src('member'),src('relations'),src('admin/forms'),src('questionnaire'),
+const run=new Function([setup,serviceBundle,"const services=ClubServices.create(ClubServices.mockProvider(key,{user:'test-admin',password:'fixture'},()=>localStorage,()=>sessionStorage))",src('domain'),src('member'),src('relations'),src('admin/forms'),src('questionnaire'),
  extract('admin/overview','courseTable','settings'),extract('admin/activities','signup','bulletins'),cases].join('\n'))
 console.log(run(),'workflow checks passed')

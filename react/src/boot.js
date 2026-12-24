@@ -24,7 +24,7 @@ function refreshSchedule(){
  if(db.signedOut||modal.open||editor)return
  const slot=Math.floor(clubNow()/3600000),stamp=activityClock()
  const activityChange=stamp!==lastActivity
- const refresh=page===3?activityChange:[0,1,7,6,9,10].includes(page)&&(lastSlot!==slot||activityChange)
+ const refresh=page===3?activityChange:[0,1,7,6,9].includes(page)&&(lastSlot!==slot||activityChange)
  lastSlot=slot
  lastActivity=stamp
  if(!refresh)return
