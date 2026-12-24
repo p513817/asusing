@@ -48,13 +48,13 @@ try {
   assert.deepEqual(await sheet.locator('.detailMeta dt').allTextContents(), ['時間','地點','說明'])
   const content = sheet.locator('.dayContent')
   const pager = sheet.locator('.dayPager')
-  async function checkExternalDots(){
+  async function checkFooterDots(){
     const card = await sheet.boundingBox(), bar = await pager.boundingBox()
-    assert.ok(bar.y >= card.y + card.height + 8)
+    assert.ok(bar.y >= card.y && bar.y + bar.height <= card.y + card.height + 1)
     assert.ok(bar.y + bar.height <= page.viewportSize().height)
     assert.ok(Math.abs(bar.x + bar.width/2 - page.viewportSize().width/2) < 1)
   }
-  await checkExternalDots()
+  await checkFooterDots()
   const worm = pager.locator('.paginationWorm')
   async function checkIndicator(index){
     const button = await dots.nth(index).boundingBox()
@@ -73,7 +73,7 @@ try {
   assert.equal(await title.innerText(), '午後合唱排練')
   await page.setViewportSize({width:390,height:360})
   await checkCentered()
-  await checkExternalDots()
+  await checkFooterDots()
   const fixedPositions = async () => [(await title.boundingBox()).y, (await pager.boundingBox()).y]
   const beforeScroll = await fixedPositions()
   assert.ok(await content.evaluate(el => {
@@ -116,7 +116,7 @@ try {
   assert.notEqual(await moving.evaluate(el=>getComputedStyle(el).transform),'none')
   await page.mouse.up()
   await page.waitForFunction(()=>getComputedStyle(document.querySelector('.dayContent section')).transform==='none')
-  await checkExternalDots()
+  await checkFooterDots()
   await checkIndicator(1)
   await page.keyboard.press('ArrowRight')
   await page.keyboard.press('ArrowLeft')

@@ -74,7 +74,7 @@ body:not(.staffMode) .monthFrame .day[aria-current]{background:#fff3e7}
 
 .daySlides{display:flex;flex-direction:column;flex:1;min-height:0;touch-action:pan-y pinch-zoom}
 .daySlides .dayPager{
- --pagination-active:#fffdf6;--pagination-idle:#c6d7d1;
- position:absolute;top:calc(100% + 10px);left:50%;transform:translateX(-50%);width:max-content;max-width:100%
+ --pagination-active:var(--active);--pagination-idle:#b8c9c3;
+ flex:none;align-self:center;max-width:100%;padding-block:4px
 }
 .dayContent{flex:1;touch-action:pan-y pinch-zoom;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere;padding:18px 22px;scroll-padding:8px}

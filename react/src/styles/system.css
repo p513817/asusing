@@ -260,16 +260,11 @@ dialog .calendarEvent .joinedRow>.btn{width:100%;min-height:46px}
 dialog .calendarEvent .joinedRow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0}
 dialog .calendarEvent .joinedRow strong{font-size:15px;color:var(--active)}
 dialog.memberDetail[open]{
- display:flex;flex-direction:column;max-height:88dvh;overflow:hidden;padding:0;background:#fffdf6;border-radius:18px
+ display:flex;flex-direction:column;width:min(510px, 100% - 32px);height:min(640px,88dvh);max-height:88dvh;overflow:hidden;padding:0;background:#fffdf6;border-radius:18px
 }
 dialog.memberDetail.studentPreview{border-top:0}
 dialog.memberDetail.studentPreview>.previewNote{flex:none;margin:0;padding:8px 22px;border-radius:0}
 dialog.memberDetail.studentPreview>.previewBody{flex:auto;min-height:0;overflow:auto;opacity:1;overscroll-behavior:contain}
-dialog[open]:has(>.daySlides .dayPager){
- height:min(380px,100dvh - 128px - 2 * env(safe-area-inset-bottom));overflow:visible
-}
-dialog:has(>.daySlides .dayPager)>.flex:first-child{border-radius:18px 18px 0 0}
-.daySlides:has(.dayPager) .dayContent{overflow-x:hidden;border-radius:0 0 18px 18px}
 dialog.memberDetail[open]>.flex:first-child{
  display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:4px 8px;flex:none;position:static;
  padding:12px 14px 16px 22px;margin:0;background:var(--green,#305953);color:#fffdf6;border:none
