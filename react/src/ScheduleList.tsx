@@ -1,3 +1,4 @@
+import {Tooltip} from './Tooltip'
 import {FilterIcon} from './ScheduleFilters'
 import {gsap} from 'gsap'
 import {useId,useLayoutEffect,useRef,useState,type ReactNode} from 'react'
@@ -74,7 +75,7 @@ function ScheduleTools({label,tab,counts,filter,months,month,select}:Pick<Schedu
       aria-label={current+'，共 '+counts[tab]+' 項，更多選項'} data-filtered={month!=='*'}>
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <circle cx="4" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="20" cy="12" r="2"/>
-      </svg>
+      </svg><Tooltip text="切換近期、歷史或篩選月份"/>
     </button>
     <div ref={panel} id={id} className="schedulePanel" popover="auto" onToggle={e=>{if(e.newState==="closed")choose(false)}} role="group" aria-label={label+'工具列'}>
       {choosing?<MonthPicker months={months} value={month} back={()=>choose(false)} select={key=>{finish();select(key)}}/>:<>

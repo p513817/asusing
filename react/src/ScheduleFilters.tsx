@@ -1,3 +1,4 @@
+import {Tooltip} from './Tooltip'
 import {Choice} from './Choice'
 import {useId,useLayoutEffect,useRef,useState,type ReactNode} from 'react'
 
@@ -77,7 +78,7 @@ function FilterMenu({groups,teachers,courses,initial,change}:ScheduleFiltersProp
   if(courses)fields.push(['status','狀態',['未結束','已結束','已取消','暫定','已確認']],['kind','類型',courses.kinds])
   return <>
     <button type="button" className="filterIcon" aria-haspopup="dialog" aria-label={label+(count?'，已套用 '+count+' 項':'')}
-      title={label} onClick={()=>{setDraft(initial);setOpen(true)}}>
+      onClick={()=>{setDraft(initial);setOpen(true)}}>
       <FilterIcon/>
       {!!count&&<span>{count}</span>}
     </button>

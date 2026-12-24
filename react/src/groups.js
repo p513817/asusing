@@ -209,11 +209,27 @@ function manageGroup(i=-1,remove=false){
 }
 async function readRoster(input){
  const file=input.files[0];if(!auth||!file)return
- const rows=(await file.text()).replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim()).map(x=>x.split(',').map(v=>v.trim().replace(/^"|"$/g,'').replaceAll('""','"')))
- if(rows[0]?.[0]==='帳號')rows.shift()
- if(!input.isConnected)return
- $('desk').elements.names.value=rows.map(parts=>parts.join(',')).join('\n')
- previewRoster($('desk').elements.names)
+ const form=input.form,submit=form.querySelector('[type=submit]'),names=form.elements.names
+ const label=submit.textContent
+ submit.disabled=input.disabled=names.readOnly=true
+ submit.setAttribute('aria-busy','true')
+ submit.textContent='讀取中…'
+ try{
+  const rows=(await file.text()).replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim()).map(x=>x.split(',').map(v=>v.trim().replace(/^"|"$/g,'').replaceAll('""','"')))
+  if(!input.isConnected||!auth)return
+  if(rows[0]?.[0]==='帳號')rows.shift()
+  if(!rows.length)return window.studio.showNotice('檔案中沒有學員資料，請確認內容。','warning')
+  names.value=rows.map(parts=>parts.join(',')).join('\n')
+  names.dispatchEvent(new Event('input',{bubbles:true}))
+  flowNotice('已讀取 '+rows.length+' 筆資料，請確認後再新增。',false,true)
+ }catch{
+  if(input.isConnected)flowNotice('無法讀取 CSV，請重新選擇檔案。',true)
+ }finally{
+  submit.disabled=input.disabled=names.readOnly=false
+  submit.removeAttribute('aria-busy')
+  submit.textContent=label
+  input.value=''
+ }
 }
 function previewRoster(input){
  const rows=input.value.split(/\r?\n/).filter(line=>line.trim())

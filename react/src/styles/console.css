@@ -310,3 +310,16 @@ body.staffMode > #app:has(>.editorPage){display:flex;flex-direction:column;paddi
 #flowNotice button:last-child{font-size:20px}
 @media(max-width:600px){body [data-sonner-toast]{display:flex;justify-content:center}}
 @media(prefers-reduced-motion:reduce){[data-sonner-toast]{transition:none!important;animation:none!important}}
+
+.toolHint{display:none;position:absolute;z-index:5;right:0;bottom:calc(100% + 8px);white-space:nowrap;font:500 14px/1.4 system-ui;letter-spacing:0;background:var(--tag-ink);color:var(--card);padding:7px 11px;border-radius:9px;box-shadow:var(--selection-shadow)}
+button:focus-visible>.toolHint:not([hidden]){display:block}
+@media(hover:hover){button:hover>.toolHint:not([hidden]){display:block}}
+.scheduleAnchor:has(:popover-open) .toolHint{display:none!important}
+button[aria-busy=true]{cursor:progress}
+button[aria-busy=true]:before{content:"";display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;margin-right:8px}
+@media(prefers-reduced-motion:no-preference){
+ .toolHint{animation:hintIn .15s .28s backwards}
+ button[aria-busy=true]:before,#flowNotice[data-kind=loading] b{animation:workSpin .8s linear infinite}
+}
+@keyframes hintIn{from{opacity:0;transform:translateY(3px)}}
+@keyframes workSpin{to{transform:rotate(360deg)}}
