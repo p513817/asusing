@@ -86,7 +86,7 @@
 #app .featuredCard .poster{min-height:0;padding-block:13px}
 #app .featuredCard .poster h2{font-size:clamp(18px,3vw,21px);letter-spacing:.025em;max-width:calc(100% - 46px)}
 #app .featuredCard :is(.courseCard,.onlineCard) .poster h2{max-width:100%}
-#app .featuredCard .poster:not(.solo):not(.coffee){background:radial-gradient(circle at calc(100% - 32px) 50%,#cf7049 0 17px,transparent 18px),#214e45}
+#app .featuredCard article:not(.courseCard,.onlineCard) .poster:not(.coffee){background:radial-gradient(circle at calc(100% - 32px) 50%,#cf7049 0 17px,transparent 18px),#214e45}
 #app .featuredCard .poster:after{right:10px;font-size:52px}
 #app .featuredCard .poster .cup{width:44px;right:4px}
 .featuredCard .gigInfo{padding-block:10px}

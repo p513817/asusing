@@ -314,6 +314,7 @@ const locked=onlineCard({label:'問卷',title:'未開放測試',id:'form:future'
 for(const count of [1,6,7]){
  const cards=Array.from({length:count},(_,i)=>({...locked,id:'form:'+i}))
  const markup=window.studio.page({...eventModel(),cards,counts:[count,0],tab:0})
+ check(markup.split('class="dayStamp"').length===2,'same date shares one stamp '+count)
  check(markup.split('class="scheduleRow"').length===count+1&&markup.includes('未開放')&&!markup.includes('aria-haspopup="dialog"'),'unavailable forms remain visible '+count)
 }
 const originalNow=Date.now
