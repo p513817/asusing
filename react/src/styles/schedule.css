@@ -1,0 +1,13 @@
+.teacherManager{margin-top:20px}
+.teacherManager p,.teacherManager small,.teacherPicker small{color:var(--muted)}
+.teacherRow,.teacherChoice,.teacherChoices{display:flex;align-items:center;gap:10px}
+.teacherRow{justify-content:space-between;border-top:1px solid var(--line);padding-block:10px}
+.teacherRow span,.teacherChoice span,.teacherPicker button{overflow-wrap:anywhere;min-width:0;white-space:normal}
+.teacherManager form{display:grid;gap:12px;max-width:36rem}
+.teacherManager button,.teacherPicker button{min-height:44px}
+#desk .teacherPicker{margin:18px 0 12px;padding:12px;border:1px solid var(--line);border-radius:14px;min-width:0}
+.teacherChoices{flex-wrap:wrap;gap:6px;max-height:14rem;overflow:auto;padding:5px}
+#desk .teacherChoice,.teacherManager .teacherChoice{display:flex;align-items:center;gap:8px;margin:0;padding:6px 10px;min-height:44px;border-radius:10px;cursor:pointer}
+#desk .teacherChoice[hidden]{display:none}
+#desk .teacherChoice:has(:checked){background:var(--tag-soft);color:var(--tag-ink)}
+.teacherChoice input[type=checkbox]{width:18px;height:18px;margin:0;flex:none}

@@ -12,6 +12,7 @@ const db={user:'Demo01',courses:[['2027-01-05','Chorus']],leave:{},review:{},pol
 let auth=false,closed=false,ok=true,html='',count=0
 const elements={},$=id=>elements[id]??={focus(){}}
 const app={querySelector:()=>null}
+const teacherNames=()=>''
 const lessonFrom=()=>'19:00',lessonTo=()=>'21:00'
 const save=()=>ok,leaveClosed=()=>closed,canCourse=i=>i===0
 const esc=String,memberName=String,render=()=>{},pop=(title,body)=>{html=body}

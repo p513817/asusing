@@ -50,19 +50,20 @@ function eventEdit(i=-1){
  const s=shows[i]||[taipeiDay(),'','all',null,2,'CLUB LIVE','19:00','21:00']
  const eventIndex=i<0?shows.length:i
  const section=(title,body)=>'<section class="editorSection"><h3>'+title+'</h3>'+body+'</section>'
- const info=section('活動資訊',field('名稱','name',s[1],'text','required maxlength="40"')+'<div class="lessonPair">'+field('日期','d',s[0],'date','required min="'+demoConfig.calendar.start+'" max="'+demoConfig.calendar.end+'"')+picker(s[2])+'</div><div class="lessonPair">'+field('開始','a',s[6],'time','required')+field('結束','b',s[7],'time','required')+'</div>'+field('地點','where',s[8]||'')+'<label>說明<textarea name="desc" rows="4">'+esc(s[9]||'')+'</textarea></label>')
+ const info=section('活動資訊',field('名稱','name',s[1],'text','required maxlength="40"')+'<div class="lessonPair">'+field('日期','d',s[0],'date','required min="'+demoConfig.calendar.start+'" max="'+demoConfig.calendar.end+'"')+picker(s[2])+'</div><div class="scheduleFields"></div><label>說明<textarea name="desc" rows="4">'+esc(s[9]||'')+'</textarea></label>')
  const related=section('相關項目','<p>第一個投票是活動的主要投票（一個投票只能當一場活動的主要投票），第一份獨立表單是連結表單，學員須同時符合活動與表單的群組。其餘項目為一般關聯，提供雙向入口。</p>'+relationBox('event:'+eventIndex,'extraRelation'))
  editorPage(i<0?'新增活動':'編輯活動',info+related,f=>{
  const d=f.get('d'),a=f.get('a'),b=f.get('b'),name=f.get('name').trim()
- if(!name||a>=b)return fail('請確認名稱、起訖時間。')
+ if(!name||!validLessonDay(d)||!validTimes(a,b))return fail('請確認名稱、起訖時間。')
  const picked=f.getAll('extraRelation')
  const ofKind=k=>picked.filter(x=>x.startsWith(k+':')).map(x=>+x.slice(k.length+1))
  const primary=ofKind('poll').find(p=>!shows.some((row,j)=>j!==i&&row[3]===p))??null
  const linked=ofKind('form').find(k=>meta(k).standalone)??null
- shows[i<0?shows.length:i]=[d,name,f.get('scope'),primary,s[4],s[5],a,b,f.get('where'),f.get('desc'),false,linked]
+ shows[i<0?shows.length:i]=[d,name,f.get('scope'),primary,s[4],s[5],a,b,f.get('where').trim(),f.get('desc'),false,linked,f.getAll('teacherIds')]
  replaceRelations('event:'+eventIndex,picked)
  commit()
  },i<0?'發布活動':'儲存活動')
+ bindSchedule('event',i)
 }
 function signup(i){
  const s=shows[i];if(auth||!visibleShows().includes(s))return

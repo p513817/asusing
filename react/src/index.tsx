@@ -4,6 +4,7 @@ import {flushSync} from 'react-dom'
 import {gsap} from 'gsap'
 import type {Screen} from './model'
 import {PlayControls} from './PlayControls'
+import {SchedulePanel,type ScheduleProps} from './SchedulePanel'
 import {Navigation,Profile,Page} from './Views'
 
 const main=document.getElementById('app')!
@@ -13,7 +14,18 @@ const profile=createRoot(document.getElementById('profile')!)
 let content:Root|undefined
 
 // Existing dialog and scheduling actions read the committed DOM synchronously.
-function paint(screen:Screen){
+const panels=new Map<HTMLElement,Root>()
+function mountSchedule(host:HTMLElement,props:ScheduleProps){
+  const root=createRoot(host)
+  panels.set(host,root)
+  flushSync(()=>root.render(<SchedulePanel {...props}/>))
+}
+function paint(screen:Screen,retained:HTMLElement[]=[]){
+  for(const [host,root] of panels){
+    if(retained.some(node=>node?.contains(host)))continue
+    root.unmount()
+    panels.delete(host)
+  }
   const {view}=screen
   if(view.kind==='admin'){
     content?.unmount()
@@ -30,5 +42,5 @@ function paint(screen:Screen){
     content?.render(<Page view={view}/>)
   })
 }
-Object.assign(window,{gsap,studio:{paint,mountPaginationDots}})
+Object.assign(window,{gsap,studio:{paint,mountPaginationDots,mountSchedule}})
 

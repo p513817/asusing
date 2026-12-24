@@ -71,6 +71,7 @@ function clearAdminFilters(){
 }
 function restoreAdminView(){
  if(!app.nodeType)return
+ if(auth&&$('teacherManager'))window.studio.mountSchedule($('teacherManager'),teacherProps())
  const banner=$('previewBanner')
  if(!staffPreview)banner?.remove()
  else if(!banner){
@@ -110,7 +111,7 @@ function render(){
  document.body.classList.toggle('signedOut',db.signedOut)
  document.body.classList.toggle('staffMode',auth)
  studioMotion.beforePaint()
- window.studio.paint(present())
+ window.studio.paint(present(),editorStack.map(item=>item.node).concat(editor?.node))
  restoreAdminView()
  studioMotion.enter()
 }

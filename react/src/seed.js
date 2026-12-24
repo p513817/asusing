@@ -110,6 +110,7 @@ if(playMode){
  }
  db.nick.push(['#guest','新學員'])
 }
+initTeachers(db)
 const taipeiDay=()=>new Date(clubNow()+28800000).toISOString().slice(0,10)
 const [firstYear,firstMonth]=demoConfig.calendar.start.split('-').map(Number)
 const monthIndex=d=>(+d.slice(0,4)-firstYear)*12+Number(d.slice(5,7))-firstMonth

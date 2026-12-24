@@ -53,7 +53,7 @@ function schedule(i,row,f,copy,standalone,locked){
  const idx=i<0||copy?db.courses.length:i
  db.courses[idx]=row
  db.details[idx]={...db.details[idx],links,standalone,practice:f.get('practice')?.trim()||'',start,until,
-  once:!!f.get('once'),anon:locked?meta(i).anon:!!f.get('anon'),from,to,teacher:f.get('teacher')?.trim()||demoConfig.teacher,place:f.get('place')?.trim()||demoConfig.room}
+  once:!!f.get('once'),anon:locked?meta(i).anon:!!f.get('anon'),from,to,teacherIds:f.getAll('teacherIds'),place:f.get('place')?.trim()||demoConfig.room}
  if(!standalone&&(targets.length||peers(db.relations||[],'course:'+idx).size))replaceRelations('course:'+idx,targets)
  if(!save()){
   db.courses=previous.courses

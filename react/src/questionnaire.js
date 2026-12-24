@@ -62,8 +62,7 @@ function build(i=-1,copy=false,standalone=false){
   '<div class="lessonPair" '+(standalone?'hidden':'')+'>'+field('上課日期','day',d,'date','required min="'+demoConfig.calendar.start+'" max="'+demoConfig.calendar.end+'"')+'</div>'+
   '<div class="lessonPair"><label>群組<select name="scope">'+scopeOpts(g)+'</select></label>'+
   '<fieldset class="lessonKinds" '+(standalone?'hidden':'')+'><legend>課程類型</legend><div>'+types+'</div></fieldset></div>'+
-  '<div '+(standalone?'hidden':'')+'><div class="lessonPair">'+field('開始時間','a',i<0?'19:00':lessonFrom(i),'time','required')+field('結束時間','b',i<0?'21:00':lessonTo(i),'time','required')+'</div><div class="lessonPair">'+field('老師','teacher',x.teacher||demoConfig.teacher)+field('上課地點','place',i<0?demoConfig.room:defaultRoom(i))+'</div>'+
-  (standalone?'':'<div id="lessonPreview" role="status"></div>')+'</div>')
+  (standalone?'':'<div class="scheduleFields"></div><div id="lessonPreview" role="status"></div>'))
  const content=section('課程內容','<label>課綱<textarea name="plan" rows="3" placeholder="留空套用預設課綱">'+esc(plan||'')+'</textarea></label>'+
   '<label>回家作業<textarea name="practice" rows="3" placeholder="留空套用預設作業">'+esc(x.practice||'')+'</textarea></label>',{hide:standalone})
  const resources=section('課程資源','<div id="resources">'+links.map(resourceField).join('')+'</div><button type="button" class="addQ" onclick="addResource()">＋ 新增資源</button>',{hide:standalone,count:'<span id="resourceCount" class="count">'+links.length+' 筆</span>'})
@@ -83,6 +82,7 @@ function build(i=-1,copy=false,standalone=false){
  if(!name)return fail('請輸入課程名稱')
  schedule(i,[f.get('day'),name,f.get('kind'),f.get('scope'),f.get('plan').trim(),qs],f,copy,standalone,locked)
  },standalone?'儲存表單':i<0||copy?'發布課程':'儲存課程')
+ if(!standalone)bindSchedule('course',i,copy)
  if(editor)editor.rebind=()=>bindLessonDraft(i,copy,standalone,locked)
  bindLessonDraft(i,copy,standalone,locked)
 }
@@ -142,14 +142,14 @@ function bindLessonDraft(i,copy,standalone,locked){
  const practice=form.elements.practice
  // Preserve the old field order and serialize the radio group as one value.
  const controls=()=>{
-  const fixed=['title','day','scope','kind','plan','teacher','place','a','b']
-  const rest=Array.from(form.querySelectorAll('input,textarea,select')).filter(el=>el!==practice&&!el.closest?.('.relationBox,.relationPicker,[data-template-picker]')&&!fixed.includes(el.name))
+  const fixed=['title','day','scope','kind','plan','place','a','b']
+  const rest=Array.from(form.querySelectorAll('input,textarea,select')).filter(el=>el!==practice&&!el.closest?.('.relationBox,.relationPicker,[data-template-picker],.scheduleFields')&&!fixed.includes(el.name))
   return [...fixed.map(name=>form.elements[name]).filter(Boolean),...rest]
  }
  const read=()=>JSON.stringify({
   questions:form.querySelectorAll('.qbox').length,resources:form.querySelectorAll('.resource').length,
   related:Array.from(form.querySelectorAll('[name=courseRelation]:checked'),el=>el.value),
-  version:2,practice:practice?.value,values:controls().map(el=>el.type==='checkbox'?el.checked:el.value)
+  version:3,teacherIds:Array.from(form.querySelectorAll('[name=teacherIds]:checked'),el=>el.value),practice:practice?.value,values:controls().map(el=>el.type==='checkbox'?el.checked:el.value)
  })
  function preview(){
   const resources=form.querySelector('#resourceCount'),questions=form.querySelector('#questionCount')
@@ -184,6 +184,12 @@ function bindLessonDraft(i,copy,standalone,locked){
      setRelations(form,'courseRelation',data.related)
     }
     if(!data.version)data.values.splice(7,!standalone&&(i<0||copy)?1:0,'19:00','21:00')
+    if(!data.version||data.version<3){
+     const [name]=data.values.splice(5,standalone?4:1)
+     data.teacherIds=db.teachers.filter(t=>t.name===name).map(t=>t.id)
+     if(!standalone&&name&&!data.teacherIds.length)throw Error()
+    }
+    for(const el of form.querySelectorAll('[name=teacherIds]'))el.checked=data.teacherIds?.includes(el.value)
     controls().forEach((el,j)=>{
      if(el.disabled)return
      if(el.type==='checkbox')el.checked=data.values[j]===true

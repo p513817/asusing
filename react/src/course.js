@@ -21,7 +21,7 @@ function detailMetaRows(date,from,to,place,label,text){
   (text?metaLabel(label==='講師'?'teacher':'note',label)+'<dd>'+esc(text)+'</dd>':'')
 }
 function courseMetaRows(i){
- return detailMetaRows(db.courses[i][0],lessonFrom(i),lessonTo(i),defaultRoom(i),'講師',meta(i).teacher||demoConfig.teacher)
+ return detailMetaRows(db.courses[i][0],lessonFrom(i),lessonTo(i),defaultRoom(i),'講師',teacherNames(meta(i).teacherIds))
 }
 function courseMeta(i){
  return '<dl class="detailMeta">'+courseMetaRows(i)+'</dl>'
