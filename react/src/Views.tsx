@@ -1,5 +1,5 @@
 import {Choice} from './Choice'
-import {AppliedFilters,ScheduleFilters} from './ScheduleFilters'
+import {ScheduleFilters} from './ScheduleFilters'
 import {Dialog} from './Dialog'
 import {CourseList,EventList} from './ScheduleList'
 import {memo,useLayoutEffect,useState} from 'react'
@@ -76,7 +76,6 @@ function Month({plan,filters,months,index,today,offset,days,openNearest,choose,c
       </div>
       {filters&&<ScheduleFilters {...filters}/>}
     </div>
-    {filters&&<AppliedFilters {...filters}/>}
     <div id="agendaControls">
       <button type="button" id="backToday" disabled={!months[today]} onClick={()=>change(today)}>回到今天</button>
       <button type="button" onClick={openNearest}>最近課程</button>

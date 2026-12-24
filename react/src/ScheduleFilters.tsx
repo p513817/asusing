@@ -22,24 +22,10 @@ export function FilterChip({name,label,remove}:{name:string;label:string;remove:
   return <button type="button" aria-label={'移除'+name+'篩選：'+label} onClick={e=>{
     const button=e.currentTarget
     const target=button.nextElementSibling||button.previousElementSibling||
-      button.closest('.scheduleList')?.querySelector('.scheduleFab')||document.querySelector('.filterIcon')
+      button.closest('.scheduleList')?.querySelector('.scheduleFab')
     remove()
     if(target instanceof HTMLElement)target.focus({preventScroll:true})
   }}>{label}<span aria-hidden="true">×</span></button>
-}
-
-export function AppliedFilters({initial,groups,teachers,change}:ScheduleFiltersProps){
-  const active=filterKeys.filter(key=>initial[key])
-  if(!active.length)return null
-  return <div className="appliedFilters" role="group" aria-label="已套用篩選">
-    {active.map(key=>{
-      const value=initial[key]
-      const options=key==='group'?groups:key==='teacher'?teachers:[]
-      const label=options.find(o=>o.id===value)?.name||value
-      return <FilterChip key={key+value} name={filterLabels[key]} label={label||''}
-        remove={()=>change({...initial,[key]:''})}/>
-    })}
-  </div>
 }
 
 export function ScheduleFilters({groups,teachers,initial,change}:ScheduleFiltersProps){
