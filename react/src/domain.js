@@ -14,6 +14,7 @@ function courseTags(i){
 }
 function outline(i){
  const [,t,,g,plan]=db.courses[i]
+ if(meta(i).sections||['en','jp'].includes(g)||['體驗課','聲音鑑定'].includes(db.courses[i][2]))return plan||''
  return plan||(demoConfig.groupDefaults?.[g]?.outline||demoConfig.outline).replaceAll('{title}',()=>t)
 }
 function defaultRoom(i){return meta(i).place??demoConfig.groupDefaults?.[db.courses[i][3]]?.room??demoConfig.room}

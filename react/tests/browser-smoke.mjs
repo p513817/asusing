@@ -537,6 +537,8 @@ async function checkPlayground(browser,url){
     sessionStorage.setItem('draft','untouched')
   })
   await page.locator('.playEntry').click()
+  await page.waitForURL(url+'?demo=play')
+  await page.goto(url+'?demo=play&scene=open')
   const trigger=page.locator('#playTrigger')
   const panel=page.locator('.playPanel')
   async function switchTo(user){

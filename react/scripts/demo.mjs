@@ -1,3 +1,4 @@
+import {annualProgram} from './annual.mjs'
 import {build} from 'esbuild'
 import {serviceBundle} from './services.mjs'
 import {readFileSync} from 'node:fs'
@@ -29,6 +30,7 @@ const settings=JSON.parse(read('data/settings.json'))
 // Public demo only. No real accounts or credentials are required.
 settings.admin ??= {user:'DemoStaff',password:'DemoStaff'}
 const data=JSON.parse(read('data/demo.json'))
+const annual=annualProgram(data.groups)
 const groups=new Set(['all',...data.groups.map(g=>g.id)])
 const accounts=[settings.admin.user,...data.groups.flatMap(g=>g.members)].map(u=>u.trim().toLowerCase())
 if(new Set(accounts).size!==accounts.length||accounts.includes(''))throw Error('Duplicate or empty account')
@@ -45,7 +47,7 @@ for(const row of [...data.courses,...data.events]){
 }
 for(const event of data.events)if(event.start>=event.end)throw Error('Invalid event time: '+event.title)
 const literal=value=>JSON.stringify(value).replaceAll('<','\\u003c')
-export const app = serviceBundle+'\nconst demoConfig='+literal(settings)+',demoData='+literal(data)+'\n'+scripts.map(read).join('\n\n')
+export const app = serviceBundle+'\nconst demoConfig='+literal(settings)+',demoData='+literal(data)+',annualData='+literal(annual)+'\n'+scripts.map(read).join('\n\n')
 export const html = read('src/shell.html')
  .replace('/* STYLES */',()=>['src/styles/dottags.css','src/styles/console.css','src/styles/motion.css','src/styles/member.css','src/styles/login.css','src/styles/events.css','src/styles/month.css','src/styles/system.css','src/styles/pagination-dots.css','src/styles/scrollbars.css','src/styles/schedule.css'].map(read).join('\n'))
 

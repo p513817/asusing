@@ -5,11 +5,11 @@ function initialData(source){
  const index=new Map(polls.map((p,i)=>[p.id,i]))
  const details={}
  const rows=courses.map((c,i)=>{
-  details[i]={links:c.resources||[],teacher:c.teacher,from:c.from,to:c.to,place:c.room,practice:c.practice}
+  details[i]={links:c.resources||[],teacher:c.teacher,teacherIds:c.teacherIds,tentative:!!c.tentative,sections:c.sections,from:c.from,to:c.to,place:c.room,practice:c.practice}
   return [c.date,c.title,c.type,c.group,c.plan||'',c.questions||[]]
  })
  return {user:demoConfig.demoUser||groups[0]?.members[0]||'',term,groups:groups.map(g=>g.members.slice()),codes:groups.map(g=>g.id),labels:groups.map(g=>g.label),
-  courses:rows,details,news:announcements.map(n=>[n.date,n.category,n.title,n.body,!!n.pinned,n.link||'']),
+  teachers:source.teachers||[],courses:rows,details,news:announcements.map(n=>[n.date,n.category,n.title,n.body,!!n.pinned,n.link||'']),
   polls:polls.map(p=>[p.title,p.max,p.options,p.counts||p.options.map(()=>0),p.deadline||'',p.group||'all',p.label||p.title,p.participants||0]),
   events:events.map(s=>[s.date,s.title,s.group,s.poll==null?null:index.get(s.poll),s.style??2,s.subtitle||'',s.start,s.end,s.place||'',s.description||'']),
   votes:{},leave:{},serial:1,eventGroups:{},nick:[],answers:[],retired:[],off:[],review:{},rsvp:{},classSetup:true,eventSeed:2,dataVersion:1}
@@ -75,6 +75,11 @@ function loadState(source,saved){return splitLessonSurveys(loadStateBase(source,
 const demoParams=typeof location!=='undefined'?new URLSearchParams(location.search):null
 const playMode=demoParams?.get('demo')==='play'
 const playScenes=[
+ {id:'term',label:'年度課程',annual:true,date:'2027-03-12',hint:'選擇不同班級查看課表，或從歷史課程回顧體驗課。時段及分班為示範。'},
+ {id:'start',label:'分班前',annual:true,date:'2027-01-08',hint:'切換到尚未分班的新學員，查看聲音鑑定與全社課程。'},
+ {id:'parallel',label:'多班並行',annual:true,date:'2027-05-20',hint:'查看 5 月 26、27 日的平行課，複製一堂課測試衝突提醒。'},
+ {id:'summer',label:'社團活動',annual:true,date:'2027-06-08',hint:'切換到學員報名交流活動、投票，再回到管理員查看名單。'},
+ {id:'yearEnd',label:'年度回顧',annual:true,date:'2027-12-01',hint:'查看各月歷史課程。成果發表日期待定，尚未排入行事曆。'},
  {id:'open',label:'報名開放',date:'2026-12-19',hint:'用學員身分請假，再切回管理端審核。'},
  {id:'closed',label:'投票結束',date:'2026-12-24',hint:'查看安可曲票選結果，或處理子謙的請假。'},
  {id:'empty',label:'全站空白',date:'2026-12-19',hint:'從學員管理新增群組，或建立第一堂全社課程。'}
@@ -91,7 +96,7 @@ function createPlayProvider(){
 }
 const services=ClubServices.create(playMode?createPlayProvider():
  ClubServices.mockProvider(key,demoConfig.admin,()=>localStorage,()=>sessionStorage))
-let db=loadState(JSON.parse(JSON.stringify(demoData)),services.state.load())
+let db=loadState(JSON.parse(JSON.stringify(playScene?.annual?annualData:demoData)),services.state.load())
 db.relations ??= []
 if(playMode){
  if(playScene.id==='empty'){
@@ -100,6 +105,17 @@ if(playMode){
  }else{
   const names=['沐晴','子謙','以安','思妤','庭宇','若彤','昀辰','予真','安禾','予恩','佳音','書維','珮瑜','昕妍','品言','允哲','樂晴','宇凡','千夏','悠真']
   db.nick=db.groups.flat().slice(0,names.length).map((user,i)=>[user,names[i]])
+  if(playScene.annual){
+   if(playScene.id==='summer'){
+    db.polls.push(['交流日想聽哪個主題？',1,['節奏練習','舞台表現','英文咬字'],[0,0,0],'2027-06-16','all','交流日主題',0])
+    db.events.push(['2027-06-19','夏季歌唱交流日（示範）','all',0,2,'SUMMER SESSION','14:00','16:00','','體驗用活動，日期與內容為模擬。'])
+   }
+   if(playScene.id==='parallel'){
+    const i=db.courses.findIndex(c=>c[0]==='2027-05-26'&&c[3]==='A')
+    const user=db.groups[0][1]
+    db.leave[user+':'+i]=[user,i,'出差','同班同學代課']
+   }
+  }
   if(playScene.id==='closed'){
    const student=db.groups[db.codes.indexOf('A')]?.[1]
    const lesson=db.courses.findIndex(([date,,,group])=>date==='2026-12-30'&&group==='A')

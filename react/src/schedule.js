@@ -19,7 +19,7 @@ function initTeachers(state){
   delete x.teacher
  })
  for(const row of state.events)row[12]??=[]
- if(playMode&&state.courses.length&&state.events.length){
+ if(playMode&&!playScene.annual&&state.courses.length&&state.events.length){
   const id=register('林晴','和聲')
   state.events[0][12]=[id]
   state.details[0].teacherIds.push(id)

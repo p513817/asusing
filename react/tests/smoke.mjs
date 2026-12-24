@@ -39,6 +39,14 @@ const home=()=>window.studio.page(homeModel())
 const events=()=>window.studio.page(eventModel())
 login('DemoStaff')
 window.studio.confirmConflicts=(warnings,publish)=>panel('確認排程衝突',warnings.join('、'),publish)
+const annual=initialData(annualData)
+check(annual.courses.length===41&&annual.courses[0][2]==='體驗課','annual program includes trial and 40 scheduled lessons')
+for(const code of annual.codes){
+ const own=annual.courses.filter(([d,,,g])=>d.startsWith('2027')&&(g===code||g==='all'))
+ check(own.length===13&&own.filter(c=>c[2]==='小班課').length===9,'one small class per month for '+code)
+}
+check(annual.courses.filter(c=>['en','jp'].includes(c[3])).every(c=>!c[4]),'language curricula remain blank')
+check(Object.values(annual.details).every(x=>x.teacherIds.every(id=>annual.teachers.some(t=>t.id===id))),'teacher references resolve')
 // Lesson questionnaires are migrated into linked forms; verify, then start the relation tests from a clean slate.
 const migratedForms=db.relations.filter(([c,f])=>c.startsWith('course:')&&f.startsWith('form:'))
 check(migratedForms.length===3&&migratedForms.every(([c,f])=>{const course=Number(c.slice(7)),form=Number(f.slice(5));return !questions(course).length&&questions(form).length===3&&meta(form).standalone&&db.courses[form][3]===db.courses[course][3]}),'lesson questionnaires become linked forms')
