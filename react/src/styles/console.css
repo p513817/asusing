@@ -16,7 +16,13 @@
 .metrics button{background:var(--card);text-align:left;border:1px solid var(--line);border-top:3px solid #7a9597;padding:18px 20px;color:var(--muted)}
 .metrics button:nth-child(3){border-top-color:var(--red)}
 .metrics strong{display:block;font:600 34px/1.55 var(--type);color:var(--ink)}
-.metrics small{letter-spacing:.04em}
+.metrics small{display:block;letter-spacing:0;font-size:13px}
+.metrics time,.courseWhen{font-variant-numeric:tabular-nums}
+.metrics time,.courseWhen>*{white-space:nowrap}
+.courseWhen{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 12px;line-height:1.4;font-size:14px}
+.courseWhen small{color:var(--muted);font-size:13px}
+@media(min-width:801px){.courseWhen{flex-direction:column}}
+@media(max-width:380px){.metrics small{font-size:12px}}
 .pair{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:20px}
 .pair .row{font-size:14px;gap:10px;padding:14px 0}
 .pair .row b{white-space:nowrap;color:var(--red)}

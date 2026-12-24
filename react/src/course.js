@@ -14,9 +14,13 @@ function swapType(i){
 function metaLabel(icon,label){
  return '<dt title="'+esc(label)+'"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#meta-'+icon+'"/></svg><span>'+esc(label)+'</span></dt>'
 }
-function detailMetaRows(date,from,to,place,label,text){
+function scheduleDate(date,short=false){
  const weekday='日一二三四五六'[new Date(date).getUTCDay()]
- return metaLabel('clock','時間')+'<dd><time datetime="'+esc(date)+'">'+esc(date.replaceAll('-','/'))+'（'+weekday+'）</time> <span>'+esc(from)+' – '+esc(to)+'</span></dd>'+
+ const day=short?date.slice(5):date
+ return '<time datetime="'+esc(date)+'">'+esc(day.replaceAll('-','/'))+'（'+weekday+'）</time>'
+}
+function detailMetaRows(date,from,to,place,label,text){
+ return metaLabel('clock','時間')+'<dd>'+scheduleDate(date)+' <span>'+esc(from)+' – '+esc(to)+'</span></dd>'+
   metaLabel('pin','地點')+'<dd>'+esc(place)+'</dd>'+
   (text?metaLabel(label==='講師'?'teacher':'note',label)+'<dd>'+esc(text)+'</dd>':'')
 }

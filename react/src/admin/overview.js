@@ -161,7 +161,7 @@ function dashboard(){
  const coming=ids().filter(i=>canCourse(i)&&!meta(i).cancel&&lessonEnd(i)>clubNow())
  const forms=ids().filter(i=>questions(i).length&&!formClosed(i)&&!meta(i).cancel)
  const todo=forms.reduce((n,i)=>n+missing(i).length,0)
- const metrics=[['在籍學員',db.groups.flat().filter(u=>!db.off.includes(u)).length,8,'共 '+db.groups.length+' 組'],['近期課程',coming.length,7,coming.length?esc(db.courses[coming[0]][0]+' · '+db.courses[coming[0]][1]):'目前沒有課程'],['待確認請假',pendingLeaves().length,10,'查看紀錄'],['未填人次',todo,9,'共 '+forms.length+' 份進行中']]
+ const metrics=[['在籍學員',db.groups.flat().filter(u=>!db.off.includes(u)).length,8,'共 '+db.groups.length+' 組'],['近期課程',coming.length,7,coming.length?'下一堂 '+scheduleDate(db.courses[coming[0]][0],true):'目前沒有課程'],['待確認請假',pendingLeaves().length,10,'查看紀錄'],['未填人次',todo,9,'共 '+forms.length+' 份進行中']]
  return adminHeading('管理總覽')+
  '<div class="metrics">'+metrics.map(([t,n,p,h])=>btn(t+'<strong>'+n+'</strong><small>'+h+'</small>','go('+p+')')).join('')+'</div>'+
  '<div class="barTop"><h3>近期課程</h3>'+btn('全部課程','go(7)')+'</div>'+courseTable(coming.slice(0,5),true)+
@@ -170,10 +170,12 @@ function dashboard(){
 function courseTable(list,short=false){
  if(!list.length)return '<p class="flowEmpty">沒有符合條件的課程。'+(short?'':btn('清除篩選','clearLessonSearch()'))+'</p>'
  const conflicts=conflictIds()
+ const year=taipeiDay().slice(0,4)
  const head=['日期','課程','班別','請假','回覆','操作']
  return table(short?head:[pickHead,...head],list.map(i=>{
  const [d,t]=db.courses[i],n=Object.values(db.leave).filter(r=>r[1]===i).length
- const row=[d+'<br>'+esc(lessonFrom(i)+' – '+lessonTo(i)),esc(t)+(conflicts.has('course:'+i)?' <span class="statusPill conflictKey">排程衝突</span>':'')+(meta(i).cancel?' <span class="statusPill done">已取消</span>':''),courseTags(i),n,questions(i).length?btn(submissions(i).length+'/'+enrolled(i).length,'survey('+i+')'):'—',btn('編輯','build('+i+')')]
+ const when='<span class="courseWhen">'+scheduleDate(d,d.startsWith(year))+'<small>'+esc(lessonFrom(i)+'–'+lessonTo(i))+'</small></span>'
+ const row=[when,esc(t)+(conflicts.has('course:'+i)?' <span class="statusPill conflictKey">排程衝突</span>':'')+(meta(i).cancel?' <span class="statusPill done">已取消</span>':''),courseTags(i),n,questions(i).length?btn(submissions(i).length+'/'+enrolled(i).length,'survey('+i+')'):'—',btn('編輯','build('+i+')')]
  return short?row:[pickCell(t,i),...row]
  }),list.map(i=>openCall('course',i)),short?[]:list.map((i,n)=>{
   const key=db.courses[i][0].slice(0,7)
