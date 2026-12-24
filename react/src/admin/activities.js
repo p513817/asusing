@@ -71,7 +71,12 @@ function signup(i){
  if(result==='failed')return pop('無法儲存','報名狀態沒有變更，請再試一次。')
  const wasJoined=result==='withdrawn'
  modal.close();render()
- flowNotice(wasJoined?'已取消報名':'報名成功',false,true)
+ const user=db.user
+ flowNotice(wasJoined?'已取消報名':'報名成功',false,true,wasJoined&&{label:'復原',run(){
+  if(auth||db.signedOut||db.user!==user||shows[i]!==s||!visibleShows().includes(s)||showPhase(s)!==1||db.rsvp[i]?.includes(user))
+   return flowNotice('活動或身分已變更，無法復原。',true)
+  signup(i)
+ }})
 }
 function bulletins(){
  return adminHeading('公告管理',btn('＋ 發布公告','edit()','btn'))+table([pickHead,'日期','標題','操作'],db.news.map(([d,k,t,b,p],i)=>[pickCell(t,i),d,esc(t)+(p?' <span class="statusPill pinned">置頂</span>':''),btn('編輯','edit(false,'+i+')')]),db.news.map((_,i)=>openCall('news',i)))+

@@ -343,6 +343,12 @@ try {
         const prefix = dot.display === 'none' || dot.content === 'none' ? 0 : parseFloat(dot.width) + parseFloat(style.columnGap)
         return Math.abs(offset - parseFloat(style.paddingLeft) - prefix) < 1
       }), 'calendar labels start at the left padding')
+      // Compare resting styles after the choice menu releases the pointer.
+      await page.mouse.move(1,1)
+      await page.locator('#agendaControls button').first().evaluate(async el=>{
+        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+        await Promise.allSettled(el.getAnimations().map(animation=>animation.finished))
+      })
       const calendarStyle = await page.evaluate(()=>{
         const selectors=['.monthNav','#agendaControls button','.weekRow','.calendar:not(.monthLeaving) .day[aria-current]']
         return selectors.map(selector=>{
@@ -561,7 +567,16 @@ async function checkScheduling(browser,url){
   const errors=[]
   page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
   await page.goto(url+'?demo=play')
+  await page.evaluate(()=>bulkAdd())
+  const file=page.locator('#desk input[type=file]')
+  await file.setInputFiles({name:'sample.csv',mimeType:'text/csv',buffer:Buffer.from('帳號,顯示名稱\nTestA,小測')})
+  await page.getByText('已讀取 1 筆資料，請確認後再新增。').waitFor()
+  await file.setInputFiles({name:'empty.csv',mimeType:'text/csv',buffer:Buffer.from('')})
+  await page.locator('#flowNotice[data-kind=warning]').waitFor()
+  assert.equal(await page.locator('#desk [name=names]').inputValue(),'TestA,小測')
+  assert.ok(await page.locator('#desk button[type=submit]').isEnabled())
   await page.evaluate(()=>go(12))
+  await page.getByRole('button',{name:'放棄變更'}).click()
   const manager=page.locator('#teacherManager')
   await page.getByText('＋ 新增老師').click()
   const teacherForm=page.locator('#desk.editorPage')
@@ -570,7 +585,14 @@ async function checkScheduling(browser,url){
   await teacherForm.getByText('儲存老師').click()
   assert.match(await teacherForm.locator('#err').innerText(),/同名/)
   await teacherForm.getByText('取消',{exact:true}).click()
-  await page.getByRole('button',{name:'繼續編輯'}).click()
+  const keep=page.getByRole('button',{name:'繼續編輯'})
+  await keep.waitFor()
+  assert.ok(await keep.evaluate(el=>document.activeElement===el))
+  assert.ok(await page.locator('.scheduleConfirm').evaluate(el=>{
+    const box=el.getBoundingClientRect()
+    return Math.abs(box.top+box.bottom-innerHeight)<2
+  }))
+  await keep.click()
   assert.equal(await nameField.inputValue(),'小白')
   await nameField.fill('測試講師')
   await teacherForm.getByLabel('個人簡介').fill('測試簡介')
@@ -863,6 +885,8 @@ async function checkAnnualProgram(browser,url){
   await featuredEvent.locator('.cardOpen').click()
   await page.locator('dialog[open]').getByRole('button',{name:'取消報名'}).click()
   await featuredEvent.getByText('開放報名').waitFor()
+  await page.locator('#flowNotice').getByText('復原').click()
+  await featuredEvent.getByText('已報名',{exact:false}).waitFor()
   await page.goto(url+'?demo=play&scene=start')
   assert.equal(await page.evaluate(()=>{switchPlayUser('#guest');return db.courses.filter((row,i)=>canCourse(i)&&row[3]!=='all').length}),0)
   await page.goto(url+'?demo=play&scene=parallel')

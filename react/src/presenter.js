@@ -84,8 +84,8 @@ function restartPlay(scene){
  const action=scene===null?'結束體驗':scene===playScene.id?'重設體驗':'切換情境'
  window.studio.confirmAction({title:action+'？',body:'本次體驗的操作和草稿都會清除。',label:action},()=>{
   resetEditors()
- finishLessonDraft()
- location.replace(scene===null?location.pathname:'?demo=play&scene='+scene)
+  finishLessonDraft()
+  location.replace(scene===null?location.pathname:'?demo=play&scene='+scene)
  })
 }
 function switchPlayUser(user){

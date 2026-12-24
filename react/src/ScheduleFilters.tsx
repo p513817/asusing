@@ -79,7 +79,7 @@ function FilterMenu({groups,teachers,courses,initial,change}:ScheduleFiltersProp
   return <>
     <button type="button" className="filterIcon" aria-haspopup="dialog" aria-label={label+(count?'，已套用 '+count+' 項':'')}
       onClick={()=>{setDraft(initial);setOpen(true)}}>
-      <FilterIcon/>
+      <FilterIcon/><Tooltip text={label}/>
       {!!count&&<span>{count}</span>}
     </button>
     {open&&<ScheduleDialog title={label} close={()=>setOpen(false)}>

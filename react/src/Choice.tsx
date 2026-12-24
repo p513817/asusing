@@ -11,6 +11,13 @@ export function Choice({id,label,value,options,change,search=false,disabled=fals
     <Select<Option> inputId={id||uid} instanceId={uid} aria-label={label} unstyled classNamePrefix="choice"
       options={options} value={options.find(o=>o.value===value)??null} isDisabled={disabled}
       isSearchable={search} placeholder={search?'輸入關鍵字…':'請選擇'} noOptionsMessage={()=>'沒有符合的選項'}
+      ariaLiveMessages={{
+        guidance:({context,isSearchable})=>context==='menu'?'使用上下鍵移動，Enter 選取，Esc 收合。':
+          (isSearchable?'可輸入關鍵字搜尋。':'')+'按向下鍵展開選項。',
+        onChange:({label,labels})=>label||labels?.length?'已選取'+(label||labels.join('、')):'',
+        onFilter:({resultsMessage})=>resultsMessage,
+        onFocus:({label,isSelected,isAppleDevice})=>isAppleDevice?label+(isSelected?'，已選取':''):''
+      }}
       screenReaderStatus={({count})=>'共 '+count+' 個選項'}
       formatOptionLabel={(o,meta)=>meta.context==='menu'?<span data-choice={o.value}>{o.label}</span>:o.label}
       menuPlacement="auto" menuPosition="fixed" maxMenuHeight={264} minMenuHeight={100}
