@@ -83,7 +83,7 @@ function onlineCard(t){
  const isVote=t.label==='票選'
  const action=isVote?(t.state==='待投票'?'前往投票':'查看結果'):(t.state==='已填寫'?'查看我的回答':'填寫問卷')
  const date=t.due?esc(t.due.replaceAll('-','/'))+(t.phase===1?' 開放':' 截止'):'未設截止日'
- return {id:t.id,title:t.title,scope:scopeInfo(t.group),caption:'線上'+t.label,
+ return {date:t.due||'',id:t.id,title:t.title,scope:scopeInfo(t.group),caption:'線上'+t.label,
   variant:'solo',className:'onlineCard',info:'<div>'+gigIcon('date')+date+'</div><div>'+gigIcon('vote')+t.state+'</div>',
   open:t.open,status:action}
 }
@@ -94,7 +94,7 @@ function liveCard(s,management=null){
   info:gigOverview(s),open:()=>openEventDetails(s),joined,
   status:joined?'已報名':phase===1?'開放報名':'報名已截止'
  }
- return {id:'event:'+shows.indexOf(s),title:s[1],scope:scopeInfo(s[2]),caption:phase===2?'已結束':phase===0?'進行中':management?'開放報名':'活動',
+ return {date:s[0],id:'event:'+shows.indexOf(s),title:s[1],scope:scopeInfo(s[2]),caption:phase===2?'已結束':phase===0?'進行中':management?'開放報名':'活動',
   variant:s[4]===1?'coffee':s[4]===2?'solo':'',className:joined?'isEnrolled':'',art:s[4]===1?'<svg class="cup" viewBox="0 0 150 150" aria-hidden="true"><path d="M100 84Q154 65 133 101Q125 112 100 109" stroke="#fff0cf" stroke-width="8" fill="none"/><ellipse cx="74" cy="128" rx="62" ry="8" fill="#edaf78"/><path d="M24 75Q25 134 73 129Q117 128 119 75" fill="#fff0cf"/><ellipse cx="71" cy="75" rx="46" ry="11" stroke="#fff0cf" stroke-width="5" fill="#562c23"/><path d="M49 57Q31 47 48 32M83 51Q66 40 86 23" fill="none" stroke="#fff0cf" stroke-width="3"/><text x="57" y="117" fill="#803d2c" font-size="34">♫</text></svg>':'',
   ...body}
 

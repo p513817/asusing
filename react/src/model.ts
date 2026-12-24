@@ -7,7 +7,7 @@ export type Lesson = Tag & {
 }
 export type Login = {kind:'login'; art:string; login:(user:string,pass:string)=>string}
 export type Home = {
-  kind:'home'; today:string; name:string; reminder:string; summary:[string,string,Action|null][]; all:Action
+  next?:{title:string;detail:string};kind:'home'; today:string; name:string; reminder:string; summary:[string,string,Action|null][]; all:Action
   tasks:{title:string; label:string; due:string; action:Action}[]
   news:{unread:boolean; date:string; category:string; title:string; open:Action}[]
 }
@@ -17,7 +17,7 @@ export type Calendar = {
   openNearest:Action; choose:(day:number)=>void; change:(month:number)=>void; bind:Action
   days:{num:number; date:string; tags:Tag[]; nearest:boolean; today:boolean; expired:boolean; closed:boolean}[]
 }
-export type ActivityCardModel = {id:string;title:string;scope:Scope;caption:string;variant:string;className:string;art?:string;info:string} & (
+export type ActivityCardModel = {date:string;id:string;title:string;scope:Scope;caption:string;variant:string;className:string;art?:string;info:string} & (
   | {open:Action|null;status:string;joined?:boolean;links?:never}
   | {links:string;open?:never}
 )

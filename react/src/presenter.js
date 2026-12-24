@@ -21,7 +21,10 @@ function homeModel(){
    days===1?'明天上課':days+' 天後上課'
   if(db.leave[db.user+':'+i])reminder='已請假'
  }
- return {kind:'home',today:taipeiDay(),name:memberName(db.user),reminder,summary:dashboardLinks(i),tasks:homework(),all:allNotices,
+ const next=i<0?undefined:{title:db.courses[i][1],detail:[
+  meta(i).tentative?'日期暫定':'',lessonFrom(i)+'–'+lessonTo(i),defaultRoom(i)||'地點待定',teacherNames(meta(i).teacherIds)
+ ].filter(Boolean).join(' · ')}
+ return {kind:'home',next,today:taipeiDay(),name:memberName(db.user),reminder,summary:dashboardLinks(i),tasks:homework(),all:allNotices,
   news:db.news.slice(0,3).map(([date,category,title],i)=>({date,category,title,unread:!db.noticeReads?.includes(noticeReadKey(i)),open:()=>notice(i)}))}
 }
 function calendarModel(){

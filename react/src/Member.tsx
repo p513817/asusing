@@ -60,12 +60,16 @@ function taskDate(date:string,today:string){
   const reminder=days===0?'今天截止':days===1?'明天截止':'截止'
   return short(date)+' '+reminder
 }
-export function Dashboard({today,name,reminder,summary,tasks,news,all}:Home){
+export function Dashboard({next,today,name,reminder,summary,tasks,news,all}:Home){
   return <>
     <h1 className="homeGreeting">嗨，{name}！</h1>
     <section className="flowSummary" aria-label="課程與待辦摘要">
       {summary.map(([label,value,run],i)=>run
-        ? <button key={label} type="button" onClick={run} aria-label={i===0?`${label} ${value}，${reminder}`:undefined}>{i===0?reminder:label}<strong>{value}</strong></button>
+        ? i===0&&next
+          ? <button key={label} className="nextLesson" type="button" onClick={run}>
+              <span>{label} · {value} · {reminder}</span><strong>{next.title}</strong><span>{next.detail}</span>
+            </button>
+          : <button key={label} type="button" onClick={run}>{label}<strong>{value}</strong></button>
         : <span key={label}>{label}<strong>{value}</strong></span>)}
     </section>
     {!tasks.length&&<p className="quiet">目前沒有待辦事項。</p>}

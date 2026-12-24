@@ -45,3 +45,18 @@ dialog.teacherDialog{margin:auto;overflow-wrap:anywhere}
 .teacherBio strong{display:block;color:var(--tag-ink);margin-top:10px}
 .teacherBio p,.teacherBio h4{margin:12px 0 0;line-height:1.8;white-space:pre-line}
 button.teacherLink{color:var(--tag-ink);background:var(--tag-soft);min-height:44px;margin:4px 0 12px;padding:8px 14px;border-radius:12px}
+
+#app section.flowSummary button.nextLesson{align-content:center;white-space:normal;text-align:left;gap:7px;min-width:0;overflow-wrap:anywhere;padding-block:18px}
+#app section.flowSummary button.nextLesson strong{font-size:clamp(19px,3vw,23px);line-height:1.4}
+.nextLesson span{font-size:14px;line-height:1.6;letter-spacing:normal}
+.monthList{width:min(100%,820px);margin:0 auto 32px}
+.monthList>label{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:14px}
+.monthList select{width:auto;min-height:44px;margin:0}
+.monthList h3{font-size:16px;color:var(--tag-ink);margin:24px 0 8px}
+.monthList section>button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px;text-align:left;white-space:normal;width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px;margin:6px 0;line-height:1.45}
+.monthList time{font-variant-numeric:tabular-nums;font-weight:600;color:var(--tag-ink)}
+.monthList small{display:block;margin-top:4px;color:var(--muted);font-size:14px}
+.monthList strong{overflow-wrap:anywhere}
+.monthList #rail.featuredLesson{display:block;width:100%;overflow:visible;padding:0;height:auto}
+.featuredLesson article{background:var(--card);border-radius:var(--radius-panel);border:1px solid var(--line);overflow:hidden;position:relative}
+@media(hover:hover){.monthList section>button:hover{border-color:var(--active);background:var(--tag-soft)}}

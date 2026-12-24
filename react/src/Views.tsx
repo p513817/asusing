@@ -78,12 +78,40 @@ function Month({months,index,today,offset,days,openNearest,choose,change,bind}:C
 function CourseList({lessons,goTo,keyDown,stop}:Courses){
   const groups=[lessons.filter(c=>!c.past),lessons.filter(c=>c.past).reverse()]
   const [tab,setTab]=useState(groups[0].length?0:1)
-  return <CardDeck kind="courses" tab={tab} counts={groups.map(g=>g.length)}
+  return <CardDeck kind="courses" lessons={groups[tab]} tab={tab} counts={groups.map(g=>g.length)}
     filter={i=>{stop();setTab(i)}} goTo={goTo} keyDown={keyDown}>
     {groups[tab].map(c=><LessonCard key={c.i} c={c} near={c.date===groups[0][0]?.date}/>)}
   </CardDeck>
 }
-type Deck=Events | (Omit<Events,'kind'|'cards'> & {kind:'courses';children:React.ReactNode})
+type Deck=Events | (Omit<Events,'kind'|'cards'> & {kind:'courses';lessons:Courses['lessons'];children:React.ReactNode})
+type Entry={key:string,date:string,title:string,detail:string,open:()=>void}
+function monthLabel(key:string){return key?key.slice(0,4)+' 年 '+Number(key.slice(5))+' 月':'未定日期'}
+function MonthList({entries,first}:{entries:Entry[],first:React.ReactNode}){
+  const [selected,select]=useState('*')
+  const groups=new Map<string,Entry[]>()
+  for(const entry of entries){
+    const key=entry.date.slice(0,7)
+    if(!groups.has(key))groups.set(key,[])
+    groups.get(key)!.push(entry)
+  }
+  const month=groups.has(selected)?selected:'*'
+  return <section className="monthList">
+    <label>按月查看<select value={month} onChange={e=>select(e.target.value)}>
+      <option value="*">所有月份</option>
+      {Array.from(groups.keys(),key=><option key={key} value={key}>{monthLabel(key)}</option>)}
+    </select></label>
+    {Array.from(groups,([key,items])=>month!=='*'&&key!==month?null:<section key={key}>
+      <h3>{monthLabel(key)}</h3>
+      {items.map(item=>first&&item===entries[0]
+        ? <div id="rail" className="featuredLesson" key={item.key}>{first}</div>
+        : <button key={item.key} type="button" aria-haspopup="dialog" onClick={item.open}>
+            <time dateTime={item.date||undefined}>{item.date?item.date.slice(5).replace('-','/'):'待定'}</time>
+            <span><strong>{item.title}</strong><small>{item.detail}</small></span>
+            <span aria-hidden="true">›</span>
+          </button>)}
+    </section>)}
+  </section>
+}
 function CardDeck(props:Deck){
   const {tab,counts,filter,goTo,keyDown}=props
   const label=props.kind==='courses'?'課程':'活動'
@@ -92,6 +120,11 @@ function CardDeck(props:Deck){
   const dotsHost=useRef<HTMLDivElement>(null)
   const dots=useRef<ReturnType<typeof mountPaginationDots>|null>(null)
   const count=counts[tab]
+  const grouped=counts[tab]>6
+  const entries:Entry[]=!grouped?[]:props.kind==='courses'
+    ? props.lessons.map(c=>({key:String(c.i),date:c.date,title:c.title,open:c.open,
+        detail:[c.scope.name,c.type,c.tentative?'暫定':'',c.absent?'已請假':'',c.form].filter(Boolean).join(' · ')}))
+    : props.cards.flatMap(c=>c.open?[{key:c.id,date:c.date,title:c.title,open:c.open,detail:c.caption+' · '+c.status}]:[])
   const frame=useRef<number|null>(null)
   function update(){
     const node=rail.current
@@ -129,9 +162,9 @@ function CardDeck(props:Deck){
     <div className="eventTabs" role="group" aria-label={label+'狀態'}>
       {['近期','歷史'].map((period,i)=><button key={i} aria-pressed={tab===i} onClick={()=>{if(tab!==i)filter(i)}}>{period+label} <span>{counts[i]}</span></button>)}
     </div>
-    {count?<div className="duet" id="rail" tabIndex={0} ref={rail} aria-label={label+'卡片'} onScroll={scheduleUpdate} onKeyDown={keyDown}
+    {grouped?<MonthList key={tab} entries={entries} first={props.kind==='courses'&&tab===0&&<LessonCard c={props.lessons[0]} near/>}/>:count?<div className="duet" id="rail" tabIndex={0} ref={rail} aria-label={label+'卡片'} onScroll={scheduleUpdate} onKeyDown={keyDown}
        >{cards}</div>:<p className="eventEmpty">{(tab?'目前沒有歷史':'近期沒有')+label}</p>}
-    {count>1&&<div ref={dotsHost} className="eventDots" role="group" aria-label={'切換'+label}/>}
+    {!grouped&&count>1&&<div ref={dotsHost} className="eventDots" role="group" aria-label={'切換'+label}/>}
   </>
 }
 export function Page({view}:{view:View}){
