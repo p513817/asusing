@@ -18,9 +18,9 @@ export type Calendar = {
   openNearest:Action; choose:(day:number)=>void; change:(month:number)=>void; bind:Action
   days:{num:number; date:string; tags:Tag[]; nearest:boolean; today:boolean; expired:boolean; closed:boolean}[]
 }
-type ActivityBase = {date:string;id:string;title:string;scope:Scope;caption:string;variant:string;className:string;art?:string;info:string}
-export type MemberActivity = ActivityBase & {open:Action|null;status:string;summary:string[];joined?:boolean;links?:never}
-export type ActivityCardModel = MemberActivity | (ActivityBase & {links:string;open?:never})
+type ActivityBase = {date:string;id:string;title:string;scope:Scope;caption:string;info:string}
+export type MemberActivity = ActivityBase & {open:Action|null;status:string;summary:string[];joined?:boolean}
+export type ActivityCardModel = ActivityBase & {variant:string;className:string;art?:string;links:string}
 export type Events = {
   kind:'events'; tab:number; counts:number[]; cards:MemberActivity[]
   filter:(tab:number)=>void

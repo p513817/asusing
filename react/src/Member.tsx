@@ -1,5 +1,5 @@
 import {useState,type ReactNode} from 'react'
-import type {Scope,Login,Home,Lesson,ActivityCardModel} from './model'
+import type {Scope,Login,Home,Lesson,ActivityCardModel,MemberActivity} from './model'
 
 export function Badge({scope}:{scope:Scope}){
   return <span className={'scope tone'+scope.tone}>{scope.name}</span>
@@ -114,20 +114,26 @@ export function ScheduleStatus({text}:{text:string}){
 export function ActivityCard({card}:{card:ActivityCardModel}){
   return <Card {...card} caption={<span>{card.caption}</span>}>
     <div className="gigInfo" dangerouslySetInnerHTML={{__html:card.info}}/>
-    {card.open&&<CardAction label={card.title+'，'+card.status} open={card.open}>
-      <ScheduleStatus text={card.status}/>
-    </CardAction>}
     {card.links?<div className="gigLinks" dangerouslySetInnerHTML={{__html:card.links}}/>:null}
   </Card>
 }
-export function LessonCard({c,near}:{c:Lesson;near:boolean}){
-  return <Card title={c.title} scope={c.scope} className="courseCard" caption={<em className={'pill '+(c.type==='大班課'?'large':'small')}>{c.type}</em>}>
+
+export function ScheduleCard({item}:{item:Lesson|MemberActivity}){
+  if(!item.open)return null
+  const lesson='scheduleRows' in item
+  const type=lesson?item.type:item.caption
+  const label=lesson?'查看課程：'+item.title:item.title+'，'+item.status
+  return <Card title={item.title} scope={item.scope}
+    className={'scheduleCard'+(!lesson&&item.joined?' isEnrolled':'')}
+    caption={<em className={'pill '+(type==='大班課'?'large':'small')}>{type}</em>}>
     <div className="gigInfo">
-      <dl className="detailMeta" dangerouslySetInnerHTML={{__html:c.scheduleRows}}/>
-      {c.form&&<ScheduleStatus text={c.form}/>}
+      {lesson?<dl className="detailMeta" dangerouslySetInnerHTML={{__html:item.scheduleRows}}/>:
+        <div className="activityMeta" dangerouslySetInnerHTML={{__html:item.info}}/>}
+      {lesson&&item.form&&<ScheduleStatus text={item.form}/>}
     </div>
-    <CardAction label={'查看課程：'+c.title} open={c.open}>
-      {c.tentative&&<ScheduleStatus text="暫定"/>}{c.absent&&<ScheduleStatus text="已請假"/>}{c.past?'已結束':c.live?'上課中':near?'最近一堂':'未開始'}
+    <CardAction label={label} open={item.open}>
+      {lesson?<>{item.tentative&&<ScheduleStatus text="暫定"/>}{item.absent&&<ScheduleStatus text="已請假"/>}
+        {item.live?'上課中':'最近一堂'}</>:<ScheduleStatus text={item.status}/>}
     </CardAction>
   </Card>
 }

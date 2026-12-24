@@ -14,7 +14,7 @@
 :is(.featuredCard,.managedActivities) .gigInfo h3{display:inline-block;max-width:100%;font-size:15px;line-height:1.55;background:#fae3d2;color:#82331c;padding:4px 10px;border-radius:6px;margin:0 0 9px;letter-spacing:.02em}
 :is(.featuredCard,.managedActivities) .coffee+.gigInfo h3{background:#f7e9c7;color:#664525}
 :is(.featuredCard,.managedActivities) .solo+.gigInfo h3{background:#deedef;color:#294f57}
-.gigInfo>div{display:flex;gap:8px;align-items:center;min-height:28px;color:#435950;font-size:14px}
+:is(.managedActivities .gigInfo,.activityMeta)>div{display:flex;gap:8px;align-items:center;min-height:28px;color:#435950;font-size:14px}
 .gigInfo time{word-break:normal;overflow-wrap:normal}
 .gigLinks{padding:0 5% 5px}
 .managedEventMarkup{display:contents}
@@ -41,13 +41,8 @@
 }
 @media(max-width:365px){
  .gigRow{gap:5px}
- .gigInfo>div{font-size:13px}
+ :is(.managedActivities .gigInfo,.activityMeta)>div{font-size:13px}
 }
-.featuredCard .onlineCard .poster.solo{background:#456570}
-.featuredCard .onlineCard .poster:after{content:none}
-.featuredCard .onlineCard .poster h2{max-width:100%;font-size:20px}
-.featuredCard .onlineCard .gigInfo{flex:none}
-.featuredCard .onlineCard .gigLinks{margin-top:auto}
 .eventEmpty{text-align:center;color:#576860;padding:36px 10px;border:1px dashed #ccc9bf;border-radius:14px}
 .gigLinks .formState{font-size:14px;color:#576860;margin:10px 0}
 
@@ -56,9 +51,9 @@
 
 
 :is(.featuredCard,.managedActivities) .poster h2{margin:0 0 8px}
-.featuredCard .courseCard .poster{background:linear-gradient(120deg,#244e45,var(--green,#305953));color:var(--paper)}
-.featuredCard .courseCard .poster:after{content:none}
-.featuredCard .courseCard .poster :is(h2,div){max-width:100%}
+.featuredCard .scheduleCard .poster{background:linear-gradient(120deg,#244e45,var(--green,#305953));color:var(--paper)}
+.featuredCard .scheduleCard .poster:after{content:none}
+.featuredCard .scheduleCard .poster :is(h2,div){max-width:100%}
 
 .featuredCard .cardFooter{
   display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
@@ -70,15 +65,10 @@
 .featuredCard .cardStage{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .featuredCard .cardFooter{min-height:44px;padding-block:7px}
 #app .featuredCard .poster{min-height:0;padding-block:13px}
-#app .featuredCard .poster h2{font-size:clamp(18px,3vw,21px);letter-spacing:.025em;max-width:calc(100% - 46px)}
-#app .featuredCard :is(.courseCard,.onlineCard) .poster h2{max-width:100%}
-#app .featuredCard article:not(.courseCard,.onlineCard) .poster:not(.coffee){background:radial-gradient(circle at calc(100% - 32px) 50%,#cf7049 0 17px,transparent 18px),#214e45}
-#app .featuredCard .poster:after{right:10px;font-size:52px}
-#app .featuredCard .poster .cup{width:44px;right:4px}
+#app .featuredCard .poster h2{font-size:clamp(18px,3vw,21px);letter-spacing:.025em;max-width:100%}
 .featuredCard .gigInfo{padding-block:10px}
 .featuredCard .detailMeta{gap:5px 10px;font-size:14px;margin:0}
 .dayItems .featuredCard .detailMeta time{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
-.featuredCard .gigInfo h3{overflow-wrap:anywhere}
 .featuredCard .cardOpen{
   position:absolute;z-index:2;inset:0;width:100%;height:100%;border:0;border-radius:inherit;
   padding:0;margin:0;background:transparent;cursor:pointer

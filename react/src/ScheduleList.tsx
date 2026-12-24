@@ -1,7 +1,7 @@
 import {FilterIcon} from './ScheduleFilters'
 import {gsap} from 'gsap'
 import {useId,useLayoutEffect,useRef,useState,type ReactNode} from 'react'
-import {ActivityCard,LessonCard,ScheduleStatus} from './Member'
+import {ScheduleCard,ScheduleStatus} from './Member'
 import type {Courses,Events} from './model'
 
 type Entry = {
@@ -22,7 +22,7 @@ export function CourseList({lessons}:Courses){
       c.absent?'已請假':'',c.form].filter(Boolean)
   }))
   return <ScheduleList label="課程" tab={tab} counts={groups.map(g=>g.length)} filter={setTab}
-    entries={entries} featured={tab===0&&current[0]&&<LessonCard c={current[0]} near/>}/>
+    entries={entries} featured={tab===0&&current[0]&&<ScheduleCard item={current[0]}/>}/>
 }
 
 export function EventList({cards,tab,counts,filter}:Events){
@@ -31,7 +31,7 @@ export function EventList({cards,tab,counts,filter}:Events){
     detail:[c.summary[0],c.scope.name,c.caption],states:[c.joined?'已報名':c.summary[1]].filter(Boolean)
   }))
   return <ScheduleList label="活動" tab={tab} counts={counts} filter={filter}
-    entries={entries} featured={tab===0&&cards[0]?.open&&<ActivityCard card={cards[0]}/>}/>
+    entries={entries} featured={tab===0&&cards[0]?.open&&<ScheduleCard item={cards[0]}/>}/>
 }
 
 function ScheduleList({label,tab,counts,filter,entries,featured}:ScheduleProps){
@@ -183,7 +183,6 @@ function MonthList({entries,featured,label,groups,month}:Pick<ScheduleProps,'ent
 }){
   const visible=Array.from(groups).filter(([key])=>month==='*'||key===month)
   const motion=useTimelineMotion(month,entries.map(e=>e.date).join(','))
-  if(entries.length===1&&featured)return <section className="monthList"><div className="featuredCard">{featured}</div></section>
   return <section className="monthList">
 
     <div className="timelineBody" key={month} ref={motion}>
