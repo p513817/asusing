@@ -21,7 +21,7 @@ function detailMetaRows(date,from,to,place,label,text){
   (text?metaLabel(label==='講師'?'teacher':'note',label)+'<dd>'+esc(text)+'</dd>':'')
 }
 function courseMetaRows(i){
- return detailMetaRows(db.courses[i][0],lessonFrom(i),lessonTo(i),defaultRoom(i),'講師',teacherNames(meta(i).teacherIds))
+ return detailMetaRows(db.courses[i][0],lessonFrom(i),lessonTo(i),defaultRoom(i)||'地點待定','講師',teacherNames(meta(i).teacherIds))
 }
 function courseMeta(i){
  return '<dl class="detailMeta">'+courseMetaRows(i)+'</dl>'
@@ -39,7 +39,7 @@ function course(i,{leaveSubmitted=false}={}){
   '<details class="lessonOutline"><summary>上課大綱</summary>'+planText+'</details>'
  const download='<a download="練習單.txt" href="data:text/plain;charset=utf-8,'+encodeURIComponent(t+'\n'+plan)+'">下載練習單</a>'
  pop(cardTitle(t),'<section class="courseDetails dayContent">'+
-  (auth?'<button onclick="swapType('+i+')">改為'+(courseType(i)==='大班課'?'小班課':'大班課')+'</button>':'')+
+  (auth&&['小班課','大班課'].includes(courseType(i))?'<button onclick="swapType('+i+')">改為'+(courseType(i)==='大班課'?'小班課':'大班課')+'</button>':'')+
   courseMeta(i)+
   '<div class="lessonPlan">'+planSection+
   '<h3>回家作業</h3><p>'+esc(meta(i).practice||demoConfig.practice)+'</p></div>'+

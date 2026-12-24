@@ -55,7 +55,7 @@ function bindSchedule(kind,i,copy=false){
   if(!validLessonDay(date)||!validTimes(from,to))return []
   return scheduleWarnings([{id:kind+':'+(copy?-1:i),date,from,to,
    title:data.get(event?'name':'title').trim(),scope:data.get('scope'),
-   place:data.get(event?'where':'place').trim()||(event?'':demoConfig.room),teacherIds:data.getAll('teacherIds')}])
+   place:data.get(event?'where':'place').trim(),teacherIds:data.getAll('teacherIds')}])
  }
  editor.check=check
  window.studio.mountSchedule(host,{...teacherProps(),fields:{

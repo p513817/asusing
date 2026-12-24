@@ -6,7 +6,7 @@ function lessonInfo(i){
  const [date,title,,group]=db.courses[i]
  const now=clubNow(),past=lessonEnd(i)<=now
  const form=!questions(i).length?'':answerOf(i)?'已填寫':formClosed(i)?'表單未開放':'待填表單'
- return {i,date,title,scope:scopeInfo(group),type:courseType(i),form,
+ return {i,date,title,scope:scopeInfo(group),type:courseType(i),tentative:!!meta(i).tentative,form,
   scheduleRows:courseMetaRows(i),
   absent:!!db.leave[db.user+':'+i],past,live:!past&&lessonStart(i)<=now,
   open:()=>course(i)}
@@ -27,11 +27,11 @@ function homeModel(){
 function calendarModel(){
  const today=taipeiDay(),next=db.courses[nearest()]?.[0],prefix=month(m)
  const entries=new Map()
- function push(date,type,group){
+ function push(date,type,group,tentative=false){
   if(!entries.has(date))entries.set(date,[])
-  entries.get(date).push({type,scope:scopeInfo(group)})
+  entries.get(date).push({type,tentative,scope:scopeInfo(group)})
  }
- db.courses.forEach(([date,,,group],i)=>{if(date.startsWith(prefix)&&canCourse(i))push(date,courseType(i),group)})
+ db.courses.forEach(([date,,,group],i)=>{if(date.startsWith(prefix)&&canCourse(i))push(date,courseType(i),group,meta(i).tentative)})
  for(const [date,,group] of visibleShows())if(date.startsWith(prefix))push(date,'活動',group)
  const days=Array.from({length:new Date(firstYear,firstMonth+m,0).getDate()},(_,index)=>{
   const num=index+1,date=prefix+'-'+String(num).padStart(2,'0'),tags=entries.get(date)||[]

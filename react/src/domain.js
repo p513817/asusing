@@ -9,12 +9,14 @@ function badge(g){
 function tagPair(type,group){
  return '<span class="tagPair">'+pill(type)+badge(group)+'</span>'
 }
-function courseTags(i){return tagPair(courseType(i),db.courses[i][3])}
+function courseTags(i){
+ return tagPair(courseType(i),db.courses[i][3])+(meta(i).tentative&&!meta(i).cancel?'<span class="tentativeTag">暫定</span>':'')
+}
 function outline(i){
  const [,t,,g,plan]=db.courses[i]
  return plan||(demoConfig.groupDefaults?.[g]?.outline||demoConfig.outline).replaceAll('{title}',()=>t)
 }
-function defaultRoom(i){return meta(i).place||demoConfig.groupDefaults?.[db.courses[i][3]]?.room||demoConfig.room}
+function defaultRoom(i){return meta(i).place??demoConfig.groupDefaults?.[db.courses[i][3]]?.room??demoConfig.room}
 function lessonFrom(i){return meta(i).from||'19:00'}
 function lessonTo(i){return meta(i).to||'21:00'}
 function lessonStart(i){return Date.parse(db.courses[i][0]+'T'+lessonFrom(i)+':00+08:00')}

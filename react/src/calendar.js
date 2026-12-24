@@ -20,6 +20,7 @@ function monthName(index){
  const [year,num]=month(index).split('-')
  return year+' 年 '+Number(num)+' 月'
 }
+const lessonKinds=['小班課','大班課','體驗課','聲音鑑定']
 function courseType(i){return db.courses[i][2]||'小班課'}
 function pill(t){return '<em class="pill '+(t==='大班課'?'large':t==='活動'?'event':'small')+'">'+t+'</em>'}
 const shows=db.events

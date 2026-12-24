@@ -24,10 +24,10 @@ function Arrow({direction}:{direction:'prev'|'next'|'down'}){
 }
 export function DayTags({tags}:{tags:Tag[]}){
   const kindOf=(type:string)=>type==='活動'?'event':type==='大班課'?'large':'small'
-  const pills=tags.map(({type,scope},i)=>{
+  const pills=tags.map(({type,scope,tentative},i)=>{
     const kind=kindOf(type)
-    return <span key={i} className={'calPill '+kind+' tone'+scope.tone} title={type+' · '+scope.name}>
-      <span className="calType">{type}</span><span className="calShort">{type.slice(0,2)}</span><b><span>{scope.name}</span></b>
+    return <span key={i} className={'calPill '+kind+' tone'+scope.tone+(tentative?' tentative':'')} title={(tentative?'暫定 · ':'')+type+' · '+scope.name}>
+      <span className="calType">{type}</span><span className="calShort">{type==='聲音鑑定'?'鑑定':type.slice(0,2)}</span><b><span>{scope.name}</span></b>
     </span>
   })
   if(pills.length<=2)return <>{pills}</>

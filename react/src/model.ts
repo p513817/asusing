@@ -1,6 +1,6 @@
 type Action = () => void
 export type Scope = {name:string; tone:number}
-export type Tag = {type:string; scope:Scope}
+export type Tag = {tentative?:boolean;type:string; scope:Scope}
 export type Lesson = Tag & {
   i:number; date:string; title:string; form:string; scheduleRows:string
   absent:boolean; past:boolean; live:boolean; open:Action

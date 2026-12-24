@@ -24,3 +24,9 @@ dialog.scheduleConfirm{margin:auto;width:min(510px,92vw);padding:22px}
 .scheduleConfirm button:disabled{opacity:.48;cursor:not-allowed}
 
 .rescheduleHint{color:var(--tag-ink);background:var(--tag-soft);padding:12px;border-radius:12px}
+
+#desk .lessonKinds>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+#desk .lessonKinds label{margin:0}
+@media(max-width:430px){#desk .lessonKinds>div{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tentativeTag{display:inline-block;margin-inline-start:6px;background:var(--gold);color:var(--ink);padding:3px 8px;border-radius:8px;font-size:13px}
+.calPill.tentative{outline:1px dashed currentColor;outline-offset:-1px}

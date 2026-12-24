@@ -116,7 +116,7 @@ export function LessonCard({c,near}:{c:Lesson;near:boolean}){
       {c.form&&<p className="courseFormState">{c.form}</p>}
     </div>
     <CardAction label={'查看課程：'+c.title} open={c.open}>
-      {c.absent&&'已請假 · '}{c.past?'已結束':c.live?'上課中':near?'最近一堂':'未開始'}
+      {c.tentative&&'暫定 · '}{c.absent&&'已請假 · '}{c.past?'已結束':c.live?'上課中':near?'最近一堂':'未開始'}
     </CardAction>
   </Card>
 }

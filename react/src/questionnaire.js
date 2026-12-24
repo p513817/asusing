@@ -54,14 +54,15 @@ function build(i=-1,copy=false,standalone=false){
  const x=i<0?{}:meta(i)
  standalone=standalone||x.standalone||false
  const locked=!copy&&submissions(i).length>0
- const types=['小班課','大班課'].map(type=>'<label><input type="radio" name="kind" value="'+type+'" '+(courseTypeSafe(i)===type?'checked':'')+'><span>'+type+'</span></label>').join('')
+ const types=lessonKinds.map(type=>'<label><input type="radio" name="kind" value="'+type+'" '+(courseTypeSafe(i)===type?'checked':'')+'><span>'+type+'</span></label>').join('')
  const links=x.links||[],items=questions(i)
  // Every part of the editor is a visible section; nothing is folded away.
  const section=(title,body,{id='',cls='',hide=false,count=''}={})=>'<section class="editorSection '+cls+'" '+(id?'id="'+id+'" ':'')+(hide?'hidden':'')+'><h3>'+title+count+'</h3>'+body+'</section>'
  const basics=section(standalone?'表單資訊':'基本資訊','<small id="draftStatus" role="status"></small>'+field(standalone?'表單名稱':'課程名稱','title',t,'text','required maxlength="60"')+
   '<div class="lessonPair" '+(standalone?'hidden':'')+'>'+field('上課日期','day',d,'date','required min="'+demoConfig.calendar.start+'" max="'+demoConfig.calendar.end+'"')+'</div>'+
   '<div class="lessonPair"><label>群組<select name="scope">'+scopeOpts(g)+'</select></label>'+
-  '<fieldset class="lessonKinds" '+(standalone?'hidden':'')+'><legend>課程類型</legend><div>'+types+'</div></fieldset></div>'+
+  (standalone?'':'<label>日期狀態<select name="tentative"><option value="">已確認</option><option value="1" '+(x.tentative?'selected':'')+'>暫定</option></select></label>')+'</div>'+
+  '<fieldset class="lessonKinds" '+(standalone?'hidden':'')+'><legend>課程類型</legend><div>'+types+'</div></fieldset>'+
   (standalone?'':'<div class="scheduleFields"></div><div id="lessonPreview" role="status"></div>'))
  const content=section('課程內容','<label>課綱<textarea name="plan" rows="3" placeholder="留空套用預設課綱">'+esc(plan||'')+'</textarea></label>'+
   '<label>回家作業<textarea name="practice" rows="3" placeholder="留空套用預設作業">'+esc(x.practice||'')+'</textarea></label>',{hide:standalone})
@@ -143,13 +144,13 @@ function bindLessonDraft(i,copy,standalone,locked){
  // Preserve the old field order and serialize the radio group as one value.
  const controls=()=>{
   const fixed=['title','day','scope','kind','plan','place','a','b']
-  const rest=Array.from(form.querySelectorAll('input,textarea,select')).filter(el=>el!==practice&&!el.closest?.('.relationBox,.relationPicker,[data-template-picker],.scheduleFields')&&!fixed.includes(el.name))
+  const rest=Array.from(form.querySelectorAll('input,textarea,select')).filter(el=>el!==practice&&el.name!=='tentative'&&!el.closest?.('.relationBox,.relationPicker,[data-template-picker],.scheduleFields')&&!fixed.includes(el.name))
   return [...fixed.map(name=>form.elements[name]).filter(Boolean),...rest]
  }
  const read=()=>JSON.stringify({
   questions:form.querySelectorAll('.qbox').length,resources:form.querySelectorAll('.resource').length,
   related:Array.from(form.querySelectorAll('[name=courseRelation]:checked'),el=>el.value),
-  version:3,teacherIds:Array.from(form.querySelectorAll('[name=teacherIds]:checked'),el=>el.value),practice:practice?.value,values:controls().map(el=>el.type==='checkbox'?el.checked:el.value)
+  version:3,tentative:form.elements.tentative?.value,teacherIds:Array.from(form.querySelectorAll('[name=teacherIds]:checked'),el=>el.value),practice:practice?.value,values:controls().map(el=>el.type==='checkbox'?el.checked:el.value)
  })
  function preview(){
   const resources=form.querySelector('#resourceCount'),questions=form.querySelector('#questionCount')
@@ -179,6 +180,7 @@ function bindLessonDraft(i,copy,standalone,locked){
     if(!Array.isArray(data.values)||![data.resources,data.questions].every(n=>Number.isInteger(n)&&n>=0&&n<=data.values.length))throw Error()
     if(!locked&&$('questions'))$('questions').innerHTML=Array.from({length:data.questions},()=>qBox()).join('')
     $('resources').innerHTML=Array.from({length:data.resources},()=>resourceField()).join('')
+    if(form.elements.tentative&&data.tentative!=null)form.elements.tentative.value=data.tentative
     if(practice&&typeof data.practice==='string')practice.value=data.practice
     if(Array.isArray(data.related)){
      setRelations(form,'courseRelation',data.related)

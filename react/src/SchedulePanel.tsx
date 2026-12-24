@@ -67,7 +67,7 @@ export function SchedulePanel({teachers,store,fields}:ScheduleProps){
       <label>開始時間<input type="time" name="a" required defaultValue={from}/></label>
       <label>結束時間<input type="time" name="b" required defaultValue={to}/></label>
     </div>
-    <label>地點<input name={event?'where':'place'} list="schedulePlaces" defaultValue={place} placeholder="選擇或輸入地點"/></label>
+    <label>地點<input name={event?'where':'place'} list="schedulePlaces" defaultValue={place} placeholder="輸入或選擇地點，留空為待定"/></label>
     <datalist id="schedulePlaces">{places.map(p=><option key={p} value={p}/>)}</datalist>
     <fieldset className="teacherPicker">
       <legend>老師（選填，可複選）</legend>
