@@ -134,15 +134,18 @@ try {
         await page.keyboard.press('Escape')
         await page.locator('dialog[open]').waitFor({state:'hidden'})
         await page.locator('#profile').click()
+        await checkCenteredDialog()
         const panel = page.locator('.profilePanel')
         assert.doesNotMatch(await panel.innerText(), /切換帳號/)
         assert.ok(await panel.evaluate(el => el.scrollWidth <= el.clientWidth))
         for (const label of ['我的班級','請假紀錄']) {
           const link = panel.getByRole('button', {name:new RegExp(label)})
           await link.click()
+          await checkCenteredDialog()
           const back = page.getByRole('button', {name:'返回個人資訊'})
           assert.ok(await back.evaluate(el => el === document.activeElement))
           await back.press('Enter')
+          await checkCenteredDialog()
           assert.ok(await link.evaluate(el => el === document.activeElement))
         }
         await page.keyboard.press('Escape')

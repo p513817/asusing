@@ -268,7 +268,7 @@ dialog .dayContent>.calendarEvent,dialog .dayContent .calendarEvent .info,dialog
 }
 
 /* Member profile and nested views */
-dialog:has(>.profilePanel,>.profileDetail){width:min(420px,100% - 32px);padding:18px 22px;border-radius:18px}
+dialog:has(>.profilePanel,>.profileDetail){inset:0;margin:auto;width:min(420px,100% - 32px);padding:18px 22px;border-radius:18px}
 dialog:has(>.profilePanel,>.profileDetail)>.flex{display:flex;align-items:center;flex-wrap:nowrap;gap:8px;margin-bottom:14px}
 dialog:has(>.profilePanel,>.profileDetail) #dialogTitle{flex:1;margin:0;font-size:19px;letter-spacing:.04em;color:var(--active);overflow-wrap:anywhere}
 :is(.profilePanel,.profileDetail,.profileBack) svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
