@@ -47,7 +47,7 @@ function gigRow(icon,title,caption,run){
  return '<button class="gigRow" onclick="'+run+'">'+gigIcon(icon)+'<strong>'+esc(title)+'</strong><span>'+esc(caption)+'</span></button>'
 }
 function eventMeta(s,description=''){
- return detailMeta(s[0],s[6],s[7],s[8]||'地點待定','說明',description)
+ return '<dl class="detailMeta">'+detailMetaRows(s[0],s[6],s[7],s[8]||'地點待定','說明',description)+'</dl>'
 }
 function gigOverview(s){
  return (s[9]?'<h3>'+esc(s[9])+'</h3>':'')+eventMeta(s)

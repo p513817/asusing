@@ -14,14 +14,17 @@ function swapType(i){
 function metaLabel(icon,label){
  return '<dt title="'+esc(label)+'"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#meta-'+icon+'"/></svg><span>'+esc(label)+'</span></dt>'
 }
-function detailMeta(date,from,to,place,label,text){
+function detailMetaRows(date,from,to,place,label,text){
  const weekday='日一二三四五六'[new Date(date).getUTCDay()]
- return '<dl class="detailMeta">'+metaLabel('clock','時間')+'<dd><time datetime="'+esc(date)+'">'+esc(date.replaceAll('-','/'))+'（'+weekday+'）</time> <span>'+esc(from)+' – '+esc(to)+'</span></dd>'+
+ return metaLabel('clock','時間')+'<dd><time datetime="'+esc(date)+'">'+esc(date.replaceAll('-','/'))+'（'+weekday+'）</time> <span>'+esc(from)+' – '+esc(to)+'</span></dd>'+
   metaLabel('pin','地點')+'<dd>'+esc(place)+'</dd>'+
-  (text?metaLabel(label==='講師'?'teacher':'note',label)+'<dd>'+esc(text)+'</dd>':'')+'</dl>'
+  (text?metaLabel(label==='講師'?'teacher':'note',label)+'<dd>'+esc(text)+'</dd>':'')
+}
+function courseMetaRows(i){
+ return detailMetaRows(db.courses[i][0],'19:00','21:00',defaultRoom(i)+' 音樂教室','講師',meta(i).teacher||demoConfig.teacher)
 }
 function courseMeta(i){
- return detailMeta(db.courses[i][0],'19:00','21:00',defaultRoom(i)+' 音樂教室','講師',meta(i).teacher||demoConfig.teacher)
+ return '<dl class="detailMeta">'+courseMetaRows(i)+'</dl>'
 }
 function course(i,{leaveSubmitted=false}={}){
  if(!canCourse(i))return

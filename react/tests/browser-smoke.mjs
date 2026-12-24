@@ -52,6 +52,7 @@ try {
       }
       const form = page.locator('form:visible').filter({ has: page.locator('input[type=password]') }).first()
       await form.locator('input:not([type=password]):not([type=hidden])').first().fill(admin ? config.admin.user : config.demoUser)
+      let nextLessonSchedule
       if (!admin) {
         await form.locator('input[type=password]').fill('incorrect')
         await form.locator('.signSubmit').click()
@@ -71,6 +72,7 @@ try {
         await page.locator('.flowSummary > button:first-child').click()
         await page.locator('dialog[open] #dialogTitle .cardTitle').waitFor()
         await page.locator('dialog[open] .dayTags .tagPair').waitFor()
+        nextLessonSchedule = await page.locator('dialog[open] .detailMeta').innerHTML()
         assert.equal(await page.locator('dialog[open] .dayPager').count(), 0)
         await checkCenteredDialog()
         const outline = page.locator('.lessonOutline')
@@ -210,6 +212,7 @@ try {
         await navigate('我的課程')
         await checkTabs('我的課程')
         await checkSchedule('#rail .courseCard', ['時間','地點','講師'])
+        assert.equal(await page.locator('#rail .courseCard .detailMeta').first().innerHTML(), nextLessonSchedule)
         await checkDeck()
         const lesson = page.getByRole('button', {name:'查看課程',exact:true}).first()
         await lesson.waitFor()
@@ -413,6 +416,15 @@ try {
         assert.equal(await noticePreview.locator(':scope > .flex').evaluate(el => getComputedStyle(el).display), 'grid')
         await page.keyboard.press('Escape')
         await noticePreview.waitFor({state:'hidden'})
+        await navigate('表單管理')
+        await page.locator('#app .rowOpen').first().click()
+        const formPreview = page.locator('dialog[open] .previewBody[inert] #desk')
+        await formPreview.locator('.qbox legend').first().waitFor()
+        assert.match(await formPreview.locator('.qbox legend').first().innerText(), /^1．/)
+        assert.match(await formPreview.locator('.qbox small').first().innerText(), /必填|選填/)
+        assert.equal(await formPreview.locator('[type=submit]').innerText(), '送出回答')
+        await page.keyboard.press('Escape')
+        await page.locator('dialog[open]').waitFor({state:'hidden'})
       }
       if (!admin) {
         await checkTabs('社團活動')

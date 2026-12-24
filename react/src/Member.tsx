@@ -4,7 +4,6 @@ import type {Scope,Login,Home,Lesson,ActivityCardModel} from './model'
 export function Badge({scope}:{scope:Scope}){
   return <span className={'scope tone'+scope.tone}>{scope.name}</span>
 }
-const weekday=(date:string)=>'日一二三四五六'[new Date(date).getUTCDay()]
 const short=(date:string)=>date.slice(5).replace('-','/')
 
 export function SignIn({art,hint,login}:Login){
@@ -83,9 +82,6 @@ export function Dashboard({name,reminder,summary,tasks,news,all}:Home){
     </section>}
   </>
 }
-function MetaLabel({icon,label}:{icon:string;label:string}){
-  return <dt title={label}><svg aria-hidden="true" viewBox="0 0 24 24"><use href={'#meta-'+icon}/></svg><span>{label}</span></dt>
-}
 function Card({title,scope,caption,variant='solo',className='',art,children}:{title:string;scope:Scope;caption:ReactNode;variant?:string;className?:string;art?:string;children:ReactNode}){
   return <article className={className}>
     <div className={'poster '+variant}>
@@ -105,11 +101,7 @@ export function ActivityCard({card}:{card:ActivityCardModel}){
 export function LessonCard({c,near}:{c:Lesson;near:boolean}){
   return <Card title={c.title} scope={c.scope} className="courseCard" caption={<em className={'pill '+(c.type==='大班課'?'large':'small')}>{c.type}</em>}>
     <div className="gigInfo">
-      <dl className="detailMeta">
-        <MetaLabel icon="clock" label="時間"/><dd><time dateTime={c.date}>{c.date.replaceAll('-','/')}（{weekday(c.date)}）</time> <span>19:00 – 21:00</span></dd>
-        <MetaLabel icon="pin" label="地點"/><dd>{c.room} 音樂教室</dd>
-        <MetaLabel icon="teacher" label="講師"/><dd>{c.teacher}</dd>
-      </dl>
+      <dl className="detailMeta" dangerouslySetInnerHTML={{__html:c.scheduleRows}}/>
       {c.form&&<p className="courseFormState">{c.form}</p>}
     </div>
     <div className="courseFooter">

@@ -7,7 +7,7 @@ function lessonInfo(i){
  const remaining=endTime(date)-Date.now()
  const form=!questions(i).length?'':answerOf(i)?'已填寫':formClosed(i)?'表單未開放':'待填表單'
  return {i,date,title,scope:scopeInfo(group),type:courseType(i),form,
-  teacher:meta(i).teacher||demoConfig.teacher,room:defaultRoom(i),
+  scheduleRows:courseMetaRows(i),
   absent:!!db.leave[db.user+':'+i],past:remaining<=0,live:remaining>0&&remaining<=7200000,
   open:()=>course(i)}
 }

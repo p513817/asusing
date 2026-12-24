@@ -2,7 +2,7 @@ type Action = () => void
 export type Scope = {name:string; tone:number}
 export type Tag = {type:string; scope:Scope}
 export type Lesson = Tag & {
-  i:number; date:string; title:string; form:string; teacher:string; room:string
+  i:number; date:string; title:string; form:string; scheduleRows:string
   absent:boolean; past:boolean; live:boolean; open:Action
 }
 export type Login = {kind:'login'; art:string; hint:string; login:(user:string,pass:string)=>string}
