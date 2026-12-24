@@ -108,7 +108,7 @@ submit({})
 check(!canPoll(removablePoll)&&!app.innerHTML.includes('可刪投票')&&!peers(db.relations,'course:0').has('poll:'+removablePoll)&&!relationItems().has('poll:'+removablePoll),'delete poll hides it and clears its links')
 // Every admin table shares the row preview and the bulk bar; extra actions live in the bar, not on the row.
 const previewCourse=ids().find(i=>!meta(i).standalone&&canCourse(i)&&!meta(i).cancel)
-go(7);check(app.innerHTML.includes('class="rowOpen"')&&app.innerHTML.includes("previewItem('course',")&&!app.innerHTML.includes('moreBtn')&&app.innerHTML.includes('data-fn="copyCourse"')&&app.innerHTML.includes('data-fn="cancelCourses"'),'course rows keep edit only and bulk bar holds copy and cancel')
+go(7);check(app.innerHTML.includes('class="rowOpen"')&&app.innerHTML.includes("previewItem('course',")&&!app.innerHTML.split('id="courseTable"')[1].includes('moreBtn')&&app.innerHTML.includes('data-fn="copyCourse"')&&app.innerHTML.includes('data-fn="cancelCourses"'),'course rows keep edit only and bulk bar holds copy and cancel')
 const adminUser=db.user,readsBefore=JSON.stringify(db.noticeReads||[])
 previewItem('course',previewCourse)
 check(modal.innerHTML.includes('previewNote')&&previewAction.inert&&modal.innerHTML.includes(db.courses[previewCourse][1])&&auth&&db.user===adminUser,'course preview is read-only and restores the admin session')

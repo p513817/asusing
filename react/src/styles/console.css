@@ -357,3 +357,19 @@ button[aria-busy=true]:before{content:"";display:inline-block;width:14px;height:
 }
 @keyframes hintIn{from{opacity:0;transform:translateY(3px)}}
 @keyframes workSpin{to{transform:rotate(360deg)}}
+@media(max-width:800px){
+ .staffMode .metrics{margin:12px 0 18px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .staffMode .metrics button{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px;padding:10px;font-size:14px;letter-spacing:0}
+ .staffMode .metrics strong{font-size:23px;line-height:1.3}
+ .staffMode .metrics small{grid-column:1/-1;overflow-wrap:anywhere}
+ .upcomingCourses .barTop{margin-bottom:8px}
+}
+.adminHeading .desktopActions{display:contents}
+.adminHeading .phoneActions{display:none}
+@media(max-width:800px){
+ .adminHeading .desktopActions{display:none}
+ .adminHeading .phoneActions{display:flex;order:1}
+ .barTop.adminHeading>.tools:has(>:nth-child(2)){width:auto;gap:6px}
+ .barTop.adminHeading>.tools>button.btn{min-height:44px;padding-inline:12px}
+ .adminHeading{margin-bottom:12px}
+}

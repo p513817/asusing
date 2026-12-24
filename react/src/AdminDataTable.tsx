@@ -31,12 +31,14 @@ const searches={
 const normalize=(s:string)=>s.normalize('NFKC').replace(/\s+/g,'').toLowerCase()
 type Preferences={query?:string;filters?:{id:string;value:unknown}[];sorting?:{id:string;desc:boolean}[];columnVisibility?:Record<string,boolean>;pageSize?:number}
 type Grid={
+  preview?:boolean
   roster?:Roster
   preferences?:Preferences
   labels:string[]; primary:string; items:Item[]; facets:string[]
   kind?:ListKind; sync:()=>void
 }
 export type Sheet={
+  preview?:boolean
   roster?:Roster;attributes:Attributes[]
   preferences:Preferences; head:string[]; rows:(string|number)[][]; opens:string[]|null; months:string[]
   primary:number; kind?:ListKind; sync:()=>void
@@ -86,7 +88,7 @@ export function sheetModel(spec:Sheet):Grid{
     return {attributes:spec.attributes[i],id:pick===undefined?'static:'+i:'row:'+pick,values,html,pick,month}
   })
   const facets=kind==='events'?['月份','對象','狀態']:kind==='courses'?['月份','群組','老師','狀態','類型']:kind==='leaves'?['月份','狀態']:['對象','狀態','角色','分類','置頂'].filter(k=>labels.includes(k))
-  return {roster:spec.roster,items,labels,primary:labels[primary],kind,sync,facets,preferences}
+  return {preview:spec.preview,roster:spec.roster,items,labels,primary:labels[primary],kind,sync,facets,preferences}
 }
 
 // Bridge the existing batch actions to the mounted table.
@@ -116,7 +118,7 @@ export function AdminDataTable({grid}:{grid:Grid}){
   const {labels,items,facets,kind,primary,preferences}=grid
   const member=kind==='members'
   const [expanded,setExpanded]=useState<string|null>(null)
-  const summary=kind==='leaves'?['日期','課程','原因','狀態','操作']:compactFields[primary]||[]
+  const summary=kind==='leaves'?['日期','課程','狀態']:compactFields[primary]||[]
   const input=kind?searches[kind]:undefined
   const root=useRef<HTMLDivElement>(null)
   const [panel,setPanel]=useState<OpenPanel|null>(null)
@@ -242,7 +244,7 @@ export function AdminDataTable({grid}:{grid:Grid}){
   const type=panel?.mode
   const finish=()=>{close();panel?.anchor.focus({preventScroll:true})}
   return <div className="adminGrid" ref={root}>
-    {tools}
+    {!grid.preview&&tools}
     {panel&&<ResponsivePopover key={panel.mobile?'mobile':facet} anchor={panel.anchor}
       back={panel.mobile&&!menu?()=>setPanel({...panel,mode:'menu',label:menuTitle}):undefined} title={type==='columns'?'顯示欄位':type==='sort'?'排序方式':facet} close={close}>
       <div className={menu?'gridFields gridMenu':'gridFields'}>
@@ -288,14 +290,14 @@ export function AdminDataTable({grid}:{grid:Grid}){
       const dir=col.getIsSorted()
       return !col.getIsVisible()?null:!label?<th key="pick"><label className="pickTarget"><input type="checkbox"
         className={member?'pickAllMembers':'pickAllRows'} aria-label="全選本頁"
-        onChange={e=>table.toggleAllPageRowsSelected(e.target.checked)}/>{member&&<span className="mobilePickLabel">全選本頁</span>}</label></th>:
+        onChange={e=>table.toggleAllPageRowsSelected(e.target.checked)}/></label></th>:
         <th key={label} aria-sort={dir?dir==='asc'?'ascending':'descending':undefined}>
-          {fixed(label)?label:<button type="button" className="gridSort" onClick={()=>toggleSort(label)}>{label}<span aria-hidden="true">{dir?dir==='asc'?'↑':'↓':'↕'}</span></button>}
+          {grid.preview||fixed(label)?label:<button type="button" className="gridSort" onClick={()=>toggleSort(label)}>{label}<span aria-hidden="true">{dir?dir==='asc'?'↑':'↓':'↕'}</span></button>}
         </th>
     })}</tr></thead><tbody>{rows.map((row,i)=>{
       const item=row.original
       const month=(!key||key.id==='日期')&&item.month!==rows[i-1]?.original.month?item.month:undefined
-      const detail=(label:string)=>label&&label!==primary&&!summary.includes(label)&&!(label==='角色'&&item.values[label]==='班長')
+      const detail=(label:string)=>label&&label!==primary&&!summary.includes(label)
       const more=labels.some(label=>columnVisibility[label]!==false&&detail(label))
       const open=more&&expanded===row.id
       return <tr key={row.id} data-expanded={open} data-list={kind||primary} hidden={!visible.has(row.id)} data-month={month||undefined} className={member?'':'openable'}
@@ -313,7 +315,7 @@ export function AdminDataTable({grid}:{grid:Grid}){
     {!total&&<p className="flowEmpty" role="status">沒有符合條件的資料。<button type="button" onClick={()=>{
       clear()
     }}>清除搜尋與條件</button></p>}
-    <div className="gridPager" role="group" aria-label="表格分頁">
+    {!grid.preview&&<div className="gridPager" role="group" aria-label="表格分頁">
       <span role="status">{total} 筆</span>
       <label>每頁<select aria-label="每頁" value={pagination.pageSize} onChange={e=>{resetPage();table.setPageSize(+e.target.value)}}>
         {[10,20,50,100].map(n=><option key={n}>{n}</option>)}</select></label>
@@ -322,6 +324,6 @@ export function AdminDataTable({grid}:{grid:Grid}){
       <span>{pagination.pageIndex+1} / {count}</span>
       <button disabled={!table.getCanNextPage()} onClick={()=>page(1)}>下一頁</button>
       </>}
-    </div>
+    </div>}
   </div>
 }
