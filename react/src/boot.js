@@ -1,4 +1,9 @@
-db.signedOut=true
+db.signedOut=!playMode
+if(playMode){
+ auth=true
+ page=6
+ window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()})
+}
 render()
 function activityClock(){
  return taipeiDay()+'|'+shows.map(showPhase).join('')

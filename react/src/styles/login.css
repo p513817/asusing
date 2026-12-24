@@ -31,8 +31,6 @@ body.signedOut>header{display:none}
 #signError{color:#a02c17;font-size:14px;min-height:30px;padding-top:3px}
 #sign .signSubmit{width:100%;background:#ae391f;color:#fff;border-radius:12px;min-height:52px;font-size:17px;font-weight:bold;letter-spacing:.09em}
 #sign .signSubmit:hover{background:#902f19}
-.demoHint{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;margin-top:24px;color:#586b60;font-size:14px}
-.demoHint span{border-left:1px solid #ccc8b9;padding-left:12px}
 @media(max-width:820px){
  .signedOut #app{width:min(94%,470px);padding:16px 0}
  #app .boarding{grid-template-columns:100%;border-radius:18px}
@@ -45,7 +43,6 @@ body.signedOut>header{display:none}
  #app .access h2{font-size:24px}
  .access p{margin:5px 0 16px;font-size:14px}
  #sign label{margin-top:12px}
- .demoHint{margin-top:16px;font-size:13px}
 }
 #app .vista :is(.train,.notes,.cloud){animation:none}
 @media(prefers-reduced-motion:no-preference){

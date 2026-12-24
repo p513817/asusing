@@ -83,7 +83,7 @@ function restoreAdminView(){
  }
  // Member view entry lives in the header next to the account button; the preview swaps it for the return control.
  const asMember=$('memberView')
- if(!auth||staffPreview)asMember?.remove()
+ if(playMode||!auth||staffPreview)asMember?.remove()
  else if(!asMember){
   const open=document.createElement('button')
   open.id='memberView';open.type='button';open.textContent='學員視角';open.onclick=()=>previewMember()

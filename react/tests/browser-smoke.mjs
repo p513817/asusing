@@ -16,7 +16,7 @@ const assets = new Map([
   ['/club/club.js', ['text/javascript', files['club.js']]]
 ])
 const server = createServer((req, res) => {
-  const asset = assets.get(req.url)
+  const asset = assets.get(req.url.split('?')[0])
   if (!asset) return res.writeHead(404).end()
   res.writeHead(200, { 'Content-Type': asset[0] + '; charset=utf-8' }).end(asset[1])
 })
@@ -27,6 +27,7 @@ try {
   const engine = process.env.BROWSER === 'webkit' ? webkit : chromium
   browser = await engine.launch()
   const url = 'http://127.0.0.1:' + server.address().port + '/club/'
+  await checkPlayground(browser,url)
   for (const [width, reducedMotion] of [[390, 'no-preference'], [390, 'reduce'], [1366, 'no-preference'], [1440, 'no-preference']]) {
     for (const admin of [false, true]) {
       const page = await browser.newPage({
@@ -489,4 +490,70 @@ try {
 } finally {
   server.close()
   await browser?.close()
+}
+
+async function checkPlayground(browser,url){
+  const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'})
+  page.setDefaultTimeout(5000)
+  const errors=[]
+  page.on('pageerror',error=>errors.push(error.message))
+  await page.goto(url)
+  await page.evaluate(()=>{
+    localStorage.setItem('asusing_public_demo_v1','untouched')
+    sessionStorage.setItem('draft','untouched')
+  })
+  await page.locator('.playEntry').click()
+  const trigger=page.locator('#playTrigger')
+  const panel=page.locator('.playPanel')
+  async function switchTo(user){
+    await trigger.click()
+    await panel.locator('select').selectOption(user)
+    await panel.locator('.btn').click()
+  }
+  await switchTo('Demo01')
+  await page.locator('.flowSummary button').first().click()
+  await page.getByRole('button',{name:'申請請假'}).click()
+  await page.locator('#lf [name=why]').fill('示範請假')
+  await page.locator('#lf [name=contact]').fill('虛構聯絡人')
+  await page.locator('#lf .btn').click()
+  await page.locator('#leaveConfirmation').waitFor()
+  await page.keyboard.press('Escape')
+  await page.setViewportSize({width:1366,height:844})
+  await switchTo('Demo10')
+  assert.doesNotMatch(await page.locator('.flowSummary').innerText(),/已請假/)
+  await switchTo('')
+  await page.getByRole('button',{name:/待確認請假/}).click()
+  await page.locator('.leaveReview').click()
+  await switchTo('Demo01')
+  await page.locator('.flowSummary button').first().click()
+  assert.match(await page.locator('.leaveStatus').innerText(),/管理員已確認/)
+  await page.reload()
+  await switchTo('Demo01')
+  assert.doesNotMatch(await page.locator('.flowSummary').innerText(),/已請假/)
+  await page.setViewportSize({width:360,height:740})
+  for(const [label,id] of [['投票結束','closed'],['全站空白','empty']]){
+    await trigger.click()
+    await panel.getByRole('button',{name:label}).click()
+    page.once('dialog',dialog=>dialog.accept())
+    await panel.locator('.btn').click()
+    await page.waitForURL(url+'?demo=play&scene='+id)
+    if(id==='closed')assert.match(await page.locator('.metrics').innerText(),/待確認請假\s*1/)
+    await switchTo(id==='empty'?'#guest':'Demo01')
+    if(id==='empty')assert.match(await page.locator('.flowSummary').innerText(),/尚未排課/)
+    else{
+      await page.locator('.updates .row').first().click()
+      await page.locator('.noticeLink').click()
+      assert.match(await page.locator('.ballot').innerText(),/已截止/)
+      await page.keyboard.press('Escape')
+    }
+  }
+  await trigger.click()
+  page.once('dialog',dialog=>dialog.accept())
+  await panel.getByRole('button',{name:'結束體驗'}).click()
+  await page.locator('.playEntry').waitFor()
+  assert.deepEqual(await page.evaluate(()=>[Object.entries(localStorage),Object.entries(sessionStorage)]),
+    [[['asusing_public_demo_v1','untouched']],[['draft','untouched']]])
+  assert.deepEqual(errors,[])
+  await page.close()
+  console.log('PASS playground role changes, scenarios and storage isolation')
 }

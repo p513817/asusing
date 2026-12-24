@@ -6,7 +6,7 @@ export function Badge({scope}:{scope:Scope}){
 }
 const short=(date:string)=>date.slice(5).replace('-','/')
 
-export function SignIn({art,hint,login}:Login){
+export function SignIn({art,login}:Login){
   const [visible,reveal]=useState(false)
   const [error,report]=useState('')
   return <section className="boarding" aria-labelledby="clubTitle">
@@ -45,7 +45,8 @@ export function SignIn({art,hint,login}:Login){
         <div id="signError" role="alert">{error}</div>
         <button type="submit" className="signSubmit">登入</button>
       </form>
-      <div className="demoHint">示範版<span>{hint?'帳號與密碼皆為 '+hint:'請使用示範帳號'}</span></div>
+      <a className="playEntry" href="?demo=play">免登入體驗 Demo <span aria-hidden="true">→</span></a>
+      <p className="playNote">可切換管理員與學員，重新整理即重設。</p>
     </div></div>
   </section>
 }

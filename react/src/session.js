@@ -9,6 +9,7 @@ function signFields(){
  <button type="submit" class="signSubmit">登入</button></form>`
 }
 function account(){
+ if(playMode)return openPlayControls()
  if(db.signedOut){$('loginUser').focus?.();return}
  pop('切換帳號',signFields())
  $('profile').setAttribute('aria-expanded','true')
@@ -30,6 +31,7 @@ function bindSign(){
  }
 }
 function previewMember(){
+ if(playMode)return openPlayControls()
  if(!auth||db.signedOut||staffPreview)return
  if(!leaveEditor(true))return
  const available=db.groups.flat().filter(u=>!db.off.includes(u)&&!db.retired.includes(u))
@@ -77,6 +79,7 @@ function profileIcon(key){
  return '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[key]+'"/></svg>'
 }
 function profileMenu(restore){
+ if(playMode&&auth)return openPlayControls()
  if(db.signedOut)return account()
  if(auth)return pop('管理員',btn('學員視角','previewMember()','row')+btn('系統設定','go(11)','row')+btn('切換帳號','account()','row')+btn('登出','signOut()','row'))
  const g=myClass(),name=memberName(db.user)
@@ -84,10 +87,10 @@ function profileMenu(restore){
  const count=Object.values(db.leave).filter(r=>r[0]===db.user).length
  const link=(icon,title,value,action)=>btn(profileIcon(icon)+title+'<span>'+esc(value)+'</span>'+profileIcon('next'),action,'profileLink '+icon)
  pop('個人資訊','<section class="profilePanel"><div class="profileIdentity"><span aria-hidden="true">'+esc(Array.from(name)[0])+'</span>'+
-  '<div><strong>'+esc(name)+'</strong>'+(name===db.user?'':'<small>帳號 '+esc(db.user)+'</small>')+'</div><b>'+role+'</b></div>'+
+  '<div><strong>'+esc(name)+'</strong>'+(playMode||name===db.user?'':'<small>帳號 '+esc(db.user)+'</small>')+'</div><b>'+role+'</b></div>'+
   link('group','我的班級',g?groupLabel(g):'尚未分班','ownClass()')+
   link('history','請假紀錄',count+' 筆','leaveHistory()')+
-  btn(profileIcon('exit')+'登出','signOut()','profileExit')+'</section>')
+  btn(profileIcon('exit')+(playMode?'結束體驗':'登出'),'signOut()','profileExit')+'</section>')
  if(restore)modal.querySelector('.profileLink.'+restore).focus()
  $('profile').setAttribute('aria-expanded','true')
  modal.onclose=()=>$('profile').setAttribute('aria-expanded','false')
@@ -114,6 +117,7 @@ function leaveHistory(){
  }).join('')||'<p>目前沒有請假紀錄。</p>','返回個人資訊',()=>profileMenu('history'))
 }
 function signOut(){
+ if(playMode)return restartPlay(null)
  endMemberPreview()
  clearAdminFilters()
  if(document.body.classList.contains('expanded'))toggleSide(false);auth=false;db.signedOut=true;activeGroup=-1;page=0;resetEditors();save();modal.close();render()

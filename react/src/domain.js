@@ -21,6 +21,7 @@ let page=0,m=Math.max(0,Math.min(finalMonth,monthIndex(taipeiDay()))),day=taipei
 let staffPreview=null
 function save(){return staffPreview!==null||services.state.save(db)}
 function resetDemo(){
+ if(playMode)return restartPlay(playScene.id)
  panel('重設示範','此瀏覽器的示範資料會被清除。',()=>{
   if(!services.state.reset())return fail('無法清除示範資料，請檢查瀏覽器儲存設定。')
   location.reload()

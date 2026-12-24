@@ -334,3 +334,43 @@ dialog.memberDetail .courseDetails>button{align-self:flex-start}
  dialog.memberDetail .detailActions button{min-height:44px}
  dialog.memberDetail .lessonLeave>button{flex:1 0 100%}
 }
+
+/* Temporary demo workspace */
+.playEntry,#playTrigger{
+ display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;
+ background:#e2eee7;color:#244e45;font-weight:600;border-radius:12px;text-decoration:none
+}
+.playEntry{margin-top:12px;min-height:50px}
+.access .playNote{font-size:13px;text-align:center;margin:10px 0 0}
+#playHost:empty{display:none}
+#playHost{margin-left:auto}
+#playTrigger{padding:0 12px;font-size:14px;white-space:nowrap}
+#playTrigger span{margin-left:-6px}
+dialog.playPanel{
+ inset:0;margin:auto;width:min(440px,100% - 32px);max-height:90dvh;overflow:auto;
+ padding:20px 24px 12px;border-radius:20px;background:#fffdf6;color:#244e45
+}
+.playPanel .flex{justify-content:space-between;margin:0 0 16px}
+.playPanel h2{margin:0;font-size:21px}
+.playPanel button{min-height:44px}
+.playPanel label,.playPanel legend{font-size:15px;font-weight:600;margin:0;padding:0}
+.playPanel select{width:100%;min-height:48px;margin:6px 0 18px;font-size:16px}
+.playPanel fieldset{border:0;min-width:0;padding:0;margin:0}
+.sceneChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:6px 0 12px}
+.sceneChoices button{border:1px solid var(--line);border-radius:10px;padding:4px;font-size:14px}
+.sceneChoices [aria-pressed=true],.playPanel .btn{background:#285349;color:white}
+.sceneInfo{padding:14px;background:#edf3ed;border-radius:12px;font-size:14px}
+.playPanel p{font-size:14px;line-height:1.6;color:#50645d}
+.sceneInfo p{margin:4px 0 0}
+.playPanel .btn{width:100%;min-height:48px}
+.playActions{display:flex;justify-content:space-between;margin-top:6px}
+@media(max-width:760px){
+ #playTrigger span{display:none}
+ #playTrigger{padding:0 8px;gap:4px}
+ header:has(#playTrigger) #profile{max-width:42%}
+}
+@media(max-width:440px){
+ header:has(#playTrigger) .brand{font-size:0;gap:0}
+ header:has(#playTrigger) .brandNote{display:block}
+ dialog.playPanel{padding:16px 16px 8px}
+}

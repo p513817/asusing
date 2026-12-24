@@ -51,8 +51,7 @@ function eventModel(){
   goTo:slideEvent,keyDown:railKey}
 }
 function currentView(){
- if(db.signedOut)return {kind:'login',art:$('art').innerHTML,login:authenticate,
-  hint:db.groups.flat().includes(demoConfig.demoUser)&&!db.off.includes(demoConfig.demoUser)?demoConfig.demoUser:''}
+ if(db.signedOut)return {kind:'login',art:$('art').innerHTML,login:authenticate}
  if(auth&&editor)return {kind:'admin',html:editorHtml()}
  if(page===1)return calendarModel()
  if(auth)return page===3?managedEventModel():{kind:'admin',html:(adminPages[page]||polls)()}
@@ -65,9 +64,40 @@ const memberRoutes=[0,1,7,3],adminRoutes=[0,1,7,8,3,9,4,10,5,11]
 const routeActions=new Map(adminRoutes.map(i=>[i,()=>go(i)]))
 function present(){
  const routes=db.signedOut?[]:auth?adminRoutes:memberRoutes
- return {view:currentView(),identity:db.signedOut?'':auth?'管理員':memberName(db.user),admin:auth,
+ return {play:playMode?playModel():null,view:currentView(),identity:db.signedOut?'':auth?'管理員':memberName(db.user),admin:auth,
   links:routes.map(i=>({id:i,label:auth?adminNames[i]:i===7?'我的課程':names[i],
    icon:i===7?'M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20':paths[i]||extraIcons[i],
    active:page===i||page===6&&i===0,open:routeActions.get(i)}))}
 }
 
+
+function openPlayControls(){
+ modal.close()
+ $('playTrigger').click()
+}
+function restartPlay(scene){
+ if(!playMode)return
+ const action=scene===null?'結束體驗':scene===playScene.id?'重設體驗':'切換情境'
+ if(!window.confirm(action+'會清除本次操作和草稿，確定繼續？'))return
+ resetEditors()
+ finishLessonDraft()
+ location.replace(scene===null?location.pathname:'?demo=play&scene='+scene)
+}
+function switchPlayUser(user){
+ if(!playMode||!leaveEditor(true))return
+ const wasAdmin=auth
+ auth=user===''
+ if(!auth)db.user=user
+ activeGroup=-1
+ eventTab=null
+ clearAdminFilters()
+ go(auth?6:wasAdmin?0:page)
+}
+function playModel(){
+ const members=db.groups.flatMap((group,i)=>group.flatMap((user,j)=>{
+  if(db.off.includes(user)||db.retired.includes(user))return []
+  return [{user,label:db.labels[i]+' · '+(j===0?'班長':'學員')+' · '+memberName(user)}]
+ }))
+ members.push({user:'#guest',label:'尚未分班 · 新學員'})
+ return {scene:playScene,scenes:playScenes,members,current:auth?'':db.user,switchUser:switchPlayUser,restart:restartPlay}
+}

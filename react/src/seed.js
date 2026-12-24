@@ -72,14 +72,15 @@ function splitLessonSurveys(state){
  return state
 }
 function loadState(source,saved){return splitLessonSurveys(loadStateBase(source,saved))}
-const playMode=typeof location!=='undefined'&&new URLSearchParams(location.search).get('demo')==='play'
+const demoParams=typeof location!=='undefined'?new URLSearchParams(location.search):null
+const playMode=demoParams?.get('demo')==='play'
 const playScenes=[
- {id:'open',label:'報名開放',date:'2026-12-19',hint:'試著報名、填問卷或投票，再切換身分查看結果。'},
- {id:'closed',label:'投票結束',date:'2026-12-24',hint:'從公告查看安可曲票選結果，或查看歷史課程。'},
+ {id:'open',label:'報名開放',date:'2026-12-19',hint:'用學員身分請假，再切回管理端審核。'},
+ {id:'closed',label:'投票結束',date:'2026-12-24',hint:'查看安可曲票選結果，或處理子謙的請假。'},
  {id:'empty',label:'全站空白',date:'2026-12-19',hint:'從學員管理新增群組，或建立第一堂全社課程。'}
 ]
 const playScene=playMode&&(
- playScenes.find(scene=>scene.id===new URLSearchParams(location.search).get('scene'))||playScenes[0]
+ playScenes.find(scene=>scene.id===demoParams.get('scene'))||playScenes[0]
 )
 const clubNow=()=>playMode?Date.parse(playScene.date+'T12:00:00+08:00'):Date.now()
 function createPlayProvider(){
@@ -99,7 +100,15 @@ if(playMode){
  }else{
   const names=['沐晴','子謙','以安','思妤','庭宇','若彤','昀辰','予真','安禾','予恩','佳音','書維','珮瑜','昕妍','品言','允哲','樂晴','宇凡','千夏','悠真']
   db.nick=db.groups.flat().slice(0,names.length).map((user,i)=>[user,names[i]])
+  if(playScene.id==='closed'){
+   const student=db.groups[db.codes.indexOf('A')]?.[1]
+   const lesson=db.courses.findIndex(([date,,,group])=>date==='2026-12-30'&&group==='A')
+   if(student&&lesson>=0)db.leave[student+':'+lesson]=[student,lesson,'出差','同班同學代課']
+   const concert=db.events.findIndex(([,title])=>title==='冬日小唱會')
+   if(student&&concert>=0)db.rsvp[concert]=[student]
+  }
  }
+ db.nick.push(['#guest','新學員'])
 }
 const taipeiDay=()=>new Date(clubNow()+28800000).toISOString().slice(0,10)
 const [firstYear,firstMonth]=demoConfig.calendar.start.split('-').map(Number)

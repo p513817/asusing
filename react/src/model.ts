@@ -5,7 +5,7 @@ export type Lesson = Tag & {
   i:number; date:string; title:string; form:string; scheduleRows:string
   absent:boolean; past:boolean; live:boolean; open:Action
 }
-export type Login = {kind:'login'; art:string; hint:string; login:(user:string,pass:string)=>string}
+export type Login = {kind:'login'; art:string; login:(user:string,pass:string)=>string}
 export type Home = {
   kind:'home'; today:string; name:string; reminder:string; summary:[string,string,Action|null][]; all:Action
   tasks:{title:string; label:string; due:string; action:Action}[]
@@ -25,7 +25,15 @@ export type Events = {
 }
 export type ManagedEvents = {kind:'managedEvents';header:string;cards:ActivityCardModel[];bulk:string}
 export type View = Login | Home | Courses | Calendar | Events | ManagedEvents | {kind:'admin';html:string}
+type Scene = {id:string;label:string;date:string;hint:string}
+export type Playground = {
+  scene:Scene; scenes:Scene[]; current:string
+  members:{user:string;label:string}[]
+  switchUser:(user:string)=>void
+  restart:(scene:string|null)=>void
+}
 export type Screen = {
+  play:Playground|null
   view:View; identity:string; admin:boolean
   links:{id:number;label:string;icon:string;active:boolean;open:Action}[]
 }

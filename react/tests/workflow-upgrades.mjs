@@ -14,6 +14,7 @@ const db={courses:[],details:{},polls:[],leave:{},rsvp:{},user:'Demo01',groups:[
 const demoConfig={calendar:{start:'2026-12-01',end:'2028-12-31'}},finalMonth=24
 const taipeiDay=()=> '2026-12-22',monthIndex=d=>Number(d.slice(5,7))-12+12*(Number(d.slice(0,4))-2026)
 const Date=class extends globalThis.Date{static now(){return globalThis.Date.parse('2026-12-22T09:00:00+08:00')}}
+const clubNow=()=>Date.now(),playMode=false
 const endTime=d=>Date.parse(d+'T21:00:00+08:00')
 const localStorage={setItem(){if(!ok)throw Error()}},key='test'
 const fail=t=>error=t,flowNotice=t=>rendered=t,modal={close(){}},render=()=>{}
