@@ -48,6 +48,28 @@ npm.cmd run dev
 
 確認工作區只含可公開的虛構資料後，執行 `npm.cmd run deploy:demo` 會重新建置並公開發布 `dist-demo/`，包含尚未提交的程式變更。發布後可從 https://asusing-9af9d.web.app/?demo=play 免登入體驗。資料仍保存在各自的瀏覽器中。
 
+### GitHub Actions 展示站授權
+
+推送至 `p513817/asusing` 的 `master` 後，`verify` 通過才會執行 `deploy-demo`。部署依序執行，跳過已落後的提交。其他分支與 PR 只驗證。未完成授權時部署會失敗，仍可使用本機指令發布。
+
+由展示專案管理員在 PowerShell 使用 Google Cloud CLI 登入，首次建立以下專用資源。每步確認成功再繼續。GitHub 透過 OIDC 取得短效憑證，無需儲存服務帳戶金鑰。
+
+```powershell
+gcloud.cmd auth login
+$project = 'asusing-9af9d'
+$account = "hosting-demo@$project.iam.gserviceaccount.com"
+$pool = 'projects/271272094641/locations/global/workloadIdentityPools/github-demo'
+gcloud.cmd services enable iam.googleapis.com iamcredentials.googleapis.com sts.googleapis.com firebasehosting.googleapis.com --project=$project
+gcloud.cmd iam service-accounts create hosting-demo --project=$project
+gcloud.cmd projects add-iam-policy-binding $project --member="serviceAccount:$account" --role=roles/firebasehosting.admin
+gcloud.cmd iam workload-identity-pools create github-demo --location=global --project=$project
+$condition = "assertion.repository_id=='1499430852' && assertion.repository_owner_id=='28630334' && assertion.ref=='refs/heads/master' && assertion.event_name=='push' && assertion.workflow_ref=='p513817/asusing/.github/workflows/verify.yml@refs/heads/master'"
+gcloud.cmd iam workload-identity-pools providers create-oidc asusing --project=$project --location=global --workload-identity-pool=github-demo --issuer-uri=https://token.actions.githubusercontent.com --attribute-mapping="google.subject=assertion.sub,attribute.repository_id=assertion.repository_id" --attribute-condition="$condition"
+gcloud.cmd iam service-accounts add-iam-policy-binding $account --project=$project --role=roles/iam.workloadIdentityUser --member="principalSet://iam.googleapis.com/$pool/attribute.repository_id/1499430852"
+```
+
+授權生效後，在 GitHub Actions 檢查 `deploy-demo` 結果，必要時重新執行最新 master 推送的完整流程。正式站尚未啟用。
+
 ## 開發及展示版登入、資料及手動驗收
 
 | 身分 | 帳號 | 密碼 |

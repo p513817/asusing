@@ -16,13 +16,13 @@
 | 登入 | Mock 帳密、學員與管理員角色 | Firebase Authentication、Google 登入、社員白名單 |
 | 資料 | 記憶體狀態、localStorage、sessionStorage | Cloud Firestore、Security Rules、多人同步 |
 | 教材 | 課程可附多組資源名稱與網址 | YouTube 影片、Google Drive 教材連結 |
-| 發布 | esbuild 產生靜態檔，展示站可用 `npm run deploy:demo` 手動發布至 Firebase Hosting | 正式站部署、GitHub Actions 自動部署 |
+| 發布 | 展示站可手動發布或由 GitHub Actions 驗證後發布至 Firebase Hosting | 正式站部署 |
 
 目前沒有 Firebase SDK、正式後端或已啟用的 Firebase 模式。選擇 Firebase 的主要考量是社團可能長期低流量，希望降低閒置維運負擔。免費額度與計費條件需在實際上線前重新核對。
 
 展示版 `scripts/demo.mjs` 以 esbuild 並行處理 React、手寫腳本與樣式。`club.js` 保留全域函式名稱，供 HTML 事件與測試呼叫。體驗中心開啟時才掛載選單，關閉後釋放。排程提示只在相關欄位異動或明確要求重新整理時重算，送出前再次檢查。
 
-`.github/workflows/verify.yml` 在推送與合併請求時驗證兩種建置及兩套瀏覽器，不會自動部署。
+`.github/workflows/verify.yml` 在推送與合併請求時驗證兩種建置及兩套瀏覽器。完成 [OIDC 授權](react/README.md#github-actions-展示站授權) 後，僅原儲存庫的 master 推送會在驗證成功後發布同次建置的 `dist-demo/`。正式站尚未啟用，未來須另設專案、身分與部署工作，僅發布 `dist/`。
 
 正式建置由 `scripts/build.mjs` 呼叫 `scripts/production.mjs`，只將 `src/ready.html` 與 `src/shell.html` 的品牌插畫組合為靜態頁。正式頁不啟動 JavaScript、Mock、登入或瀏覽器儲存。下列應用程式流程只適用於開發與展示版。
 
