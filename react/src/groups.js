@@ -101,7 +101,11 @@ function undoEdit(snap){
  render();flowNotice('已復原',false,true)
 }
 // Create and edit flows are full admin pages, not a side drawer. Short confirmations still use panel().
-function resetEditors(){editor=null;editorStack.length=0}
+function resetEditors(){
+ finishLessonDraft()
+ editor=null
+ editorStack.length=0
+}
 function editorSection(title,body,{id='',cls='',hide=false,count=''}={}){
  return '<section class="editorSection'+(cls?' '+cls:'')+'"'+(id?' id="'+id+'"':'')+(hide?' hidden':'')+'><h3>'+esc(title)+count+'</h3>'+body+'</section>'
 }

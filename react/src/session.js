@@ -60,6 +60,15 @@ function authenticate(u,p){
  if(services.state.isStale())return staleMessage
  const identity=services.auth.login(db,u,p)
  if(!identity)return '帳號或密碼不正確，請重新輸入。'
+ if(auth&&!leaveEditor(true,()=>applyIdentity(identity))){
+  modal.close()
+  return ''
+ }
+ applyIdentity(identity)
+ return ''
+}
+function applyIdentity(identity){
+ if(services.state.isStale())return flowNotice(staleMessage,true)
  endMemberPreview()
  clearAdminFilters()
  const initialLogin=db.signedOut
@@ -67,7 +76,6 @@ function authenticate(u,p){
  if(!auth)db.user=identity.user
  go(auth?6:0)
  if(initialLogin)loginNotes.play()
- return ''
 }
 
 function profileIcon(key){
@@ -118,11 +126,19 @@ function leaveHistory(){
  }).join('')||'<p>目前沒有請假紀錄。</p>','返回個人資訊',()=>profileMenu('history'))
 }
 function signOut(){
- surveyDrafts.clear()
  if(playMode)return restartPlay(null)
+ if(auth&&!leaveEditor(true,signOut))return
+ surveyDrafts.clear()
  endMemberPreview()
  clearAdminFilters()
- if(document.body.classList.contains('expanded'))toggleSide(false);auth=false;db.signedOut=true;activeGroup=-1;page=0;resetEditors();modal.close();render()
+ if(document.body.classList.contains('expanded'))toggleSide(false)
+ auth=false
+ db.signedOut=true
+ activeGroup=-1
+ page=0
+ resetEditors()
+ modal.close()
+ render()
 }
 
 
