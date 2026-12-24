@@ -72,7 +72,7 @@ jobs:
       - uses: google-github-actions/auth@v3
         if: steps.head.outputs.current == 'true'
         with:
-          workload_identity_provider: projects/271272094641/locations/global/workloadIdentityPools/github-demo/providers/asusing
+          workload_identity_provider: projects/271272094641/locations/global/workloadIdentityPools/github-repo/providers/asusing
           service_account: hosting-demo@asusing-9af9d.iam.gserviceaccount.com
       - name: 發布展示站
         if: steps.head.outputs.current == 'true'

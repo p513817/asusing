@@ -58,13 +58,14 @@ npm.cmd run dev
 gcloud.cmd auth login
 $project = 'asusing-9af9d'
 $account = "hosting-demo@$project.iam.gserviceaccount.com"
-$pool = 'projects/271272094641/locations/global/workloadIdentityPools/github-demo'
+$pool = 'projects/271272094641/locations/global/workloadIdentityPools/github-repo'
 gcloud.cmd services enable iam.googleapis.com iamcredentials.googleapis.com sts.googleapis.com firebasehosting.googleapis.com --project=$project
 gcloud.cmd iam service-accounts create hosting-demo --project=$project
 gcloud.cmd projects add-iam-policy-binding $project --member="serviceAccount:$account" --role=roles/firebasehosting.admin
-gcloud.cmd iam workload-identity-pools create github-demo --location=global --project=$project
+gcloud.cmd projects add-iam-policy-binding $project --member="serviceAccount:$account" --role=roles/serviceusage.apiKeysViewer
+gcloud.cmd iam workload-identity-pools create github-repo --location=global --project=$project
 $condition = "assertion.repository_id=='1499430852' && assertion.repository_owner_id=='28630334' && assertion.ref=='refs/heads/master' && assertion.event_name=='push' && assertion.workflow_ref=='p513817/asusing/.github/workflows/verify.yml@refs/heads/master'"
-gcloud.cmd iam workload-identity-pools providers create-oidc asusing --project=$project --location=global --workload-identity-pool=github-demo --issuer-uri=https://token.actions.githubusercontent.com --attribute-mapping="google.subject=assertion.sub,attribute.repository_id=assertion.repository_id" --attribute-condition="$condition"
+gcloud.cmd iam workload-identity-pools providers create-oidc asusing --project=$project --location=global --workload-identity-pool=github-repo --issuer-uri=https://token.actions.githubusercontent.com --attribute-mapping="google.subject=assertion.sub,attribute.repository_id=assertion.repository_id" --attribute-condition="$condition"
 gcloud.cmd iam service-accounts add-iam-policy-binding $account --project=$project --role=roles/iam.workloadIdentityUser --member="principalSet://iam.googleapis.com/$pool/attribute.repository_id/1499430852"
 ```
 
