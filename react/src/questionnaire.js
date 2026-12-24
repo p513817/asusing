@@ -48,25 +48,21 @@ function syncQuestion(box){
  const summary=box.querySelector('.optSummary')
  summary.textContent=opts.join('、');summary.hidden=!choice||!opts.length
 }
-function build(i=-1,copy=false,standalone=false,batch=false){
+function build(i=-1,copy=false,standalone=false){
  if(!auth)return
  const [d,t,kind,g,plan]=db.courses[i]||[taipeiDay(),'','小班課','all','']
  const x=i<0?{}:meta(i)
  standalone=standalone||x.standalone||false
  const locked=!copy&&submissions(i).length>0
- const repeat=!standalone&&(i<0||copy)
- const weeks=repeat?'<div><label for="lessonWeeks">連續週數</label><div class="weekStepper"><button type="button" aria-label="減少一週" onclick="stepWeeks(-1)">−</button>'+
-  '<input id="lessonWeeks" name="weeks" type="number" inputmode="numeric" min="1" max="52" required value="'+(batch?4:1)+'">'+
-  '<button type="button" aria-label="增加一週" onclick="stepWeeks(1)">＋</button></div></div>':''
  const types=['小班課','大班課'].map(type=>'<label><input type="radio" name="kind" value="'+type+'" '+(courseTypeSafe(i)===type?'checked':'')+'><span>'+type+'</span></label>').join('')
  const links=x.links||[],items=questions(i)
  // Every part of the editor is a visible section; nothing is folded away.
  const section=(title,body,{id='',cls='',hide=false,count=''}={})=>'<section class="editorSection '+cls+'" '+(id?'id="'+id+'" ':'')+(hide?'hidden':'')+'><h3>'+title+count+'</h3>'+body+'</section>'
  const basics=section(standalone?'表單資訊':'基本資訊','<small id="draftStatus" role="status"></small>'+field(standalone?'表單名稱':'課程名稱','title',t,'text','required maxlength="60"')+
-  '<div class="lessonPair" '+(standalone?'hidden':'')+'>'+field('上課日期','day',d,'date','required min="'+demoConfig.calendar.start+'" max="'+demoConfig.calendar.end+'"')+weeks+'</div>'+
+  '<div class="lessonPair" '+(standalone?'hidden':'')+'>'+field('上課日期','day',d,'date','required min="'+demoConfig.calendar.start+'" max="'+demoConfig.calendar.end+'"')+'</div>'+
   '<div class="lessonPair"><label>群組<select name="scope">'+scopeOpts(g)+'</select></label>'+
   '<fieldset class="lessonKinds" '+(standalone?'hidden':'')+'><legend>課程類型</legend><div>'+types+'</div></fieldset></div>'+
-  '<div '+(standalone?'hidden':'')+'><div class="lessonPair">'+field('老師','teacher',x.teacher||demoConfig.teacher)+field('教室','place',i<0?demoConfig.room:defaultRoom(i))+'</div>'+
+  '<div '+(standalone?'hidden':'')+'><div class="lessonPair">'+field('開始時間','a',i<0?'19:00':lessonFrom(i),'time','required')+field('結束時間','b',i<0?'21:00':lessonTo(i),'time','required')+'</div><div class="lessonPair">'+field('老師','teacher',x.teacher||demoConfig.teacher)+field('上課地點','place',i<0?demoConfig.room:defaultRoom(i))+'</div>'+
   (standalone?'':'<div id="lessonPreview" role="status"></div>')+'</div>')
  const content=section('課程內容','<label>課綱<textarea name="plan" rows="3" placeholder="留空套用預設課綱">'+esc(plan||'')+'</textarea></label>'+
   '<label>回家作業<textarea name="practice" rows="3" placeholder="留空套用預設作業">'+esc(x.practice||'')+'</textarea></label>',{hide:standalone})
@@ -74,7 +70,7 @@ function build(i=-1,copy=false,standalone=false,batch=false){
  const related=standalone?'':section('相關項目','<p>連結既有的活動、表單或投票，取消連結只會移除關聯。連結既有表單會共用同一份回覆。</p>'+relationBox('course:'+i,'courseRelation')+'<p id="relationSummary" aria-live="polite"></p>',{id:'courseRelations',count:'<span id="relationCount" class="count">'+(i<0?0:peers(db.relations||[],'course:'+i).size)+' 項</span>'})
  const assessment=!standalone?'':section('表單題目',formSettings({...x,lock:locked})+
   (locked?'<p>已有回覆，保留原始題目。可在課程頁查看統計。</p>':'<div id="questions">'+items.map(qBox).join('')+'</div><button type="button" class="addQ" onclick="addQ()">＋ 新增問題</button>'),{cls:'wide',count:'<span id="questionCount" class="count">'+items.length+' 題</span>'})
- editorPage(batch?'批次排課':standalone?'表單設計':copy?'複製課程':i<0?'新增課程':'編輯課程',basics+content+resources+related+assessment,f=>{
+ editorPage(standalone?'表單設計':copy?'複製課程':i<0?'新增課程':'編輯課程',basics+content+resources+related+assessment,f=>{
  // Courses no longer own questions; linked forms carry them. Keep any legacy rows untouched.
  const qs=locked||!standalone?(copy?[]:questions(i)):[]
  if(!locked&&standalone)for(const el of $('questions').children){
@@ -89,11 +85,6 @@ function build(i=-1,copy=false,standalone=false,batch=false){
  },standalone?'儲存表單':i<0||copy?'發布課程':'儲存課程')
  if(editor)editor.rebind=()=>bindLessonDraft(i,copy,standalone,locked)
  bindLessonDraft(i,copy,standalone,locked)
-}
-function stepWeeks(delta){
- const input=$('desk').elements.weeks
- input.value=Math.min(52,Math.max(1,(Number(input.value)||1)+delta))
- input.dispatchEvent(new Event('input',{bubbles:true}))
 }
 function courseTypeSafe(i){return i<0?'小班課':courseType(i)}
 function addResource(){$('resources').insertAdjacentHTML('beforeend',resourceField());$('resources').lastElementChild.querySelector('input').focus()}
@@ -151,14 +142,14 @@ function bindLessonDraft(i,copy,standalone,locked){
  const practice=form.elements.practice
  // Preserve the old field order and serialize the radio group as one value.
  const controls=()=>{
-  const fixed=['title','day','scope','kind','plan','teacher','place','weeks']
+  const fixed=['title','day','scope','kind','plan','teacher','place','a','b']
   const rest=Array.from(form.querySelectorAll('input,textarea,select')).filter(el=>el!==practice&&!el.closest?.('.relationBox,.relationPicker,[data-template-picker]')&&!fixed.includes(el.name))
   return [...fixed.map(name=>form.elements[name]).filter(Boolean),...rest]
  }
  const read=()=>JSON.stringify({
   questions:form.querySelectorAll('.qbox').length,resources:form.querySelectorAll('.resource').length,
   related:Array.from(form.querySelectorAll('[name=courseRelation]:checked'),el=>el.value),
-  practice:practice?.value,values:controls().map(el=>el.type==='checkbox'?el.checked:el.value)
+  version:2,practice:practice?.value,values:controls().map(el=>el.type==='checkbox'?el.checked:el.value)
  })
  function preview(){
   const resources=form.querySelector('#resourceCount'),questions=form.querySelector('#questionCount')
@@ -168,39 +159,13 @@ function bindLessonDraft(i,copy,standalone,locked){
   const summary=form.querySelector('#relationSummary')
   if(summary){
    form.querySelector('#relationCount').textContent=selected.length+' 項'
-   const count=Number(form.elements.weeks?.value||1)
-   summary.textContent=selected.length?(count>1?'以下項目將連結到全部 '+count+' 堂課：':'已選：')+selected.map(el=>el.dataset.caption||el.parentElement.textContent.trim()).join('、'):''
+   summary.textContent=selected.length?'已選：'+selected.map(el=>el.dataset.caption||el.parentElement.textContent.trim()).join('、'):''
   }
   if(!hint)return
-  const weeks=form.elements.weeks,count=weeks?Number(weeks.value):1
-  const dates=lessonDates(form.elements.day.value,count)
-  const submit=form.querySelector('[type=submit]')
-  if(weeks){
-   submit.textContent=dates.length>1?'發布 '+dates.length+' 堂課程':'發布課程'
-   const buttons=weeks.parentElement.querySelectorAll('button')
-   buttons[0].disabled=count<=1
-   buttons[1].disabled=count>=52
-  }
-  hint.classList.toggle('invalid',!dates.length)
-  if(!dates.length){
-   hint.textContent='請選擇 1 至 52 週，日期須在 '+demoConfig.calendar.start+' 至 '+demoConfig.calendar.end+' 之間。'
-   return
-  }
-  const weekday='日一二三四五六'[new Date(dates[0]).getUTCDay()]
-  hint.textContent=(dates.length>1?'每週'+weekday+' · 共 '+count+' 堂':dates[0].replaceAll('-','/')+'（'+weekday+'）')+' · 19:00 – 21:00'
-  if(dates.length>1){
-   const list=document.createElement('div')
-   list.className='lessonDates'
-   for(const date of dates){
-    const chip=document.createElement('time')
-    chip.dateTime=date
-    chip.textContent=date.slice(0,4)===dates[0].slice(0,4)?date.slice(5).replace('-','/'):date.replaceAll('-','/')
-    const conflict=ids().some(j=>(j!==i||copy)&&!meta(j).standalone&&!meta(j).cancel&&db.courses[j][0]===date&&defaultRoom(j)===form.elements.place.value.trim())
-    if(conflict)chip.textContent+=' · 同教室已有課程'
-    list.append(chip)
-   }
-   hint.append(list)
-  }
+  const {day,a,b}=form.elements
+  const valid=validLessonDay(day.value)&&validTimes(a.value,b.value)
+  hint.classList.toggle('invalid',!valid)
+  hint.textContent=valid?day.value.replaceAll('-','/')+' · '+a.value+' – '+b.value:'請確認日期，結束時間須晚於開始時間。'
  }
  let prior=read(),existing
  existing=services.drafts.read(storageKey)
@@ -218,6 +183,7 @@ function bindLessonDraft(i,copy,standalone,locked){
     if(Array.isArray(data.related)){
      setRelations(form,'courseRelation',data.related)
     }
+    if(!data.version)data.values.splice(7,!standalone&&(i<0||copy)?1:0,'19:00','21:00')
     controls().forEach((el,j)=>{
      if(el.disabled)return
      if(el.type==='checkbox')el.checked=data.values[j]===true

@@ -5,7 +5,7 @@ function initialData(source){
  const index=new Map(polls.map((p,i)=>[p.id,i]))
  const details={}
  const rows=courses.map((c,i)=>{
-  details[i]={links:c.resources||[],teacher:c.teacher,place:c.room,practice:c.practice}
+  details[i]={links:c.resources||[],teacher:c.teacher,from:c.from,to:c.to,place:c.room,practice:c.practice}
   return [c.date,c.title,c.type,c.group,c.plan||'',c.questions||[]]
  })
  return {user:demoConfig.demoUser||groups[0]?.members[0]||'',term,groups:groups.map(g=>g.members.slice()),codes:groups.map(g=>g.id),labels:groups.map(g=>g.label),
@@ -114,5 +114,4 @@ const taipeiDay=()=>new Date(clubNow()+28800000).toISOString().slice(0,10)
 const [firstYear,firstMonth]=demoConfig.calendar.start.split('-').map(Number)
 const monthIndex=d=>(+d.slice(0,4)-firstYear)*12+Number(d.slice(5,7))-firstMonth
 const finalMonth=monthIndex(demoConfig.calendar.end)
-const endTime=d=>Date.parse(d+'T21:00:00+08:00')
-const leaveClosed=d=>clubNow()>=endTime(d)-33*3600000
+const leaveClosed=d=>clubNow()>=Date.parse(d+'T12:00:00+08:00')-86400000

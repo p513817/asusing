@@ -21,7 +21,7 @@ function detailMetaRows(date,from,to,place,label,text){
   (text?metaLabel(label==='講師'?'teacher':'note',label)+'<dd>'+esc(text)+'</dd>':'')
 }
 function courseMetaRows(i){
- return detailMetaRows(db.courses[i][0],'19:00','21:00',defaultRoom(i)+' 音樂教室','講師',meta(i).teacher||demoConfig.teacher)
+ return detailMetaRows(db.courses[i][0],lessonFrom(i),lessonTo(i),defaultRoom(i),'講師',meta(i).teacher||demoConfig.teacher)
 }
 function courseMeta(i){
  return '<dl class="detailMeta">'+courseMetaRows(i)+'</dl>'
@@ -49,7 +49,7 @@ function course(i,{leaveSubmitted=false}={}){
 }
 function leaveSummary(i){
  const [date,title]=db.courses[i]
- return '<h3>'+esc(title)+'</h3><p>'+esc(date)+'　19:00 – 21:00 · '+esc(db.user)+'</p>'
+ return '<h3>'+esc(title)+'</h3><p>'+esc(date)+'　'+lessonFrom(i)+' – '+lessonTo(i)+' · '+esc(db.user)+'</p>'
 }
 function leaveForm(i){
  if(auth||!canCourse(i))return

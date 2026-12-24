@@ -6,7 +6,9 @@ if(playMode){
 }
 render()
 function activityClock(){
- return taipeiDay()+'|'+shows.map(showPhase).join('')
+ const now=clubNow()
+ const lessons=ids().map(i=>now<lessonStart(i)?0:now<lessonEnd(i)?1:2)
+ return taipeiDay()+'|'+shows.map(showPhase).join('')+'|'+lessons.join('')
 }
 let lastSlot=Math.floor(clubNow()/3600000),lastActivity=activityClock()
 function refreshSchedule(){

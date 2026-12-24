@@ -35,10 +35,9 @@ function validLessonDay(value){
  return typeof value==='string'&&/^\d{4}-\d\d-\d\d$/.test(value)&&Number.isFinite(Date.parse(value))&&
   new Date(value).toISOString().slice(0,10)===value&&value>=demoConfig.calendar.start&&value<=demoConfig.calendar.end
 }
-function lessonDates(date,count){
- if(!validLessonDay(date)||!Number.isInteger(count)||count<1||count>52)return []
- const dates=Array.from({length:count},(_,j)=>new Date(Date.parse(date)+j*604800000).toISOString().slice(0,10))
- return dates.at(-1)>demoConfig.calendar.end?[]:dates
+function validTimes(from,to){
+ const clock=/^([01]\d|2[0-3]):[0-5]\d$/
+ return clock.test(from)&&clock.test(to)&&from<to
 }
 function schedule(i,row,f,copy,standalone,locked){
  const links=readResources(f)
@@ -47,18 +46,15 @@ function schedule(i,row,f,copy,standalone,locked){
  if(start&&until&&start>until)return fail('截止日需晚於或等於開始日')
  if(standalone&&!row[5].length)return fail('請至少新增一道題目')
  if(!auth)return
- const count=standalone||i>=0&&!copy?1:Number(f.get('weeks')||1)
- const dates=lessonDates(row[0],count)
- if(!dates.length)return fail('請選擇 1 至 52 週，所有日期須在行事曆範圍內。')
+ const from=f.get('a')??'19:00',to=f.get('b')??'21:00'
+ if(!validLessonDay(row[0])||(!standalone&&!validTimes(from,to)))return fail('請確認日期，結束時間須晚於開始時間。')
  const previous={courses:db.courses.slice(),details:{...db.details},relations:db.relations}
  const targets=f.getAll('courseRelation')
- dates.forEach((d,k)=>{
  const idx=i<0||copy?db.courses.length:i
- db.courses[idx]=[d,...row.slice(1)]
- const shift=date=>date?new Date(Date.parse(date)+k*604800000).toISOString().slice(0,10):''
- db.details[idx]={...db.details[idx],links,standalone,practice:f.get('practice')?.trim()||'',start:shift(start),until:shift(until),once:!!f.get('once'),anon:locked?meta(i).anon:!!f.get('anon'),teacher:f.get('teacher')?.trim()||demoConfig.teacher,place:f.get('place')?.trim()||demoConfig.room}
+ db.courses[idx]=row
+ db.details[idx]={...db.details[idx],links,standalone,practice:f.get('practice')?.trim()||'',start,until,
+  once:!!f.get('once'),anon:locked?meta(i).anon:!!f.get('anon'),from,to,teacher:f.get('teacher')?.trim()||demoConfig.teacher,place:f.get('place')?.trim()||demoConfig.room}
  if(!standalone&&(targets.length||peers(db.relations||[],'course:'+idx).size))replaceRelations('course:'+idx,targets)
- })
  if(!save()){
   db.courses=previous.courses
   db.details=previous.details
@@ -71,7 +67,7 @@ function schedule(i,row,f,copy,standalone,locked){
  if(!nested)page=standalone?9:7
  editor=null;modal.close()
  if(nested)resumeEditor();else render()
- flowNotice(standalone?'表單已儲存':i>=0&&!copy?'課程已更新':'已發布 '+count+' 堂課')
+ flowNotice(standalone?'表單已儲存':i>=0&&!copy?'課程已更新':'課程已發布')
 }
 function answerInput(q,j,a){
  const id='a'+j,attr=' aria-label="回答第 '+(j+1)+' 題" name="'+id+'"'

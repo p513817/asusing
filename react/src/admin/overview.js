@@ -139,7 +139,7 @@ function csv(name,rows){
  a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}))
  a.download=name+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
-function ids(){return db.courses.map((_,i)=>i).filter(i=>!meta(i).removed).sort((a,b)=>db.courses[a][0].localeCompare(db.courses[b][0]))}
+function ids(){return db.courses.map((_,i)=>i).filter(i=>!meta(i).removed).sort((a,b)=>lessonStart(a)-lessonStart(b))}
 function enrolled(i){
  return db.groups.flatMap((users,k)=>{
   const scope=g=>!g||g==='all'||db.codes[k]===g
@@ -158,7 +158,7 @@ function formProgress(i){
 function pendingLeaves(){return Object.keys(db.leave).filter(k=>!db.review[k]&&canCourse(db.leave[k][1]))}
 function dashboard(){
  if(!auth)return ''
- const coming=ids().filter(i=>canCourse(i)&&endTime(db.courses[i][0])>clubNow())
+ const coming=ids().filter(i=>canCourse(i)&&lessonEnd(i)>clubNow())
  const forms=ids().filter(i=>questions(i).length&&!formClosed(i)&&!meta(i).cancel)
  const todo=forms.reduce((n,i)=>n+missing(i).length,0)
  const metrics=[['在籍學員',db.groups.flat().filter(u=>!db.off.includes(u)).length,8,'共 '+db.groups.length+' 組'],['近期課程',coming.length,7,coming.length?esc(db.courses[coming[0]][0]+' · '+db.courses[coming[0]][1]):'目前沒有課程'],['待確認請假',pendingLeaves().length,10,'查看紀錄'],['未填人次',todo,9,'共 '+forms.length+' 份進行中']]
@@ -172,17 +172,17 @@ function courseTable(list,short=false){
  const head=['日期','課程','班別','請假','回覆','操作']
  return table(short?head:[pickHead,...head],list.map(i=>{
  const [d,t]=db.courses[i],n=Object.values(db.leave).filter(r=>r[1]===i).length
- const row=[d,esc(t)+(meta(i).cancel?' <span class="statusPill done">已取消</span>':''),courseTags(i),n,questions(i).length?btn(submissions(i).length+'/'+enrolled(i).length,'survey('+i+')'):'—',btn('編輯','build('+i+')')]
+ const row=[d+'<br>'+esc(lessonFrom(i)+' – '+lessonTo(i)),esc(t)+(meta(i).cancel?' <span class="statusPill done">已取消</span>':''),courseTags(i),n,questions(i).length?btn(submissions(i).length+'/'+enrolled(i).length,'survey('+i+')'):'—',btn('編輯','build('+i+')')]
  return short?row:[pickCell(t,i),...row]
  }),list.map(i=>openCall('course',i)))
 }
 function lessonAdmin(){
- return adminHeading('課程管理',btn('批次排課','build(-1,false,false,true)')+btn('＋ 新增課程','build()','btn'))+'<div class="filters"><input id="query" aria-label="搜尋課程" placeholder="搜尋課程名稱" oninput="filterCourses()"><select id="groupFilter" aria-label="篩選群組" onchange="filterCourses()"><option value="">所有群組</option>'+scopeOpts('')+'</select><select id="statusFilter" aria-label="篩選狀態" onchange="filterCourses()"><option value="">所有狀態</option><option>未結束</option><option>已結束</option><option>已取消</option></select><select id="kindFilter" aria-label="課程類型" onchange="filterCourses()"><option value="">所有類型</option><option>大班課</option><option>小班課</option></select></div><div id="courseTable">'+courseTable(ids().filter(canCourse))+'</div>'+bulkBar('courses',[['複製','copyCourse','','one'],['取消課程','cancelCourses'],['恢復課程','restoreCourses'],['刪除所選','removeCourses','removeSelected']])
+ return adminHeading('課程管理',btn('＋ 新增課程','build()','btn'))+'<div class="filters"><input id="query" aria-label="搜尋課程" placeholder="搜尋課程名稱" oninput="filterCourses()"><select id="groupFilter" aria-label="篩選群組" onchange="filterCourses()"><option value="">所有群組</option>'+scopeOpts('')+'</select><select id="statusFilter" aria-label="篩選狀態" onchange="filterCourses()"><option value="">所有狀態</option><option>未結束</option><option>已結束</option><option>已取消</option></select><select id="kindFilter" aria-label="課程類型" onchange="filterCourses()"><option value="">所有類型</option><option>大班課</option><option>小班課</option></select></div><div id="courseTable">'+courseTable(ids().filter(canCourse))+'</div>'+bulkBar('courses',[['複製','copyCourse','','one'],['取消課程','cancelCourses'],['恢復課程','restoreCourses'],['刪除所選','removeCourses','removeSelected']])
 }
 function filterCourses(){
  adminFilters.courses=courseFilterIds.map(id=>$(id).value)
  const q=$('query').value.trim().toLowerCase(),g=$('groupFilter').value,state=$('statusFilter').value,k=$('kindFilter').value
- $('courseTable').innerHTML=courseTable(ids().filter(i=>{const [d,t,,scope]=db.courses[i];return !meta(i).standalone&&t.toLowerCase().includes(q)&&(!g||g===(scope||'all'))&&(!k||courseType(i)===k)&&(!state||state===(meta(i).cancel?'已取消':endTime(d)>clubNow()?'未結束':'已結束'))}))
+ $('courseTable').innerHTML=courseTable(ids().filter(i=>{const [d,t,,scope]=db.courses[i];return !meta(i).standalone&&t.toLowerCase().includes(q)&&(!g||g===(scope||'all'))&&(!k||courseType(i)===k)&&(!state||state===(meta(i).cancel?'已取消':lessonEnd(i)>clubNow()?'未結束':'已結束'))}))
  bulkChange()
 }
 function courseState(i){

@@ -32,7 +32,7 @@ const lesson=['2026-12-23','Music','small','A']
 check(service.courses.visible(lesson,{},false,allowed),'visible course')
 check(!service.courses.visible(lesson,{cancel:true},false,allowed),'cancelled course')
 check(!service.courses.visible(lesson,{removed:true},true,allowed),'removed course')
-check(service.courses.nearest([['2'],['1']],()=>true,Number,1)===0,'exclude ended courses')
+check(service.courses.nearest([['2'],['1']],()=>true,i=>[2,1][i],1,i=>[2,1][i])===0,'exclude ended courses')
 const entries=[['2027','B','B'],['2027','A','A'],['2026','C','A']]
 check(service.activities.visible(entries,allowed)[0]===entries[2]&&entries[0][1]==='B','sorted view')
 const registrations={}

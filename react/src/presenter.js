@@ -4,11 +4,11 @@ function scopeInfo(group){
 }
 function lessonInfo(i){
  const [date,title,,group]=db.courses[i]
- const remaining=endTime(date)-clubNow()
+ const now=clubNow(),past=lessonEnd(i)<=now
  const form=!questions(i).length?'':answerOf(i)?'已填寫':formClosed(i)?'表單未開放':'待填表單'
  return {i,date,title,scope:scopeInfo(group),type:courseType(i),form,
   scheduleRows:courseMetaRows(i),
-  absent:!!db.leave[db.user+':'+i],past:remaining<=0,live:remaining>0&&remaining<=7200000,
+  absent:!!db.leave[db.user+':'+i],past,live:!past&&lessonStart(i)<=now,
   open:()=>course(i)}
 }
 function homeModel(){
@@ -17,7 +17,7 @@ function homeModel(){
  if(i>=0){
   const date=db.courses[i][0]
   const days=(Date.parse(date)-Date.parse(taipeiDay()))/86400000
-  reminder=days===0?(endTime(date)-clubNow()<=7200000?'上課中':'今天上課'):
+  reminder=days===0?(lessonStart(i)<=clubNow()?'上課中':'今天上課'):
    days===1?'明天上課':days+' 天後上課'
   if(db.leave[db.user+':'+i])reminder='已請假'
  }
@@ -57,7 +57,7 @@ function currentView(){
  if(auth)return page===3?managedEventModel():{kind:'admin',html:(adminPages[page]||polls)()}
  if(page===3)return eventModel()
  if(page===7)return {kind:'courses',goTo:slideEvent,keyDown:railKey,stop:()=>railMotion?.stop(),
-  lessons:db.courses.map((_,i)=>i).filter(canCourse).map(lessonInfo).sort((a,b)=>a.date.localeCompare(b.date))}
+  lessons:db.courses.map((_,i)=>i).filter(canCourse).map(lessonInfo).sort((a,b)=>lessonStart(a.i)-lessonStart(b.i))}
  return homeModel()
 }
 const memberRoutes=[0,1,7,3],adminRoutes=[0,1,7,8,3,9,4,10,5,11]

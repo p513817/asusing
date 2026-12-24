@@ -15,7 +15,11 @@ function outline(i){
  return plan||(demoConfig.groupDefaults?.[g]?.outline||demoConfig.outline).replaceAll('{title}',()=>t)
 }
 function defaultRoom(i){return meta(i).place||demoConfig.groupDefaults?.[db.courses[i][3]]?.room||demoConfig.room}
-function nearest(){return services.courses.nearest(db.courses,canCourse,endTime,clubNow())}
+function lessonFrom(i){return meta(i).from||'19:00'}
+function lessonTo(i){return meta(i).to||'21:00'}
+function lessonStart(i){return Date.parse(db.courses[i][0]+'T'+lessonFrom(i)+':00+08:00')}
+function lessonEnd(i){return Date.parse(db.courses[i][0]+'T'+lessonTo(i)+':00+08:00')}
+function nearest(){return services.courses.nearest(db.courses,canCourse,lessonEnd,clubNow(),lessonStart)}
 const editorStack=[]
 let page=0,m=Math.max(0,Math.min(finalMonth,monthIndex(taipeiDay()))),day=taipeiDay(),auth=false,activeGroup=-1,editor=null
 let staffPreview=null
@@ -45,7 +49,7 @@ function dashboardLinks(nearestId=nearest()){
  const forms=ids().filter(i=>{
   const c=db.courses[i],x=meta(i)
   return allowed(c[3])&&questions(i).length&&!formClosed(i)&&!answerOf(i)&&
-   (x.standalone?linkedVisible(i):canCourse(i)&&(endTime(c[0])>clubNow()||!!x.until))
+   (x.standalone?linkedVisible(i):canCourse(i)&&(lessonEnd(i)>clubNow()||!!x.until))
  }).sort((a,b)=>(meta(a).until||'9999').localeCompare(meta(b).until||'9999'))
  return [
   ['最近課程',nearestId<0?'尚未排課':db.courses[nearestId][0].slice(5).replace('-','/'),nearestId<0?null:()=>course(nearestId)],

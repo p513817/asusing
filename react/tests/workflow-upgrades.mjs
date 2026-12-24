@@ -8,7 +8,7 @@ const extract=(name,start,end)=>{
  return source.slice(a,b)
 }
 const setup=`
-let count=0,ok=true,error='',rendered='',callback,opened='',week='3'
+let count=0,ok=true,error='',rendered='',callback,opened=''
 const check=(v,n)=>{if(!v)throw Error(n);count++}
 const db={courses:[],details:{},polls:[],leave:{},rsvp:{},user:'Demo01',groups:[['Demo01']],codes:['A'],answers:[]}
 const demoConfig={calendar:{start:'2026-12-01',end:'2028-12-31'}},finalMonth=24
@@ -20,31 +20,27 @@ const localStorage={setItem(){if(!ok)throw Error()}},key='test'
 const fail=t=>error=t,flowNotice=t=>rendered=t,modal={close(){}},render=()=>{}
 const panel=(title,body,cb)=>callback=cb,editorPage=panel,esc=String,field=()=>'',courseType=i=>db.courses[i][2]
 const ids=()=>db.courses.map((_,i)=>i),linkedVisible=()=>true
-const data={get:k=>k==='weeks'?week:k==='start'?'2026-12-21':'',getAll:()=>[]}
+const data={get:k=>k==='a'?'17:30':k==='b'?'18:40':k==='start'?'2026-12-21':'',getAll:()=>[]}
 const row=['2026-12-22','Chorus','小班課','A','',[]]
 `
 const cases=`
 auth=true
-check(!lessonDates('2027-02-29',1).length,'invalid date')
-check(lessonDates('2028-02-29',1).length===1,'leap date')
-check(!lessonDates('2028-12-30',2).length,'limit')
-check(!lessonDates('2027-01-01',53).length,'week cap')
-check(!lessonDates('2027-01-01',1.5).length,'fraction')
+check(!validLessonDay('2027-02-29')&&validLessonDay('2028-02-29'),'leap date')
+check(!validTimes('20:00','19:00')&&!validTimes('19:00','19:00'),'invalid times')
 schedule(-1,row,data,false,false,false)
-check(db.courses.length===3&&db.courses[2][0]==='2027-01-05','weekly rollover')
-check(db.details[2].start==='2027-01-04','shift questions')
+check(db.courses.length===1&&lessonFrom(0)==='17:30'&&lessonTo(0)==='18:40','custom times')
 ok=false
 schedule(0,row,data,true,false,false)
-check(db.courses.length===3&&Object.keys(db.details).length===3,'rollback')
+check(db.courses.length===1&&Object.keys(db.details).length===1,'rollback')
 ok=true
 schedule(0,['2026-12-23',...row.slice(1)],data,false,false,false)
 check(db.courses[0][0]==='2026-12-23'&&db.details[0].start==='2026-12-21','edit moves the lesson date in place')
-week='1'
+
 schedule(0,row,data,true,false,false)
-check(db.courses.length===4&&db.courses[0][0]==='2026-12-23','copy')
+check(db.courses.length===2&&db.courses[0][0]==='2026-12-23','copy')
 auth=false
 db.courses[1][3]='B'
-check(!agendaCourses('2026-12-29').length,'group restriction')
+check(!agendaCourses('2026-12-22').length,'group restriction')
 check(agendaCourses('2026-12-23')[0]===0,'visible course')
 const shows=[['2027-01-03','Concert','A',null,null,null,'19:00']]
 const visibleShows=()=>shows,showPhase=()=>1,$=id=>id==='rail'?null:({desk:form,draftStatus:status,resources:{},questions:{}})[id],restoreRail=()=>{},pop=(t,b)=>opened=t+b,btn=label=>label

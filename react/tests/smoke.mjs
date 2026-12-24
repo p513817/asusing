@@ -178,7 +178,7 @@ login('Demo15')
 check(!noticeTarget('course:0')&&!noticeTarget('event:99999')&&!noticeTarget('poll:99999'),'unavailable announcement links')
 login('DemoStaff')
 build()
-const input={title:'資源測試',practice:'練習第一段',scope:'jp',day:'2026-12-22',kind:'小班課',weeks:'3',resourceName:['note'],resourceUrl:['javascript:alert(1)']}
+const input={title:'資源測試',practice:'練習第一段',scope:'jp',day:'2026-12-22',kind:'小班課',a:'18:30',b:'20:15',resourceName:['note'],resourceUrl:['javascript:alert(1)']}
 const count=db.courses.length
 submit(input);check(db.courses.length===count,'invalid link')
 input.resourceUrl=['https://example.org/file']
@@ -189,11 +189,12 @@ localStorage.setItem=()=>{throw Error('quota')}
 submit(input)
 check(JSON.stringify([db.courses,db.details,db.relations])===beforeBatch,'restore all course and relation changes on failed batch')
 localStorage.setItem=saveBatch
-submit(input);check(db.courses.length===count+3,'repeat')
-for(let i=count;i<count+3;i++)check(input.courseRelation.every(target=>peers(db.relations,'course:'+i).has(target)),'share batch relations '+i)
-check(db.courses[count+2][0]==='2027-01-05','year rollover')
+submit(input);check(db.courses.length===count+1,'single lesson')
+check(input.courseRelation.every(target=>peers(db.relations,'course:'+count).has(target)),'course relations')
+build(count,true);submit({...input,day:'2027-01-05'})
+check(db.courses[count+1][0]==='2027-01-05','copy course')
 login('Demo01');check(!canCourse(count),'scope')
-login('Demo19');course(count);check(modal.innerHTML.includes('練習第一段')&&meta(count+2).practice==='練習第一段','batch practice visible');check(modal.innerHTML.includes('https://example.org/file'),'resource')
+login('Demo19');course(count);check(modal.innerHTML.includes('練習第一段')&&meta(count+1).practice==='練習第一段','copied practice visible');check(modal.innerHTML.includes('https://example.org/file'),'resource')
 survey(lessonForm.get(2));submit({});check(!answerOf(lessonForm.get(2)),'required')
 submit({a0:['音準'],a1:['合唱']});check(submissions(lessonForm.get(2)).length===1,'submit')
 login('DemoStaff');survey(lessonForm.get(2));check(modal.innerHTML.includes('Demo19'),'report')
