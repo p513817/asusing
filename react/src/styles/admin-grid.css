@@ -1,7 +1,7 @@
 .adminGrid{min-width:0;margin-block:12px}
 .gridTools,.gridPager{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .gridTools{color:var(--ink);font-size:14px;gap:7px}
-.memberSearch .gridTools{flex:1 1 300px;order:-1}
+.mobilePickLabel{display:none}
 .staffMode #app .gridTools>input[type=search]{flex:0 1 215px;min-width:150px;height:38px;border-radius:8px;background:var(--card);border:1px solid var(--line);padding:7px 11px;font-size:14px}
 .gridTools button,.gridPanel button,.gridPager button,.gridPager select,.gridPanel select{min-height:38px;padding:6px 11px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-size:14px}
 .gridViews,.gridTools .gridOptions{display:inline-flex;align-items:center;gap:6px;max-width:100%;white-space:nowrap}
@@ -52,6 +52,10 @@ dialog.gridSheet{position:fixed;padding:0;inset:auto 0 0;margin:auto;width:100%;
 .gridPager label{margin-right:auto}
 .gridPager button:disabled{opacity:.5}
 @media(max-width:800px){
+ .adminGrid thead:has(.pickAllMembers),.adminGrid thead:has(.pickAllMembers) tr{display:contents}
+ .adminGrid thead:has(.pickAllMembers) th{display:none}
+ .adminGrid .sheet thead th:has(.pickAllMembers){display:flex;justify-content:flex-end;width:auto;padding:0 14px;background:transparent;border:0}
+ .mobilePickLabel{display:inline;margin-left:8px}
  .staffMode #app .gridTools>input[type=search]{flex-basis:100%;height:44px;font-size:16px}
  .gridTools .grid-sort{display:inline-flex}
  .gridTools,.gridViews{gap:6px}

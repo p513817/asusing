@@ -1,4 +1,3 @@
-import {createPortal} from 'react-dom'
 import {ArrowUpDown,CirclePlus,SlidersHorizontal} from 'lucide-react'
 import {ResponsivePopover} from './ResponsivePopover'
 import {useCallback,useLayoutEffect,useMemo,useRef,useState} from 'react'
@@ -173,7 +172,6 @@ export function AdminDataTable({grid}:{grid:Grid}){
     if(!member)table.resetRowSelection()
     table.setPageIndex(pagination.pageIndex+delta)
   }
-  const toolbar=member?document.querySelector('#app .memberSearch'):null
   const chosen=(name:string):string[]=>table.getColumn(name)?.getFilterValue() as string[]||[]
   const facet=panel?.label||''
   const range=(kind==='courses'?table.getColumn('日期')?.getFilterValue():null) as DateInterval|undefined
@@ -218,7 +216,7 @@ export function AdminDataTable({grid}:{grid:Grid}){
   const type=panel?.mode
   const finish=()=>{close();panel?.anchor.focus({preventScroll:true})}
   return <div className="adminGrid" ref={root}>
-    {toolbar?createPortal(tools,toolbar):tools}
+    {tools}
     {panel&&<ResponsivePopover key={facet} anchor={panel.anchor} title={type==='columns'?'顯示欄位':type==='sort'?'排序方式':facet} close={close}>
       <div className="gridFields">
         {type==='group'&&group&&<div className="gridChoices">
@@ -261,7 +259,7 @@ export function AdminDataTable({grid}:{grid:Grid}){
       const dir=col.getIsSorted()
       return !col.getIsVisible()?null:!label?<th key="pick"><label className="pickTarget"><input type="checkbox"
         className={member?'pickAllMembers':'pickAllRows'} aria-label="全選本頁"
-        onChange={e=>table.toggleAllPageRowsSelected(e.target.checked)}/></label></th>:
+        onChange={e=>table.toggleAllPageRowsSelected(e.target.checked)}/>{member&&<span className="mobilePickLabel">全選本頁</span>}</label></th>:
         <th key={label} aria-sort={dir?dir==='asc'?'ascending':'descending':undefined}>
           {fixed(label)?label:<button type="button" className="gridSort" onClick={()=>toggleSort(label)}>{label}<span aria-hidden="true">{dir?dir==='asc'?'↑':'↓':'↕'}</span></button>}
         </th>

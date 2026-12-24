@@ -361,8 +361,6 @@ function students(){
  const rows=db.groups.flatMap((g,j)=>g.map(u=>{k++;return activeGroup>=0&&activeGroup!==j?null:['<label class="pickTarget"><input type="checkbox" class="pick" aria-label="選取 '+esc(u)+'" value="'+esc(u)+'" onchange="memberCount()"></label>',esc(memberName(u)),esc(u),badge(db.codes[j]),accountStatus(!db.off.includes(u)),g[0]===u?'班長':btn('設為班長','leader('+k+')')]})).filter(Boolean)
  return adminHeading('學員管理',rosterTools()+btn('匯出 CSV','exportMembers()')+btn('＋ 批次新增','bulkAdd()','btn'))+
  (activeGroup>=0&&!db.groups[activeGroup].length?btn('返回全部學員','filterGroup(-1)','groupPicker'):'')+
- '<div class="tools memberSearch">'+
- '<button type="button" id="pickShown" onclick="toggleShownMembers()"></button></div>'+
  table([pickHeadMembers,'學員','帳號','分組','狀態','角色'],rows)+
  '<section id="memberActions" hidden aria-label="已選學員操作"><div class="selectionHead"><strong id="selection" role="status"></strong>'+
  '<button type="button" id="dropHidden" hidden onclick="dropHiddenMembers()">排除未顯示</button>'+btn('取消選取','clearMembers()')+'</div><div class="selectionTools">'+
@@ -377,17 +375,12 @@ function memberCount(){
  const bar=$('memberActions')
  if(!bar)return
  const head=app.querySelector('.pickAllMembers')
- const {marked,visible,hidden}=syncSelection(app.querySelectorAll('.pick'),head)
+ const {marked,hidden}=syncSelection(app.querySelectorAll('.pick'),head)
  const disabled=marked.filter(x=>db.off.includes(x.value)).length
  if(!head){
-  $('pickShown').hidden=true
   bar.hidden=true
   return
  }
- const toggle=$('pickShown')
- toggle.hidden=!visible.length
- toggle.textContent=(head.checked?'取消全選':'全選')+' '+visible.length+' 人'
- toggle.setAttribute('aria-label',toggle.textContent+'，只影響目前顯示的學員')
  $('dropHidden').hidden=!hidden
  $('selection').textContent='已選 '+marked.length+' 人'+(hidden?'（含未顯示 '+hidden+' 人）':'')
  $('enableMembers').hidden=!disabled
@@ -398,9 +391,6 @@ function memberCount(){
   if(option.value!=='')option.disabled=marked.every(row=>db.groups[+option.value].includes(row.value))
  }
  updateSelectionBar(bar,marked.length)
-}
-function toggleShownMembers(){
- selectMembers({checked:!app.querySelector('.pickAllMembers').checked})
 }
 function dropHiddenMembers(){
  for(const el of app.querySelectorAll('tr[hidden] .pick:checked'))el.checked=false

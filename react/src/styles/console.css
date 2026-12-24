@@ -98,8 +98,6 @@ dialog.editor h2{margin:0;font-size:23px}
 .ballot .option:has(input:disabled){color:#69635c;background:#f4f1eb;cursor:default}
 .ballot .option:focus-within,.leaveActions button:focus-visible,.leaveReview:focus-visible{outline:2px solid #24574b;outline-offset:3px}
 .memberSearch input{flex:1 1 160px;min-width:0}
-#pickShown{font-size:14px;min-width:88px;padding-inline:10px;font-variant-numeric:tabular-nums}
-#pickShown[hidden]{display:none}
 #memberActions #dropHidden{color:var(--accent-hover);text-decoration:underline;text-underline-offset:3px}
 @media(max-width:760px){
  #memberActions .selectionHead:has(#dropHidden:not([hidden])) strong{width:100%}
