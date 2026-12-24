@@ -1,4 +1,10 @@
 db.signedOut=!playMode
+if(!playMode)window.addEventListener?.('storage',event=>{
+ if((event.key===key||event.key===null)&&services.state.isStale()){
+  if(db.signedOut&&!$('loginUser')?.value&&!$('loginPass')?.value)location.reload()
+  else flowNotice(staleMessage,true)
+ }
+})
 if(playMode){
  const requested=demoParams.get('member')
  auth=!requested||!playMembers(playScene).some(m=>m.user===requested)

@@ -22,11 +22,16 @@ function nearest(){return services.courses.nearest(db.courses,i=>canCourse(i)&&!
 const editorStack=[]
 let page=0,m=Math.max(0,Math.min(finalMonth,monthIndex(taipeiDay()))),day=taipeiDay(),auth=false,activeGroup=-1,editor=null
 let staffPreview=null
-function save(){return staffPreview!==null||services.state.save(db)}
+const staleMessage='其他分頁已更新資料。請先保留未送出的內容，再重新整理此頁。'
+function save(){
+ if(staffPreview!==null||services.state.save(db))return true
+ if(services.state.isStale())flowNotice(staleMessage,true)
+ return false
+}
 function resetDemo(){
  if(playMode)return restartPlay(playScene.id)
  panel('重設示範','此瀏覽器的示範資料會被清除。',()=>{
-  if(!services.state.reset())return fail('無法清除示範資料，請檢查瀏覽器儲存設定。')
+  if(!services.state.reset())return fail(services.state.isStale()?staleMessage:'無法清除示範資料，請檢查瀏覽器儲存設定。')
   location.reload()
  },'確認重設')
 }

@@ -16,7 +16,7 @@ const taipeiDay=()=> '2026-12-22',monthIndex=d=>Number(d.slice(5,7))-12+12*(Numb
 const Date=class extends globalThis.Date{static now(){return globalThis.Date.parse('2026-12-22T09:00:00+08:00')}}
 const clubNow=()=>Date.now(),playMode=false
 const endTime=d=>Date.parse(d+'T21:00:00+08:00')
-const localStorage={setItem(){if(!ok)throw Error()}},key='test'
+const localStorage={getItem(){return this.value},setItem(_,v){if(!ok)throw Error();this.value=v}},key='test'
 const fail=t=>error=t,flowNotice=t=>rendered=t,modal={close(){}},render=()=>{}
 const panel=(title,body,cb)=>callback=cb,editorPage=panel,esc=String,field=()=>'',courseType=i=>db.courses[i][2]
 const ids=()=>db.courses.map((_,i)=>i),linkedVisible=()=>true

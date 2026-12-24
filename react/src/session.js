@@ -57,6 +57,7 @@ function returnToAdmin(){
  go(destination)
 }
 function authenticate(u,p){
+ if(services.state.isStale())return staleMessage
  const identity=services.auth.login(db,u,p)
  if(!identity)return '帳號或密碼不正確，請重新輸入。'
  endMemberPreview()
@@ -64,7 +65,6 @@ function authenticate(u,p){
  const initialLogin=db.signedOut
  auth=identity.role==='admin';activeGroup=-1;eventTab=null;resetEditors();db.signedOut=false
  if(!auth)db.user=identity.user
- save()
  go(auth?6:0)
  if(initialLogin)loginNotes.play()
  return ''
@@ -122,7 +122,7 @@ function signOut(){
  if(playMode)return restartPlay(null)
  endMemberPreview()
  clearAdminFilters()
- if(document.body.classList.contains('expanded'))toggleSide(false);auth=false;db.signedOut=true;activeGroup=-1;page=0;resetEditors();save();modal.close();render()
+ if(document.body.classList.contains('expanded'))toggleSide(false);auth=false;db.signedOut=true;activeGroup=-1;page=0;resetEditors();modal.close();render()
 }
 
 

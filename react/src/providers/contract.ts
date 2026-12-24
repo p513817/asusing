@@ -12,6 +12,7 @@ export interface ClubProvider {
   signIn(accounts: Accounts, user: string, password: string): Identity | null
   reservedUser: string
   load(): unknown
+  isStale(): boolean
   save(state: unknown): boolean
   reset(): boolean
   drafts: {
