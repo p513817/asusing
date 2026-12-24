@@ -1,4 +1,4 @@
-import {ArrowUpDown,CirclePlus,SlidersHorizontal} from 'lucide-react'
+import {ArrowUpDown,ChevronRight,CirclePlus,SlidersHorizontal} from 'lucide-react'
 import {ResponsivePopover} from './ResponsivePopover'
 import {useCallback,useLayoutEffect,useMemo,useRef,useState} from 'react'
 import {
@@ -82,7 +82,7 @@ export function sheetModel(spec:Sheet):Grid{
 export const gridActions:{capture?:()=>void}={}
 
 type Panel='facet'|'columns'|'sort'|'group'|'range'
-type OpenPanel={mode:Panel;label:string;anchor:HTMLButtonElement}
+type OpenPanel={mode:Panel|'menu';mobile?:boolean;label:string;anchor:HTMLButtonElement}
 const valuesFor=(item:Item,label:string)=>item.attributes?.[label]||[item.values[label]]
 function FacetChoices({label,items,selected,change}:{label:string;items:Item[];selected:string[];change:(values:string[])=>void}){
   const [query,setQuery]=useState('')
@@ -176,16 +176,20 @@ export function AdminDataTable({grid}:{grid:Grid}){
   const facet=panel?.label||''
   const range=(kind==='courses'?table.getColumn('日期')?.getFilterValue():null) as DateInterval|undefined
   const rangeLabel=range?[range.start,range.end].filter(Boolean).join(' – '):''
+  const group=grid.roster
+  const filterCount=columnFilters.length+Number(!!group&&group.active>=0)
+  const menu=panel?.mode==='menu'
+  const menuTitle='篩選、排序與欄位'
   const trigger=(mode:Panel,label:string,summary='')=>{
     const active=panel?.label===label
     const plus=mode==='facet'||mode==='group'||mode==='range'
     const Icon=plus?CirclePlus:mode==='sort'?ArrowUpDown:SlidersHorizontal
     return <button key={label} type="button" className={'gridOptions grid-'+mode+(mode==='group'?' groupPicker':'')} data-field={label}
-      aria-haspopup="dialog" aria-expanded={active} onClick={e=>setPanel(active?null:{
-        mode,label,anchor:e.currentTarget
+      aria-haspopup={menu?undefined:'dialog'} aria-expanded={menu?undefined:active} onClick={e=>setPanel(active?null:{
+        mode,label,anchor:menu?panel.anchor:e.currentTarget,mobile:menu
       })}>
       <Icon size={16} aria-hidden="true" data-icon="inline-start"/>
-      {label}{summary&&<small>{summary}</small>}
+      {label}{summary&&<small>{summary}</small>}{menu&&<ChevronRight size={16} aria-hidden="true"/>}
     </button>
   }
   const clear=()=>{
@@ -197,28 +201,39 @@ export function AdminDataTable({grid}:{grid:Grid}){
       group.change(-1)
     }
   }
-  const group=grid.roster
-  const tools=<div className="gridTools">
-    <input type="search" id={input?.id} aria-label={input?.placeholder||'搜尋'+primary} placeholder={(input?.placeholder||'搜尋'+primary)+'…'}
-      value={globalFilter||''} onChange={e=>search(e.target.value)}/>
+  const options=<>
     {group&&trigger('group','分組',group.groups[group.active])}
     {facets.map(label=>{
       const values=chosen(label)
       return trigger('facet',label,values.length>1?values.length+' 項':values[0])
     })}
     {kind==='courses'&&trigger('range','日期區間',rangeLabel)}
-    {(columnFilters.length>0||globalFilter||(group&&group.active>=0))&&<button type="button" className="gridClear" onClick={clear}>清除篩選 ×</button>}
+    {!menu&&(filterCount>0||globalFilter)&&<button type="button" className="gridClear" onClick={clear}>清除篩選 ×</button>}
     <div className="gridViews">
       {trigger('sort','排序',key?key.id+(key.desc?' ↓':' ↑'):'')}
       {trigger('columns','欄位',hidden?String(hidden):'')}
     </div>
+  </>
+  const tools=<div className="gridTools">
+    <input type="search" id={input?.id} aria-label={input?.placeholder||'搜尋'+primary} placeholder={(input?.placeholder||'搜尋'+primary)+'…'}
+      value={globalFilter||''} onChange={e=>search(e.target.value)}/>
+    {!panel?.mobile&&<>
+      {options}
+    </>}
+    <button type="button" className="gridMenuButton" aria-label={menuTitle+(filterCount?'，已套用 '+filterCount+' 個篩選條件':'')}
+      aria-haspopup="dialog" aria-expanded={!!panel?.mobile}
+      onClick={e=>setPanel({mode:'menu',label:menuTitle,anchor:e.currentTarget,mobile:true})}>
+      <SlidersHorizontal size={19} aria-hidden="true"/>{filterCount>0&&<small aria-hidden="true">{filterCount}</small>}
+    </button>
   </div>
   const type=panel?.mode
   const finish=()=>{close();panel?.anchor.focus({preventScroll:true})}
   return <div className="adminGrid" ref={root}>
     {tools}
-    {panel&&<ResponsivePopover key={facet} anchor={panel.anchor} title={type==='columns'?'顯示欄位':type==='sort'?'排序方式':facet} close={close}>
-      <div className="gridFields">
+    {panel&&<ResponsivePopover key={panel.mobile?'mobile':facet} anchor={panel.anchor}
+      back={panel.mobile&&!menu?()=>setPanel({...panel,mode:'menu',label:menuTitle}):undefined} title={type==='columns'?'顯示欄位':type==='sort'?'排序方式':facet} close={close}>
+      <div className={menu?'gridFields gridMenu':'gridFields'}>
+        {menu&&options}
         {type==='group'&&group&&<div className="gridChoices">
           {['全部',...group.groups].map((name,i)=>
             <button key={i} aria-pressed={group.active===i-1} onClick={()=>{close();group.change(i-1)}}>{name}</button>)}
@@ -246,11 +261,12 @@ export function AdminDataTable({grid}:{grid:Grid}){
         })}</fieldset>}
       </div>
       {type!=='range'&&type!=='group'&&<footer>
+        {menu?((filterCount>0||globalFilter)&&<button type="button" className="gridClear" onClick={()=>{clear();finish()}}>清除篩選</button>):
         <button className="gridReset" type="button" onClick={()=>{
           if(type==='facet'){resetPage();table.getColumn(facet)?.setFilterValue(undefined)}
           if(type==='sort'){resetPage();table.resetSorting(true)}
           if(type==='columns')table.resetColumnVisibility(true)
-        }}>{type==='facet'?'清除條件':'恢復預設'}</button>
+        }}>{type==='facet'?'清除條件':'恢復預設'}</button>}
         <button type="button" className="gridDone" onClick={finish}>顯示 {total} 筆結果</button>
       </footer>}
     </ResponsivePopover>}

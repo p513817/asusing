@@ -10,7 +10,7 @@
 .gridTools .gridOptions:hover,.gridTools .gridOptions[aria-expanded=true],.gridChoices label:hover,.gridChoices button:hover,.gridChoices button[aria-pressed=true]{background:var(--hover-surface);color:var(--active)}
 .gridTools .gridOptions small{border-radius:5px;background:var(--mint);color:var(--active);padding:2px 6px;max-width:110px;text-overflow:ellipsis;overflow:hidden}
 .gridTools .gridClear{border:none;background:transparent;color:var(--muted);padding-inline:5px}
-.gridTools .grid-sort{display:none}
+.gridTools .grid-sort,.gridTools .gridMenuButton{display:none}
 .gridPanel{border:1px solid var(--line);color:var(--ink);background:var(--card);padding:0;overflow:auto;overscroll-behavior:contain;font-size:15px}
 .gridPopover{max-height:var(--radix-popover-content-available-height);width:min(280px,calc(100vw - 20px));z-index:100;border-radius:16px;box-shadow:0 10px 36px #14312c29}
 .gridPopover>h2,.gridSheet>header,.gridPanel footer{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:var(--card)}
@@ -56,10 +56,20 @@ dialog.gridSheet{position:fixed;padding:0;inset:auto 0 0;margin:auto;width:100%;
  .adminGrid thead:has(.pickAllMembers) th{display:none}
  .adminGrid .sheet thead th:has(.pickAllMembers){display:flex;justify-content:flex-end;width:auto;padding:0 14px;background:transparent;border:0}
  .mobilePickLabel{display:inline;margin-left:8px}
- .staffMode #app .gridTools>input[type=search]{flex-basis:100%;height:44px;font-size:16px}
- .gridTools .grid-sort{display:inline-flex}
- .gridTools,.gridViews{gap:6px}
- .gridViews{flex-wrap:wrap}
+ .staffMode #app .gridTools>input[type=search]{flex:1;min-width:0;height:44px;font-size:16px}
+ .gridTools{flex-wrap:nowrap;gap:8px}
+ .gridTools>:is(.gridOptions,.gridViews,.gridClear){display:none}
+ .gridTools .gridMenuButton{position:relative;display:grid;place-items:center;flex:0 0 44px;height:44px;padding:0}
+ .gridMenuButton:has(small){color:var(--active);background:var(--mint);border-color:currentColor}
+ .gridMenuButton small{position:absolute;top:-5px;right:0;border-radius:50%;background:var(--active);color:white;font-size:12px;line-height:18px;width:18px}
+ .gridSheet .gridMenu{gap:0;padding-block:0 10px;grid-template-columns:minmax(0,1fr)}
+ .gridMenu .gridViews{display:contents}
+ .gridMenu .gridOptions{display:flex;gap:10px;align-items:center;text-align:left;border:none;border-radius:0;border-bottom:1px solid var(--line);padding:8px 0;min-width:0}
+ .gridMenu .gridOptions svg{flex:none}
+ .gridMenu .gridOptions svg:last-child{margin-left:auto}
+ .gridMenu .gridOptions small{margin-left:auto;max-width:55%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--active)}
+ .gridMenu .gridOptions small+svg{margin-left:0}
+ .gridSheet>header button{display:grid;place-items:center;width:44px}
  .gridPanel fieldset{grid-template-columns:repeat(2,minmax(0,1fr))}
  .gridTools .gridOptions,.gridPanel button,.gridPager button,.gridPanel select,.gridPanel .gridChoices :is(button,label),.gridPanel fieldset label{min-height:44px}
  .gridPager{gap:5px}

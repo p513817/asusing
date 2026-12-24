@@ -1,16 +1,20 @@
 import * as Popover from '@radix-ui/react-popover'
-import {X} from 'lucide-react'
+import {ChevronLeft,X} from 'lucide-react'
 import {useLayoutEffect,useMemo,type ReactNode} from 'react'
 import {useModal} from './Dialog'
 
-type Props={anchor:HTMLButtonElement;title:string;close:()=>void;children:ReactNode}
+type Props={back?:()=>void;anchor:HTMLButtonElement;title:string;close:()=>void;children:ReactNode}
 
 // Keep the form and all table state in the caller. Only the presentation changes.
-function BottomSheet({title,close,children}:Props){
+function BottomSheet({title,close,children,back}:Props){
   const sheet=useModal()
+  useLayoutEffect(()=>{
+    sheet.current?.querySelector<HTMLButtonElement>('header button')?.focus({preventScroll:true})
+    sheet.current?.scrollTo(0,0)
+  },[sheet,title])
   return <dialog ref={sheet} className="gridPanel gridSheet" aria-label={title} onClose={close}
     onClick={e=>{if(e.target===e.currentTarget&&e.clientY<e.currentTarget.getBoundingClientRect().top)close()}}>
-    <header><strong>{title}</strong><button type="button" aria-label="關閉" onClick={close}><X size={18}/></button></header>
+    <header>{back&&<button type="button" aria-label="返回表格設定" onClick={back}><ChevronLeft size={20}/></button>}<strong>{title}</strong><button type="button" aria-label="關閉" onClick={close}><X size={18}/></button></header>
     {children}
   </dialog>
 }

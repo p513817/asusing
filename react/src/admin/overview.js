@@ -350,7 +350,9 @@ function termEdit(){if(auth)panel('學期名稱',field('名稱','term',db.term,'
 function filterGroup(i){
  activeGroup=i
  render()
- app.querySelector?.('.groupPicker')?.focus({preventScroll:true})
+ const picker=app.querySelector?.('.groupPicker')
+ const target=picker?.getClientRects().length?picker:app.querySelector?.('.gridMenuButton')
+ target?.focus({preventScroll:true})
 }
 function rosterTools(){
  const more=activeGroup>=0?moreMenu(db.labels[activeGroup]+' 群組',[['重新命名','manageGroup('+activeGroup+')'],['刪除並移轉學員','manageGroup('+activeGroup+',true)']]):''
