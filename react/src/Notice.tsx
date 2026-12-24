@@ -1,0 +1,39 @@
+import {useEffect,useState} from 'react'
+import {toast,Toaster} from 'sonner'
+
+type Kind='error'|'success'|'info'|'warning'|'loading'
+type Action={label:string;run:()=>void}
+const times={success:3000,info:4000,warning:5000,error:Infinity,loading:Infinity}
+const symbols={success:'✓',info:'i',warning:'!',error:'!',loading:'◌'}
+const id='flow'
+let sequence=0
+
+export function Notices(){
+  return <Toaster position="top-right" visibleToasts={1} offset={18} mobileOffset={12} containerAriaLabel="系統通知"/>
+}
+
+function Message({text,kind,action}:{text:string;kind:Kind;action?:Action}){
+  const [hover,setHover]=useState(false)
+  const [focus,setFocus]=useState(false)
+  const paused=hover||focus
+  const close=()=>toast.dismiss(id)
+  useEffect(()=>{
+    const duration=action&&kind!=='error'?7000:times[kind]
+    if(paused||!Number.isFinite(duration))return
+    const timer=setTimeout(()=>toast.dismiss(id),duration)
+    return ()=>clearTimeout(timer)
+  },[paused,kind,action])
+  return <div id="flowNotice" data-kind={kind} role={kind==='error'?'alert':'status'}
+    onMouseEnter={()=>setHover(true)} onMouseLeave={()=>setHover(false)}
+    onFocus={()=>setFocus(true)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setFocus(false)}}>
+    <b aria-hidden="true">{symbols[kind]}</b>
+    <span>{text}</span>
+    {action&&<button type="button" onClick={()=>{close();action.run()}}>{action.label}</button>}
+    <button type="button" aria-label="關閉提示" onClick={close}>×</button>
+  </div>
+}
+
+// Only the latest edit can be undone, so replace the previous notice.
+export function showNotice(text:string,kind:Kind='info',action?:Action){
+  toast.custom(()=><Message key={++sequence} text={text} kind={kind} action={action}/>,{id,duration:Infinity})
+}

@@ -65,8 +65,6 @@ dialog.editor h2{margin:0;font-size:23px}
 .pair .formProgress.settled b{color:var(--active)}
 .formTrack{background:#e2e9e4;height:7px;border-radius:8px;overflow:hidden}
 .formTrack>span{display:block;height:100%;border-radius:inherit;background:#317565}
-#flowNotice{position:fixed;z-index:1000;bottom:calc(86px + env(safe-area-inset-bottom));left:0;right:0;margin:auto;width:fit-content;max-width:90vw;padding:12px 20px;box-shadow:0 6px 24px #42271224;background:#244e45;color:#fffdf7;border-radius:14px;pointer-events:none}
-#flowNotice.flowError{background:#903a26}
 #app .flowSummary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 18px;grid-column:1/-1}
 #app .flowSummary>*{display:grid;justify-items:start;gap:5px;padding:12px 16px;border-radius:14px;background:#fffaf0;border:1px solid #e4d8c7;color:#55483e;font-size:14px;line-height:1.45}
 #app .flowSummary strong{font-size:18px;color:#25564c}
@@ -131,8 +129,6 @@ dialog.editor #desk :is(input,textarea,select,.addQ){scroll-margin-block:86px ca
 .groupTabs .chipAdd{border-style:dashed}
 @media(max-width:620px){.barTop>.tools{width:100%}}
 /* Toast with an action (undo) must be clickable; the plain toast stays click-through */
-#flowNotice:has(button){pointer-events:auto;display:flex;align-items:center;gap:14px}
-#flowNotice button{flex:none;white-space:nowrap;min-height:44px;padding:4px 14px;border:1px solid #fffdf780;border-radius:10px;background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer}
 #memberActions .moveGroup{min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px}
 .sheet :is(th,td):has(>.pickTarget){width:1%;padding-inline:8px 0}
 @media(max-width:800px){.sheet td:has(>.pickTarget){width:auto;padding-inline:0}}
@@ -302,3 +298,15 @@ body.staffMode > #app:has(>.editorPage){display:flex;flex-direction:column;paddi
  .editorPage .editorFooter .btn{min-width:0}
  .leaveActions button,.editorPage .editorFooter button{width:100%;padding-inline:8px}
 }
+
+#flowNotice{box-sizing:border-box;width:min(356px,100vw - 24px);display:flex;gap:9px;align-items:center;border:1px solid var(--line);border-radius:16px;padding:5px 5px 5px 14px;background:var(--card);color:var(--tag-ink);font:500 15px/1.5 system-ui;box-shadow:var(--selection-shadow)}
+#flowNotice span{flex:1;overflow-wrap:anywhere}
+#flowNotice[data-kind=success]{background:var(--tag-soft)}
+#flowNotice[data-kind=error]{background:#fff0e9;color:#923b24}
+#flowNotice[data-kind=warning]{background:#fff6d9;color:#76501d}
+#flowNotice b{border:1.5px solid currentColor;border-radius:50%;width:21px;line-height:21px;text-align:center}
+#flowNotice button{color:inherit;font-weight:700;min-height:44px;min-width:44px;border-radius:10px}
+#flowNotice button:hover{background:#0001}
+#flowNotice button:last-child{font-size:20px}
+@media(max-width:600px){body [data-sonner-toast]{display:flex;justify-content:center}}
+@media(prefers-reduced-motion:reduce){[data-sonner-toast]{transition:none!important;animation:none!important}}

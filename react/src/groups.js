@@ -2,7 +2,6 @@ function groupLabel(id){return !id||id==='all'?'全社':db.labels[db.codes.index
 function memberName(u){return db.nick.find(x=>x[0]===u)?.[1]||u}
 function groupOpts(v){return db.labels.map((n,i)=>'<option value="'+i+'" '+(v===i?'selected':'')+'>'+esc(n)+'</option>').join('')}
 function scopeOpts(v){return '<option value="all">全社</option>'+db.codes.map((g,j)=>'<option value="'+g+'" '+(g===v?'selected':'')+'>'+esc(db.labels[j])+'</option>').join('')}
-let flowTimer
 const flowTweens=new WeakMap()
 function flowAnimate(node,{fadeOnly=false}={}){
  if(!node||!window.gsap?.from)return
@@ -22,45 +21,7 @@ function flowAnimate(node,{fadeOnly=false}={}){
  }catch{clear()}
 }
 function flowNotice(text,error=false,success=false,action=null){
- if(!document.createElement||!document.body.append)return
- let node=$('flowNotice')
- const updating=!!node&&!node.hidden
- if(!node){
-  node=document.createElement('div')
-  node.id='flowNotice'
-  document.body.append(node)
- }
- clearTimeout(flowTimer)
- node.hidden=false
- node.className=(error?'flowError':success?'flowSuccess':'')+(action?' flowAction':'')
- node.setAttribute('role',error?'alert':'status')
- node.textContent=text
- flowAnimate(node,{fadeOnly:updating})
- let remaining=action?7000:3400
- let deadline
- const hide=()=>{clearTimeout(flowTimer);node.hidden=true}
- const resume=()=>{
-  deadline=performance.now()+remaining
-  flowTimer=setTimeout(hide,remaining)
- }
- if(action){
-  const undo=document.createElement('button')
-  undo.type='button';undo.textContent=action.label;undo.onclick=()=>{hide();action.run()}
-  if(!error){
-   undo.onfocus=()=>{
-    clearTimeout(flowTimer)
-    remaining=Math.max(0,deadline-performance.now())
-   }
-   undo.onblur=()=>{if(undo.isConnected&&!node.hidden)resume()}
-  }
-  node.append(undo)
- }
- if(!error)resume()
- else {
-  const close=document.createElement('button')
-  close.type='button';close.textContent='關閉提示';close.onclick=hide
-  node.append(close)
- }
+ window.studio?.showNotice?.(text,error?'error':success?'success':'info',action)
 }
 function fail(t){
  const err=$('err')

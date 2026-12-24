@@ -70,7 +70,7 @@ function schedule(i,row,f,copy,standalone,locked){
  if(!nested&&page!==1)page=standalone?9:7
  editor=null;modal.close()
  if(nested)resumeEditor();else render()
- flowNotice(standalone?'表單已儲存':i>=0&&!copy?'課程已更新':'課程已發布')
+ flowNotice(standalone?'表單已儲存':i>=0&&!copy?'課程已更新':'課程已發布',false,true)
 }
 function answerInput(q,j,a){
  const id='a'+j,attr=' aria-label="回答第 '+(j+1)+' 題" name="'+id+'"'

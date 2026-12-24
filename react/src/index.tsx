@@ -1,3 +1,4 @@
+import {Notices,showNotice} from './Notice'
 import {ScheduleFilters,type ScheduleFiltersProps} from './ScheduleFilters'
 import {LessonSections,type Section} from './LessonSections'
 import {showTeachers} from './Teachers'
@@ -55,5 +56,6 @@ function paint(screen:Screen,retained:HTMLElement[]=[]){
     content?.render(<Page view={view}/>)
   })
 }
-Object.assign(window,{gsap,studio:{paint,mountPaginationDots,mountSchedule,mountSections,mountFilters,showTeachers,confirmConflicts}})
+createRoot(document.body.appendChild(document.createElement("div"))).render(<Notices/>)
+Object.assign(window,{gsap,studio:{showNotice,paint,mountPaginationDots,mountSchedule,mountSections,mountFilters,showTeachers,confirmConflicts}})
 
