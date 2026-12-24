@@ -57,7 +57,6 @@ function build(i=-1,copy=false,standalone=false,date=taipeiDay()){
  const types=lessonKinds.map(type=>'<label><input type="radio" name="kind" value="'+type+'" '+(courseTypeSafe(i)===type?'checked':'')+'><span>'+type+'</span></label>').join('')
  const links=x.links||[],items=questions(i)
  // Every part of the editor is a visible section; nothing is folded away.
- const section=(title,body,{id='',cls='',hide=false,count=''}={})=>'<section class="editorSection '+cls+'" '+(id?'id="'+id+'" ':'')+(hide?'hidden':'')+'><h3>'+title+count+'</h3>'+body+'</section>'
  const basics=editorSection(standalone?'表單資訊':'基本資訊','<small id="draftStatus" role="status"></small>'+field(standalone?'表單名稱':'課程名稱','title',t,'text','required maxlength="60"')+
   '<div class="lessonPair" '+(standalone?'hidden':'')+'>'+field('上課日期','day',d,'date','required min="'+demoConfig.calendar.start+'" max="'+demoConfig.calendar.end+'"')+'</div>'+
   '<div class="lessonPair"><label>群組<select name="scope">'+scopeOpts(g)+'</select></label>'+

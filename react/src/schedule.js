@@ -59,9 +59,6 @@ function quickAddTeacher(teacher){
  db.teachers=before
  return '老師資料未儲存，請再試一次。'
 }
-function teacherProps(){
- return {teachers:db.teachers,upcoming:teacherAgenda,store:quickAddTeacher,edit:editTeacher}
-}
 function bindSchedule(kind,i,copy=false){
  const host=$('desk')?.querySelector?.('.scheduleFields')
  if(!host)return
@@ -78,7 +75,7 @@ function bindSchedule(kind,i,copy=false){
    place:data.get(event?'where':'place').trim(),teacherIds:data.getAll('teacherIds')}])
  }
  editor.check=check
- window.studio.mountSchedule(host,{...teacherProps(),fields:{
+ window.studio.mountSchedule(host,{teachers:db.teachers,store:quickAddTeacher,fields:{
   check,teachersNow:()=>db.teachers,
   previous:i<0||copy?null:event?{date:row[0],scope:row[2],count:db.rsvp[i]?.length||0}:
    {date:db.courses[i][0],scope:db.courses[i][3],count:Object.values(db.leave).filter(r=>r[1]===i).length},

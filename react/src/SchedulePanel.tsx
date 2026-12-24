@@ -2,26 +2,27 @@ import {createRoot} from 'react-dom/client'
 import {useLayoutEffect,useRef,useState} from 'react'
 import {flushSync} from 'react-dom'
 
-import {TeacherDirectory,blankTeacher,type Directory,type Teacher} from './Teachers'
+import {blankTeacher,type Teacher} from './Teachers'
 type Fields={
   previous:{date:string,scope:string,count:number}|null
   teachersNow:()=>Teacher[]
   event:boolean,from:string,to:string,places:string[],place:string,selected:string[],check:(data:FormData)=>string[]}
-export type ScheduleProps=Directory & {fields?:Fields}
+export type ScheduleProps={
+  teachers:Teacher[]
+  store:(teacher:Teacher)=>string|{teachers:Teacher[],id:string}
+  fields:Fields
+}
 function TeacherLabel({teacher:t}:{teacher:Teacher}){
   return <span>{t.name}{t.specialty&&<small> · {t.specialty}</small>}{!t.active&&<small>（已停用）</small>}</span>
 }
-export function SchedulePanel({fields,...props}:ScheduleProps){
-  return fields?<ScheduleFields {...props} fields={fields}/>:<TeacherDirectory {...props}/>
-}
-function ScheduleFields({teachers,store,fields}:Directory & {fields:Fields}){
+export function SchedulePanel({teachers,store,fields}:ScheduleProps){
   const [list,setList]=useState(teachers)
   const [message,setMessage]=useState('')
   const [query,setQuery]=useState('')
   const search=useRef<HTMLInputElement>(null)
   useLayoutEffect(()=>{
     const form=search.current?.form
-    if(!fields||!form)return
+    if(!form)return
     const refresh=()=>{setList(fields.teachersNow());setQuery('')}
     form.addEventListener('schedule-refresh',refresh)
     return ()=>form.removeEventListener('schedule-refresh',refresh)

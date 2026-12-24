@@ -54,7 +54,7 @@ Mock 報名與活動共用活動陣列索引。活動只追加或標記刪除，
 
 Mock 公告的第六欄儲存選填連結，格式為 `course:索引`、`event:索引`、`poll:索引`、`class` 或空字串。索引指向原始陣列，顯示和開啟時都檢查可見性。舊版僅為日期、分類、標題和內容均符合的示範公告補入連結。
 
-共用排課介面位於 `src/SchedulePanel.tsx`。後台經 `src/schedule.js` 掛載，切入子編輯頁時保留父表單的 React root。老師名單為 `db.teachers`，必要欄位為 id、name、specialty、active，選填 biography、experience 及預留的 avatarPath。名單與師資介紹共用 `src/Teachers.tsx`，只有管理員名單會傳入近期排程。老師不需要帳號，停用仍可解析既有指派。舊課程首次載入時按原姓名建立名單，已存在的空陣列表示未指定老師。
+共用排課介面位於 `src/SchedulePanel.tsx`。後台經 `src/schedule.js` 掛載，切入子編輯頁時保留父表單的 React root。老師名單為 `db.teachers`，必要欄位為 id、name、specialty、active，選填 biography、experience 及預留的 avatarPath。老師名單與編輯沿用 `src/admin/overview.js` 的管理表格及 `src/groups.js` 的共用編輯頁。師資介紹共用 `src/Teachers.tsx`，只有管理員名單會傳入近期排程。老師不需要帳號，停用仍可解析既有指派。舊課程首次載入時按原姓名建立名單，已存在的空陣列表示未指定老師。
 
 課程沿用 `details[i]` 的 practice 和 place，包含 from、to、teacherIds、tentative 和 sections（依序排列的標題、內容字串對）。空字串地點表示待定，只有舊資料缺少地點欄位時才沿用群組預設。舊課程缺時間時採台北 19:00–21:00。活動保留原有索引，在 `events[i][12]` 存 teacherIds。草稿 v3 另存 teacherIds、practice、tentative 與 sections，還原舊草稿時移除週數並轉換老師欄位，無法對應的姓名會提醒重新指定。
 

@@ -13,7 +13,7 @@ function table(head,rows,opens=null,months=[]){
  // Header cells may hold markup (a select-all checkbox); the mobile card label uses the text only.
  const label=x=>String(x).replace(/<[^>]*>/g,'')
  // The first identifying column becomes the card title on phones.
- const primary=head.findIndex(x=>['學員','課程','活動','表單','投票','標題','名稱'].includes(label(x)))
+ const primary=head.findIndex(x=>['學員','老師','課程','活動','表單','投票','標題','名稱'].includes(label(x)))
  return '<div class="sheet"><table><thead><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+ (rows.map((cols,r)=>'<tr'+(months[r]?' data-month="'+esc(months[r])+'"':'')+(opens?' class="openable" onclick="rowClick(event,this)"':'')+'>'+cols.map((v,j)=>'<td '+(j===primary?'class="primary" ':'')+'data-label="'+label(head[j])+'">'+(opens&&j===primary?'<button type="button" class="rowOpen" onclick="'+opens[r]+'">'+v+'</button>':v)+'</td>').join('')+'</tr>').join('')||'<tr><td colspan="'+head.length+'">目前沒有資料</td></tr>')+'</tbody></table></div>'
 }
 // Row overflow menu: an icon button that opens a small popup next to it (top layer, so tables never clip it).
@@ -66,7 +66,7 @@ function bulkRun(button){
  const list=bulkIds()
  if(!auth||!list.length)return
  // Resolved at click time so every page's handler can live in its own file.
- ;({removeCourses,copyCourse,cancelCourses,restoreCourses,removeForms,copyForm,exportForm,removePolls,removeShows,pinNews,unpinNews,removeNews})[button.dataset.fn](list)
+ ;({enableTeachers,disableTeachers,removeCourses,copyCourse,cancelCourses,restoreCourses,removeForms,copyForm,exportForm,removePolls,removeShows,pinNews,unpinNews,removeNews})[button.dataset.fn](list)
 }
 function bulkIds(){return [...app.querySelectorAll('.pickRow:checked')].map(x=>+x.value)}
 function bulkChange(){
@@ -230,7 +230,7 @@ function editTeacher(index=-1){
   field('老師姓名','teacherName',teacher.name,'text','required maxlength="32"')+
   field('專長（選填）','specialty',teacher.specialty,'text','maxlength="60"')+
   '<label class="teacherChoice"><input type="checkbox" name="active" '+(teacher.active?'checked':'')+'>啟用</label>'+
-  '<small>停用後，既有課程和活動仍保留老師姓名。</small>')
+  '<p>停用後，既有課程和活動仍保留老師姓名。</p>')
  const profile=editorSection('師資介紹',
   '<p>學員可從課程或活動詳情查看以下內容。</p>'+
   '<label>個人簡介<textarea name="biography" rows="3" maxlength="600">'+esc(teacher.biography||'')+'</textarea></label>'+
@@ -239,11 +239,61 @@ function editTeacher(index=-1){
   const result=updateTeacher({...teacher,name:data.get('teacherName'),specialty:data.get('specialty'),
    biography:data.get('biography'),experience:data.get('experience'),active:!!data.get('active')})
   if(typeof result==='string')return fail(result)
+  if(index<0)adminFilters.teacher={query:'',status:-1}
   commit(index<0?'已新增老師':'已更新老師資料')
  },'儲存老師')
 }
+function filterChip(label,count,selected,action){
+ return '<button class="'+(selected?'selected':'')+'" aria-pressed="'+selected+'" onclick="'+action+'">'+esc(label)+' <small>'+count+'</small></button>'
+}
 function teacherAdmin(){
- return adminHeading(adminNames[12])+'<div id="teacherManager"></div>'
+ const {status,query}=adminFilters.teacher
+ const enabled=db.teachers.filter(t=>t.active).length
+ const chips=[['全部',-1,db.teachers.length],['啟用中',1,enabled],['已停用',0,db.teachers.length-enabled]]
+ return adminHeading('老師管理',btn('＋ 新增老師','editTeacher()','btn'))+
+  '<div class="actions staff groupTabs" role="group" aria-label="老師狀態">'+
+  chips.map(([label,value,n])=>filterChip(label,n,status===value,'filterTeacherStatus('+value+')')).join('')+'</div>'+
+  '<div class="tools memberSearch"><input id="teacherQuery" type="search" value="'+esc(query)+'" placeholder="搜尋姓名或專長" aria-label="搜尋姓名或專長" oninput="findTeachers(this.value)"></div>'+
+  '<div id="teacherManager">'+teacherTable()+'</div>'+
+  bulkBar('teachers',[['啟用','enableTeachers'],['停用','disableTeachers']])
+}
+function teacherTable(){
+ const {status,query}=adminFilters.teacher
+ const key=scheduleKey(query)
+ const indices=db.teachers.flatMap((t,i)=>(status<0||Number(t.active)===status)&&
+  (scheduleKey(t.name).includes(key)||scheduleKey(t.specialty).includes(key))?[i]:[])
+ if(!db.teachers.length)return '<p class="flowEmpty">新增第一位老師後，即可在課程與活動中指派。</p>'
+ if(!indices.length)return '<p class="flowEmpty">找不到符合條件的老師。'+btn('清除篩選','filterTeacherStatus(-1,true)')+'</p>'
+ return table([pickHead,'老師','專長','近期安排','狀態','操作'],indices.map(i=>{
+  const t=db.teachers[i]
+  return [pickCell(t.name,i),esc(t.name),esc(t.specialty)||'—',teacherAgenda(t.id).length+' 場',t.active?'啟用':'停用',
+   '<button type="button" aria-label="編輯 '+esc(t.name)+'" onclick="editTeacher('+i+')">編輯</button>']
+ }),indices.map(i=>'teacherProfile('+i+')'))
+}
+function teacherProfile(i){
+ const t=db.teachers[i]
+ if(auth&&t)window.studio.showTeachers([t],teacherAgenda(t.id))
+}
+function findTeachers(query){
+ adminFilters.teacher.query=query
+ $('teacherManager').innerHTML=teacherTable()
+ bulkChange()
+}
+function filterTeacherStatus(status,clear=false){
+ adminFilters.teacher.status=status
+ if(clear)adminFilters.teacher.query=''
+ render()
+}
+function enableTeachers(list){setTeachersActive(list,true)}
+function disableTeachers(list){setTeachersActive(list,false)}
+function setTeachersActive(list,active){
+ if(!auth)return
+ const targets=list.filter(i=>db.teachers[i]&&db.teachers[i].active!==active)
+ const action=active?'啟用':'停用'
+ if(!targets.length)return flowNotice('所選老師皆已'+action,true)
+ undoable('已'+action+' '+targets.length+' 位老師',()=>{
+  for(const i of targets)db.teachers[i].active=active
+ })
 }
 function settings(){
  return adminHeading('系統設定')+'<section class="card"><h3>'+esc(db.term)+'</h3><div class="settingList">'+btn('修改學期名稱','termEdit()')+(playMode?btn('切換體驗身分','openPlayControls()'):btn('以學員視角查看','previewMember()')+btn('切換帳號','account()'))+btn('重設示範','resetDemo()')+'</div><p>'+(playMode?'體驗資料只保留至重新整理或關閉分頁。':'本機示範資料只存於此瀏覽器。')+'請勿填寫真實個資。</p></section>'
@@ -253,7 +303,7 @@ function termEdit(){if(auth)panel('學期名稱',field('名稱','term',db.term,'
 function filterGroup(i){activeGroup=i;render()}
 function groupChips(){
  const size=i=>i<0?db.groups.flat().length:db.groups[i].length
- const chip=(label,i)=>'<button class="'+(activeGroup===i?'selected':'')+'" aria-pressed="'+(activeGroup===i)+'" onclick="filterGroup('+i+')">'+esc(label)+' <small>'+size(i)+'</small></button>'
+ const chip=(label,i)=>filterChip(label,size(i),activeGroup===i,'filterGroup('+i+')')
  const more=activeGroup>=0?moreMenu(db.labels[activeGroup]+' 群組',[['重新命名','manageGroup('+activeGroup+')'],['刪除並移轉學員','manageGroup('+activeGroup+',true)']]):''
  return '<div class="actions staff groupTabs" role="group" aria-label="群組篩選">'+chip('全部',-1)+db.labels.map((l,i)=>chip(l,i)).join('')+btn('＋ 新增群組','manageGroup()','chipAdd')+more+'</div>'
 }

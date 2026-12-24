@@ -62,16 +62,16 @@ document.addEventListener('touchend',e=>{
 },{passive:true})
 document.addEventListener('touchcancel',()=>{drawerTouch=null},{passive:true})
 function go(i){if(db.signedOut)return account();if(auth&&!leaveEditor(true))return;if(!auth&&![0,1,7,3].includes(i))i=0;if(auth&&i===2)i=8;if(i===3&&page!==3)eventTab=null;studioMotion.cancelExit();if(!auth&&(db.off.includes(db.user)||db.retired.includes(db.user))){return signOut()}if(document.body.classList.contains('expanded'))toggleSide(false);routeScroll.set(page,app.scrollTop);modal.close();page=auth&&i===0?6:!auth&&i===6?0:i;render();app.scrollTop=routeScroll.get(page)||0}
-const adminFilters={member:'',courses:{},calendar:{}}
+const adminFilters={member:'',teacher:{query:'',status:-1},courses:{},calendar:{}}
 function clearAdminFilters(){
  routeScroll.clear()
  adminFilters.member=''
+ adminFilters.teacher={query:'',status:-1}
  adminFilters.courses={}
  adminFilters.calendar={}
 }
 function restoreAdminView(){
  if(!app.nodeType)return
- if(auth&&$('teacherManager'))window.studio.mountSchedule($('teacherManager'),teacherProps())
  const banner=$('previewBanner')
  if(!staffPreview)banner?.remove()
  else if(!banner){

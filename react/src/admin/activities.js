@@ -49,7 +49,6 @@ function eventEdit(i=-1,date=taipeiDay()){
  if(!auth)return
  const s=shows[i]||[date,'','all',null,2,'CLUB LIVE','19:00','21:00']
  const eventIndex=i<0?shows.length:i
- const section=(title,body)=>'<section class="editorSection"><h3>'+title+'</h3>'+body+'</section>'
  const info=editorSection('活動資訊',field('名稱','name',s[1],'text','required maxlength="40"')+'<div class="lessonPair">'+field('日期','d',s[0],'date','required min="'+demoConfig.calendar.start+'" max="'+demoConfig.calendar.end+'"')+picker(s[2])+'</div><div class="scheduleFields"></div><label>說明<textarea name="desc" rows="4">'+esc(s[9]||'')+'</textarea></label>')
  const related=editorSection('相關項目','<p>第一個投票是活動的主要投票（一個投票只能當一場活動的主要投票），第一份獨立表單是連結表單，學員須同時符合活動與表單的群組。其餘項目為一般關聯，提供雙向入口。</p>'+relationBox('event:'+eventIndex,'extraRelation'))
  editorPage(i<0?'新增活動':'編輯活動',info+related,f=>{

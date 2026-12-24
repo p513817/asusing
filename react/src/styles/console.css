@@ -121,7 +121,7 @@ dialog.editor #desk :is(input,textarea,select,.addQ){scroll-margin-block:86px ca
 /* Group chips above the student table */
 .staffMode .groupTabs{margin:0 0 12px;gap:6px;align-items:center}
 .staffMode .groupTabs button:not(.moreBtn){min-height:36px;padding:4px 14px;font-size:14px}
-.groupTabs button small{margin-left:4px;opacity:.7;font-size:12px}
+.groupTabs button small{margin-left:4px;color:inherit;opacity:.88;font-size:12px}
 .groupTabs .chipAdd{border-style:dashed}
 @media(max-width:620px){.barTop>.tools{width:100%}}
 /* Toast with an action (undo) must be clickable; the plain toast stays click-through */

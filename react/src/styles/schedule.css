@@ -1,14 +1,10 @@
-.teacherHeading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.teacherHeading h3{margin:0}
-.teacherManager p,.teacherManager small,.teacherPicker small{color:var(--muted)}
-.teacherRow,.teacherChoice,.teacherChoices{display:flex;align-items:center;gap:10px}
-.teacherRow{justify-content:space-between;border-top:1px solid var(--line);padding-block:10px}
-.teacherRow span,.teacherChoice span,.teacherPicker button{overflow-wrap:anywhere;min-width:0;white-space:normal}
-.teacherManager form{display:grid;gap:12px;max-width:36rem}
-.teacherManager button,.teacherPicker button{min-height:44px}
+.teacherPicker small{color:var(--muted)}
+.teacherChoice,.teacherChoices{display:flex;align-items:center;gap:10px}
+.teacherChoice span,.teacherPicker button{overflow-wrap:anywhere;min-width:0;white-space:normal}
+.teacherPicker button{min-height:44px}
 #desk .teacherPicker{margin:18px 0 12px;padding:12px;border:1px solid var(--line);border-radius:14px;min-width:0}
 .teacherChoices{flex-wrap:wrap;gap:6px;max-height:14rem;overflow:auto;padding:5px}
-#desk .teacherChoice,.teacherManager .teacherChoice{display:flex;align-items:center;gap:8px;margin:0;padding:6px 10px;min-height:44px;border-radius:10px;cursor:pointer}
+#desk .teacherChoice{display:flex;align-items:center;gap:8px;margin:0;padding:6px 10px;min-height:44px;border-radius:10px;cursor:pointer}
 #desk .teacherChoice[hidden]{display:none}
 #desk .teacherChoice:has(:checked){background:var(--tag-soft);color:var(--tag-ink)}
 .teacherChoice input[type=checkbox]{width:18px;height:18px;margin:0;flex:none}
@@ -31,20 +27,11 @@ dialog.scheduleConfirm{margin:auto;width:min(510px,92vw);padding:22px}
 .tentativeTag{display:inline-block;margin-inline-start:6px;background:var(--gold);color:var(--ink);padding:3px 8px;border-radius:8px;font-size:13px}
 .calPill.tentative{outline:1px dashed currentColor;outline-offset:-1px}
 
-.teacherFilters{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin:18px 0}
-.teacherFilters :is(select,input),.teacherManager textarea{min-width:0;width:100%;margin:0}
-.teacherManager form{margin-top:16px}
-.teacherManager :is(input:not([type=checkbox]),select,textarea){font-size:16px}
-.teacherRow .teacherSummary,.teacherBio>div{display:flex;align-items:center;gap:14px;min-width:0;flex:1;text-align:left;padding:6px 0}
-.teacherSummary small{display:block;font-weight:400;margin-top:4px;line-height:1.5}
-.teacherRow>button:last-child{flex:none}
+.teacherBio>div{display:flex;align-items:center;gap:14px;min-width:0;flex:1;text-align:left;padding:6px 0}
 .teacherAvatar{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;background:var(--tag-soft);color:var(--tag-ink);font-size:18px;font-weight:600}
 dialog.teacherDialog{margin:auto;overflow-wrap:anywhere}
 dialog.teacherDialog .dayContent{overflow:auto;overscroll-behavior:contain;padding:0 22px 20px}
 dialog.teacherDialog h2{color:inherit}
-.teacherSummary strong{display:block}
-.teacherSummary small:empty{display:none}
-.teacherSummary small:last-child{font-size:13px}
 @media(prefers-reduced-motion:no-preference){
  .teacherDialog[open]{animation:profileEnter .18s var(--settle)}
  .monthList section>button{transition:background-color .16s,border-color .16s}
