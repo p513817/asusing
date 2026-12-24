@@ -108,13 +108,14 @@ npm.cmd run dev
 
 ## 瀏覽器驗證
 
+Playwright 版本由鎖檔固定。GitHub Actions 會在推送和提出合併請求時，以 Node.js 22 執行模擬測試、兩種建置及 Chromium、WebKit 檢查。工作流程只做驗證，沒有發布步驟。
+
 在 `react` 目錄執行以下命令。測試使用獨立的 Chromium 瀏覽器環境與示範資料，不會寫入日常瀏覽器的帳號或紀錄。
 
 ```sh
 npm ci
 npm run build
 node tests/smoke.mjs
-npm install --no-save --package-lock=false playwright
 npx playwright install chromium
 node tests/browser-smoke.mjs
 ```

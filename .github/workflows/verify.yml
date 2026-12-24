@@ -1,0 +1,27 @@
+name: 專案驗證
+on: [push, pull_request]
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: react
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: react/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npm run build:demo
+      - run: npx playwright install --with-deps chromium webkit
+      - run: node tests/browser-smoke.mjs
+      - run: node tests/browser-smoke.mjs
+        env:
+          BROWSER: webkit
