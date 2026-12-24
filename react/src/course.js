@@ -31,11 +31,14 @@ function course(i,{leaveSubmitted=false}={}){
   (leaveSubmitted?' id="leaveConfirmation" tabindex="-1"':'')+'>請假已送出 · '+(db.review[key]?'管理員已確認':'等待管理員確認')+'</p>':''
  const action=auth?'':absent?'<button onclick="cancelLeave('+i+')">撤回請假</button>':
   leaveClosed(d)?'<span class="tag">請假已截止</span>':'<button onclick="leaveForm('+i+')">申請請假</button>'
- const download='<a download="練習單.txt" href="data:text/plain;charset=utf-8,'+encodeURIComponent(t+'\n'+outline(i))+'">下載練習單</a>'
+ const plan=outline(i),planText='<p>'+esc(plan)+'</p>'
+ const planSection=auth||previewWho?'<h3>上課大綱</h3>'+planText:
+  '<details class="lessonOutline"><summary>上課大綱</summary>'+planText+'</details>'
+ const download='<a download="練習單.txt" href="data:text/plain;charset=utf-8,'+encodeURIComponent(t+'\n'+plan)+'">下載練習單</a>'
  pop(cardTitle(t),'<section class="courseDetails dayContent">'+
   (auth?'<button onclick="swapType('+i+')">改為'+(courseType(i)==='大班課'?'小班課':'大班課')+'</button>':'')+
   courseMeta(i)+
-  '<div class="lessonPlan"><h3>上課大綱</h3><p>'+esc(outline(i))+'</p>'+
+  '<div class="lessonPlan">'+planSection+
   '<h3>回家作業</h3><p>'+esc(meta(i).practice||demoConfig.practice)+'</p></div>'+
   '<div class="lessonLinks">'+(resourceList(i)||'<h3>課程資源</h3>')+download+'</div>'+
   relationSection('course',i)+surveyBtn(i)+'<div class="lessonLeave"><div><p>請假截止　'+deadline+' 12:00</p>'+status+'</div>'+action+'</div></section>',courseTags(i))
