@@ -80,20 +80,28 @@ const studioMotion=(()=>{
   dayPager=window.studio.mountPaginationDots(host,labels,select)
   return dayPager
  }
- let dayTween=null
+ let dayTween=null,drag=null
  function clearDay(){
+  drag=null
   dayTween?.revert()
   dayTween=null
  }
  function dayShift(node,mode,value){
-  clearDay()
   const g=window.gsap
-  if(reduce.matches||!g?.utils||!node)return 0
+  if(reduce.matches||!g?.utils||!node){clearDay();return 0}
   if(mode==='drag'){
+   if(drag?.node!==node){
+    clearDay()
+    // Keep a single reversible snapshot for the whole gesture.
+    dayTween=g.set(node,{x:0,opacity:1})
+    drag={node,x:g.quickSetter(node,'x','px'),opacity:g.quickSetter(node,'opacity')}
+   }
    const x=g.utils.clamp(-56,56,value)
-   dayTween=g.set(node,{x,opacity:1-Math.abs(x)/240})
+   drag.x(x)
+   drag.opacity(1-Math.abs(x)/240)
    return x
   }
+  clearDay()
   const offset=mode==='enter'?value*g.utils.clamp(36,64,node.clientWidth*.15):value
   dayTween=g.fromTo(node,{x:offset,opacity:mode==='enter' ? .55 : 1-Math.abs(offset)/240},
    {x:0,opacity:1,duration:mode==='enter' ? .28 : .2,ease,clearProps:'transform,opacity'})
