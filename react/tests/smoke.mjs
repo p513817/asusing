@@ -9,7 +9,7 @@ const renderer=buildSync({
     export const nav=screen=>html(<Navigation {...screen}/>)
     export const tags=tags=>html(<DayTags tags={tags}/>)
   `,loader:'tsx',resolveDir:process.cwd()},
-  jsx:'automatic',bundle:true,write:false,platform:'node',format:'cjs',packages:'external'
+  jsx:'automatic',bundle:true,write:false,platform:'node',format:'cjs',external:['react','react-dom','gsap']
 })
 const mod={exports:{}}
 new Function('require','module',renderer.outputFiles[0].text)(createRequire(import.meta.url),mod)

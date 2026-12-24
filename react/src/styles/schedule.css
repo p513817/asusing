@@ -183,7 +183,30 @@ dialog.memberDetail button.teacherLink{margin:0 0 12px;padding-inline:14px;borde
 #app .filterIcon:has(span),#app .filterIcon:hover{background:var(--tag-soft);border-color:var(--active)}
 .filterIcon span{position:absolute;right:-5px;top:-5px;min-width:19px;border-radius:10px;background:var(--tag-ink);color:white;font-size:12px;line-height:19px}
 .filterFields{display:grid;gap:14px}
-.filterFields select{width:100%;margin:4px 0 0;min-height:44px;font-size:16px}
+.filterFields .clubChoice{margin-top:5px}
+.clubChoice{min-width:0;letter-spacing:normal;font-size:16px}
+.scheduleFilters .clubChoice{padding:0}
+.clubChoice .choice__control{border:1px solid var(--line);background:var(--card);border-radius:13px;min-height:44px;padding:0 10px;gap:5px;cursor:pointer;color:var(--ink)}
+.clubChoice .choice__control--is-focused{outline:2px solid var(--ring);outline-offset:1px}
+.clubChoice .choice__control--is-disabled{opacity:.55}
+.clubChoice input[role=combobox]{min-height:0!important;outline:none!important;box-shadow:none!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important}
+.clubChoice .choice__indicator{color:var(--tag-ink)}
+.monthChoice .clubChoice{font:inherit;min-width:0}
+.monthChoice .choice__single-value{text-align:center}
+.monthChoice .choice__control{border:0;background:transparent;padding:0;outline:none;color:inherit}
+body .choice__menu-portal{z-index:1100}
+.choice__menu-portal .choice__menu{margin-block:5px;border-radius:15px;border:1px solid var(--line);background:var(--card);padding:5px;box-shadow:var(--selection-shadow);color:var(--ink);font:400 16px/1.45 system-ui;letter-spacing:0;text-align:left}
+.choice__menu-portal .choice__option,.choice__menu-portal .choice__menu-notice{min-height:44px;padding:10px;border-radius:10px;cursor:pointer;overflow-wrap:anywhere}
+.choice__menu-portal .choice__option--is-focused{background:var(--tag-soft);color:var(--tag-ink)}
+.choice__menu-portal .choice__option--is-selected{background:var(--tag-ink);color:var(--card);font-weight:600}
+@media(prefers-reduced-motion:no-preference){.choice__menu{animation:showTools .15s ease-out}}
+@supports (appearance:base-select){
+ select,select::picker(select){appearance:base-select}
+ select::picker(select){background:var(--card);color:var(--ink);padding:5px;border-radius:15px;border:1px solid var(--line);box-shadow:var(--selection-shadow);max-height:48dvh;margin-block:4px}
+ select option{border-radius:10px;min-height:44px;padding:9px;cursor:pointer}
+ select option:hover,select option:focus{background:var(--tag-soft)}
+ select option:checked{background:var(--tag-ink);color:var(--card)}
+}
 @media(max-width:650px){
  .agendaToolbar{gap:6px}
  .agendaToolbar:has(.filterIcon) .monthChoice{font-size:clamp(16px,5vw,20px);padding:0 2px;gap:3px}

@@ -1,3 +1,4 @@
+import {Choice} from './Choice'
 import {ScheduleFilters,ScheduleDialog} from './ScheduleFilters'
 import {CourseList,EventList} from './ScheduleList'
 import {memo,useLayoutEffect,useState} from 'react'
@@ -55,11 +56,10 @@ function Month({plan,filters,months,index,today,offset,days,openNearest,choose,c
       <div className="monthBar">
         <div className="monthNav">
           <button id="prevMonth" aria-label="上個月" disabled={!index} onClick={()=>change(index-1)}><Arrow direction="prev"/></button>
-          <label className="monthChoice"><span aria-live="polite" aria-atomic="true">{months[index]}</span><Arrow direction="next"/>
-            <select id="chooseMonth" aria-label="選擇月份" value={index} onChange={e=>change(Number(e.target.value))}>
-              {months.map((name,i)=><option key={name} value={i}>{name}</option>)}
-            </select>
-          </label>
+          <div className="monthChoice">
+            <Choice id="chooseMonth" label="選擇月份" value={String(index)} change={v=>change(Number(v))}
+              options={months.map((label,i)=>({label,value:String(i)}))}/>
+          </div>
           <button id="nextMonth" aria-label="下個月" disabled={index===months.length-1} onClick={()=>change(index+1)}><Arrow direction="next"/></button>
         </div>
       </div>

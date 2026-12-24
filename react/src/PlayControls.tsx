@@ -1,3 +1,4 @@
+import {Choice} from './Choice'
 import {useRef,useState} from 'react'
 import {createPortal} from 'react-dom'
 import type {Playground} from './model'
@@ -30,10 +31,8 @@ export function PlayControls({scene,scenes,current,members,switchUser,restart}:P
         <button aria-label="關閉" onClick={()=>panel.current?.close()}>✕</button>
       </div>
       <label htmlFor="playUser">檢視身分</label>
-      <select id="playUser" value={changing?'':user} disabled={changing} onChange={e=>selectUser(e.target.value)}>
-        <option value="">管理員</option>
-        {members.map(m=><option key={m.user} value={m.user}>{m.label}</option>)}
-      </select>
+      <Choice id="playUser" label="檢視身分" value={changing?'':user} disabled={changing} search change={selectUser}
+        options={[{value:'',label:'管理員'},...members.map(m=>({value:m.user,label:m.label}))]}/>
       <fieldset>
         <legend>示範情境</legend>
         <div className="sceneChoices">

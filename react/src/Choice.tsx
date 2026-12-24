@@ -1,0 +1,20 @@
+import Select from 'react-select'
+import {useId,useState} from 'react'
+
+type Option={value:string;label:string}
+type Props={id?:string;label:string;value:string;options:Option[];change:(value:string)=>void;search?:boolean;disabled?:boolean}
+
+export function Choice({id,label,value,options,change,search=false,disabled=false}:Props){
+  const uid=useId()
+  const [host,setHost]=useState<HTMLDivElement|null>(null)
+  return <div className="clubChoice" ref={setHost} data-value={value}>
+    <Select<Option> inputId={id||uid} instanceId={uid} aria-label={label} unstyled classNamePrefix="choice"
+      options={options} value={options.find(o=>o.value===value)??null} isDisabled={disabled}
+      isSearchable={search} placeholder={search?'輸入關鍵字…':'請選擇'} noOptionsMessage={()=>'沒有符合的選項'}
+      screenReaderStatus={({count})=>'共 '+count+' 個選項'}
+      formatOptionLabel={(o,meta)=>meta.context==='menu'?<span data-choice={o.value}>{o.label}</span>:o.label}
+      menuPlacement="auto" menuPosition="fixed" maxMenuHeight={264} minMenuHeight={100}
+      menuPortalTarget={host?.closest('dialog')||host?.ownerDocument.body}
+      onChange={o=>{if(o&&o.value!==value)change(o.value)}}/>
+  </div>
+}

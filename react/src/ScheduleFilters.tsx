@@ -1,3 +1,4 @@
+import {Choice} from './Choice'
 import {useId,useLayoutEffect,useRef,useState,type ReactNode} from 'react'
 
 export function FilterIcon(){
@@ -36,9 +37,8 @@ export function ScheduleFilters({groups,teachers,initial,change,courses,calendar
   return <div className="courseFilters">
     <div className="scheduleFilters">
       <input id="query" type="search" aria-label="搜尋課程" placeholder="搜尋課程名稱" value={value.query||''} onChange={e=>update({query:e.target.value})}/>
-      <select aria-label="篩選月份" value={value.month||''} onChange={e=>update({month:e.target.value,start:'',end:''})}>
-        <option value="">所有月份</option>{courses.months.map(m=><option key={m}>{m}</option>)}
-      </select>
+      <Choice label="篩選月份" value={value.month||''} change={month=>update({month,start:'',end:''})}
+        options={[{value:'',label:'所有月份'},...courses.months.map(m=>({label:m,value:m}))]}/>
       {filters}
     </div>
     <div className="scheduleActions">
@@ -84,10 +84,9 @@ function FilterMenu({groups,teachers,courses,initial,change}:ScheduleFiltersProp
     {open&&<ScheduleDialog title={label} close={()=>setOpen(false)}>
       <div className="filterFields">
         {fields.map(([key,name,items])=>
-          <label key={key}>{name}<select aria-label={'篩選'+name} value={draft[key]||''} onChange={e=>setDraft({...draft,[key]:e.target.value})}>
-            <option value="">所有{name}</option>
-            {items.map(item=>typeof item==='string'?<option key={item}>{item}</option>:<option key={item.id} value={item.id}>{item.name}</option>)}
-          </select></label>)}
+          <div key={key}>{name}<Choice label={'篩選'+name} value={draft[key]||''} search={key==='teacher'||items.length>8}
+            change={v=>setDraft({...draft,[key]:v})} options={[{value:'',label:'所有'+name},
+              ...items.map(item=>typeof item==='string'?{label:item,value:item}:{value:item.id,label:item.name})]}/></div>)}
       </div>
       <div className="scheduleChoices">
         <button type="button" onClick={()=>setDraft({})}>重設條件</button>
