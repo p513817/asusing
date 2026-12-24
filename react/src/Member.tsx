@@ -54,14 +54,12 @@ export function SignIn({art,hint,login}:Login){
 function Scene({art}:{art:string}){
   return <div className="scene" dangerouslySetInnerHTML={{__html:art}}/>
 }
-const dayFormatter=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei'})
-function taskDate(date:string){
-  const today=dayFormatter.format(new Date())
+function taskDate(date:string,today:string){
   const days=(Date.parse(date)-Date.parse(today))/86400000
   const reminder=days===0?'今天截止':days===1?'明天截止':'截止'
   return short(date)+' '+reminder
 }
-export function Dashboard({name,reminder,summary,tasks,news,all}:Home){
+export function Dashboard({today,name,reminder,summary,tasks,news,all}:Home){
   return <>
     <h1 className="homeGreeting">嗨，{name}！</h1>
     <section className="flowSummary" aria-label="課程與待辦摘要">
@@ -72,7 +70,7 @@ export function Dashboard({name,reminder,summary,tasks,news,all}:Home){
     {!tasks.length&&<p className="quiet">目前沒有待辦事項。</p>}
     {!!tasks.length&&<section className="tasks"><h2>待辦事項 <span>{tasks.length}</span></h2>
       {tasks.map((job,i)=><button key={i} className="job" onClick={job.action}>
-        <strong>{job.title}</strong><time>{job.due&&taskDate(job.due)}</time><b>{job.label}</b>
+        <strong>{job.title}</strong><time>{job.due&&taskDate(job.due,today)}</time><b>{job.label}</b>
       </button>)}
     </section>}
     {!!news.length&&<section className="updates"><div className="flex"><h2>最新公告</h2><button onClick={all}>查看全部</button></div>

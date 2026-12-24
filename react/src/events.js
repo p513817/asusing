@@ -1,6 +1,6 @@
 let eventTab=null
 function showPhase(s){
- return showPhaseAt(s,Date.now())
+ return showPhaseAt(s,clubNow())
 }
 function showPhaseAt(s,now){
  // Existing UI codes: upcoming = 1, in progress = 0, finished = 2.

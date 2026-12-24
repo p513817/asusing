@@ -4,7 +4,7 @@ function homework(){
  for(const i of ids()){
   const c=db.courses[i],x=meta(i)
   if(!allowed(c[3])||!questions(i).length||formClosed(i)||answerOf(i))continue
-  if(!x.standalone&&endTime(c[0])<=Date.now()&&!x.until)continue
+  if(!x.standalone&&endTime(c[0])<=clubNow()&&!x.until)continue
   if(x.standalone&&!linkedVisible(i))continue
   add(c[1],x.standalone?'填寫問卷':'課程問題',()=>survey(i),x.until||'')
  }

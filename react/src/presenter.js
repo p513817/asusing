@@ -4,7 +4,7 @@ function scopeInfo(group){
 }
 function lessonInfo(i){
  const [date,title,,group]=db.courses[i]
- const remaining=endTime(date)-Date.now()
+ const remaining=endTime(date)-clubNow()
  const form=!questions(i).length?'':answerOf(i)?'已填寫':formClosed(i)?'表單未開放':'待填表單'
  return {i,date,title,scope:scopeInfo(group),type:courseType(i),form,
   scheduleRows:courseMetaRows(i),
@@ -17,11 +17,11 @@ function homeModel(){
  if(i>=0){
   const date=db.courses[i][0]
   const days=(Date.parse(date)-Date.parse(taipeiDay()))/86400000
-  reminder=days===0?(endTime(date)-Date.now()<=7200000?'上課中':'今天上課'):
+  reminder=days===0?(endTime(date)-clubNow()<=7200000?'上課中':'今天上課'):
    days===1?'明天上課':days+' 天後上課'
   if(db.leave[db.user+':'+i])reminder='已請假'
  }
- return {kind:'home',name:memberName(db.user),reminder,summary:dashboardLinks(i),tasks:homework(),all:allNotices,
+ return {kind:'home',today:taipeiDay(),name:memberName(db.user),reminder,summary:dashboardLinks(i),tasks:homework(),all:allNotices,
   news:db.news.slice(0,3).map(([date,category,title],i)=>({date,category,title,unread:!db.noticeReads?.includes(noticeReadKey(i)),open:()=>notice(i)}))}
 }
 function calendarModel(){

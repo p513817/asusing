@@ -158,7 +158,7 @@ function formProgress(i){
 function pendingLeaves(){return Object.keys(db.leave).filter(k=>!db.review[k]&&canCourse(db.leave[k][1]))}
 function dashboard(){
  if(!auth)return ''
- const coming=ids().filter(i=>canCourse(i)&&endTime(db.courses[i][0])>Date.now())
+ const coming=ids().filter(i=>canCourse(i)&&endTime(db.courses[i][0])>clubNow())
  const forms=ids().filter(i=>questions(i).length&&!formClosed(i)&&!meta(i).cancel)
  const todo=forms.reduce((n,i)=>n+missing(i).length,0)
  const metrics=[['在籍學員',db.groups.flat().filter(u=>!db.off.includes(u)).length,8,'共 '+db.groups.length+' 組'],['近期課程',coming.length,7,coming.length?esc(db.courses[coming[0]][0]+' · '+db.courses[coming[0]][1]):'目前沒有課程'],['待確認請假',pendingLeaves().length,10,'查看紀錄'],['未填人次',todo,9,'共 '+forms.length+' 份進行中']]
@@ -182,7 +182,7 @@ function lessonAdmin(){
 function filterCourses(){
  adminFilters.courses=courseFilterIds.map(id=>$(id).value)
  const q=$('query').value.trim().toLowerCase(),g=$('groupFilter').value,state=$('statusFilter').value,k=$('kindFilter').value
- $('courseTable').innerHTML=courseTable(ids().filter(i=>{const [d,t,,scope]=db.courses[i];return !meta(i).standalone&&t.toLowerCase().includes(q)&&(!g||g===(scope||'all'))&&(!k||courseType(i)===k)&&(!state||state===(meta(i).cancel?'已取消':endTime(d)>Date.now()?'未結束':'已結束'))}))
+ $('courseTable').innerHTML=courseTable(ids().filter(i=>{const [d,t,,scope]=db.courses[i];return !meta(i).standalone&&t.toLowerCase().includes(q)&&(!g||g===(scope||'all'))&&(!k||courseType(i)===k)&&(!state||state===(meta(i).cancel?'已取消':endTime(d)>clubNow()?'未結束':'已結束'))}))
  bulkChange()
 }
 function courseState(i){

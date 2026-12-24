@@ -72,12 +72,38 @@ function splitLessonSurveys(state){
  return state
 }
 function loadState(source,saved){return splitLessonSurveys(loadStateBase(source,saved))}
-const services=ClubServices.create(ClubServices.mockProvider(key,demoConfig.admin,()=>localStorage,()=>sessionStorage))
+const playMode=typeof location!=='undefined'&&new URLSearchParams(location.search).get('demo')==='play'
+const playScenes=[
+ {id:'open',label:'報名開放',date:'2026-12-19',hint:'試著報名、填問卷或投票，再切換身分查看結果。'},
+ {id:'closed',label:'投票結束',date:'2026-12-24',hint:'從公告查看安可曲票選結果，或查看歷史課程。'},
+ {id:'empty',label:'全站空白',date:'2026-12-19',hint:'從學員管理新增群組，或建立第一堂全社課程。'}
+]
+const playScene=playMode&&(
+ playScenes.find(scene=>scene.id===new URLSearchParams(location.search).get('scene'))||playScenes[0]
+)
+const clubNow=()=>playMode?Date.parse(playScene.date+'T12:00:00+08:00'):Date.now()
+function createPlayProvider(){
+ // The page owns both stores. Never resolve browser storage in the playground.
+ const values=new Map()
+ const store={getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)}
+ return ClubServices.mockProvider(key,demoConfig.admin,()=>store,()=>store)
+}
+const services=ClubServices.create(playMode?createPlayProvider():
+ ClubServices.mockProvider(key,demoConfig.admin,()=>localStorage,()=>sessionStorage))
 let db=loadState(JSON.parse(JSON.stringify(demoData)),services.state.load())
 db.relations ??= []
-const taipeiDay=()=>new Date(Date.now()+28800000).toISOString().slice(0,10)
+if(playMode){
+ if(playScene.id==='empty'){
+  db=loadState({term:'新學期',groups:[],courses:[],events:[],polls:[],announcements:[]},null)
+  db.user=''
+ }else{
+  const names=['沐晴','子謙','以安','思妤','庭宇','若彤','昀辰','予真','安禾','予恩','佳音','書維','珮瑜','昕妍','品言','允哲','樂晴','宇凡','千夏','悠真']
+  db.nick=db.groups.flat().slice(0,names.length).map((user,i)=>[user,names[i]])
+ }
+}
+const taipeiDay=()=>new Date(clubNow()+28800000).toISOString().slice(0,10)
 const [firstYear,firstMonth]=demoConfig.calendar.start.split('-').map(Number)
 const monthIndex=d=>(+d.slice(0,4)-firstYear)*12+Number(d.slice(5,7))-firstMonth
 const finalMonth=monthIndex(demoConfig.calendar.end)
 const endTime=d=>Date.parse(d+'T21:00:00+08:00')
-const leaveClosed=d=>Date.now()>=endTime(d)-33*3600000
+const leaveClosed=d=>clubNow()>=endTime(d)-33*3600000

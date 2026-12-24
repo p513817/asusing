@@ -38,7 +38,7 @@ function pollVoters(i){return [...new Set(db.groups.flat())].filter(u=>db.votes[
 function pollTotal(i){return (db.polls[i][7]||0)+pollVoters(i).length}
 function deadlineFor(i){return db.polls[i][4]||''}
 function pollLabel(i){return db.polls[i][6]||db.polls[i][0]}
-function ended(i){const d=deadlineFor(i);return !!d&&Date.now()>=Date.parse(d+'T00:00:00+08:00')+86400000}
+function ended(i){const d=deadlineFor(i);return !!d&&clubNow()>=Date.parse(d+'T00:00:00+08:00')+86400000}
 function poll(i,adminView=false,inner=false){if(!canPoll(i))return '';adminView=adminView||auth;
  const [q,max,opts,counts]=db.polls[i],v=auth?null:db.votes[db.user+':'+i],done=ended(i),show=adminView||v||done
  const users=pollVoters(i),total=pollTotal(i)
@@ -73,7 +73,7 @@ function vote(i,b){if(auth||!canPoll(i))return;
  b.textContent='確認送出';b.nextElementSibling.hidden=false;return
  }
  db.votes[k]=a
- let note='投票成功，已儲存在此瀏覽器。'
+ let note=playMode?'投票成功，已記錄於本次體驗。':'投票成功，已儲存在此瀏覽器。'
  if(!save())note='已計入本次示範，瀏覽器無法儲存，重新整理後會遺失。'
  if(modal.open){
  const pos=$('rail')?.scrollLeft||0

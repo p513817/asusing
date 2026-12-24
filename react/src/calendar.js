@@ -25,7 +25,7 @@ function pill(t){return '<em class="pill '+(t==='大班課'?'large':t==='活動'
 const shows=db.events
 function visibleShows(){return services.activities.visible(shows,allowed)}
 function upcoming(){
- const now=Date.now()
+ const now=clubNow()
  const s=visibleShows().find(item=>showPhaseAt(item,now)!==2)
  return s?s[0].slice(5).replace('-','/')+' '+s[1]:'查看活動'
 }

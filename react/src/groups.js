@@ -239,6 +239,7 @@ function previewRoster(input){
  preview.textContent=rows.length?'預計新增 '+rows.length+' 人 · '+rows.slice(0,5).map(line=>line.split(/[,，\t]/)[0].trim()).join('、')+(rows.length>5?'…':''):''
 }
 function bulkAdd(){
+ if(!db.groups.length)return manageGroup()
  if(!auth)return
  editorPage('批次新增學員','<section class="editorSection wide"><h3>學員資料</h3><label>加入群組<select name="group">'+groupOpts(activeGroup)+'</select></label><label>匯入 CSV（帳號、顯示名稱）<input type="file" accept=".csv,text/csv" onchange="readRoster(this)"></label><label>每行一位，填入帳號或「帳號,顯示名稱」<textarea rows="6" name="names" oninput="previewRoster(this)" required placeholder="Luna,小月&#10;Kei,小圭"></textarea></label><small>示範帳密相同，請使用虛構帳號。</small><p id="rosterPreview" role="status"></p></section>',f=>{
  const seen=new Set([services.auth.reservedUser.toLowerCase(),...db.retired.map(x=>x.toLowerCase()),...db.groups.flat().map(x=>x.toLowerCase())]),list=[]
