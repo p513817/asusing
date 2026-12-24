@@ -185,8 +185,8 @@ function bindLessonDraft(i,copy,standalone,locked){
   if(!hint)return
   const {day,a,b}=form.elements
   const valid=validLessonDay(day.value)&&validTimes(a.value,b.value)
-  hint.classList.toggle('invalid',!valid)
-  hint.textContent=valid?day.value.replaceAll('-','/')+' · '+a.value+' – '+b.value:'請確認日期，結束時間須晚於開始時間。'
+  hint.hidden=valid
+  hint.textContent=valid?'':'請確認日期，結束時間須晚於開始時間。'
  }
  let prior=read(),existing
  existing=services.drafts.read(storageKey)

@@ -283,7 +283,7 @@ try {
         await page.locator('#desk [name=day]').fill('2026-12-23')
         await page.locator('#desk [name=a]').fill('18:30')
         await page.locator('#desk [name=b]').fill('20:15')
-        assert.match(await page.locator('#lessonPreview').innerText(),/18:30 – 20:15/)
+        assert.ok(await page.locator('#lessonPreview').isHidden())
         await page.getByRole('radio',{name:'大班課'}).check()
         assert.equal(await page.locator('#desk [name=kind]:checked').inputValue(),'大班課')
         const addResource = page.locator('#desk #resources + .addQ')

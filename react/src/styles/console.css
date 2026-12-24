@@ -79,7 +79,7 @@ dialog.editor h2{margin:0;font-size:23px}
 #app .flowSummary button:hover{background:#fff1e3;border-color:#cc957d}
 .flowActions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 16px}
 .flowActions button,.flowActions select,#courseTable button,#desk [data-resume],.flowEmpty button{min-height:44px;min-width:44px}
-#lessonPreview,#draftStatus:not(:empty),.flowEmpty{display:block;padding:10px 14px;background:#eef2e8;border-radius:10px;color:#27554c}
+#draftStatus:not(:empty),.flowEmpty{display:block;padding:10px 14px;background:#eef2e8;border-radius:10px;color:#27554c}
 .flowEmpty[hidden]{display:none}
 #draftStatus:empty,#rosterPreview:empty{display:none}
 #rosterPreview{margin:8px 0 0;color:var(--active);overflow-wrap:anywhere}
@@ -201,8 +201,7 @@ dialog.editor #desk :is(input,textarea,select,.addQ){scroll-margin-block:86px ca
 .lessonKinds span{display:grid;place-items:center;min-height:46px;font-size:14px;letter-spacing:normal;border-radius:9px}
 .lessonKinds input:checked+span{background:var(--active);color:white;font-weight:600}
 .lessonKinds input:focus-visible+span{outline:3px solid var(--ring);outline-offset:2px}
-#lessonPreview{font-size:14px;letter-spacing:normal;font-variant-numeric:tabular-nums}
-#lessonPreview.invalid{background:#faece3;color:#94341e}
+#lessonPreview:not(:empty){padding:10px 14px;border-radius:10px;font-size:14px;background:#faece3;color:#94341e}
 @media(max-width:410px){
  dialog.editor:has(.lessonPair){padding-inline:16px}
  #desk .lessonPair{gap:8px}
