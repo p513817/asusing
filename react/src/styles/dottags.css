@@ -360,7 +360,6 @@ button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 
 .feedback:empty{margin:0}
 
-.ballot .btn{margin-top:10px}
 
 @media(max-width:760px){.roster,.ballots{grid-template-columns:1fr}
 .duet article{flex-basis:91%}

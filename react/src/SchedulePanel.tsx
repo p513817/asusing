@@ -122,7 +122,7 @@ export function confirmAction({title,body,label,cancel='取消',check=false}:Con
       <h2 id="confirmHeading">{title}</h2>
       <div id="confirmBody">{body}</div>
       {check&&<label className="teacherChoice"><input type="checkbox" checked={checked} onChange={e=>setChecked(e.target.checked)}/>我已確認以上衝突，仍要繼續</label>}
-      <div className="actions">
+      <div className="actions dialogActions">
         <button type="button" onClick={()=>dialog.current!.close()}>{cancel}</button>
         <button type="button" className="btn" disabled={check&&!checked} onClick={()=>dialog.current!.close('confirm')}>{label}</button>
       </div>

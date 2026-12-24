@@ -52,7 +52,7 @@ function relationLink(item) {
   (action?'<b>'+esc(action)+'</b>':'')+'<i aria-hidden="true">›</i></button>'
 }
 
-function relationSection(kind, index) {
+function relationSection(kind, index, compact=false) {
  const key = kind + ':' + index
  const items = relationItems()
  if (!items.has(key)) return ''
@@ -64,6 +64,9 @@ function relationSection(kind, index) {
  }
  if(!links.length&&!auth)return ''
  const manage=auth?'<button type="button" onclick="editRelations(\''+key+'\')">管理關聯</button>':''
+ if(compact&&!auth&&links.length>1){
+  return '<details class="relationList"><summary>相關項目 · '+links.length+'</summary>'+links.join('')+'</details>'
+ }
  const more=links.length>3?'<details><summary>其他 '+(links.length-3)+' 項</summary>'+links.slice(3).join('')+'</details>':''
  return '<section class="relationList"><div class="relationHeading"><h3>相關項目'+
   (links.length?' · '+links.length:'')+'</h3>'+manage+'</div>'+links.slice(0,3).join('')+more+'</section>'

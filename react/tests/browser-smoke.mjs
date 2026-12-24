@@ -447,11 +447,12 @@ try {
         await noticePreview.waitFor({state:'hidden'})
         await navigate('表單管理')
         await page.locator('#app .rowOpen').first().click()
-        const formPreview = page.locator('dialog[open] .previewBody[inert] #desk')
+        const formPreview = page.locator('dialog[open] .previewBody #desk')
         await formPreview.locator('.qbox legend').first().waitFor()
         assert.match(await formPreview.locator('.qbox legend').first().innerText(), /^1．/)
         assert.match(await formPreview.locator('.qbox small').first().innerText(), /必填|選填/)
         assert.equal(await formPreview.locator('[type=submit]').innerText(), '送出回答')
+        assert.ok(await formPreview.locator('[type=submit]').evaluate(el=>el.inert))
         await page.keyboard.press('Escape')
         await page.locator('dialog[open]').waitFor({state:'hidden'})
       }
@@ -506,6 +507,8 @@ async function checkPlayground(browser,url){
   await page.locator('.playEntry').click()
   await page.waitForURL(url+'?demo=play')
   await page.goto(url+'?demo=play&scene=open')
+  await checkDialogActions(page)
+  await page.reload()
   const trigger=page.locator('#playTrigger')
   const panel=page.locator('.playPanel')
   async function switchTo(user){
@@ -917,4 +920,48 @@ async function checkAnnualProgram(browser,url){
 async function choose(page,input,value){
   await input.locator('xpath=ancestor::*[contains(@class,"choice__control")]').click()
   await page.locator('[role=option] [data-choice="'+value+'"]').click()
+}
+
+
+async function checkDialogActions(page){
+  await page.evaluate(()=>{
+    switchPlayUser('Demo01')
+    const available=[...relationItems().values()]
+    const form=available.find(item=>item.kind==='form'&&!formClosed(item.index))
+    const courses=available.filter(item=>item.kind==='course').slice(0,4)
+    db.courses[courses[3].index][1]='很長的課程標題'.repeat(10)
+    shows[0][11]=form.index
+    db.relations=[...courses.map(item=>['event:0',item.key]),['event:0',form.key],['event:1',form.key],['event:0','poll:0']]
+    openEventDetails(shows[0])
+  })
+  const modal=page.locator('#modal')
+  const links=modal.locator('.relationLink')
+  assert.equal(await links.count(),6)
+  assert.equal(await modal.locator('.relationLink:visible').count(),3)
+  await modal.locator('.relationList summary').click()
+  await links.last().scrollIntoViewIfNeeded()
+  assert.equal(await modal.locator('.relationLink:visible').count(),6)
+  assert.ok(await modal.locator('.dayContent').evaluate(el=>el.scrollWidth<=el.clientWidth))
+  assert.ok(await modal.getByText('我要報名').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight))
+  await links.filter({hasText:'填寫表單'}).click()
+  const answer=modal.locator('.qbox input').first()
+  await answer.check()
+  await modal.locator('.relationList summary').click()
+  const event=links.filter({hasText:'冬日小唱會'})
+  await event.click()
+  await page.getByRole('button',{name:'繼續填寫'}).click()
+  await page.locator('.scheduleConfirm').waitFor({state:'detached'})
+  assert.ok(await answer.isChecked())
+  await event.click()
+  await page.getByRole('button',{name:'放棄回答'}).click()
+  await links.filter({hasText:'前往投票'}).click()
+  await modal.locator('.ballot input').first().check()
+  await modal.getByText('送出投票').click()
+  const decision=modal.locator('.dialogActions')
+  assert.ok(await decision.evaluate(row=>{
+    const [back,send]=Array.from(row.children,b=>b.getBoundingClientRect())
+    return back.top===send.top&&back.width<send.width&&send.right<=row.getBoundingClientRect().right+1
+  }))
+  await modal.getByText('返回修改').click()
+  assert.ok(await modal.getByText('送出投票').isVisible())
 }

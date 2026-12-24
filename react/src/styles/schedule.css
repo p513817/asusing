@@ -233,7 +233,34 @@ body .choice__menu-portal{z-index:1100}
 
 dialog.scheduleConfirm{max-height:88dvh;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink)}
 #confirmBody{margin:16px 0;max-height:45dvh;overflow:auto;white-space:pre-line;overflow-wrap:anywhere;line-height:1.7}
-.scheduleConfirm .actions{display:flex;flex-wrap:wrap;gap:10px}
-.scheduleConfirm .actions button{padding-inline:16px;border-radius:12px}
-.scheduleConfirm .actions button:first-child{background:var(--tag-soft);color:var(--tag-ink)}
+/* Only paired decisions use unequal widths. Peer choices keep equal space. */
+dialog .dialogActions{
+ display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:10px;margin:16px 0 0
+}
+dialog .dialogActions:has(>.btn:first-child){grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+dialog .dialogActions:has(>[hidden]){grid-template-columns:1fr}
+dialog .dialogActions>button{min-width:0;min-height:46px;margin:0;padding:9px 6px;white-space:normal;overflow-wrap:anywhere;font-size:15px;letter-spacing:normal}
+dialog .dialogActions>button:not(.btn){background:var(--tag-soft);color:var(--tag-ink)}
+dialog .dialogActions>button:not(.btn):hover{background:var(--field-line)}
+dialog .dialogActions #withdrawLeave{color:#933d27;background:transparent;border:1px solid var(--line)}
+dialog .dialogActions>button[hidden]{display:none}
+dialog.memberDetail #desk{display:flex;flex-direction:column;flex:1;min-height:0}
+dialog.memberDetail #desk .dayContent>h3:first-child{margin:0 0 8px;font-size:18px;line-height:1.5;letter-spacing:.02em;text-wrap:balance}
+dialog.memberDetail #desk .relationList summary{color:var(--tag-ink)}
+dialog.memberDetail #desk .editorFooter{flex:none;background:var(--card);border-top:1px solid var(--hairline);padding:12px 22px}
+dialog.memberDetail #desk .editorFooter .btn{width:100%;min-height:46px}
+dialog.memberDetail #desk .editorFooter .feedback:not(:empty){margin:0 0 8px}
+dialog.memberDetail #desk .qbox{min-width:0}
+dialog.memberDetail #desk .qbox legend{max-width:100%;overflow-wrap:anywhere}
+dialog.memberDetail .detailActions{z-index:1}
+dialog.memberDetail .calendarEvent .info .teacherLink{margin-bottom:0}
+dialog.memberDetail .calendarEvent .secondary{border-color:var(--line)}
+dialog.memberDetail .calendarEvent .joinedRow strong{display:inline-flex;align-items:center;gap:6px}
+dialog.memberDetail .calendarEvent .joinedRow strong:before{content:'✓'}
+@media(max-width:359px){
+ dialog .dialogActions{gap:8px}
+ dialog .dialogActions>button{font-size:14px;padding-inline:4px}
+}
+.scheduleConfirm .actions button{border-radius:12px}
+
 @media(prefers-reduced-motion:no-preference){dialog.scheduleConfirm[open]{animation:showTools .16s ease-out}}

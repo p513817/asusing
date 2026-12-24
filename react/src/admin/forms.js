@@ -83,5 +83,5 @@ function answerInput(q,j,a){
 
 function previewQuestions(i){
  if(!auth || !questions(i).length)return
- previewAs(db.courses[i][3],()=>pop('填寫表單',panelBody(surveyFields(i),'送出回答')))
+ previewAs(db.courses[i][3],()=>pop('填寫表單',panelBody(surveyFields(i),'送出回答','form'),null,{detail:'form'}))
 }

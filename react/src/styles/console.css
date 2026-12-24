@@ -293,10 +293,10 @@ body.staffMode > #app:has(>.editorPage){display:flex;flex-direction:column;paddi
 #app>.editorPage{flex:1 0 auto}
 .editorPage .editorFooter{margin-top:auto}
 @media(max-width:760px){
- .leaveActions,.editorPage .editorFooter{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:8px}
+ .editorPage .editorFooter{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:8px}
  .editorPage .editorFooter .feedback{grid-column:1/-1}
  .editorPage .editorFooter .btn{min-width:0}
- .leaveActions button,.editorPage .editorFooter button{width:100%;padding-inline:8px}
+ .editorPage .editorFooter button{width:100%;padding-inline:8px}
 }
 
 #flowNotice{box-sizing:border-box;width:min(356px,100vw - 24px);display:flex;gap:9px;align-items:center;border:1px solid var(--line);border-radius:16px;padding:5px 5px 5px 14px;background:var(--card);color:var(--tag-ink);font:500 15px/1.5 system-ui;box-shadow:var(--selection-shadow)}

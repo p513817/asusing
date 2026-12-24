@@ -89,7 +89,7 @@ function FilterMenu({groups,teachers,courses,initial,change}:ScheduleFiltersProp
             change={v=>setDraft({...draft,[key]:v})} options={[{value:'',label:'所有'+name},
               ...items.map(item=>typeof item==='string'?{label:item,value:item}:{value:item.id,label:item.name})]}/></div>)}
       </div>
-      <div className="scheduleChoices">
+      <div className="scheduleChoices dialogActions">
         <button type="button" onClick={()=>setDraft({})}>重設條件</button>
         <button type="button" className="btn" onClick={()=>{
           setOpen(false)
@@ -115,7 +115,7 @@ function DateRange({initial,apply}:{initial:Criteria;apply:(range:Criteria)=>voi
       <label>結束日期<input type="date" value={end} aria-invalid={reversed} onChange={e=>setEnd(e.target.value)}/></label>
     </div>
     {reversed&&<p role="alert">結束日期不可早於開始日期。</p>}
-    <div className="scheduleChoices">
+    <div className="scheduleChoices dialogActions">
       <button type="button" onClick={()=>apply({start:'',end:''})}>清除區間</button>
       <button type="submit" className="btn" disabled={reversed||(!start&&!end)}>套用區間</button>
     </div>

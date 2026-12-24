@@ -61,7 +61,7 @@ ok=true
 $('withdrawLeave').onclick()
 check(!db.review['Demo01:0']&&!db.leave['Demo01:0'],'withdrawal cleanup')
 const inputs=[{checked:true},{checked:true},{checked:false}]
-const msg={},submit={dataset:{confirm:'0,1'},nextElementSibling:{}}
+const msg={},submit={dataset:{confirm:'0,1'},previousElementSibling:{}}
 const card={dataset:{poll:'0'},querySelector:s=>s==='.btn'?submit:msg,querySelectorAll:()=>inputs}
 const option={closest:()=>card}
 reviewReset(option)

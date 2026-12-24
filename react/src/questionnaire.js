@@ -101,21 +101,21 @@ function addQ(){
 }
 function surveyFields(i,answers=[]){
  const {anon,once}=meta(i)
- return relationSection('form',i)+'<h3>'+esc(db.courses[i][1])+'</h3><p>'+
-  (anon?'回覆統計不顯示姓名。':'具名回覆。')+(once?'送出後不得修改。':'可再次修改。')+'</p>'+
+ return '<h3>'+esc(db.courses[i][1])+'</h3><p>'+
+  (anon?'回覆統計不顯示姓名。':'具名回覆。')+(once?'送出後不得修改。':'可再次修改。')+'</p>'+relationSection('form',i,true)+
   questions(i).map((q,j)=>'<fieldset class="qbox"><legend>'+(j+1)+'．'+esc(q.title)+
    '</legend><small>'+q.kind+(q.must?' · 必填':' · 選填')+'</small>'+answerInput(q,j,answers[j]||[])+'</fieldset>').join('')
 }
 function survey(i){
  if(!db.courses[i]||!allowed(db.courses[i][3])||(!auth&&(formClosed(i)||!linkedVisible(i))))return
- const qs=questions(i),title=esc(db.courses[i][1]),related=relationSection('form',i),rows=submissions(i)
+ const qs=questions(i),title=esc(db.courses[i][1]),rows=submissions(i)
  if(auth){
  const eligible=enrolled(i)
  const pending=eligible.filter(u=>!rows.some(r=>r.u===u))
- return pop('表單回覆',related+'<h3>'+title+'</h3><p>已回覆 '+rows.length+' 人 · 尚未填寫 '+pending.length+' 人</p><details><summary>查看未填名單</summary>'+pending.map(u=>esc(memberName(u))).join('、')+'</details>'+qs.map((q,j)=>'<section class="qbox"><strong>'+(j+1)+'．'+esc(q.title)+'</strong>'+q.opts.map(o=>'<div class="row">'+esc(o)+'<b>'+rows.filter(r=>r.values[j].includes(o)).length+' 票</b></div>').join('')+rows.map(r=>'<p><b>'+(meta(i).anon?'匿名':esc(memberName(r.u)))+'</b>　'+esc(r.values[j].join('、')||'未填')+'</p>').join('')+'</section>').join(''))
+ return pop('表單回覆','<h3>'+title+'</h3><p>已回覆 '+rows.length+' 人 · 尚未填寫 '+pending.length+' 人</p>'+relationSection('form',i)+'<details><summary>查看未填名單</summary>'+pending.map(u=>esc(memberName(u))).join('、')+'</details>'+qs.map((q,j)=>'<section class="qbox"><strong>'+(j+1)+'．'+esc(q.title)+'</strong>'+q.opts.map(o=>'<div class="row">'+esc(o)+'<b>'+rows.filter(r=>r.values[j].includes(o)).length+' 票</b></div>').join('')+rows.map(r=>'<p><b>'+(meta(i).anon?'匿名':esc(memberName(r.u)))+'</b>　'+esc(r.values[j].join('、')||'未填')+'</p>').join('')+'</section>').join(''))
  }
  const old=answerOf(i)
- if(old&&meta(i).once)return pop('已送出',related+qs.map((q,j)=>'<p>'+esc(q.title)+' · '+esc(old.values[j].join('、'))+'</p>').join(''))
+ if(old&&meta(i).once)return pop('已送出','<h3>'+title+'</h3>'+qs.map((q,j)=>'<p>'+esc(q.title)+' · '+esc(old.values[j].join('、'))+'</p>').join('')+relationSection('form',i))
  panel('填寫表單',surveyFields(i,old?.values),f=>{
  if(formClosed(i))return fail('表單已截止')
  const values=qs.map((q,j)=>f.getAll('a'+j).map(x=>x.trim()).filter(Boolean))
@@ -123,7 +123,20 @@ function survey(i){
  if(missing>=0)return fail('請回答第 '+(missing+1)+' 題。')
  if(old)old.values=values;else db.answers.push({i,u:db.user,values})
  commit('回答已儲存。'+(meta(i).once?'本次回答已鎖定。':'可在截止前修改。'))
- },old?'更新回答':'送出回答')
+ },old?'更新回答':'送出回答','form')
+ const form=$('desk')
+ form.addEventListener?.('input',()=>{form.dataset.changed='true'})
+ form.addEventListener?.('click',event=>{
+  const link=event.target.closest('.relationLink')
+  if(!link||!form.dataset.changed)return
+  event.preventDefault()
+  event.stopPropagation()
+  window.studio.confirmAction({title:'離開填寫中的表單？',body:'開啟相關項目後，尚未送出的回答將會遺失。',cancel:'繼續填寫',label:'放棄回答'},()=>{
+   if(!modal.open||!link.isConnected)return
+   delete form.dataset.changed
+   link.click()
+  })
+ },true)
 }
 
 let lessonDraft=null
