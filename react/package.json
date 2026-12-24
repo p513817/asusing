@@ -16,6 +16,7 @@
     "test": "npm run check && node tests/production.mjs && node tests/services.mjs && node tests/smoke.mjs && node tests/leave-poll-flow.mjs && node tests/workflow-upgrades.mjs"
   },
   "dependencies": {
+    "@tanstack/react-table": "^9.3.7",
     "gsap": "3.13.0",
     "react": "19.2.3",
     "react-dom": "19.2.3",
