@@ -264,7 +264,7 @@ dialog.memberDetail[open]{
 }
 dialog.memberDetail.studentPreview{border-top:0}
 dialog.memberDetail.studentPreview>.previewNote{flex:none;margin:0;padding:8px 22px;border-radius:0}
-dialog.memberDetail.studentPreview>.previewBody{flex:auto;min-height:0;overflow:auto;opacity:1;overscroll-behavior:contain}
+dialog.memberDetail.studentPreview>.previewBody{display:flex;flex-direction:column;flex:auto;min-height:0;overflow:hidden;opacity:1}
 dialog.memberDetail[open]>.flex:first-child{
  display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:4px 8px;flex:none;position:static;
  padding:12px 14px 16px 22px;margin:0;background:var(--green,#305953);color:#fffdf6;border:none
