@@ -94,13 +94,14 @@ dialog>.flex:first-child button[aria-label="關閉"]{
 @supports selector(:has(*)){
  #app .eventTabs{position:relative;isolation:isolate}
  #app .eventTabs::before{
-  content:"";position:absolute;inset:3px auto 3px 3px;width:calc(50% - 4px);
-  background:#305952;border-radius:11px;box-shadow:0 2px 5px #21463f20;
-  transition:transform .29s var(--settle);pointer-events:none
+  content:"";position:absolute;z-index:1;inset:auto auto 4px 3px;width:calc(50% - 4px);
+  height:3px;background:#305952;border-radius:3px;
+  transition:transform var(--quick) var(--ui-ease);pointer-events:none
  }
  #app .eventTabs:has(button:last-child[aria-pressed=true])::before{transform:translateX(calc(100% + 2px))}
- #app .eventTabs button{position:relative;background:transparent;box-shadow:none}
- #app .eventTabs button[aria-pressed=true]{background:transparent;box-shadow:none}
+ #app .eventTabs button{position:relative;background:transparent;box-shadow:none;transition:none}
+ #app .eventTabs button[aria-pressed=true]{background:#fffdf6;color:#244e45;box-shadow:none}
+ #app .eventTabs button[aria-pressed=true] span{background:#304a4310}
 }
 @media(max-width:760px){
  body:not(.staffMode):not(.signedOut) #side{

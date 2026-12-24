@@ -36,9 +36,9 @@ const studioMotion=(()=>{
   route=next
   if(!app.classList)return
   app.classList.toggle('loginArrival',arrival)
-  app.classList.toggle('fresh',change&&!reduce.matches)
+  app.classList.toggle('fresh',change&&!switchingTabs&&!reduce.matches)
   app.classList.remove('sequenced')
-  if(!changed||reduce.matches||!window.gsap?.timeline)return
+  if(!changed||switchingTabs||reduce.matches||!window.gsap?.timeline)return
   const g=window.gsap
   try{
    const t=timeline=g.timeline({defaults:{duration:motionTime("travel"),ease:'power2.out',clearProps:'opacity,transform'}})
@@ -57,7 +57,7 @@ const studioMotion=(()=>{
     const sections=app.querySelectorAll('.tasks,.updates')
     if(!arrival&&sections.length)t.from(sections,{opacity:0,y:4,duration:.2,stagger:.035},0)
    }else if(page===3&&!auth){
-    if(!switchingTabs)intro('.eventTabs',0)
+    intro('.eventTabs',0)
     intro('#rail article,:scope > .job,:scope > p,.duet article',.045,.04)
    }else{
     intro(':scope > .barTop,:scope > h2,:scope > small,:scope > .flex,.monthBar',0)
