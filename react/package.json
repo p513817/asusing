@@ -11,6 +11,7 @@
     "check": "tsc --noEmit",
     "build": "npm run check && node scripts/build.mjs",
     "build:demo": "npm run check && node scripts/build.mjs --demo",
+    "deploy:demo": "npm run build:demo && firebase deploy --only hosting --project demo",
     "preview:demo": "node scripts/serve.mjs --demo",
     "preview": "node scripts/serve.mjs",
     "test": "npm run check && node tests/production.mjs && node tests/services.mjs && node tests/smoke.mjs && node tests/leave-poll-flow.mjs && node tests/workflow-upgrades.mjs"

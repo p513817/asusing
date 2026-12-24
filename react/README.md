@@ -42,6 +42,12 @@ npm.cmd run dev
 - 預覽從對應目錄載入，重新建置後要重啟預覽。開發及預覽都只監聽本機。
 - 如果 5173 已占用，在啟動前執行 `$env:PORT = '5180'`，改開 [http://127.0.0.1:5180](http://127.0.0.1:5180)。若找不到 node，重開終端機並用 `Get-Command node,npm.cmd` 檢查 PATH。找不到 esbuild 時確認位於 react 目錄並執行 `npm.cmd install --include=dev`。
 
+## 發布 Firebase 展示站
+
+在 `react/` 執行。先安裝 Firebase CLI（`npm.cmd install -g firebase-tools`）並以 `firebase.cmd login` 登入。用 `firebase.cmd hosting:sites:list --project demo` 確認站點為 `asusing-9af9d`。
+
+確認工作區只含可公開的虛構資料後，執行 `npm.cmd run deploy:demo` 會重新建置並公開發布 `dist-demo/`，包含尚未提交的程式變更。發布後可從 https://asusing-9af9d.web.app/?demo=play 免登入體驗。資料仍保存在各自的瀏覽器中。
+
 ## 開發及展示版登入、資料及手動驗收
 
 | 身分 | 帳號 | 密碼 |
