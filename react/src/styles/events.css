@@ -21,15 +21,8 @@
 :is(#rail,.managedActivities) .gigInfo h3{display:inline-block;max-width:100%;font-size:15px;line-height:1.55;background:#fae3d2;color:#82331c;padding:4px 10px;border-radius:6px;margin:0 0 9px;letter-spacing:.02em}
 :is(#rail,.managedActivities) .coffee+.gigInfo h3{background:#f7e9c7;color:#664525}
 :is(#rail,.managedActivities) .solo+.gigInfo h3{background:#deedef;color:#294f57}
-.gigInfo>div,.gigRegister strong{display:flex;gap:8px;align-items:center;min-height:28px;color:#435950;font-size:14px}
+.gigInfo>div{display:flex;gap:8px;align-items:center;min-height:28px;color:#435950;font-size:14px}
 .gigInfo time{word-break:normal;overflow-wrap:normal}
-.gigInfo .gigRegister{margin-top:10px;justify-content:space-between;min-height:44px}
-.gigRegister strong{color:#23604f;font-size:15px}
-.gigRegister button{min-height:44px}
-.gigRegister .withdraw{color:#685749;font-size:14px;text-decoration:underline;text-underline-offset:4px;margin-right:-8px}
-.gigRegister .withdraw:hover{color:#942f19;background:#f9e9df}
-.gigRegister .joinGig{width:100%;background:var(--accent);color:white;font-weight:600;border-radius:var(--radius);font-size:16px}
-.gigRegister .joinGig:hover{background:var(--accent-hover)}
 .gigLinks{padding:0 5% 5px}
 .managedEventMarkup{display:contents}
 .managedEventSelect,.managedEventActions,.managedEventActions .pickTarget{
@@ -69,7 +62,6 @@
 .eventEmpty{text-align:center;color:#576860;padding:36px 10px;border:1px dashed #ccc9bf;border-radius:14px}
 .gigLinks .formState{font-size:14px;color:#576860;margin:10px 0}
 
-.gigInfo .gigRegister:empty{display:none}
 
 
 .eventDots{display:none}
@@ -85,23 +77,26 @@
   display:inline-block;margin:2px 0 0;padding:4px 8px;border-radius:6px;
   background:#e8eee7;color:#38534a;font-size:13px
 }
-#rail .courseFooter{
+#rail .cardFooter{
   display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
   margin:auto 5% 0;padding:10px 0;border-top:1px solid var(--line)
 }
-#rail .courseStage{color:#52655e;font-size:13px}
-#rail .courseCard{position:relative;isolation:isolate}
-#rail .courseOpen{
+#rail .cardStage{color:#52655e;font-size:13px}
+#rail article:has(.cardOpen){position:relative;isolation:isolate}
+#rail .isEnrolled{border-color:#619387}
+#rail .isEnrolled .cardStage{background:#dceee5;color:#205344;border-radius:8px;padding:4px 10px;font-weight:600}
+#rail .cardFooter{min-height:52px}
+#rail .cardOpen{
   position:absolute;z-index:2;inset:0;width:100%;height:100%;border:0;border-radius:inherit;
   padding:0;margin:0;background:transparent;cursor:pointer
 }
-#rail .courseOpen:focus-visible{outline:3px solid var(--active);outline-offset:-4px}
+#rail .cardOpen:focus-visible{outline:3px solid var(--active);outline-offset:-4px}
 @media(hover:hover) and (pointer:fine){
-  #rail .courseCard:has(.courseOpen:hover){border-color:var(--active)}
+  #rail article:has(.cardOpen:hover){border-color:var(--active)}
 }
 @media(prefers-reduced-motion:no-preference){
-  #rail .courseCard{transition:scale 140ms ease-out}
-  #rail .courseCard:has(.courseOpen:active){scale:.985}
+  #rail article:has(.cardOpen){transition:scale 140ms ease-out}
+  #rail article:has(.cardOpen:active){scale:.985}
 }
 @media(max-width:860px){
  body:not(.signedOut)>#app:has(>.eventDots){display:flex;flex-direction:column;padding-bottom:0}

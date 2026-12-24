@@ -91,9 +91,21 @@ function Card({title,scope,caption,variant='solo',className='',art,children}:{ti
     {children}
   </article>
 }
+function CardAction({label,open,children}:{label:string;open:()=>void;children:ReactNode}){
+  return <>
+    <div className="cardFooter">
+      <span className="cardStage">{children}</span>
+      <span aria-hidden="true">›</span>
+    </div>
+    <button type="button" className="cardOpen" aria-label={label} aria-haspopup="dialog" onClick={open}/>
+  </>
+}
 export function ActivityCard({card}:{card:ActivityCardModel}){
   return <Card {...card} caption={<span>{card.caption}</span>}>
     <div className="gigInfo" dangerouslySetInnerHTML={{__html:card.info}}/>
+    {card.open&&<CardAction label={card.title+'，'+card.status} open={card.open}>
+      {card.joined&&<span aria-hidden="true">✓ </span>}{card.status}
+    </CardAction>}
     {card.links?<div className="gigLinks" dangerouslySetInnerHTML={{__html:card.links}}/>:null}
   </Card>
 }
@@ -103,10 +115,8 @@ export function LessonCard({c,near}:{c:Lesson;near:boolean}){
       <dl className="detailMeta" dangerouslySetInnerHTML={{__html:c.scheduleRows}}/>
       {c.form&&<p className="courseFormState">{c.form}</p>}
     </div>
-    <div className="courseFooter">
-      <span className="courseStage">{c.absent&&'已請假 · '}{c.past?'已結束':c.live?'上課中':near?'最近一堂':'未開始'}</span>
-      <span aria-hidden="true">›</span>
-    </div>
-    <button type="button" className="courseOpen" aria-label={'查看課程：'+c.title} aria-haspopup="dialog" onClick={c.open}/>
+    <CardAction label={'查看課程：'+c.title} open={c.open}>
+      {c.absent&&'已請假 · '}{c.past?'已結束':c.live?'上課中':near?'最近一堂':'未開始'}
+    </CardAction>
   </Card>
 }

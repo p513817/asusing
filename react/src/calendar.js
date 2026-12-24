@@ -30,19 +30,17 @@ function upcoming(){
  return s?s[0].slice(5).replace('-','/')+' '+s[1]:'查看活動'
 }
 function canPoll(i){const s=shows.find(x=>x[3]===i);return (!s||(!s[10]&&allowed(s[2])))&&allowed(db.polls[i]?.[5])&&!db.polls[i]?.[8]}
-function showBody(s,card=false){
- const [d,t,g,p,k]=s
+function showBody(s){
+ const p=s[3]
  const ref=s[11]
  let related=''
  if(Number.isInteger(ref)&&db.courses[ref]&&allowed(db.courses[ref][3])&&!meta(ref).removed&&!meta(ref).cancel&&questions(ref).length){
   const x=meta(ref),filled=answerOf(ref),closed=formClosed(ref)
   if(auth)related=surveyBtn(ref)
   else if(closed&&!filled)related='<p class="formState">問卷・'+(x.start>taipeiDay()?esc(x.start)+' 開放':'已截止')+'</p>'
-  else if(card)related=gigRow('vote',filled?'查看我的回答':'填寫問卷',filled?'已填寫':x.until?x.until.slice(5).replace('-','/')+' 截止':'', (closed?'readReply(':'survey(')+ref+')')
-  else related=surveyBtn(ref)
+  else related=gigRow('vote',filled?'查看我的回答':'填寫問卷',filled?'已填寫':x.until?x.until.slice(5).replace('-','/')+' 截止':'', (closed?'readReply(':'survey(')+ref+')')
  }
  related+=relationSection('event',shows.indexOf(s))
- if(card)return gigDetails(s,related)
  return '<div class="info">'+eventMeta(s,s[9])+'</div>'+related+
   (p==null||!db.polls[p]||!canPoll(p)?'':eventVote(p))+'<div class="detailActions joinedRow">'+eventRegistration(s)+'</div>'
 }
