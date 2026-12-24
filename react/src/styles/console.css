@@ -120,7 +120,15 @@ dialog.editor #desk :is(input,textarea,select,.addQ){scroll-margin-block:86px ca
  #memberActions{padding:4px 8px 8px;gap:2px;font-size:14px}
  #memberActions button{padding:4px;font-size:14px;white-space:nowrap}
  .selectionHead{width:100%}
- .selectionTools{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+ #memberActions .selectionTools{width:100%;min-width:0;display:flex;flex-wrap:wrap;gap:4px}
+ #memberActions .selectionTools button{flex:1 0 var(--tap);min-width:var(--tap)}
+ #memberActions .selectionTools .moveGroup{flex:1.8 1 108px;width:108px;min-width:102px;max-width:100%;padding-inline:4px;font-size:16px}
+ .staffMode #app:has(:is(.bulkBar,#memberActions):not([hidden])){scroll-padding-bottom:calc(164px + env(safe-area-inset-bottom))}
+ .staffMode #app :is(.bulkBar,#memberActions){bottom:calc(6px + env(safe-area-inset-bottom));max-height:48dvh;overflow-y:auto;overscroll-behavior:contain;scroll-padding:6px}
+ .staffMode #app .selectionHead{flex-wrap:wrap;gap:4px}
+ .staffMode #app .selectionHead strong{margin-right:auto}
+ .staffMode #app .selectionHead button{min-width:var(--tap)}
+ .staffMode #app .pickTarget{scroll-margin-block:8px}
  header #memberView{margin-inline:auto 0;padding:6px 10px}
  header #previewBanner{gap:6px;margin-inline:auto 0;font-size:13px}
  header #previewBanner button{padding:6px 10px}
@@ -169,9 +177,6 @@ dialog.editor #desk :is(input,textarea,select,.addQ){scroll-margin-block:86px ca
  .bulkBar>div{width:100%}
  .bulkBar button{padding:6px;white-space:nowrap}
  .bulkBar .bulkTools button{flex:1}
- #memberActions .selectionTools{display:flex;flex-wrap:wrap;gap:4px}
- #memberActions .selectionTools>*{flex:1 1 auto}
- #memberActions .moveGroup{min-width:0;max-width:100%;padding-inline:6px}
 }
 
 /* Course editor */
@@ -260,9 +265,9 @@ dialog.editor #desk :is(input,textarea,select,.addQ){scroll-margin-block:86px ca
  .sheet td[data-label="操作"]:before{display:none}
  .sheet td:not(.primary) button:not(.btn){min-height:44px;min-width:44px;padding:6px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 }
-@media(max-width:760px){
- header #memberView{display:none}
- .staffMode .groupTabs button:not(.moreBtn){min-height:44px}
+@media(max-width:760px){header #memberView{display:none}}
+@media(max-width:800px),(pointer:coarse){
+ .staffMode .groupTabs button:not(.moreBtn){min-height:var(--tap)}
 }
 @media(max-width:800px){.sheet td.primary{border-top:0}}
 /* Date fields stack label over input; checkboxes keep one row and span both columns. */
