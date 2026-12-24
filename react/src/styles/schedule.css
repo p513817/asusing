@@ -53,7 +53,10 @@ button.teacherLink{color:var(--tag-ink);background:var(--tag-soft);min-height:44
 .timelineMonth :is(button,.scheduleRow){scroll-margin-block:52px 12px}
 .timelineMonth{--axis:54px;--node:24px;margin:12px 0 18px}
 .timelineMonth h3{display:flex;align-items:center;gap:12px;margin:0 0 4px;padding:8px 0;color:var(--tag-ink);font-size:16px}
-.timelineMonth h3:after{content:"";height:1px;flex:1;background:var(--line)}
+.timelineMonth h3 time{display:flex;gap:9px;align-items:baseline}
+.monthCode{display:inline-flex;overflow:hidden;font:700 20px/1.25 "Avenir Next","Segoe UI",sans-serif;letter-spacing:.065em}
+.monthYear{color:var(--muted);font-size:14px;font-weight:500;font-variant-numeric:tabular-nums}
+.monthRule{height:1px;flex:1;background:var(--line);transform-origin:left}
 .timelineMonth h3 small{order:1;color:var(--muted);font-size:13px;font-weight:400}
 .timelineDay{position:relative;display:grid;grid-template-columns:var(--axis) minmax(0,1fr);padding:5px 0}
 .timelineDay:before,.timelineDay:after{content:"";position:absolute;left:var(--axis);top:var(--node);background:var(--field-line)}

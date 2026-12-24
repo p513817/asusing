@@ -46,8 +46,22 @@ function ScheduleList({label,tab,counts,filter,entries,featured}:ScheduleProps){
   </div>
 }
 
-function monthLabel(key:string){
-  return key?key.slice(0,4)+' 年 '+Number(key.slice(5))+' 月':'未定日期'
+const monthCodes=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC']
+
+function monthCode(key:string){
+  return monthCodes[Number(key.slice(5))-1]
+}
+
+function MonthHeading({period,compact,count}:{period:string;compact:boolean;count:string}){
+  const spoken=period?period.slice(0,4)+' 年 '+Number(period.slice(5))+' 月':'未定日期'
+  return <h3 aria-label={spoken+'，'+count}>
+    {period?<time dateTime={period} title={spoken}>
+      <span className="monthCode" lang="en">{Array.from(monthCode(period), (letter,i)=><span key={i}>{letter}</span>)}</span>
+      {!compact&&<span className="monthYear">{period.slice(0,4)}</span>}
+    </time>:spoken}
+    <span className="monthRule" aria-hidden="true"/>
+    <small>{count}</small>
+  </h3>
 }
 
 function groupEntries(entries:Entry[],length:number){
@@ -111,11 +125,11 @@ function MonthList({entries,featured,label}:Pick<ScheduleProps,'entries'|'featur
   return <section className="monthList">
     {groups.size>1&&<label><strong>{years.join(" – ")} 年</strong><select aria-label="按月查看" value={month} onChange={e=>select(e.target.value)}>
       <option value="*">所有月份</option>
-      {Array.from(groups.keys(),key=><option key={key} value={key}>{monthLabel(key)}</option>)}
+      {Array.from(groups.keys(),key=><option key={key} value={key}>{key?monthCode(key)+" "+key.slice(0,4):"未定日期"}</option>)}
     </select></label>}
     <div className="timelineBody" key={month} ref={motion}>
     {visible.map(([key,items])=><section className="timelineMonth" key={key}>
-      <h3>{compact&&key?Number(key.slice(5))+" 月":monthLabel(key)}<small>{items.length}{label==='課程'?' 堂':' 項'}</small></h3>
+      <MonthHeading period={key} compact={compact} count={items.length+(label==='課程'?' 堂':' 項')}/>
       {Array.from(groupEntries(items,10),([date,day])=><div className="timelineDay" key={date}>
         <DayStamp date={date}/>
         <div className="dayItems">
