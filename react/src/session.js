@@ -27,6 +27,7 @@ function bindSign(){
   const show=pass.type==='password'
   pass.type=show?'text':'password'
   eye.setAttribute('aria-pressed',String(show))
+  eye.setAttribute('aria-label',show?'隱藏密碼':'顯示密碼')
  }
  $('sign').oninput=()=>{$('signError').textContent=''}
  $('sign').onsubmit=e=>{

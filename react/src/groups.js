@@ -28,16 +28,20 @@ function fieldError(field,message){
  const box=field.closest('.qbox')||field.closest('label')||field.parentElement
  field.form.clearError?.()
  const note=document.createElement('p')
- note.id=note.className='fieldError'
+ note.className='fieldError'
+ note.id=field.form.id+'-fieldError'
+ const hint=field.getAttribute('aria-describedby')
  note.setAttribute('role','alert')
  note.textContent=message
  box.append(note)
  field.setAttribute('aria-invalid','true')
- field.setAttribute('aria-errormessage',note.id)
+ field.setAttribute('aria-describedby',[hint,note.id].filter(Boolean).join(' '))
  const clear=()=>{
   note.remove()
   field.removeAttribute('aria-invalid')
-  field.removeAttribute('aria-errormessage')
+  if(hint)field.setAttribute('aria-describedby',hint)
+  else field.removeAttribute('aria-describedby')
+  if(field.form?.clearError===clear)delete field.form.clearError
   box.removeEventListener('input',clear)
   box.removeEventListener('change',clear)
  }

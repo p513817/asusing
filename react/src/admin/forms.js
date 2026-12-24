@@ -73,7 +73,7 @@ function schedule(i,row,f,copy,standalone,locked){
  flowNotice(standalone?'表單已儲存':i>=0&&!copy?'課程已更新':'課程已發布',false,true)
 }
 function answerInput(q,j,a){
- const id='a'+j,attr=' aria-label="回答第 '+(j+1)+' 題" name="'+id+'"'
+ const id='a'+j,attr=' aria-labelledby="question-'+j+'" name="'+id+'"'+(q.must?' aria-required="true"':'')
  if(q.kind==='下拉'||q.kind==='評分')return '<select '+attr+'><option value="">請選擇</option>'+q.opts.map(o=>'<option '+(a.includes(o)?'selected':'')+'>'+esc(o)+'</option>').join('')+'</select>'
  if(['日期','連結','短文字'].includes(q.kind))return '<input type="'+(q.kind==='日期'?'date':q.kind==='連結'?'url':'text')+'" '+attr+' value="'+esc(a[0]||'')+'">'
  if(q.kind==='簡答')return '<textarea '+attr+' maxlength="1000">'+esc(a[0]||'')+'</textarea>'

@@ -1,6 +1,6 @@
 import {Tooltip} from './Tooltip'
 import {Choice} from './Choice'
-import {useState} from 'react'
+import {useId,useState} from 'react'
 import {Dialog} from './Dialog'
 
 export function FilterIcon(){
@@ -123,14 +123,15 @@ function rangeText({start,end}:Criteria){
 function DateRange({initial,apply}:{initial:Criteria;apply:(range:Criteria)=>void}){
   const [start,setStart]=useState(initial.start||'')
   const [end,setEnd]=useState(initial.end||'')
+  const errorId=useId()
   const reversed=!!(start&&end&&start>end)
   return <form onSubmit={e=>{e.preventDefault();if(!reversed)apply({month:'',start,end})}}>
     <p>可只填開始或結束日期。套用後會取代月份篩選。</p>
     <div className="scheduleDates">
       <label>開始日期<input type="date" value={start} onChange={e=>setStart(e.target.value)}/></label>
-      <label>結束日期<input type="date" value={end} aria-invalid={reversed} onChange={e=>setEnd(e.target.value)}/></label>
+      <label>結束日期<input type="date" value={end} aria-invalid={reversed} aria-describedby={reversed?errorId:undefined} onChange={e=>setEnd(e.target.value)}/></label>
     </div>
-    {reversed&&<p role="alert">結束日期不可早於開始日期。</p>}
+    {reversed&&<p id={errorId} role="alert">結束日期不可早於開始日期。</p>}
     <div className="scheduleChoices dialogActions">
       <button type="button" hidden={!initial.start&&!initial.end} onClick={()=>apply({start:'',end:''})}>清除區間</button>
       <button type="submit" className="btn" disabled={reversed||(!start&&!end)}>套用區間</button>

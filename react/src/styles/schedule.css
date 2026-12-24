@@ -258,7 +258,7 @@ body .choice__menu-portal{z-index:1100}
 @keyframes monthArrival{from{opacity:.6}to{opacity:1}}
 
 dialog.scheduleConfirm{max-height:88dvh;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink)}
-#confirmBody{margin:16px 0;max-height:45dvh;overflow:auto;white-space:pre-line;overflow-wrap:anywhere;line-height:1.7}
+.scheduleConfirm .confirmBody{margin:16px 0;max-height:45dvh;overflow:auto;white-space:pre-line;overflow-wrap:anywhere;line-height:1.7}
 /* Only paired decisions use unequal widths. Peer choices keep equal space. */
 dialog .dialogActions{
  display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:10px;margin:16px 0 0

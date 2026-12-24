@@ -103,8 +103,8 @@ function surveyFields(i,answers=[]){
  const {anon,once}=meta(i)
  return '<h3>'+esc(db.courses[i][1])+'</h3><p>'+
   (anon?'回覆統計不顯示姓名。':'具名回覆。')+(once?'送出後不得修改。':'可再次修改。')+'</p>'+relationSection('form',i,true)+
-  questions(i).map((q,j)=>'<fieldset class="qbox"><legend>'+(j+1)+'．'+esc(q.title)+
-   '</legend><small>'+q.kind+(q.must?' · 必填':' · 選填')+'</small>'+answerInput(q,j,answers[j]||[])+'</fieldset>').join('')
+  questions(i).map((q,j)=>'<fieldset class="qbox" aria-describedby="hint-'+j+'"><legend id="question-'+j+'">'+(j+1)+'．'+esc(q.title)+
+   '</legend><small id="hint-'+j+'">'+q.kind+(q.must?' · 必填':' · 選填')+'</small>'+answerInput(q,j,answers[j]||[])+'</fieldset>').join('')
 }
 const surveyDrafts=new Map()
 function survey(i){

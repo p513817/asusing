@@ -1,5 +1,5 @@
 import {mountDialog,useModal} from './Dialog'
-import {useLayoutEffect,useRef,useState} from 'react'
+import {useId,useLayoutEffect,useRef,useState} from 'react'
 import {flushSync} from 'react-dom'
 
 import {blankTeacher,type Teacher} from './Teachers'
@@ -113,19 +113,20 @@ type ConfirmationOptions={title:string;body:React.ReactNode;label:string;cancel?
 export function confirmAction({title,body,label,cancel='取消',check=false}:ConfirmationOptions,accept:()=>void,closed?:()=>void){
   function Confirmation({dispose}:{dispose:()=>void}){
     const dialog=useModal()
+    const headingId=useId(),bodyId=useId()
     const [checked,setChecked]=useState(false)
     useLayoutEffect(()=>{
       dialog.current!.querySelector('button')?.focus({preventScroll:true})
     },[])
-    return <dialog className="scheduleConfirm" ref={dialog} aria-labelledby="confirmHeading" aria-describedby="confirmBody"
+    return <dialog className="scheduleConfirm" ref={dialog} aria-labelledby={headingId} aria-describedby={bodyId}
       onClose={e=>{
         const confirmed=e.currentTarget.returnValue==='confirm'&&(!check||checked)
         dispose()
         closed?.()
         if(confirmed)accept()
       }}>
-      <h2 id="confirmHeading">{title}</h2>
-      <div id="confirmBody">{body}</div>
+      <h2 id={headingId}>{title}</h2>
+      <div id={bodyId} className="confirmBody">{body}</div>
       {check&&<label className="teacherChoice"><input type="checkbox" checked={checked} onChange={e=>setChecked(e.target.checked)}/>我已確認以上衝突，仍要繼續</label>}
       <div className="actions dialogActions">
         <button type="button" onClick={()=>dialog.current!.close()}>{cancel}</button>
