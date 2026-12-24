@@ -27,6 +27,7 @@ try {
   const engine = process.env.BROWSER === 'webkit' ? webkit : chromium
   browser = await engine.launch()
   const url = 'http://127.0.0.1:' + server.address().port + '/club/'
+  await checkSessionSafety(browser,url)
   await checkAnnualProgram(browser,url)
   await checkScheduling(browser,url)
   await checkPlayground(browser,url)
@@ -508,6 +509,76 @@ try {
 } finally {
   server.close()
   await browser?.close()
+}
+
+async function checkSessionSafety(browser,url){
+  const context=await browser.newContext({viewport:{width:360,height:800},reducedMotion:'reduce'})
+  context.setDefaultTimeout(5000)
+  try{
+    const page=await context.newPage(),other=await context.newPage()
+    await Promise.all([page.goto(url),other.goto(url)])
+    await other.evaluate(()=>authenticate('Demo01','Demo01'))
+    await page.evaluate(()=>{authenticate('DemoStaff','DemoStaff');termEdit()})
+    await page.fill('#desk [name=term]','分頁驗證')
+    await page.click('#desk [type=submit]')
+    await other.waitForFunction(()=>services.state.isStale())
+    assert.deepEqual(await other.evaluate(()=>{
+      const saved=save()
+      signOut()
+      return [saved,JSON.parse(localStorage.getItem(key)).term,authenticate('Demo01','Demo01')]
+    }),[false,'分頁驗證','其他分頁已更新資料。請先保留未送出的內容，再重新整理此頁。'])
+    await other.close()
+    await page.evaluate(()=>newPoll())
+    await page.fill('#desk [name=q]','尚未完成')
+    const profile=page.locator('#profile')
+    await profile.press('Enter')
+    assert.equal(await profile.getAttribute('aria-expanded'),'true')
+    await page.locator('#modal').getByText('登出',{exact:true}).click()
+    await page.getByText('繼續編輯',{exact:true}).click()
+    await page.locator('dialog[open]').waitFor({state:'hidden'})
+    await page.locator('#profile[aria-expanded=false]').waitFor()
+    assert.equal(await page.inputValue('#desk [name=q]'),'尚未完成')
+    await page.evaluate(()=>signOut())
+    await page.getByText('放棄變更',{exact:true}).click()
+    await page.waitForFunction(()=>db.signedOut)
+    await page.evaluate(()=>{authenticate('DemoStaff','DemoStaff');build()})
+    await page.fill('#desk [name=title]','待儲存課程')
+    await page.evaluate(()=>signOut())
+    await page.getByText('放棄變更',{exact:true}).click()
+    await page.waitForFunction(()=>db.signedOut)
+    assert.ok(await page.evaluate(()=>{
+      authenticate('DemoStaff','DemoStaff')
+      newPoll()
+      return !editor.dirty&&allowEditorClose()
+    }))
+    await page.goto(url+'?demo=play&scene=open')
+    const id=await page.evaluate(()=>{
+      switchPlayUser('Demo01')
+      const form=[...relationItems().values()].find(x=>x.kind==='form'&&!formClosed(x.index))
+      survey(form.index)
+      return form.index
+    })
+    const answer=page.locator('.qbox input').first()
+    await answer.check()
+    await page.keyboard.press('Escape')
+    await page.evaluate(()=>signOut())
+    await page.locator('.scheduleConfirm').getByText('取消',{exact:true}).click()
+    await page.evaluate(i=>survey(i),id)
+    assert.ok(await answer.isChecked())
+    await page.locator('.qbox input[type=checkbox]').first().check()
+    await page.evaluate(()=>{services.state.save=()=>false})
+    await page.getByText('送出回答',{exact:true}).click()
+    assert.match(await page.locator('#err').innerText(),/尚未儲存/)
+    assert.ok(await page.evaluate(i=>!answerOf(i)&&surveyDrafts.size===1,id))
+    await page.keyboard.press('Escape')
+    await page.evaluate(()=>openPoll(0))
+    await page.locator('.ballot input').first().check()
+    await page.getByText('送出投票',{exact:true}).click()
+    await page.getByText('確認送出',{exact:true}).click()
+    assert.ok(await page.evaluate(()=>!voted(0)))
+    assert.match(await page.locator('.ballot .feedback').innerText(),/尚未儲存/)
+    console.log('PASS cross-tab conflicts, editor exits, profile state and failed submissions')
+  }finally{await context.close()}
 }
 
 async function checkPlayground(browser,url){
