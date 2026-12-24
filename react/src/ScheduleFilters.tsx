@@ -82,7 +82,7 @@ export function AppliedFilters({initial,groups,teachers,change}:ScheduleFiltersP
       const value=initial[key]
       const options=key==='group'?groups:key==='teacher'?teachers:[]
       const label=options.find(o=>o.id===value)?.name||value
-      return <button key={key} type="button" aria-label={'移除'+filterLabels[key]+'篩選：'+label}
+      return <button key={key+value} type="button" aria-label={'移除'+filterLabels[key]+'篩選：'+label}
         onClick={e=>{
           const button=e.currentTarget
           const target=button.nextElementSibling||button.previousElementSibling||document.querySelector('.filterIcon')
@@ -104,7 +104,7 @@ function FilterMenu({groups,teachers,courses,initial,change}:ScheduleFiltersProp
     <button type="button" className="filterIcon" aria-haspopup="dialog" aria-label={label+(count?'，已套用 '+count+' 項':'')}
       onClick={()=>{setDraft(initial);setOpen(true)}}>
       <FilterIcon/><Tooltip text={label}/>
-      {!!count&&<span>{count}</span>}
+      {!!count&&<span key={count}>{count}</span>}
     </button>
     {open&&<ScheduleDialog title={label} close={()=>setOpen(false)}>
       <div className="filterFields">

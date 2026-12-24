@@ -209,21 +209,21 @@ dialog .lessonOutline summary{
   min-height:44px;padding:0 10px;border:1px solid var(--hairline);border-radius:8px;
   color:var(--active);font-weight:600;cursor:pointer;list-style:none
 }
-dialog .lessonOutline summary::-webkit-details-marker{display:none}
-dialog .lessonOutline summary::after{
+dialog :is(.lessonOutline,.relationList) summary::-webkit-details-marker{display:none}
+dialog :is(.lessonOutline,.relationList) summary::after{
   content:"";width:8px;height:8px;margin-right:3px;border:solid currentColor;
   border-width:0 2px 2px 0;transform:rotate(45deg)
 }
-dialog .lessonOutline[open] summary::after{transform:rotate(225deg)}
+dialog :is(.lessonOutline,details.relationList,.relationList details)[open]>summary::after{transform:rotate(225deg)}
 dialog .lessonOutline p{margin:0;padding:8px 10px 4px;overflow-wrap:anywhere}
 @media(prefers-reduced-motion:no-preference){
-  dialog .lessonOutline summary::after{transition:transform var(--quick) var(--ui-ease)}
+  dialog :is(.lessonOutline,.relationList) summary::after{transition:transform var(--quick) var(--ui-ease)}
   @supports (interpolate-size:allow-keywords) and selector(::details-content){
-    dialog .lessonOutline::details-content{
+    dialog :is(.lessonOutline,details.relationList,.relationList details)::details-content{
       interpolate-size:allow-keywords;block-size:0;overflow:clip;
       transition:block-size var(--quick) var(--ui-ease),content-visibility var(--quick) allow-discrete
     }
-    dialog .lessonOutline[open]::details-content{block-size:auto}
+    dialog :is(.lessonOutline,details.relationList,.relationList details)[open]::details-content{block-size:auto}
   }
 }
 .lessonLinks,.lessonLeave,dialog :is(.courseDetails,.calendarEvent) .survey{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px}
@@ -310,7 +310,7 @@ dialog .relationHeading h3{font-size:16px;margin:0;color:var(--tag-ink)}
 .relationLink strong{font-size:15px;font-weight:600;margin-top:3px}
 .relationLink b{font-size:14px;color:var(--tag-ink);font-weight:600}
 .relationLink i{font:20px/1 system-ui;color:var(--muted)}
-.relationList summary{border-top:1px solid var(--hairline);scroll-margin-bottom:100px}
+.relationList summary{display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none;border-top:1px solid var(--hairline);scroll-margin-bottom:100px}
 .relationList :is(button,summary):focus-visible{outline-offset:-2px}
 @media(hover:hover){.relationList .relationLink:hover{background:var(--tag-soft)}}
 @media(max-width:480px){

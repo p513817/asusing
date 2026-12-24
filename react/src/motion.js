@@ -54,8 +54,8 @@ const studioMotion=(()=>{
     intro('.mast,.accessInner > h2,.accessInner > p',0,.045)
     intro('.accessInner form,.demoHint',.09,.045)
    }else if(page===0&&!auth){
-    const sections=app.querySelectorAll('.tasks,.updates')
-    if(!arrival&&sections.length)t.from(sections,{opacity:0,y:4,duration:.2,stagger:.035},0)
+    const sections=app.querySelectorAll('.flowSummary,.tasks,.updates')
+    if(!arrival&&sections.length)t.from(sections,{opacity:.35,y:6,duration:.24,stagger:.045,ease},0)
    }else if((page===3||page===7)&&!auth){
     intro('.historyCaption',0)
     intro('.eventEmpty',.045,.04)
