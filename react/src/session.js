@@ -8,12 +8,17 @@ function signFields(){
  <div id="signError" role="alert"></div>
  <button type="submit" class="signSubmit">登入</button></form>`
 }
+function openProfileDialog(title,body){
+ pop(title,body)
+ $('profile').setAttribute('aria-expanded','true')
+}
+modal.addEventListener?.('close',()=>{
+ if(!modal.open)$('profile').setAttribute('aria-expanded','false')
+})
 function account(){
  if(playMode)return openPlayControls()
  if(db.signedOut){$('loginUser').focus?.();return}
- pop('切換帳號',signFields())
- $('profile').setAttribute('aria-expanded','true')
- modal.onclose=()=>{$('profile').setAttribute('aria-expanded','false')}
+ openProfileDialog('切換帳號',signFields())
  bindSign()
 }
 function bindSign(){
@@ -90,19 +95,17 @@ function profileIcon(key){
 function profileMenu(restore){
  if(playMode&&auth)return openPlayControls()
  if(db.signedOut)return account()
- if(auth)return pop('管理員',btn('學員視角','previewMember()','row')+btn('系統設定','go(11)','row')+btn('切換帳號','account()','row')+btn('登出','signOut()','row'))
+ if(auth)return openProfileDialog('管理員',btn('學員視角','previewMember()','row')+btn('系統設定','go(11)','row')+btn('切換帳號','account()','row')+btn('登出','signOut()','row'))
  const g=myClass(),name=memberName(db.user)
  const role=db.groups.some(a=>a[0]===db.user)?'班長':'學員'
  const count=Object.values(db.leave).filter(r=>r[0]===db.user).length
  const link=(icon,title,value,action)=>btn(profileIcon(icon)+title+'<span>'+esc(value)+'</span>'+profileIcon('next'),action,'profileLink '+icon)
- pop('個人資訊','<section class="profilePanel"><div class="profileIdentity"><span aria-hidden="true">'+esc(Array.from(name)[0])+'</span>'+
+ openProfileDialog('個人資訊','<section class="profilePanel"><div class="profileIdentity"><span aria-hidden="true">'+esc(Array.from(name)[0])+'</span>'+
   '<div><strong>'+esc(name)+'</strong>'+(playMode||name===db.user?'':'<small>帳號 '+esc(db.user)+'</small>')+'</div><b>'+role+'</b></div>'+
   link('group','我的班級',g?groupLabel(g):'尚未分班','ownClass()')+
   link('history','請假紀錄',count+' 筆','leaveHistory()')+
   btn(profileIcon('exit')+(playMode?'結束體驗':'登出'),'signOut()','profileExit')+'</section>')
  if(restore)modal.querySelector('.profileLink.'+restore).focus()
- $('profile').setAttribute('aria-expanded','true')
- modal.onclose=()=>$('profile').setAttribute('aria-expanded','false')
 }
 function profileDetail(title,body,backLabel,onBack){
  pop(title,'<section class="profileDetail">'+body+'</section>')

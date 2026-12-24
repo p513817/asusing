@@ -77,7 +77,7 @@ function pop(title,body,tags=null,{detail=''}={}){
  }
  if(!modal.open)modal.showModal()
  else {
-  modal.querySelector?.('button[aria-label="關閉"]')?.focus({preventScroll:true})
+  modal.querySelector?.('.profileBack,button[aria-label="關閉"]')?.focus({preventScroll:true})
   if(detailStep)studioMotion.shiftDetail(modal.querySelector('.dayContent'),1)
   else studioMotion.reveal()
  }
