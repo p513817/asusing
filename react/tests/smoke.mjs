@@ -19,6 +19,8 @@ const reserved = /^(?:function|const|let|var)\s+(?:top|window|document|location|
 if(reserved.test(app)) throw Error('Conflicting browser global: '+app.match(reserved)[0])
 const elements={},picks=[],storage={}
 const document={body:{classList:{toggle(){},contains(){return false}}},getElementById:id=>elements[id]??={setAttribute(){},showModal(){this.open=true},close(){this.open=false},children:[]},addEventListener(){},querySelectorAll:()=>picks}
+const previewAction={}
+document.getElementById('modal').querySelectorAll=()=>[previewAction]
 const window={scrollTo(){}},matchMedia=()=>({addEventListener(){}}),setInterval=()=>{},localStorage={getItem:k=>storage[k],setItem:(k,v)=>storage[k]=v}
 const formData=class{constructor(t){this.get=k=>t[k]??'';this.getAll=k=>t[k]??[]}}
 window.studio={
@@ -28,7 +30,7 @@ window.studio={
   document.getElementById('nav').innerHTML=ui.nav(screen)
  }
 }
-const run=new Function('document','window','localStorage','matchMedia','setInterval','FormData','picks',app+'\n'+String.raw`Date.now=()=>Date.parse('2026-12-18T16:00:00+08:00')
+const run=new Function('document','window','localStorage','matchMedia','setInterval','FormData','picks','previewAction',app+'\n'+String.raw`Date.now=()=>Date.parse('2026-12-18T16:00:00+08:00')
 const checks=[]
 function check(value,label){if(!value)throw Error(label);checks.push(label)}
 function submit(target,id='desk'){$(id).onsubmit({preventDefault(){},target})}
@@ -99,7 +101,7 @@ const previewCourse=ids().find(i=>!meta(i).standalone&&canCourse(i)&&!meta(i).ca
 go(7);check(app.innerHTML.includes('class="rowOpen"')&&app.innerHTML.includes("previewItem('course',")&&!app.innerHTML.includes('moreBtn')&&app.innerHTML.includes('data-fn="copyCourse"')&&app.innerHTML.includes('data-fn="cancelCourses"'),'course rows keep edit only and bulk bar holds copy and cancel')
 const adminUser=db.user,readsBefore=JSON.stringify(db.noticeReads||[])
 previewItem('course',previewCourse)
-check(modal.innerHTML.includes('previewNote')&&modal.innerHTML.includes('inert')&&modal.innerHTML.includes(db.courses[previewCourse][1])&&auth&&db.user===adminUser,'course preview is read-only and restores the admin session')
+check(modal.innerHTML.includes('previewNote')&&previewAction.inert&&modal.innerHTML.includes(db.courses[previewCourse][1])&&auth&&db.user===adminUser,'course preview is read-only and restores the admin session')
 previewItem('news',0);check(modal.innerHTML.includes('previewNote')&&JSON.stringify(db.noticeReads||[])===readsBefore,'announcement preview does not mark anything as read')
 previewItem('event',shows.findIndex(x=>!x[10]));check(modal.innerHTML.includes('previewNote')&&auth,'event preview opens as a member')
 previewItem('poll',0);check(modal.innerHTML.includes('previewNote')&&auth,'poll preview opens as a member')
@@ -362,4 +364,4 @@ check(nodes.length===31&&frame,'offline login')
 frame(performance.now()+4000)
 check(layer.hidden&&!nodes.length,'offline completion')
 return checks.length`)
-console.log(run(document,window,localStorage,matchMedia,setInterval,formData,picks),'checks passed')
+console.log(run(document,window,localStorage,matchMedia,setInterval,formData,picks,previewAction),'checks passed')

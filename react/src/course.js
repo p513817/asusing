@@ -32,7 +32,7 @@ function course(i,{leaveSubmitted=false}={}){
  const action=auth?'':absent?'<button onclick="cancelLeave('+i+')">撤回請假</button>':
   leaveClosed(d)?'<span class="tag">請假已截止</span>':'<button onclick="leaveForm('+i+')">申請請假</button>'
  const plan=outline(i),planText='<p>'+esc(plan)+'</p>'
- const planSection=auth||previewWho?'<h3>上課大綱</h3>'+planText:
+ const planSection=auth?'<h3>上課大綱</h3>'+planText:
   '<details class="lessonOutline"><summary>上課大綱</summary>'+planText+'</details>'
  const download='<a download="練習單.txt" href="data:text/plain;charset=utf-8,'+encodeURIComponent(t+'\n'+plan)+'">下載練習單</a>'
  pop(cardTitle(t),'<section class="courseDetails dayContent">'+
@@ -41,7 +41,7 @@ function course(i,{leaveSubmitted=false}={}){
   '<div class="lessonPlan">'+planSection+
   '<h3>回家作業</h3><p>'+esc(meta(i).practice||demoConfig.practice)+'</p></div>'+
   '<div class="lessonLinks">'+(resourceList(i)||'<h3>課程資源</h3>')+download+'</div>'+
-  relationSection('course',i)+surveyBtn(i)+'<div class="lessonLeave"><div><p>請假截止　'+deadline+' 12:00</p>'+status+'</div>'+action+'</div></section>',courseTags(i))
+  relationSection('course',i)+surveyBtn(i)+'<div class="lessonLeave"><div><p>請假截止　'+deadline+' 12:00</p>'+status+'</div>'+action+'</div></section>',courseTags(i),{coursePreview:true})
  if(leaveSubmitted)$('leaveConfirmation')?.focus()
 }
 function leaveSummary(i){

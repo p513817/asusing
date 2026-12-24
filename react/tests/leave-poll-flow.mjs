@@ -9,7 +9,7 @@ const functions=[
 ]
 const cases=`
 const db={user:'Demo01',courses:[['2027-01-05','Chorus']],leave:{},review:{},polls:[['Song',2]]}
-let auth=false,closed=false,ok=true,html='',count=0,previewWho=''
+let auth=false,closed=false,ok=true,html='',count=0
 const elements={},$=id=>elements[id]??={focus(){}}
 const app={querySelector:()=>null}
 const save=()=>ok,leaveClosed=()=>closed,canCourse=i=>i===0
