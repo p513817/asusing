@@ -235,7 +235,7 @@ function newRelated(kind){
  setRelationChips(pick.box,pick.kind,relationRowBoxes().filter(x=>x.checked).map(x=>x.value))
  relationPick=null
  modal.close()
- openChildEditor({course:()=>build(),event:()=>eventEdit(),poll:()=>newPoll(),form:()=>build(-1,false,true) }[kind],kind)
+ openChildEditor({course:()=>build(),event:()=>eventEdit(),poll:()=>newPoll(),form:()=>build(-1,false,true)}[kind],kind)
  const field=$('desk')?.querySelector('[name="'+({event:'name',poll:'q'}[kind]||'title')+'"]')
  if(field&&name){
   field.value=name
@@ -249,7 +249,6 @@ function linkNewRelated(box,kind,before){
  setRelationChips(box,kind,[...relationValues(box).filter(v=>v.startsWith(kind+':')),...added])
  box.querySelector('.pendingRelation')?.remove()
  box.insertAdjacentHTML('beforeend','<p class="pendingRelation" role="status">'+relationKinds[kind]+'已建立，儲存此頁後才會連結。</p>')
- box.dispatchEvent(new Event('change',{bubbles:true}))
 }
 
 function relationPreview(item){

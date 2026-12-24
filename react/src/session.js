@@ -43,6 +43,7 @@ function previewMember(){
 }
 function endMemberPreview(){
  if(!staffPreview)return
+ surveyDrafts.clear()
  const saved=staffPreview
  staffPreview=null
  restoreClubState(saved.state)
