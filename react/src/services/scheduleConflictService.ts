@@ -9,10 +9,16 @@ const venue=(value:string)=>key(value).replace(/^(\d+)音樂教室$/,'$1')
 export function conflicts(candidates:Slot[],existing:Slot[]){
   const results=[]
   const ids=new Set(candidates.map(item=>item.id))
-  const others=existing.filter(item=>!ids.has(item.id))
+  const buckets=new Map<string,Slot[]>()
+  function forDate(date:string){
+    if(!buckets.has(date))buckets.set(date,[])
+    return buckets.get(date)!
+  }
+  for(const item of existing)if(!ids.has(item.id))forDate(item.date).push(item)
   for(const slot of candidates){
+    const others=forDate(slot.date)
     for(const other of others){
-      if(slot.date!==other.date||slot.to<=other.from||other.to<=slot.from)continue
+      if(slot.to<=other.from||other.to<=slot.from)continue
       const teachers=slot.teacherIds.filter(id=>other.teacherIds.includes(id))
       const room=!!venue(slot.place)&&venue(slot.place)===venue(other.place)
       const group=slot.scope===other.scope||slot.scope==='all'||other.scope==='all'

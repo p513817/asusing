@@ -22,15 +22,17 @@ function Profile({teacher:t}:{teacher:Teacher}){
 }
 export function showTeachers(teachers:Teacher[],agenda?:string[]){
   const dialog=document.createElement('dialog')
-  dialog.className='teacherDialog'
+  dialog.className='teacherDialog memberDetail'
   dialog.setAttribute('aria-label','師資介紹')
   document.body.appendChild(dialog)
   const root=createRoot(dialog)
   dialog.onclose=()=>{root.unmount();dialog.remove()}
   flushSync(()=>root.render(<>
     <div className="flex"><h2>師資介紹</h2><button aria-label="關閉" onClick={()=>dialog.close()}>✕</button></div>
+    <div className="dayContent" tabIndex={0}>
     {teachers.map(t=><Profile key={t.id} teacher={t}/>)}
     {agenda&&<><h3>近期安排</h3>{agenda.length?agenda.map((entry,i)=><p key={i}>{entry}</p>):<p>目前沒有排程。</p>}</>}
+    </div>
   </>))
   dialog.showModal()
 }
@@ -72,7 +74,7 @@ export function TeacherDirectory({teachers,store,upcoming}:Directory){
         const agenda=upcoming?.(t.id)||[]
         return <div className="teacherRow" key={t.id}>
           <button className="teacherSummary" onClick={()=>showTeachers([t],agenda)}>
-            <Avatar name={t.name}/><span><strong>{t.name}</strong>{!t.active&&'（已停用）'}<small>{t.specialty&&t.specialty+' · '}近期 {agenda.length} 場</small></span>
+            <Avatar name={t.name}/><span><strong>{t.name}</strong>{!t.active&&'（已停用）'}<small>{t.specialty}</small><small>近期 {agenda.length} 場</small></span>
           </button>
           <button type="button" aria-label={'編輯 '+t.name} onClick={()=>begin(t)}>編輯</button>
         </div>

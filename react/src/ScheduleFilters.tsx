@@ -10,6 +10,7 @@ export type ScheduleFiltersProps={
 export function ScheduleFilters({groups,teachers,initial,change,courses,calendar}:ScheduleFiltersProps){
   const [value,setValue]=useState(initial)
   const [date,setDate]=useState(calendar?.date||'')
+  const [open,setOpen]=useState(!!(initial.group||initial.teacher))
   function update(patch:Criteria){
     const next={...value,...patch}
     setValue(next)
@@ -24,13 +25,13 @@ export function ScheduleFilters({groups,teachers,initial,change,courses,calendar
     </select>
   </>
   const reset=<button type="button" onClick={()=>{setValue({});change({})}}>清除篩選</button>
-  if(calendar)return <details className="calendarTools" open={!!(value.group||value.teacher)}>
+  if(calendar)return <details className="calendarTools" open={open} onToggle={e=>setOpen(e.currentTarget.open)}>
     <summary>篩選與新增排程{(value.group||value.teacher)&&' · 已篩選'}</summary>
     <div className="scheduleFilters">{people}{reset}</div>
     <div className="scheduleFilters">
-      <input type="date" aria-label="新增排程日期" min={calendar.month+'-01'} max={calendar.month+'-'+new Date(Number(calendar.month.slice(0,4)),Number(calendar.month.slice(5)),0).getDate()} value={date} onChange={e=>setDate(e.target.validity.valid?e.target.value:'')}/>
-      <button disabled={!date} onClick={()=>calendar.add(date,false)}>＋ 課程</button>
-      <button disabled={!date} onClick={()=>calendar.add(date,true)}>＋ 活動</button>
+      <input type="date" aria-label="新增排程日期" min={calendar.month+'-01'} max={calendar.month+'-'+new Date(Number(calendar.month.slice(0,4)),Number(calendar.month.slice(5)),0).getDate()} value={date} onChange={e=>setDate(e.target.value)}/>
+      <button disabled={!date.startsWith(calendar.month+'-')} onClick={()=>calendar.add(date,false)}>＋ 課程</button>
+      <button disabled={!date.startsWith(calendar.month+'-')} onClick={()=>calendar.add(date,true)}>＋ 活動</button>
     </div>
   </details>
   if(!courses)return null
@@ -55,7 +56,7 @@ export function ScheduleFilters({groups,teachers,initial,change,courses,calendar
           <label>結束日期<input type="date" value={value.end||''} min={value.start} onChange={e=>update({month:'',end:e.target.value})}/></label>
         </div>
       </details>
-      <button onClick={courses.nearest}>最近課程</button>{reset}
+      <button type="button" onClick={courses.nearest}>最近課程</button>{reset}
     </div>
   </div>
 }

@@ -86,6 +86,7 @@ function CourseList({lessons,goTo,keyDown,stop}:Courses){
   </CardDeck>
 }
 type Deck=Events | (Omit<Events,'kind'|'cards'> & {kind:'courses';lessons:Courses['lessons'];children:React.ReactNode})
+const deckLimit=6
 type Entry={key:string,date:string,title:string,detail:string,open:()=>void}
 function monthLabel(key:string){return key?key.slice(0,4)+' 年 '+Number(key.slice(5))+' 月':'未定日期'}
 function MonthList({entries,first}:{entries:Entry[],first:React.ReactNode}){
@@ -122,7 +123,7 @@ function CardDeck(props:Deck){
   const dotsHost=useRef<HTMLDivElement>(null)
   const dots=useRef<ReturnType<typeof mountPaginationDots>|null>(null)
   const count=counts[tab]
-  const grouped=counts[tab]>6
+  const grouped=counts[tab]>deckLimit
   const entries:Entry[]=!grouped?[]:props.kind==='courses'
     ? props.lessons.map(c=>({key:String(c.i),date:c.date,title:c.title,open:c.open,
         detail:[c.scope.name,c.type,c.tentative?'暫定':'',c.absent?'已請假':'',c.form].filter(Boolean).join(' · ')}))

@@ -11,7 +11,8 @@ export function LessonSections({initial}:{initial:Section[]}){
     const node=root.current!
     node.dispatchEvent(new Event('input',{bubbles:true}))
     const inputs=node.querySelectorAll<HTMLInputElement>('input')
-    ;(inputs[index]||inputs[index-1]||node.querySelector('button'))?.focus()
+    const nextFocus=inputs[index]||inputs[index-1]||node.querySelector('button')
+    nextFocus?.focus()
   }
   return <div ref={root}>
     {rows.map(({id,title,text},index)=><fieldset className="lessonSection" key={id}>
