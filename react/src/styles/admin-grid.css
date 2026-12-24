@@ -67,7 +67,10 @@ dialog.gridSheet{position:fixed;padding:0;inset:auto 0 0;margin:auto;width:100%;
  .gridSheet>header button{display:grid;place-items:center;width:44px}
  .gridPanel fieldset{grid-template-columns:repeat(2,minmax(0,1fr))}
  .gridTools .gridOptions,.gridPanel button,.gridPager button,.gridPanel select,.gridPanel .gridChoices :is(button,label),.gridPanel fieldset label{min-height:44px}
- .gridPager{gap:5px}
+ .gridPager{gap:8px;color:var(--muted)}
+ .gridPager:not(:has(button)){justify-content:space-between}
+ .gridPager:not(:has(button)) label{margin:0}
+ .gridPager select{min-height:44px}
  .gridPager button,.gridTools .gridOptions{padding-inline:8px}
 }
 
@@ -76,7 +79,7 @@ dialog.gridSheet{position:fixed;padding:0;inset:auto 0 0;margin:auto;width:100%;
  .adminGrid .sheet tbody{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:clip}
  .adminGrid .sheet tbody:empty{display:none}
  .adminGrid .sheet tr[data-list]{display:flex;flex-flow:row wrap;align-items:center;gap:4px 10px;margin:0;padding:3px 6px 10px 46px;border:0;border-radius:0;border-bottom:1px solid var(--line);background:transparent}
- .adminGrid .sheet tr[data-list]:not(:has(.pickTarget)){padding-left:12px}
+ .adminGrid .sheet tr[data-list]:not(:has(td[data-label=""])){padding-left:12px}
  .adminGrid .sheet tr[data-list]:last-child{border-bottom:0}
  .adminGrid .sheet tr[data-list]:has(input:checked){background:#faede1}
  .adminGrid .sheet tr[data-list] td{display:flex;min-width:0;max-width:100%;width:auto;gap:4px;padding:0;margin:0;border:0;line-height:1.45;font-size:14px;overflow-wrap:anywhere}
@@ -93,5 +96,33 @@ dialog.gridSheet{position:fixed;padding:0;inset:auto 0 0;margin:auto;width:100%;
  .adminGrid .sheet tr[data-expanded=true] td.extraCell{display:flex;order:2;flex-basis:100%;border-top:1px solid var(--line);padding-top:7px;margin-top:4px}
  .adminGrid .sheet tr[data-expanded=true] td.extraCell:not([data-label="操作"]):before{display:inline}
  .adminGrid .sheet tr[data-list] td[data-label="操作"]{margin-left:auto;gap:8px}
- .adminGrid .sheet tr[data-list] td:empty{display:none}
+ .adminGrid .sheet tr[data-list] td:is(:empty,.emptyValue){display:none}
+}
+.gridAction svg,.accountLight,.formPending{display:none}
+@media(max-width:800px){
+ .adminGrid .sheet tr[data-list]:has(.gridAction){padding-right:54px}
+ .adminGrid .sheet tr[data-list]:has(.gridAction + .gridAction){min-height:106px}
+ .adminGrid .sheet tr[data-list] td:has(.gridAction){position:absolute;right:6px;top:3px;flex-direction:column;gap:8px}
+ .adminGrid .activityRowActions{display:contents}
+ .staffMode #app .adminGrid .sheet td button.gridAction{display:grid;place-items:center;width:44px;height:44px;padding:0;background:transparent;color:var(--active);border:0}
+ .adminGrid .gridAction svg{display:block;width:16px;height:16px}
+ .adminGrid .rowTitle{display:flex;align-items:center;gap:7px}
+ .adminGrid .rowTitle>span:first-child{min-width:0}
+ .adminGrid .accountLight{display:inline-flex;flex:none;font-size:12px;color:var(--muted)}
+ .adminGrid .accountLight[data-enabled=true]{width:8px;height:8px;background:#218456;border-radius:50%}
+ .adminGrid .sheet tr:is([data-list="teachers"],[data-list="members"]) td[data-label="狀態"],.adminGrid .formCounts{display:none}
+ .adminGrid .formPending{display:inline;font-weight:600;color:var(--active)}
+ .adminGrid .sheet tr[data-list="表單"] td[data-label="期限"]{order:1;color:var(--muted);font-size:13px;white-space:nowrap}
+ .adminGrid .sheet tr[data-list="表單"] td[data-label="期限"]:before{content:"期限";font-size:12px}
+ .adminGrid .sheet tr[data-list="表單"] td[data-label="狀態"]{order:-1}
+ .adminGrid .sheet tr[data-list="表單"] td[data-label="對象"] .scope{background:transparent;padding:0;color:var(--muted);font-size:13px}
+ .adminGrid .gridAction span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .adminGrid .gridAction[aria-label="查看回覆"]{order:1}
+ .adminGrid .sheet tr[data-list] td:is([data-label="回覆"],[data-label="近期安排"]):before{display:inline;margin:0}
+ .staffMode #app .adminGrid .sheet td[data-label="回覆"] button{padding:0 6px;background:transparent;border:0;text-decoration:underline;text-underline-offset:3px}
+}
+@media(max-width:800px) and (prefers-reduced-motion:no-preference){
+ .adminGrid .rowDetails svg{transition:transform .22s cubic-bezier(.215,.61,.355,1)}
+ .adminGrid tr[data-expanded=true] td.extraCell{animation:gridDetailIn .2s cubic-bezier(.23,1,.32,1)}
+ @keyframes gridDetailIn{from{opacity:0}to{opacity:1}}
 }

@@ -470,7 +470,6 @@ try {
         assert.equal(await eventPreview.locator('.dayPager').count(), 0)
         await page.keyboard.press('Escape')
         await page.locator('dialog[open]').waitFor({state:'hidden'})
-        if(width===390)await row.locator('.rowDetails').click()
         await row.getByRole('button',{name:'名單',exact:true}).click()
         await page.getByRole('heading',{name:'報名名單',exact:true}).waitFor()
         await page.keyboard.press('Escape')
@@ -685,6 +684,11 @@ async function checkAdminGrid(browser,url){
   try{
     await p.goto(url+'?demo=play&scene=open')
     await p.evaluate(()=>{switchPlayUser('');go(8)})
+    const add=p.getByRole('button',{name:/批次新增/})
+    assert.ok(await add.evaluate(b=>b.offsetWidth===44&&b.offsetHeight===44))
+    await add.click()
+    await p.getByText('批次新增學員',{exact:true}).first().waitFor()
+    await p.getByText('← 返回學員管理',{exact:true}).click()
     await p.getByRole('button',{name:'學員管理的更多操作'}).click()
     await p.getByRole('menuitem',{name:'匯出 CSV'}).waitFor()
     await p.keyboard.press('Escape')
@@ -867,7 +871,30 @@ async function checkPlayground(browser,url){
     assert.equal(await page.locator('.adminGrid tbody tr').count(),count)
     const list=page.locator('.adminGrid tbody')
     assert.ok(await list.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
-    {
+    if([8,12].includes(section)){
+      assert.ok(await list.locator('.accountLight[aria-label="啟用"]').first().isVisible())
+      assert.equal(await list.locator('td[data-label="狀態"]:visible').count(),0)
+    }
+    if(section===9){
+      assert.ok(await list.locator('.formPending').first().isVisible())
+      assert.ok(await list.locator('.formCounts').first().isHidden())
+      await list.getByRole('button',{name:'查看回覆'}).first().click()
+      await page.getByText('表單回覆',{exact:true}).first().waitFor()
+      await page.keyboard.press('Escape')
+      await page.locator('dialog[open]').waitFor({state:'hidden'})
+    }
+    if(![8,10].includes(section)){
+      assert.equal(await list.locator('.rowDetails').count(),0)
+      const row=list.locator('tr').first()
+      assert.ok(await row.getByRole('button',{name:'編輯'}).isVisible())
+      const actions=row.locator('.gridAction')
+      assert.equal(await actions.count(),[3,4,9].includes(section)?2:1)
+      assert.ok(await actions.evaluateAll(buttons=>buttons.every(b=>b.offsetWidth>=44&&b.offsetHeight>=44&&b.getAttribute('aria-label'))))
+      const edit=await row.getByRole('button',{name:'編輯'}).boundingBox()
+      const bounds=await row.boundingBox()
+      assert.ok(edit.y-bounds.y<8&&bounds.x+bounds.width-edit.x-edit.width<10)
+      assert.equal(await list.locator('td[data-label="回覆"]:not(:has(button)):visible').count(),0)
+    }else{
       const toggle=list.locator('.rowDetails').first()
       const row=toggle.locator('xpath=ancestor::tr')
       const extra=row.locator('.extraCell').first()
@@ -1073,7 +1100,6 @@ async function checkScheduling(browser,url){
   await desk.locator('[type=submit]').click()
   await desk.waitFor({state:'hidden'})
   await page.evaluate(()=>go(12))
-  await manager.locator('tbody tr').filter({hasText:'測試講師'}).locator('.rowDetails').click()
   await manager.getByRole('button',{name:'編輯 測試講師'}).click()
   assert.equal(await teacherForm.getByLabel('個人簡介').inputValue(),'測試簡介')
   await teacherForm.getByLabel('啟用').uncheck()

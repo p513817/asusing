@@ -370,6 +370,10 @@ button[aria-busy=true]:before{content:"";display:inline-block;width:14px;height:
  .adminHeading .desktopActions{display:none}
  .adminHeading .phoneActions{display:flex;order:1}
  .barTop.adminHeading>.tools:has(>:nth-child(2)){width:auto;gap:6px}
- .barTop.adminHeading>.tools>button.btn{min-height:44px;padding-inline:12px}
- .adminHeading{margin-bottom:12px}
+ .barTop.adminHeading{margin-bottom:6px}
+ .barTop.adminHeading>.tools>button.btn{display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;font-size:0;letter-spacing:0;line-height:0;gap:0;position:relative;background:transparent;color:var(--red);border:0;box-shadow:none}
+ .barTop.adminHeading>.tools>button.btn:before{content:"";position:absolute;width:34px;height:34px;border-radius:10px;background:currentColor}
+ .barTop.adminHeading>.tools>button.btn:after{content:"";position:absolute;width:16px;height:16px;background:linear-gradient(white,white) center/100% 2px no-repeat,linear-gradient(white,white) center/2px 100% no-repeat}
+ .staffMode #app .adminHeading .moreBtn,.staffMode #app .gridTools .gridMenuButton:not(:has(small)){background:transparent;border:0;color:var(--muted)}
+ .adminHeading .moreBtn svg,.gridMenuButton svg{width:18px;height:18px}
 }

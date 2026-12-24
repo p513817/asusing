@@ -47,17 +47,6 @@ const helper=createColumnHelper<typeof features,Item>()
 const compare=new Intl.Collator('zh-Hant',{numeric:true,sensitivity:'base'})
 const fixed=(label:string)=>!label||label==='操作'
 
-// Keep the same cells and actions at every width. Unlisted fields expand in place.
-const compactFields:Record<string,string[]>={
-  課程:['日期','班別','請假'],
-  活動:['日期','狀態','報名人數'],
-  投票:['截止日','狀態','已投'],
-  標題:['日期','置頂'],
-  表單:['期限','狀態'],
-  老師:['專長','狀態'],
-  學員:['帳號','分組','狀態']
-}
-
 // Only the existing admin renderers supply markup. Use text values for table operations.
 export function sheetModel(spec:Sheet):Grid{
   const {head,rows,opens,months,primary,kind,sync,preferences}=spec
@@ -118,7 +107,7 @@ export function AdminDataTable({grid}:{grid:Grid}){
   const {labels,items,facets,kind,primary,preferences}=grid
   const member=kind==='members'
   const [expanded,setExpanded]=useState<string|null>(null)
-  const summary=kind==='leaves'?['日期','課程','狀態']:compactFields[primary]||[]
+  const details=kind==='leaves'?['原因','操作']:member?['角色']:[]
   const input=kind?searches[kind]:undefined
   const root=useRef<HTMLDivElement>(null)
   const [panel,setPanel]=useState<OpenPanel|null>(null)
@@ -297,19 +286,23 @@ export function AdminDataTable({grid}:{grid:Grid}){
     })}</tr></thead><tbody>{rows.map((row,i)=>{
       const item=row.original
       const month=(!key||key.id==='日期')&&item.month!==rows[i-1]?.original.month?item.month:undefined
-      const detail=(label:string)=>label&&label!==primary&&!summary.includes(label)
+      const detail=(label:string)=>details.includes(label)
       const more=labels.some(label=>columnVisibility[label]!==false&&detail(label))
       const open=more&&expanded===row.id
+      const account=(member||kind==='teachers')&&columnVisibility['狀態']!==false?item.values['狀態']:null
       return <tr key={row.id} data-expanded={open} data-list={kind||primary} hidden={!visible.has(row.id)} data-month={month||undefined} className={member?'':'openable'}
         onClick={e=>{if(!(e.target as Element).closest('button,a,input,select,textarea,label,summary'))e.currentTarget.querySelector<HTMLButtonElement>('.rowOpen')?.click()}}>
         {labels.map((label,j)=>columnVisibility[label]===false?null:label===primary?
           <td key={label} className="primary" data-label={label}>
-            <span dangerouslySetInnerHTML={{__html:item.html[j]}}/>
+            <span className="rowTitle">
+              <span dangerouslySetInnerHTML={{__html:item.html[j]}}/>
+              {account&&<span className="accountLight" role="img" aria-label={account} title={account} data-enabled={account==='啟用'}>{account==='啟用'?'':account}</span>}
+            </span>
             {more&&<button type="button" className="rowDetails" aria-expanded={open}
               aria-label={(open?'收合':'展開')+item.values[primary]+'的詳細資料與操作'}
               onClick={()=>setExpanded(open?null:row.id)}><ChevronDown size={18} aria-hidden="true"/></button>}
           </td>:
-          <td key={label} className={detail(label)?'extraCell':undefined} data-label={label} dangerouslySetInnerHTML={{__html:item.html[j]}}/>)}
+          <td key={label} className={detail(label)?'extraCell':item.html[j]==='—'?'emptyValue':undefined} data-label={label} dangerouslySetInnerHTML={{__html:item.html[j]}}/>)}
       </tr>
     })}</tbody></table></div>
     {!total&&<p className="flowEmpty" role="status">沒有符合條件的資料。<button type="button" onClick={()=>{

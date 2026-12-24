@@ -8,7 +8,7 @@ function activityAdmin(){
   const when='<span class="courseWhen" data-value="'+esc(date+' '+event[6])+'">'+scheduleDate(date,date.startsWith(taipeiDay().slice(0,4)))+'<small>'+esc(event[6]+'–'+event[7])+'</small></span>'
   const status='<span class="statusPill '+(phase===2?'done':'live')+'">'+state+'</span>'
   return [pickCell(title,i),esc(title),when,esc(event[8]||'地點待定'),badge(scope||'all'),(db.rsvp[i]||[]).length+' 人',status,
-   '<span class="activityRowActions">'+btn('編輯','eventEdit('+i+')')+btn('名單','participants('+i+')')+'</span>']
+   '<span class="activityRowActions">'+gridAction('編輯','eventEdit('+i+')')+gridAction('名單','participants('+i+')')+'</span>']
  }),list.map(i=>openCall('event',i)))+bulkBar('events',[['刪除所選','removeShows','removeSelected']])
 }
 function participants(i){
@@ -79,7 +79,7 @@ function signup(i){
  }})
 }
 function bulletins(){
- return adminHeading('公告管理',btn('＋ 發布公告','edit()','btn'))+table([pickHead,'日期','標題','分類','置頂','操作'],db.news.map(([d,k,t,b,p],i)=>[pickCell(t,i),esc(d),esc(t),esc(k),p?'<span class="statusPill pinned">置頂</span>':'一般',btn('編輯','edit(false,'+i+')')]),db.news.map((_,i)=>openCall('news',i)))+
+ return adminHeading('公告管理',btn('＋ 發布公告','edit()','btn'))+table([pickHead,'日期','標題','分類','置頂','操作'],db.news.map(([d,k,t,b,p],i)=>[pickCell(t,i),esc(d),esc(t),esc(k),p?'<span class="statusPill pinned">置頂</span>':'一般',gridAction('編輯','edit(false,'+i+')')]),db.news.map((_,i)=>openCall('news',i)))+
   bulkBar('news',[['置頂','pinNews'],['取消置頂','unpinNews'],['刪除所選','removeNews','removeSelected']])
 }
 function pinNews(list,on=true){

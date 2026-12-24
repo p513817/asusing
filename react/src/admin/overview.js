@@ -2,6 +2,16 @@ const adminNames={0:'總覽',1:'行事曆',3:'活動管理',4:'投票管理',5:'
 const adminPages={3:activityAdmin,5:bulletins,6:dashboard,7:lessonAdmin,8:students,9:formsPage,10:leaveAdmin,11:settings,12:teacherAdmin}
 const extraIcons={8:'M3 5H21V19H3ZM7 10H11M7 14H17',9:'M5 3H19V21H5ZM8 8H16M8 12H16M8 16H13',10:'M4 5H20V21H4ZM8 3V7M16 3V7M8 14L11 17L16 11',11:'M4 6H20M4 12H20M4 18H20M9 4V8M16 10V14M8 16V20',12:'M2 9L12 4L22 9L12 14ZM6 11V16Q12 21 18 16V11M22 9V16'}
 function btn(label,click,cls=''){return '<button class="'+cls+'" onclick="'+click+'">'+label+'</button>'}
+const gridIcons={
+ '編輯':'M15 5l4 4M4 20l4-1L20 7a2.83 2.83 0 0 0-4-4L4 15Z',
+ '名單':'M15 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M12.5 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M16 3a4 4 0 0 1 0 8M22 21v-2a4 4 0 0 0-3-4',
+ '查看結果':'M3 3v18h18M8 16v-5M13 16V5M18 16V9',
+ '查看回覆':'M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 4V6a2 2 0 0 1 2-2ZM8 9h8M8 13h5'
+}
+function gridAction(label,click,name=label){
+ const attrs=click?'onclick="'+click+'" title="'+esc(name)+'"':'disabled title="已有人投票或已截止，無法編輯"'
+ return '<button type="button" class="gridAction" aria-label="'+esc(name)+'" '+attrs+'><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+gridIcons[label]+'"/></svg><span>'+label+'</span></button>'
+}
 function adminHeading(title,tools='',actions=[],groupActions=[]){
  const desktop=actions.map(([text,click])=>btn(text,click)).join('')+(groupActions.length?moreMenu(db.labels[activeGroup]+' 群組',groupActions):'')
  const secondary=actions.length?'<span class="desktopActions">'+desktop+'</span><span class="phoneActions">'+moreMenu(title,[...actions,...groupActions])+'</span>':''
@@ -256,7 +266,7 @@ function courseTable(list,short=false){
  return table(short?head:[pickHead,...head],list.map(i=>{
  const [d,t]=db.courses[i],n=Object.values(db.leave).filter(r=>r[1]===i).length
  const when='<span class="courseWhen">'+scheduleDate(d,d.startsWith(year))+'<small>'+esc(lessonFrom(i)+'–'+lessonTo(i))+'</small></span>'
- const row=[when,esc(t)+(conflicts.has('course:'+i)?' <span class="statusPill conflictKey">排程衝突</span>':'')+(meta(i).cancel?' <span class="statusPill done">已取消</span>':''),courseTags(i),n,questions(i).length?btn(submissions(i).length+'/'+enrolled(i).length,'survey('+i+')'):'—',btn('編輯','build('+i+')')]
+ const row=[when,esc(t)+(conflicts.has('course:'+i)?' <span class="statusPill conflictKey">排程衝突</span>':'')+(meta(i).cancel?' <span class="statusPill done">已取消</span>':''),courseTags(i),n,questions(i).length?btn(submissions(i).length+'/'+enrolled(i).length,'survey('+i+')'):'—',gridAction('編輯','build('+i+')')]
  return short?row:[pickCell(t,i),...row]
  }),list.map(i=>openCall('course',i)),short?[]:list.map((i,n)=>{
   const key=db.courses[i][0].slice(0,7)
@@ -329,7 +339,7 @@ function teacherTable(){
  return table([pickHead,'老師','專長','近期安排','狀態','操作'],indices.map(i=>{
   const t=db.teachers[i]
   return [pickCell(t.name,i),esc(t.name),esc(t.specialty)||'—',teacherAgenda(t.id).length+' 場',accountStatus(t.active),
-   '<button type="button" aria-label="編輯 '+esc(t.name)+'" onclick="editTeacher('+i+')">編輯</button>']
+   gridAction('編輯','editTeacher('+i+')','編輯 '+t.name)]
  }),indices.map(i=>'teacherProfile('+i+')'))
 }
 function teacherProfile(i){
