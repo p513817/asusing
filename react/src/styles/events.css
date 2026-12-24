@@ -3,16 +3,16 @@
   clip-path:inset(50%);white-space:nowrap
 }
 .gigInfo svg,.gigRow svg{width:19px;height:19px;flex:none}
-#app .eventTabs{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;padding:3px;width:100%;border:1px solid #384c4024;background:#eae8df;border-radius:15px;margin-bottom:15px}
+#app .eventTabs{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;padding:3px;flex:0 1 308px;min-width:0;border:1px solid #384c4024;background:#eae8df;border-radius:15px}
 #app .eventTabs button{border-radius:11px;min-height:44px;padding:4px 0;display:flex;align-items:center;justify-content:center;gap:5px;font-size:14px;color:#445851;letter-spacing:0}
 #app .eventTabs span{font-size:12px;line-height:20px;min-width:20px;border-radius:10px;background:#304a4310}
-#app .eventTabs [aria-pressed=true]{background:transparent;color:var(--tag-ink)}
-#app .eventTabs:before{content:"";position:absolute;inset:3px auto 3px 3px;width:calc(50% - 4px);border-radius:11px;z-index:-1;background:var(--card);box-shadow:0 1px 4px #254c411a,inset 0 0 0 1px var(--field-line)}
+#app .eventTabs [aria-pressed=true]{background:transparent;color:var(--card)}
+#app .eventTabs:before{content:"";position:absolute;inset:3px auto 3px 3px;width:calc(50% - 4px);border-radius:11px;z-index:-1;background:var(--tag-ink);box-shadow:0 1px 3px #254c4120}
 #app .eventTabs:has(button:last-child[aria-pressed=true]):before{transform:translateX(calc(100% + 2px))}
 @media(prefers-reduced-motion:no-preference){
  #app .eventTabs:before{transition:transform .18s ease-out}
 }
-#app .eventTabs [aria-pressed=true] span{background:#30595214}
+#app .eventTabs [aria-pressed=true] span{background:#ffffff26}
 :is(.featuredCard,.managedActivities) .poster{padding:16px 5%;letter-spacing:.07em;min-height:100px;display:flex;flex-direction:column;justify-content:center}
 :is(.featuredCard,.managedActivities) .poster>div{display:flex;align-items:center;gap:10px;font-size:12px;flex-wrap:wrap}
 :is(.featuredCard,.managedActivities) .poster>div,:is(.featuredCard,.managedActivities) .poster h2{max-width:73%;overflow-wrap:anywhere}

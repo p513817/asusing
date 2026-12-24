@@ -1,3 +1,4 @@
+import {CalendarIcon} from './ScheduleFilters'
 import {gsap} from 'gsap'
 import {useLayoutEffect,useRef,useState,type ReactNode} from 'react'
 import {ActivityCard,LessonCard,ScheduleStatus} from './Member'
@@ -34,14 +35,25 @@ export function EventList({cards,tab,counts,filter}:Events){
 }
 
 function ScheduleList({label,tab,counts,filter,entries,featured}:ScheduleProps){
+  const [selected,select]=useState('*')
+  const groups=groupEntries(entries,7)
+  const month=groups.has(selected)?selected:'*'
+  function switchPeriod(i:number){
+    if(i===tab)return
+    select('*')
+    filter(i)
+  }
   return <div className={tab?"scheduleList history":"scheduleList"}>
     <h2 className="tabTitle">{label==='課程'?label:'社團活動'}</h2>
+    <div className="scheduleToolbar">
     <div className="eventTabs" role="group" aria-label={label+'狀態'}>
-      {['近期','歷史'].map((period,i)=><button key={i} aria-pressed={tab===i} onClick={()=>{if(tab!==i)filter(i)}}>
+      {['近期','歷史'].map((period,i)=><button key={i} aria-pressed={tab===i} onClick={()=>switchPeriod(i)}>
         {period+label} <span>{counts[i]}</span>
       </button>)}
     </div>
-    {entries.length?<MonthList key={tab} label={label} entries={entries} featured={featured}/>:
+    {groups.size>1&&<MonthPicker months={[...groups.keys()]} value={month} select={select}/>}
+    </div>
+    {entries.length?<MonthList key={tab} groups={groups} month={month} label={label} entries={entries} featured={featured}/>:
       <p className="eventEmpty">{(tab?'目前沒有歷史':'近期沒有')+label}</p>}
   </div>
 }
@@ -50,6 +62,21 @@ const monthCodes=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','N
 
 function monthCode(key:string){
   return monthCodes[Number(key.slice(5))-1]
+}
+
+function MonthPicker({months,value,select}:{months:string[];value:string;select:(key:string)=>void}){
+  const caption=(key:string)=>key?monthCode(key)+' '+key.slice(0,4):'未定日期'
+  return <label className="timelineFilter" data-active={value!=='*'}>
+    <CalendarIcon/>
+    <span aria-hidden="true">{value==='*'?<><span>所有</span>月份</>:value?<>{monthCode(value)}<span> {value.slice(0,4)}</span></>:'待定'}</span>
+    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <path d="m3 5 4 4 4-4"/>
+    </svg>
+    <select aria-label="按月查看" value={value} onChange={e=>select(e.target.value)}>
+      <option value="*">所有月份</option>
+      {months.map(key=><option key={key} value={key}>{caption(key)}</option>)}
+    </select>
+  </label>
 }
 
 function MonthHeading({period,compact,count}:{period:string;compact:boolean;count:string}){
@@ -121,23 +148,17 @@ function useTimelineMotion(month:string,dates:string){
   return ref
 }
 
-function MonthList({entries,featured,label}:Pick<ScheduleProps,'entries'|'featured'|'label'>){
-  const [selected,select]=useState('*')
-  const groups=groupEntries(entries,7)
-  const month=groups.has(selected)?selected:'*'
+function MonthList({entries,featured,label,groups,month}:Pick<ScheduleProps,'entries'|'featured'|'label'> & {
+  groups:Map<string,Entry[]>;month:string
+}){
   const visible=Array.from(groups).filter(([key])=>month==='*'||key===month)
   const motion=useTimelineMotion(month,entries.map(e=>e.date).join(','))
-  const years=[...new Set(visible.map(([key])=>key.slice(0,4)).filter(Boolean))].sort()
-  const compact=groups.size>1&&years.length===1
   if(entries.length===1&&featured)return <section className="monthList"><div className="featuredCard">{featured}</div></section>
   return <section className="monthList">
-    {groups.size>1&&<label><strong>{years.join(" – ")} 年</strong><select aria-label="按月查看" value={month} onChange={e=>select(e.target.value)}>
-      <option value="*">所有月份</option>
-      {Array.from(groups.keys(),key=><option key={key} value={key}>{key?monthCode(key)+" "+key.slice(0,4):"未定日期"}</option>)}
-    </select></label>}
+
     <div className="timelineBody" key={month} ref={motion}>
-    {visible.map(([key,items])=><section className="timelineMonth" key={key}>
-      <MonthHeading period={key} compact={compact} count={items.length+(label==='課程'?' 堂':' 項')}/>
+    {visible.map(([key,items],i)=><section className="timelineMonth" key={key}>
+      <MonthHeading period={key} compact={i>0&&visible[i-1][0].slice(0,4)===key.slice(0,4)} count={items.length+(label==='課程'?' 堂':' 項')}/>
       {Array.from(groupEntries(items,10),([date,day])=><div className="timelineDay" key={date}>
         <DayStamp date={date}/>
         <div className="dayItems">

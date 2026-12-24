@@ -1,5 +1,11 @@
 import {useId,useLayoutEffect,useRef,useState,type ReactNode} from 'react'
 
+export function CalendarIcon(){
+  return <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
+    <rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 15h8"/>
+  </svg>
+}
+
 type Criteria={group?:string,teacher?:string,query?:string,status?:string,kind?:string,month?:string,start?:string,end?:string}
 type Option={id:string,name:string}
 export type ScheduleFiltersProps={
@@ -31,9 +37,7 @@ export function ScheduleFilters({groups,teachers,initial,change,courses,calendar
     </div>
     <div className="scheduleActions">
       <button type="button" className={value.start||value.end?"scheduleTrigger hasRange":"scheduleTrigger"} aria-haspopup="dialog" onClick={()=>setEditing(true)}>
-        <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
-          <rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 15h8"/>
-        </svg>
+        <CalendarIcon/>
         {value.start||value.end?rangeText(value):'日期區間'}
       </button>
       {editing&&<ScheduleDialog title="日期區間" close={close}>
