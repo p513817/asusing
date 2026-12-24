@@ -13,7 +13,7 @@ try {
   })
   page.setDefaultTimeout(5000)
   await page.clock.install({time:new Date('2026-12-19T12:00:00+08:00')})
-  await page.goto('http://127.0.0.1:5173/')
+  await page.goto('http://127.0.0.1:'+(Number(process.env.PORT)||5173)+'/')
   await page.locator('form input:visible').first().fill('Demo01')
   await page.locator('input[type=password]').fill('Demo01')
   await page.locator('.signSubmit').click()
