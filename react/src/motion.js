@@ -116,7 +116,7 @@ const studioMotion=(()=>{
   clearDay()
   if(!node||reduce.matches||!window.gsap?.fromTo)return
   dayTween=window.gsap.fromTo(node,{x:direction*12,opacity:.75},
-   {x:0,opacity:1,duration:.16,ease,clearProps:'transform,opacity'})
+   {x:0,opacity:1,duration:motionTime("quick"),ease,clearProps:'transform,opacity'})
  }
  function reveal(){
   if(!modal.open){cancelExit();resetDialog();return}
@@ -151,7 +151,7 @@ const studioMotion=(()=>{
    const {opacity,transform}=getComputedStyle(modal)
    const target=modal.classList.contains('editor')?'translateX(40px)':'scale(.985)'
    const exit=modal.animate([{opacity,transform},{opacity:0,transform:target}],{
-    duration:120,easing:'cubic-bezier(.33,.17,.67,.5)',fill:'forwards'
+    duration:motionTime("quick")*1000,easing:'cubic-bezier(.33,.17,.67,.5)',fill:'forwards'
    })
    const pending=closing={cancel:()=>{exit.cancel();opening?.play()}}
    exit.onfinish=()=>{
