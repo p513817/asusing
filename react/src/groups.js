@@ -120,10 +120,16 @@ function editorPage(title,body,submit,button='儲存'){
  const form=$('desk'),state=editor
  form.onsubmit=e=>{
   e.preventDefault()
+  if(editor!==state||state.confirming||form.isConnected===false||form.querySelector?.('[aria-busy=true][type=submit]'))return
   const data=new FormData(e.target)
-  const publish=()=>runAdminEdit(()=>submit(data))
+  const publish=()=>{
+   if(auth&&editor===state&&form.isConnected!==false)runAdminEdit(()=>submit(data))
+  }
   const warnings=state.check?.(data)
-  if(warnings?.length)return window.studio.confirmConflicts(warnings,publish,state.button)
+  if(warnings?.length){
+   state.confirming=true
+   return window.studio.confirmConflicts(warnings,publish,state.button,()=>{state.confirming=false})
+  }
   publish()
  }
  form.addEventListener?.('input',()=>{state.dirty=true})
@@ -208,8 +214,10 @@ function panel(title,body,submit,button='儲存',detail=''){
  pop(title,panelBody(body,button,detail),null,{detail})
  modal.scrollTop=0
  if(auth)modal.className="editor"
- $('desk').onsubmit=e=>{
+ const form=$('desk')
+ form.onsubmit=e=>{
   e.preventDefault()
+  if(!modal.open||form.isConnected===false||modal.contains?.(form)===false)return
   const data=new FormData(e.target)
   if(auth)runAdminEdit(()=>submit(data))
   else submit(data)
@@ -263,23 +271,42 @@ async function readRoster(input){
   input.value=''
  }
 }
+function parseRoster(text){
+ const reserved=[services.auth.reservedUser,...db.retired,...db.groups.flat()]
+ const seen=new Set(reserved.map(u=>u.toLowerCase())),list=[]
+ let start=0
+ for(const [index,line] of text.split('\n').entries()){
+  if(line.trim()){
+   const [u,name,...rest]=line.split(/[,，\t]/).map(x=>x.trim())
+   const issue=rest.length?'每列只能填帳號和顯示名稱':
+    !/^[\p{L}][\p{L}\p{N} ._-]{0,39}$/u.test(u)?'帳號須以文字開頭，最多 40 字':
+    seen.has(u.toLowerCase())?'帳號重複或已保留，請更換帳號':
+    name?.length>40?'顯示名稱最多 40 字':''
+   if(issue)return {error:'第 '+(index+1)+' 列，'+issue+'。',start,end:start+line.length}
+   seen.add(u.toLowerCase())
+   list.push([u,name||u])
+  }
+  start+=line.length+1
+ }
+ return {list}
+}
 function previewRoster(input){
- const rows=input.value.split(/\r?\n/).filter(line=>line.trim())
+ const {list,error}=parseRoster(input.value)
  const preview=$('rosterPreview')
- preview.textContent=rows.length?'預計新增 '+rows.length+' 人 · '+rows.slice(0,5).map(line=>line.split(/[,，\t]/)[0].trim()).join('、')+(rows.length>5?'…':''):''
+ preview.classList.toggle('invalidRoster',!!error)
+ preview.textContent=error||(list.length?'預計新增 '+list.length+' 人 · '+list.slice(0,5).map(([u])=>u).join('、')+(list.length>5?'…':''):'')
 }
 function bulkAdd(){
  if(!db.groups.length)return manageGroup()
  if(!auth)return
- editorPage('批次新增學員','<section class="editorSection wide"><h3>學員資料</h3><label>加入群組<select name="group">'+groupOpts(activeGroup)+'</select></label><label>匯入 CSV（帳號、顯示名稱）<input type="file" accept=".csv,text/csv" onchange="readRoster(this)"></label><label>每行一位，填入帳號或「帳號,顯示名稱」<textarea rows="6" name="names" oninput="previewRoster(this)" required placeholder="Luna,小月&#10;Kei,小圭"></textarea></label><small>示範帳密相同，請使用虛構帳號。</small><p id="rosterPreview" role="status"></p></section>',f=>{
- const seen=new Set([services.auth.reservedUser.toLowerCase(),...db.retired.map(x=>x.toLowerCase()),...db.groups.flat().map(x=>x.toLowerCase())]),list=[]
- for(const [index,line] of f.get('names').split(/\r?\n/).entries()){
- if(!line.trim())continue
- const [u,name,...rest]=line.split(/[,，\t]/).map(x=>x.trim())
- if(!/^[\p{L}][\p{L}\p{N} ._-]{0,39}$/u.test(u)||rest.length||name?.length>40||seen.has(u.toLowerCase()))return fail('第 '+(index+1)+' 列帳號重複或格式錯誤：'+line)
- seen.add(u.toLowerCase());list.push([u,name||u])
+ editorPage('批次新增學員','<section class="editorSection wide"><h3>學員資料</h3><label>加入群組<select name="group">'+groupOpts(activeGroup)+'</select></label><label>匯入 CSV（帳號、顯示名稱）<input type="file" accept=".csv,text/csv" onchange="readRoster(this)"></label><label>每行一位，填入帳號或「帳號,顯示名稱」<textarea rows="6" name="names" aria-describedby="rosterPreview" oninput="previewRoster(this)" required placeholder="Luna,小月&#10;Kei,小圭"></textarea></label><small>示範帳密相同，請使用虛構帳號。</small><p id="rosterPreview" role="status"></p></section>',f=>{
+ const {list,error,start,end}=parseRoster(f.get('names'))
+ const input=$('desk').elements?.names
+ if(error||!list.length){
+  fieldError(input,error||'請填寫學員資料')
+  if(error)input?.setSelectionRange(start,end)
+  return
  }
- if(!list.length)return fail('請填寫學員資料')
  activeGroup=+f.get('group');db.groups[activeGroup].push(...list.map(x=>x[0]));db.nick.push(...list);commit('已新增 '+list.length+' 位學員。')
  },'新增學員')
 }

@@ -81,7 +81,10 @@ dialog.editor h2{margin:0;font-size:23px}
 .flowActions button,.flowActions select,#courseTable button,#desk [data-resume],.flowEmpty button{min-height:44px;min-width:44px}
 #lessonPreview,#draftStatus:not(:empty),.flowEmpty{display:block;padding:10px 14px;background:#eef2e8;border-radius:10px;color:#27554c}
 .flowEmpty[hidden]{display:none}
-#draftStatus:empty{display:none}
+#draftStatus:empty,#rosterPreview:empty{display:none}
+#rosterPreview{margin:8px 0 0;color:var(--active);overflow-wrap:anywhere}
+#rosterPreview.invalidRoster{color:var(--accent-hover)}
+#desk:has([name=names][aria-invalid=true]) #rosterPreview{display:none}
 #app :is(.flowSummary,.flowActions,.flowEmpty) :focus-visible,#desk [data-resume]:focus-visible{outline:3px solid #25695d;outline-offset:2px}
 @media(max-width:600px){
  #app .flowSummary>*{padding:10px 6px;font-size:13px;justify-items:center}

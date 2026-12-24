@@ -97,12 +97,12 @@ function ScheduleNotice({check,event,previous,place,from,to}:Fields){
     <ConflictList warnings={warnings}/>
   </>}</div>
 }
-export function confirmConflicts(warnings:string[],publish:()=>void,action:string){
-  confirmAction({title:'確認排程衝突',body:<ConflictList warnings={warnings}/>,cancel:'返回調整',label:'仍要'+action,check:true},publish)
+export function confirmConflicts(warnings:string[],publish:()=>void,action:string,closed?:()=>void){
+  confirmAction({title:'確認排程衝突',body:<ConflictList warnings={warnings}/>,cancel:'返回調整',label:'仍要'+action,check:true},publish,closed)
 }
 
 type ConfirmationOptions={title:string;body:React.ReactNode;label:string;cancel?:string;check?:boolean}
-export function confirmAction({title,body,label,cancel='取消',check=false}:ConfirmationOptions,accept:()=>void){
+export function confirmAction({title,body,label,cancel='取消',check=false}:ConfirmationOptions,accept:()=>void,closed?:()=>void){
   const host=document.body.appendChild(document.createElement('div'))
   const root=createRoot(host)
   function Confirmation(){
@@ -117,6 +117,7 @@ export function confirmAction({title,body,label,cancel='取消',check=false}:Con
         const confirmed=e.currentTarget.returnValue==='confirm'&&(!check||checked)
         root.unmount()
         host.remove()
+        closed?.()
         if(confirmed)accept()
       }}>
       <h2 id="confirmHeading">{title}</h2>
