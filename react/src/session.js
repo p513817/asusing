@@ -130,7 +130,10 @@ function leaveHistory(){
 }
 function signOut(){
  if(playMode)return restartPlay(null)
- if(auth&&!leaveEditor(true,signOut))return
+ if(auth&&!leaveEditor(true,signOut)){
+  modal.close()
+  return
+ }
  surveyDrafts.clear()
  endMemberPreview()
  clearAdminFilters()

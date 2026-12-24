@@ -3,7 +3,7 @@
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 "Microsoft JhengHei",sans-serif}
 button,input,textarea,select{font:inherit;color:inherit;border:0;background:none}
 button{cursor:pointer;padding:8px 12px;border-radius:12px;transition:.2s}
-@media(hover:hover) and (pointer:fine){button:enabled:hover{background:#23463e0d}}
+@media(hover:hover) and (pointer:fine){button:where(:enabled):hover{background:#23463e0d}}
 button:disabled{opacity:.5;cursor:default}
 header{border-bottom:1px solid var(--line)}
 .wrap{width:min(1120px,92%);margin:auto}
