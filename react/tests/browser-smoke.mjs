@@ -122,6 +122,7 @@ try {
         await checkCenteredDialog()
         await page.locator('.noticeLink').click()
         await page.locator('dialog .ballot[data-poll="0"]').waitFor()
+        await checkCenteredDialog()
         await page.keyboard.press('Escape')
         await page.locator('dialog[open]').waitFor({state:'hidden'})
         await page.locator('#profile').click()
