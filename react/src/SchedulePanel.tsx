@@ -42,18 +42,21 @@ export function SchedulePanel({teachers,store,fields}:ScheduleProps){
     if(option&&!option.checked)option.click()
   }
   if(!fields)return <section className="card teacherManager">
-    <h3>老師管理</h3>
+    <div className="teacherHeading">
+      <h3>老師名單（{list.length}）</h3>
+      {!editing&&<button type="button" className="btn" onClick={()=>{setMessage('');setEditing(blank)}}>＋ 新增老師</button>}
+    </div>
     <p>課程和活動共用這份名單。停用後，已排定的課程與活動仍會保留老師姓名。</p>
     {list.map(t=><div className="teacherRow" key={t.id}>
       <TeacherLabel teacher={t}/>
       <button type="button" disabled={!!editing} aria-label={'編輯 '+t.name} onClick={()=>{setMessage('');setEditing(t)}}>編輯</button>
     </div>)}
-    {editing?<form onSubmit={e=>{e.preventDefault();save(editing)}}>
+    {editing&&<form onSubmit={e=>{e.preventDefault();save(editing)}}>
       <label>老師姓名<input autoFocus required maxLength={32} value={editing.name} onChange={e=>setEditing({...editing,name:e.target.value})}/></label>
       <label>專長（選填）<input maxLength={40} value={editing.specialty} onChange={e=>setEditing({...editing,specialty:e.target.value})}/></label>
       <label className="teacherChoice"><input type="checkbox" checked={editing.active} onChange={e=>setEditing({...editing,active:e.target.checked})}/>啟用</label>
       <div className="actions"><button type="button" onClick={()=>{setEditing(null);setMessage('')}}>取消</button><button className="btn">儲存老師</button></div>
-    </form>:<button type="button" onClick={()=>{setMessage('');setEditing(blank)}}>＋ 新增老師</button>}
+    </form>}
     <div role="status">{message}</div>
   </section>
   const {from,to,event,place,places,selected}=fields

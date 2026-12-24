@@ -1,6 +1,6 @@
-const adminNames={0:'總覽',1:'行事曆',3:'活動管理',4:'投票管理',5:'公告管理',7:'課程管理',8:'學員管理',9:'表單管理',10:'請假管理',11:'設定'}
-const adminPages={5:bulletins,6:dashboard,7:lessonAdmin,8:students,9:formsPage,10:leaveAdmin,11:settings}
-const extraIcons={8:'M3 5H21V19H3ZM7 10H11M7 14H17',9:'M5 3H19V21H5ZM8 8H16M8 12H16M8 16H13',10:'M4 5H20V21H4ZM8 3V7M16 3V7M8 14L11 17L16 11',11:'M4 6H20M4 12H20M4 18H20M9 4V8M16 10V14M8 16V20'}
+const adminNames={0:'總覽',1:'行事曆',3:'活動管理',4:'投票管理',5:'公告管理',7:'課程管理',8:'學員管理',9:'表單管理',10:'請假管理',11:'設定',12:'老師管理'}
+const adminPages={5:bulletins,6:dashboard,7:lessonAdmin,8:students,9:formsPage,10:leaveAdmin,11:settings,12:teacherAdmin}
+const extraIcons={8:'M3 5H21V19H3ZM7 10H11M7 14H17',9:'M5 3H19V21H5ZM8 8H16M8 12H16M8 16H13',10:'M4 5H20V21H4ZM8 3V7M16 3V7M8 14L11 17L16 11',11:'M4 6H20M4 12H20M4 18H20M9 4V8M16 10V14M8 16V20',12:'M2 9L12 4L22 9L12 14ZM6 11V16Q12 21 18 16V11M22 9V16'}
 function btn(label,click,cls=''){return '<button class="'+cls+'" onclick="'+click+'">'+label+'</button>'}
 function adminHeading(title,tools=''){return '<div class="barTop"><div>'+heading('ASUSING　/　'+esc(db.term),title)+'</div><div class="tools">'+tools+'</div></div>'}
 // Read-only student preview of one item. opens[r] is the click expression of row r (see openCall).
@@ -211,8 +211,11 @@ function clearLessonSearch(){
  for(const id of ['query','groupFilter','statusFilter','kindFilter'])$(id).value=''
  filterCourses()
 }
+function teacherAdmin(){
+ return adminHeading(adminNames[12])+'<div id="teacherManager"></div>'
+}
 function settings(){
- return adminHeading('系統設定')+'<section class="card"><h3>'+esc(db.term)+'</h3><div class="settingList">'+btn('修改學期名稱','termEdit()')+(playMode?btn('切換體驗身分','openPlayControls()'):btn('以學員視角查看','previewMember()')+btn('切換帳號','account()'))+btn('重設示範','resetDemo()')+'</div><p>'+(playMode?'體驗資料只保留至重新整理或關閉分頁。':'本機示範資料只存於此瀏覽器。')+'請勿填寫真實個資。</p></section><div id="teacherManager"></div>'
+ return adminHeading('系統設定')+'<section class="card"><h3>'+esc(db.term)+'</h3><div class="settingList">'+btn('修改學期名稱','termEdit()')+(playMode?btn('切換體驗身分','openPlayControls()'):btn('以學員視角查看','previewMember()')+btn('切換帳號','account()'))+btn('重設示範','resetDemo()')+'</div><p>'+(playMode?'體驗資料只保留至重新整理或關閉分頁。':'本機示範資料只存於此瀏覽器。')+'請勿填寫真實個資。</p></section>'
 }
 function termEdit(){if(auth)panel('學期名稱',field('名稱','term',db.term,'text','required maxlength="30"'),f=>{db.term=f.get('term').trim()||db.term;commit()})}
 // Group chips replace the old standalone roster page: filter, create, rename and delete groups here.

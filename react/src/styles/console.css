@@ -4,7 +4,7 @@
 .staffMode #side #nav{gap:3px}
 .staffMode #side #nav button{height:45px;min-height:45px;font-size:15px}
 .staffMode #side #nav button.on:before{top:13px}
-.staffMode #side #nav button:nth-child(4),.staffMode #side #nav button:nth-child(8){margin-top:10px;border-top:1px solid var(--line)}
+.staffMode #side #nav button:nth-child(4),.staffMode #side #nav button:nth-child(9){margin-top:10px;border-top:1px solid var(--line)}
 .staffMode #nav:before{content:"社務管理";color:var(--red);font-size:13px;letter-spacing:.18em;padding:9px 18px}
 .staffMode .btn,.barTop button,.tools button{border-radius:var(--radius)}
 .barTop,.tools,.filters,.pair{display:flex;align-items:center;gap:10px;flex-wrap:wrap}

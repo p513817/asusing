@@ -1,4 +1,5 @@
-.teacherManager{margin-top:20px}
+.teacherHeading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.teacherHeading h3{margin:0}
 .teacherManager p,.teacherManager small,.teacherPicker small{color:var(--muted)}
 .teacherRow,.teacherChoice,.teacherChoices{display:flex;align-items:center;gap:10px}
 .teacherRow{justify-content:space-between;border-top:1px solid var(--line);padding-block:10px}

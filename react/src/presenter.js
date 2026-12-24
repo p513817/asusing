@@ -60,7 +60,7 @@ function currentView(){
   lessons:db.courses.map((_,i)=>i).filter(canCourse).map(lessonInfo).sort((a,b)=>lessonStart(a.i)-lessonStart(b.i))}
  return homeModel()
 }
-const memberRoutes=[0,1,7,3],adminRoutes=[0,1,7,8,3,9,4,10,5,11]
+const memberRoutes=[0,1,7,3],adminRoutes=[0,1,7,8,12,3,9,4,10,5,11]
 const routeActions=new Map(adminRoutes.map(i=>[i,()=>go(i)]))
 function present(){
  const routes=db.signedOut?[]:auth?adminRoutes:memberRoutes
