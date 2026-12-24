@@ -52,9 +52,9 @@ ok=true;signup(0)
 check(!db.rsvp[0].length,'withdraw')
 const canPoll=i=>i!==1,ended=()=>false,voted=()=>false,deadlineFor=i=>i?'2026-12-21':'2026-12-23'
 db.polls=[1,2,3];db.courses[0][5]=[{}];db.courses[1][5]=[{}]
-const openPoll=i=>opened=i,surveyTarget=dashboardLinks()
-check(surveyTarget[1][1]==='2 項'&&surveyTarget[2][1]==='1 份','dashboard scope')
-surveyTarget[1][2]();check(opened===2,'earliest poll')
+const openPoll=i=>opened=i,jobs=homework()
+check(jobs.length===3&&jobs.filter(job=>job.label==='前往投票').length===2,'dashboard scope')
+jobs[0].action();check(opened===2,'earliest poll')
 const memory=new Map(),sessionStorage={getItem:k=>memory.get(k),setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)}
 let record,resume
 const status={before(node){resume=node}},title={value:'Original',type:'text'}
@@ -75,6 +75,6 @@ check(title.value==='New song','restore draft')
 finishLessonDraft(true)
 check(memory.size===0&&allowEditorClose(),'discard on publish')
 return count`
-const run=new Function([setup,serviceBundle,"const services=ClubServices.create(ClubServices.mockProvider(key,{user:'test-admin',password:'fixture'},()=>localStorage,()=>sessionStorage))",src('domain'),src('relations'),src('admin/forms'),src('questionnaire'),
+const run=new Function([setup,serviceBundle,"const services=ClubServices.create(ClubServices.mockProvider(key,{user:'test-admin',password:'fixture'},()=>localStorage,()=>sessionStorage))",src('domain'),src('member'),src('relations'),src('admin/forms'),src('questionnaire'),
  extract('admin/overview','courseTable','settings'),extract('admin/activities','signup','bulletins'),cases].join('\n'))
 console.log(run(),'workflow checks passed')

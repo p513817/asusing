@@ -60,17 +60,14 @@ function taskDate(date:string,today:string){
   const reminder=days===0?'今天截止':days===1?'明天截止':'截止'
   return short(date)+' '+reminder
 }
-export function Dashboard({next,today,name,reminder,summary,tasks,news,all}:Home){
+export function Dashboard({next,today,name,reminder,tasks,news,all}:Home){
   return <>
     <h1 className="homeGreeting">嗨，{name}！</h1>
-    <section className="flowSummary" aria-label="課程與待辦摘要">
-      {summary.map(([label,value,run],i)=>run
-        ? i===0&&next
-          ? <button key={label} className="nextLesson" type="button" onClick={run}>
-              <span>{label} · {value} · {reminder}</span><strong>{next.title}</strong><span>{next.detail}</span>
-            </button>
-          : <button key={label} type="button" onClick={run}>{label}<strong>{value}</strong></button>
-        : <span key={label}>{label}<strong>{value}</strong></span>)}
+    <section className="flowSummary" aria-label="最近課程">
+      {next?<button className="nextLesson" type="button" onClick={next.open}>
+        <span>最近課程 · {short(next.date)} · {reminder}</span>
+        <strong>{next.title}</strong><span>{next.detail}</span>
+      </button>:<span>最近課程<strong>尚未排課</strong></span>}
     </section>
     {!tasks.length&&<p className="quiet">目前沒有待辦事項。</p>}
     {!!tasks.length&&<section className="tasks"><h2>待辦事項 <span>{tasks.length}</span></h2>
@@ -78,7 +75,7 @@ export function Dashboard({next,today,name,reminder,summary,tasks,news,all}:Home
         <strong>{job.title}</strong><time>{job.due&&taskDate(job.due,today)}</time><b>{job.label}</b>
       </button>)}
     </section>}
-    {!!news.length&&<section className="updates"><div className="flex"><h2>最新公告</h2><button onClick={all}>查看全部</button></div>
+    {!!news.length&&<section className="updates"><div className="flex"><h2>最新公告</h2>{all&&<button onClick={all}>查看全部</button>}</div>
       {news.map((item,i)=><button className="row" key={i} onClick={item.open}>
         <time>{item.date}</time><span className="tag">{item.category}</span><strong>{item.unread&&<span className="unreadDot" aria-label="未讀">● </span>}{item.title}</strong>
       </button>)}

@@ -60,7 +60,7 @@ function chooseDay(j){
  day=month(m)+'-'+String(j).padStart(2,'0')
  const ids=agendaCourses(day).filter(calendarCourse),events=calendarEvents().filter(s=>s[0]===day)
  if(ids.length===1&&!events.length)return course(ids[0])
- const items=ids.map(i=>({title:db.courses[i][1],time:lessonFrom(i),tags:courseTags(i),body:()=>courseCard(i)}))
+ const items=ids.map(i=>({title:db.courses[i][1],time:lessonFrom(i),tags:courseTags(i),body:()=>courseDetails(i)}))
  for(const s of events)items.push(eventAgendaItem(s))
  if(!items.length)return
  items.sort((a,b)=>a.time.localeCompare(b.time))

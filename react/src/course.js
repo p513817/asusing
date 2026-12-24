@@ -32,6 +32,10 @@ function courseMeta(i){
 }
 function course(i,{leaveSubmitted=false}={}){
  if(!canCourse(i))return
+ pop(cardTitle(db.courses[i][1]),courseDetails(i,leaveSubmitted,true),courseTags(i),{detail:'course'})
+ if(leaveSubmitted)$('leaveConfirmation')?.focus()
+}
+function courseDetails(i,leaveSubmitted=false,standalone=false){
  const [d,t]=db.courses[i],deadline=new Date(Date.parse(d)-86400000).toISOString().slice(0,10)
  const key=db.user+':'+i,absent=!auth&&db.leave[key]
  const status=absent?'<p class="leaveStatus'+(leaveSubmitted?' flowSuccess':'')+'" role="status"'+
@@ -46,13 +50,12 @@ function course(i,{leaveSubmitted=false}={}){
  const resources=resourceList(i)
  const sheet=[t,plan,...sections.flat(),practice].filter(Boolean).join('\n\n')
  const download=content?'<a download="練習單.txt" href="data:text/plain;charset=utf-8,'+encodeURIComponent(sheet)+'">下載練習單</a>':''
- pop(cardTitle(t),'<section class="courseDetails dayContent">'+
+ return '<section class="courseDetails'+(standalone?' dayContent':'')+'">'+
   (auth&&['小班課','大班課'].includes(courseType(i))?'<button onclick="swapType('+i+')">改為'+(courseType(i)==='大班課'?'小班課':'大班課')+'</button>':'')+
   courseMeta(i)+
   (content?'<div class="lessonPlan">'+content+'</div>':'')+
   (resources||download?'<div class="lessonLinks">'+(resources||'<h3>課程資源</h3>')+download+'</div>':'')+
-  relationSection('course',i)+surveyBtn(i)+'<div class="lessonLeave detailActions"><div><p>請假截止　'+deadline+' 12:00</p>'+status+'</div>'+action+'</div></section>',courseTags(i),{detail:'course'})
- if(leaveSubmitted)$('leaveConfirmation')?.focus()
+  relationSection('course',i)+surveyBtn(i)+'<div class="lessonLeave detailActions"><div><p>請假截止　'+deadline+' 12:00</p>'+status+'</div>'+action+'</div></section>'
 }
 function leaveSummary(i){
  const [date,title]=db.courses[i]

@@ -45,17 +45,3 @@ function openNearest(){
  render()
  course(i)
 }
-function dashboardLinks(nearestId=nearest()){
- const polls=db.polls.flatMap((_,i)=>canPoll(i)&&!ended(i)&&!voted(i)?[i]:[])
- polls.sort((a,b)=>(deadlineFor(a)||'9999').localeCompare(deadlineFor(b)||'9999'))
- const forms=ids().filter(i=>{
-  const c=db.courses[i],x=meta(i)
-  return allowed(c[3])&&questions(i).length&&!formClosed(i)&&!answerOf(i)&&
-   (x.standalone?linkedVisible(i):canCourse(i)&&(lessonEnd(i)>clubNow()||!!x.until))
- }).sort((a,b)=>(meta(a).until||'9999').localeCompare(meta(b).until||'9999'))
- return [
-  ['最近課程',nearestId<0?'尚未排課':db.courses[nearestId][0].slice(5).replace('-','/'),nearestId<0?null:()=>course(nearestId)],
-  ['待投票',polls.length+' 項',polls.length?()=>openPoll(polls[0]):null],
-  ['待填表單',forms.length+' 份',forms.length?()=>survey(forms[0]):null]
- ]
-}

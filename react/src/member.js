@@ -4,7 +4,7 @@ function homework(){
  for(const i of ids()){
   const c=db.courses[i],x=meta(i)
   if(!allowed(c[3])||!questions(i).length||formClosed(i)||answerOf(i))continue
-  if(!x.standalone&&lessonEnd(i)<=clubNow()&&!x.until)continue
+  if(!x.standalone&&(!canCourse(i)||(lessonEnd(i)<=clubNow()&&!x.until)))continue
   if(x.standalone&&!linkedVisible(i))continue
   add(c[1],x.standalone?'填寫問卷':'課程問題',()=>survey(i),x.until||'')
  }
@@ -61,10 +61,3 @@ function noticeView(i){
  const tags='<div class="noticeMeta">'+(pinned?'置頂 · ':'')+esc(category)+' · '+esc(date)+'</div>'
  pop(cardTitle(title),'<section class="noticeDetail dayContent"><p>'+esc(body)+'</p>'+action+'</section>',tags,{detail:'notice'})
 }
-function courseCard(i){
- if(!canCourse(i))return ''
- const absent=!auth&&db.leave[db.user+':'+i]
- return '<div class="card">'+courseMeta(i)+(absent?'<span class="tag">已請假</span>':'')+
-  '<button class="btn" onclick="course('+i+')">查看課程規劃</button></div>'
-}
-

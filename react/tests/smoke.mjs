@@ -345,7 +345,8 @@ check(!enrolledShow(shows[1])&&app.innerHTML.includes('開放報名'),'withdraw 
 go(0);signup(0);check(!homework().some(j=>j.label==='填寫歌曲'),'no song task after signup')
 db.polls.forEach((p,i)=>db.votes[db.user+':'+i]=[0])
 survey(lessonForm.get(2));submit({a0:['音準'],a1:['暖聲']})
-check(!home().includes('class="tasks"'),'hide empty tasks')
+check(!home().includes('class="tasks"')&&!home().includes('待投票')&&!home().includes('待填表單'),'hide empty tasks and duplicate summary actions')
+check(courseDetails(2).includes('lessonLeave')&&!courseDetails(2).includes('dayContent'),'agenda slides reuse the lesson details without a nested scroller')
 signOut();check(db.signedOut&&!$('nav').innerHTML,'logout')
 const layer=$('loginNotes'),nodes=[]
 layer.append=n=>nodes.push(n)
