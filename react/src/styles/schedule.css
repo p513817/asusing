@@ -46,15 +46,20 @@ button.teacherLink{color:var(--tag-ink);background:var(--tag-soft);min-height:44
 #app section.flowSummary button.nextLesson strong{font-size:clamp(19px,3vw,23px);line-height:1.4}
 .nextLesson span{font-size:14px;line-height:1.6;letter-spacing:normal}
 .scheduleList{width:min(100%,820px);margin:0 auto 32px}
-.scheduleAnchor{min-height:52px;margin-bottom:14px;--dock:20px}
+.scheduleAnchor{--dock:20px}
+.historyCaption{margin:4px 0;color:var(--muted);font-size:14px}
+.scheduleList .timelineMonth:first-child{margin-top:0}
 .scheduleList{padding-bottom:54px}
 #app .scheduleFab{position:fixed;bottom:var(--dock);right:max(16px,env(safe-area-inset-right));z-index:4;display:grid;place-items:center;width:50px;height:50px;border-radius:50%;color:var(--card);background:var(--tag-ink);box-shadow:0 4px 14px #102f2940;border:1px solid #ffffff66}
 #app .scheduleFab svg{width:23px;height:23px}
-.schedulePanel[popover]{position:fixed;inset:auto max(16px,env(safe-area-inset-right)) calc(var(--dock) + 62px) auto;margin:0;width:min(358px,100vw - 32px);max-height:calc(100dvh - var(--dock) - 76px);padding:12px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;box-shadow:var(--selection-shadow);transform-origin:bottom right}
-.schedulePanel[popover] .scheduleToolbar{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
-#app .schedulePanel[popover] .eventTabs{width:100%}
-.schedulePanel[popover] .timelineFilter>span span{display:inline}
-.scheduleTop{width:100%;min-height:44px;color:var(--tag-ink);margin-top:6px}
+.schedulePanel[popover]{position:fixed;inset:auto max(16px,env(safe-area-inset-right)) calc(var(--dock) + 62px) auto;margin:0;width:min(198px,100vw - 32px);max-height:calc(100dvh - var(--dock) - 76px);padding:6px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:var(--selection-shadow);transform-origin:bottom right}
+.scheduleFab[data-filtered=true]:after{content:"";position:absolute;top:1px;right:1px;background:var(--red);width:10px;height:10px;border:2px solid var(--card);border-radius:50%}
+.schedulePanel :is(.periodSwitch,.timelineFilter){position:relative;display:flex;width:100%;min-height:48px;align-items:center;gap:11px;margin:0;padding:8px 12px;border-radius:12px;color:var(--tag-ink);letter-spacing:0;font-size:15px;cursor:pointer}
+.periodSwitch span{margin-left:auto;font-size:13px;min-width:23px;line-height:23px;background:var(--tag-soft);border-radius:12px}
+.timelineFilter svg:last-of-type{margin-left:auto}
+.timelineFilter select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0;font-size:16px}
+.timelineFilter[data-active=true],.schedulePanel :is(.periodSwitch,.timelineFilter):hover{background:var(--tag-soft)}
+.schedulePanel :is(.periodSwitch:focus-visible,.timelineFilter:has(:focus-visible)){outline:2px solid var(--ring);outline-offset:-2px}
 .scheduleAnchor:has(:popover-open) .scheduleFab svg{display:none}
 .scheduleAnchor:has(:popover-open) .scheduleFab:before{content:"×";font:24px/1 sans-serif}
 @media(max-width:760px){
@@ -64,21 +69,6 @@ button.teacherLink{color:var(--tag-ink);background:var(--tag-soft);min-height:44
  .scheduleFab,.schedulePanel:popover-open{animation:showTools .2s cubic-bezier(.2,.75,.3,1)}
 }
 @keyframes showTools{from{opacity:0;transform:translateY(6px) scale(.94)}}
-.scheduleToolbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.timelineFilter{display:flex;position:relative;align-items:center;justify-content:center;gap:9px;flex:none;padding:0 14px;margin:0;min-height:46px;border:1px solid var(--field-line);background:var(--card);color:var(--tag-ink);border-radius:13px;font-size:14px;letter-spacing:0;white-space:nowrap}
-.timelineFilter select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0;font-size:16px}
-.timelineFilter[data-active=true],.timelineFilter:hover{background:var(--tag-soft);border-color:var(--active)}
-.timelineFilter:has(:focus-visible){outline:3px solid var(--ring);outline-offset:2px}
-@media(max-width:540px){
- .scheduleToolbar{gap:8px}
- .timelineFilter{gap:5px;padding:0 10px;min-width:88px}
- .timelineFilter>span span{display:none}
- #app .eventTabs{flex:1}
-}
-@media(max-width:365px){
- .timelineFilter{min-width:64px;padding-inline:6px}
- .timelineFilter>svg:first-child{display:none}
-}
 .timelineMonth h3{position:sticky;top:-14px;z-index:1;background:#f3f4ee}
 .timelineMonth :is(button,.scheduleRow){scroll-margin-block:52px 12px}
 .timelineMonth{--axis:54px;--node:24px;margin:12px 0 18px}

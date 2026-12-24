@@ -1,4 +1,4 @@
-import {CalendarIcon,FilterIcon} from './ScheduleFilters'
+import {FilterIcon} from './ScheduleFilters'
 import {gsap} from 'gsap'
 import {useId,useLayoutEffect,useRef,useState,type ReactNode} from 'react'
 import {ActivityCard,LessonCard,ScheduleStatus} from './Member'
@@ -45,6 +45,7 @@ function ScheduleList({label,tab,counts,filter,entries,featured}:ScheduleProps){
   }
   return <div className={tab?"scheduleList history":"scheduleList"}>
     <h2 className="tabTitle">{label==='課程'?label:'社團活動'}</h2>
+    {tab===1&&<p className="historyCaption">歷史{label} · {counts[tab]} {label==='課程'?'堂':'項'}</p>}
     <ScheduleTools label={label} tab={tab} counts={counts} filter={switchPeriod}
       months={[...groups.keys()]} month={month} select={select}/>
     {entries.length?<MonthList key={tab} groups={groups} month={month} label={label} entries={entries} featured={featured}/>:
@@ -55,42 +56,34 @@ function ScheduleList({label,tab,counts,filter,entries,featured}:ScheduleProps){
 function ScheduleTools({label,tab,counts,filter,months,month,select}:Pick<ScheduleProps,'label'|'tab'|'counts'|'filter'> & {
   months:string[];month:string;select:(key:string)=>void
 }){
-  const anchor=useRef<HTMLDivElement>(null)
+  const trigger=useRef<HTMLButtonElement>(null)
   const panel=useRef<HTMLDivElement>(null)
-  const [floating,setFloating]=useState(false)
   const id=useId()
-  useLayoutEffect(()=>{
-    const host=anchor.current!
-    const root=host.closest('#app')
-    if(!root||!('showPopover' in HTMLElement.prototype)||typeof IntersectionObserver==='undefined')return
-    const observer=new IntersectionObserver(([entry])=>{
-      setFloating(!entry.isIntersecting&&entry.boundingClientRect.bottom<=root.getBoundingClientRect().top)
-    },{root})
-    observer.observe(host)
-    return ()=>observer.disconnect()
-  },[])
-  function returnToList(){
-    if(!floating)return
+  const target=tab===0?1:0
+  const current=(tab?'歷史':'近期')+label
+  const destination=(target?'歷史':'近期')+label
+  function finish(){
     panel.current?.hidePopover()
-    const root=anchor.current?.closest('#app')
+    const root=trigger.current?.closest('#app')
     if(root)root.scrollTop=0
-    setFloating(false)
-    requestAnimationFrame(()=>panel.current?.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.focus({preventScroll:true}))
+    trigger.current?.focus({preventScroll:true})
   }
-  return <div ref={anchor} className="scheduleAnchor">
-    {floating&&<button type="button" className="scheduleFab" popoverTarget={id} aria-label={label+'工具列'}>
-      <FilterIcon/>
-    </button>}
-    <div ref={panel} id={id} className="schedulePanel" popover={floating?'auto':undefined}>
-      <div className="scheduleToolbar">
-        <div className="eventTabs" role="group" aria-label={label+'狀態'}>
-          {['近期','歷史'].map((period,i)=><button type="button" key={i} aria-pressed={tab===i} onClick={()=>{returnToList();filter(i)}}>
-            {period+label} <span>{counts[i]}</span>
-          </button>)}
-        </div>
-        {months.length>1&&<MonthPicker months={months} value={month} select={key=>{returnToList();select(key)}}/>}
-      </div>
-      {floating&&<button type="button" className="scheduleTop" onClick={returnToList}>↑ 回到頂端</button>}
+  return <div className="scheduleAnchor">
+    <button ref={trigger} type="button" className="scheduleFab" popoverTarget={id}
+      aria-label={current+'，共 '+counts[tab]+' 項，更多選項'} data-filtered={month!=='*'}>
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <circle cx="4" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="20" cy="12" r="2"/>
+      </svg>
+    </button>
+    <div ref={panel} id={id} className="schedulePanel" popover="auto" role="group" aria-label={label+'工具列'}>
+      <button type="button" className="periodSwitch" onClick={()=>{finish();filter(target)}}>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M12 7v5l3 2"/>
+          <path d={target?'M3 5v5h5M3.3 10a9 9 0 1 1 .6 6':'M21 5v5h-5m4.7 0a9 9 0 1 0-.6 6'}/>
+        </svg>
+        {destination}<span>{counts[target]}</span>
+      </button>
+      {months.length>0&&<MonthPicker months={months} value={month} select={key=>{finish();select(key)}}/>}
     </div>
   </div>
 }
@@ -104,8 +97,8 @@ function monthCode(key:string){
 function MonthPicker({months,value,select}:{months:string[];value:string;select:(key:string)=>void}){
   const caption=(key:string)=>key?monthCode(key)+' '+key.slice(0,4):'未定日期'
   return <label className="timelineFilter" data-active={value!=='*'}>
-    <CalendarIcon/>
-    <span aria-hidden="true">{value==='*'?<><span>所有</span>月份</>:value?<>{monthCode(value)}<span> {value.slice(0,4)}</span></>:'待定'}</span>
+    <FilterIcon/>
+    <span aria-hidden="true">{value==='*'?'篩選月份':caption(value)}</span>
     <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.6">
       <path d="m3 5 4 4 4-4"/>
     </svg>

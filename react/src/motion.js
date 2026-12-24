@@ -57,7 +57,7 @@ const studioMotion=(()=>{
     const sections=app.querySelectorAll('.tasks,.updates')
     if(!arrival&&sections.length)t.from(sections,{opacity:0,y:4,duration:.2,stagger:.035},0)
    }else if((page===3||page===7)&&!auth){
-    intro('.scheduleToolbar',0)
+    intro('.historyCaption',0)
     intro('.monthList>.featuredCard,.eventEmpty',.045,.04)
    }else{
     intro(':scope > .barTop,:scope > h2,:scope > small,:scope > .flex,.monthBar',0)

@@ -52,10 +52,10 @@ button:not(:disabled),input,textarea,select{
 #app :is(.job,.row,.lesson,.gigRow) strong{overflow-wrap:anywhere;min-width:0}
 #app :is(.job,.lesson,.gigRow),dialog .row,#nav button,.signSubmit,.btn{min-height:var(--tap)}
 #app .btn,.signSubmit,dialog .btn{border-radius:var(--radius)}
-#app .eventTabs button[aria-pressed=true],#nav button.on{font-weight:700}
+#nav button.on{font-weight:700}
 #app .monthFrame{touch-action:pan-y pinch-zoom}
 @media(pointer:coarse){
-  :is(header,dialog,.eventTabs) button{min-height:var(--tap);min-width:var(--tap)}
+  :is(header,dialog) button{min-height:var(--tap);min-width:var(--tap)}
   button:hover{transform:none}
 }
 @media(max-width:760px){
@@ -135,7 +135,7 @@ dialog>.flex:first-child button[aria-label="關閉"]{
  dialog:not(.editor)>.flex:first-child button{flex:0 0 44px}
  dialog:not(.editor){overflow-wrap:anywhere;scroll-padding-bottom:calc(16px + env(safe-area-inset-bottom))}
  body:has(dialog[open]){overflow:hidden}
- #app :is(.monthBar button,.eventTabs button),dialog button{min-height:44px;min-width:44px}
+ #app .monthBar button,dialog button{min-height:44px;min-width:44px}
  #app section.flowSummary{grid-template-columns:repeat(2,minmax(0,1fr))}
  #app section.flowSummary>:first-child{grid-column:1/-1}
 }
