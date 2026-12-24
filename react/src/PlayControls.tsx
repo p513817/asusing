@@ -1,14 +1,11 @@
 import {Choice} from './Choice'
-import {useLayoutEffect,useRef,useState} from 'react'
+import {useState} from 'react'
+import {Dialog} from './Dialog'
 import {createPortal} from 'react-dom'
 import type {Playground} from './model'
 
 export function PlayControls({scene,scenes,current,members,switchUser,restart}:Playground){
-  const panel=useRef<HTMLDialogElement>(null)
   const [opened,setOpened]=useState(false)
-  useLayoutEffect(()=>{
-    if(opened)panel.current?.showModal()
-  },[opened])
   const [user,selectUser]=useState(current)
   const [choice,selectScene]=useState(scene)
   const changing=choice.id!==scene.id
@@ -19,7 +16,7 @@ export function PlayControls({scene,scenes,current,members,switchUser,restart}:P
   }
   function apply(){
     if(changing)return restart(choice.id,user)
-    panel.current?.close()
+    setOpened(false)
     if(user!==current)switchUser(user)
   }
   return <>
@@ -29,11 +26,7 @@ export function PlayControls({scene,scenes,current,members,switchUser,restart}:P
       </svg>
       Demo<span> · {scene.label}</span>
     </button>
-    {opened&&createPortal(<dialog ref={panel} onClose={()=>setOpened(false)} className="playPanel" aria-labelledby="playTitle">
-      <div className="flex">
-        <h2 id="playTitle">Demo 體驗中心</h2>
-        <button aria-label="關閉" onClick={()=>panel.current?.close()}>✕</button>
-      </div>
+    {opened&&createPortal(<Dialog close={()=>setOpened(false)} className="playPanel" title="Demo 體驗中心">
       <fieldset>
         <legend>示範情境</legend>
         <div className="sceneChoices">
@@ -57,6 +50,6 @@ export function PlayControls({scene,scenes,current,members,switchUser,restart}:P
         <button onClick={()=>restart(scene.id)}>重設體驗</button>
         <button onClick={()=>restart(null)}>結束體驗</button>
       </div>
-    </dialog>,document.body)}
+    </Dialog>,document.body)}
   </>
 }

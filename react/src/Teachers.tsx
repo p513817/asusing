@@ -1,5 +1,4 @@
-import {createRoot} from 'react-dom/client'
-import {flushSync} from 'react-dom'
+import {Dialog,mountDialog} from './Dialog'
 
 export type Teacher={id:string,name:string,specialty:string,active:boolean,biography?:string,experience?:string,avatarPath?:string}
 export const blankTeacher:Teacher={id:'',name:'',specialty:'',active:true}
@@ -15,18 +14,10 @@ function Profile({teacher:t}:{teacher:Teacher}){
   </article>
 }
 export function showTeachers(teachers:Teacher[],agenda?:string[]){
-  const dialog=document.createElement('dialog')
-  dialog.className='teacherDialog memberDetail'
-  dialog.setAttribute('aria-label','師資介紹')
-  document.body.appendChild(dialog)
-  const root=createRoot(dialog)
-  dialog.onclose=()=>{root.unmount();dialog.remove()}
-  flushSync(()=>root.render(<>
-    <div className="flex"><h2>師資介紹</h2><button aria-label="關閉" onClick={()=>dialog.close()}>✕</button></div>
+  mountDialog(close=><Dialog className="teacherDialog memberDetail" title="師資介紹" close={close}>
     <div className="dayContent" tabIndex={0}>
     {teachers.map(t=><Profile key={t.id} teacher={t}/>)}
     {agenda&&<><h3>近期安排</h3>{agenda.length?agenda.map((entry,i)=><p key={i}>{entry}</p>):<p>目前沒有排程。</p>}</>}
     </div>
-  </>))
-  dialog.showModal()
+  </Dialog>)
 }

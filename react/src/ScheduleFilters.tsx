@@ -1,6 +1,7 @@
 import {Tooltip} from './Tooltip'
 import {Choice} from './Choice'
-import {useId,useLayoutEffect,useRef,useState,type ReactNode} from 'react'
+import {useState} from 'react'
+import {Dialog} from './Dialog'
 
 export function FilterIcon(){
   return <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
@@ -49,26 +50,12 @@ export function ScheduleFilters({groups,teachers,initial,change,courses,calendar
         <CalendarIcon/>
         {value.start||value.end?rangeText(value):'日期區間'}
       </button>
-      {editing&&<ScheduleDialog title="日期區間" close={close}>
+      {editing&&<Dialog title="日期區間" close={close}>
         <DateRange initial={value} apply={range=>{update(range);close()}}/>
-      </ScheduleDialog>}
+      </Dialog>}
       <button type="button" onClick={courses.nearest}>最近課程</button>{reset}
     </div>
   </div>
-}
-
-export function ScheduleDialog({title,close,children}:{title:string;close:()=>void;children:ReactNode}){
-  const ref=useRef<HTMLDialogElement>(null)
-  const id=useId()
-  useLayoutEffect(()=>{
-    const dialog=ref.current!
-    dialog.showModal()
-    return ()=>dialog.close()
-  },[])
-  return <dialog ref={ref} className="scheduleDialog" aria-labelledby={id} onCancel={close}>
-    <div className="flex"><h2 id={id}>{title}</h2><button type="button" aria-label="關閉" onClick={close}>×</button></div>
-    {children}
-  </dialog>
 }
 
 const filterLabels={group:'群組',teacher:'老師',status:'狀態',kind:'類型'} as const
@@ -111,7 +98,7 @@ function FilterMenu({groups,teachers,courses,initial,change}:ScheduleFiltersProp
       <FilterIcon/><Tooltip text={label}/>
       {!!count&&<span key={count}>{count}</span>}
     </button>
-    {open&&<ScheduleDialog title={label} close={()=>setOpen(false)}>
+    {open&&<Dialog title={label} close={()=>setOpen(false)}>
       <div className="filterFields">
         {fields.map(([key,items])=>
           <div key={key}>{filterLabels[key]}<Choice label={'篩選'+filterLabels[key]} value={draft[key]||''} search={key==='teacher'||items.length>8}
@@ -125,7 +112,7 @@ function FilterMenu({groups,teachers,courses,initial,change}:ScheduleFiltersProp
           change({group:draft.group,teacher:draft.teacher,status:draft.status,kind:draft.kind})
         }}>套用篩選</button>
       </div>
-    </ScheduleDialog>}
+    </Dialog>}
   </>
 }
 

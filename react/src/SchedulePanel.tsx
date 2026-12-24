@@ -1,4 +1,4 @@
-import {createRoot} from 'react-dom/client'
+import {mountDialog,useModal} from './Dialog'
 import {useLayoutEffect,useRef,useState} from 'react'
 import {flushSync} from 'react-dom'
 
@@ -111,20 +111,16 @@ export function confirmConflicts(warnings:string[],publish:()=>void,action:strin
 
 type ConfirmationOptions={title:string;body:React.ReactNode;label:string;cancel?:string;check?:boolean}
 export function confirmAction({title,body,label,cancel='取消',check=false}:ConfirmationOptions,accept:()=>void,closed?:()=>void){
-  const host=document.body.appendChild(document.createElement('div'))
-  const root=createRoot(host)
-  function Confirmation(){
-    const dialog=useRef<HTMLDialogElement>(null)
+  function Confirmation({dispose}:{dispose:()=>void}){
+    const dialog=useModal()
     const [checked,setChecked]=useState(false)
     useLayoutEffect(()=>{
-      dialog.current!.showModal()
       dialog.current!.querySelector('button')?.focus({preventScroll:true})
     },[])
     return <dialog className="scheduleConfirm" ref={dialog} aria-labelledby="confirmHeading" aria-describedby="confirmBody"
       onClose={e=>{
         const confirmed=e.currentTarget.returnValue==='confirm'&&(!check||checked)
-        root.unmount()
-        host.remove()
+        dispose()
         closed?.()
         if(confirmed)accept()
       }}>
@@ -137,5 +133,5 @@ export function confirmAction({title,body,label,cancel='取消',check=false}:Con
       </div>
     </dialog>
   }
-  root.render(<Confirmation/>)
+  mountDialog(dispose=><Confirmation dispose={dispose}/>)
 }

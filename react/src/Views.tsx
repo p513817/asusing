@@ -1,5 +1,6 @@
 import {Choice} from './Choice'
-import {AppliedFilters,ScheduleFilters,ScheduleDialog} from './ScheduleFilters'
+import {AppliedFilters,ScheduleFilters} from './ScheduleFilters'
+import {Dialog} from './Dialog'
 import {CourseList,EventList} from './ScheduleList'
 import {memo,useLayoutEffect,useState} from 'react'
 import type {Screen,View,Calendar,Tag} from './model'
@@ -71,7 +72,7 @@ function Month({plan,filters,months,index,today,offset,days,openNearest,choose,c
       <button type="button" onClick={openNearest}>最近課程</button>
       <small role="status">課程 {tags.length-events} 堂{events>0&&(' · 活動 '+events+' 場')}</small>
     </div>
-    {planner&&<ScheduleDialog title={selected.replaceAll('-','/')} close={()=>setSelected('')}>
+    {planner&&<Dialog title={selected.replaceAll('-','/')} close={()=>setSelected('')}>
       <div className="scheduleChoices">
         <button type="button" onClick={()=>launch(planner.course)}>＋ 新增課程</button>
         <button type="button" onClick={()=>launch(planner.event)}>＋ 新增活動</button>
@@ -83,7 +84,7 @@ function Month({plan,filters,months,index,today,offset,days,openNearest,choose,c
           <span>{item.time} · {item.group}</span><strong>{item.title}</strong>
         </button>)}
       </section>}
-    </ScheduleDialog>}
+    </Dialog>}
     <div className="weekRow">{[...'日一二三四五六'].map(w=><span key={w}>{w}</span>)}</div>
     <div className="monthFrame" aria-label={months[index]+'行事曆'}><div className="calendar">
       {Array.from({length:offset},(_,i)=><div key={i}/>)}
