@@ -110,10 +110,11 @@ export function LessonCard({c,near}:{c:Lesson;near:boolean}){
         <MetaLabel icon="pin" label="地點"/><dd>{c.room} 音樂教室</dd>
         <MetaLabel icon="teacher" label="講師"/><dd>{c.teacher}</dd>
       </dl>
-      {c.form&&<div>{c.form}</div>}
+      {c.form&&<p className="courseFormState">{c.form}</p>}
     </div>
-    <div className="gigLinks"><button className="gigRow lesson" onClick={c.open} aria-haspopup="dialog">
-      <strong>查看課程</strong><span>{c.absent&&'已請假 · '}{c.past?'已結束':c.live?'上課中':near?'最近一堂':'未開始'}</span>
-    </button></div>
+    <div className="courseFooter">
+      <span className="courseStage">{c.absent&&'已請假 · '}{c.past?'已結束':c.live?'上課中':near?'最近一堂':'未開始'}</span>
+      <button className="courseOpen" onClick={c.open} aria-haspopup="dialog">查看課程</button>
+    </div>
   </Card>
 }

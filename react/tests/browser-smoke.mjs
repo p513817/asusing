@@ -211,7 +211,7 @@ try {
         await checkTabs('我的課程')
         await checkSchedule('#rail .courseCard', ['時間','地點','講師'])
         await checkDeck()
-        const lesson = page.locator('.lesson').first()
+        const lesson = page.getByRole('button', {name:'查看課程',exact:true}).first()
         await lesson.waitFor()
         assert.ok(await main.evaluate(el => Math.abs(el.getBoundingClientRect().right - innerWidth) < 1))
         const before = await lesson.evaluate(el => el.getBoundingClientRect().right)

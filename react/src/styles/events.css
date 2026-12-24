@@ -65,12 +65,28 @@
 }
 
 #rail .poster h2{margin:0 0 8px}
-#rail .courseCard .poster{background:var(--green,#305953);color:var(--paper)}
+#rail .courseCard .poster{background:linear-gradient(120deg,#244e45,var(--green,#305953));color:var(--paper)}
 #rail .courseCard .poster:after{content:none}
 #rail .courseCard .poster :is(h2,div){max-width:100%}
-#rail .courseCard .gigLinks{margin-top:auto}
-#rail .lesson{grid-template-columns:1fr auto;margin:0;background:transparent;border:0;border-top:1px solid var(--line);padding:9px 0}
-#rail .lesson strong{margin:0;font-size:15px}
+#rail .courseFormState{
+  display:inline-block;margin:2px 0 0;padding:4px 8px;border-radius:6px;
+  background:#e8eee7;color:#38534a;font-size:13px
+}
+#rail .courseFooter{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
+  margin:auto 5% 0;padding:10px 0;border-top:1px solid var(--line)
+}
+#rail .courseStage{color:#52655e;font-size:13px}
+#rail .courseOpen{
+  min-height:44px;margin-inline-start:auto;padding:6px 12px;border-radius:9px;
+  background:#244e45;color:#fffdf6;font-size:14px;font-weight:600
+}
+@media(hover:hover) and (pointer:fine){
+  #rail .courseOpen:hover{background:#305e53}
+}
+@media(prefers-reduced-motion:no-preference){
+  #rail .courseOpen:active{transform:scale(.97)}
+}
 @media(max-width:860px){
  body:not(.signedOut)>#app:has(>.eventDots){display:flex;flex-direction:column;padding-bottom:0}
  #app:has(>.eventDots)>*{flex-shrink:0}
