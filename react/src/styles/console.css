@@ -127,7 +127,7 @@ dialog.editor #desk :is(input,textarea,select,.addQ){scroll-margin-block:86px ca
 .staffMode .groupTabs button:not(.moreBtn){min-height:36px;padding:4px 14px;font-size:14px}
 .groupTabs button small{margin-left:4px;color:inherit;opacity:.88;font-size:12px}
 .groupTabs .chipAdd{border-style:dashed}
-@media(max-width:620px){.barTop>.tools{width:100%}}
+@media(max-width:620px){.barTop>.tools:has(>:nth-child(2)){width:100%}}
 /* Toast with an action (undo) must be clickable; the plain toast stays click-through */
 #memberActions .moveGroup{min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px}
 .sheet :is(th,td):has(>.pickTarget){width:1%;padding-inline:8px 0}
@@ -149,10 +149,22 @@ dialog.editor #desk :is(input,textarea,select,.addQ){scroll-margin-block:86px ca
 .bulkBar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:4;max-width:780px;margin:12px auto;padding:8px 14px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-panel);box-shadow:var(--selection-shadow);color:var(--ink)}
 .bulkBar[hidden]{display:none}
 .bulkBar>div{display:flex;flex-wrap:wrap;gap:6px}
+.bulkBar .selectionHead strong{margin-right:auto}
+.bulkBar .selectionHead button{color:var(--muted)}
+.bulkBar .bulkTools button:not(.removeSelected){background:var(--tag-soft);color:var(--tag-ink)}
+:is(.bulkBar,#memberActions) [hidden]{display:none!important}
 .bulkBar button{min-height:44px;padding:6px 12px;border-radius:10px}
 .bulkBar .removeSelected{color:#a43923}
 .bulkBar button:focus-visible{outline:3px solid #25695d;outline-offset:2px}
-@media(max-width:760px){.bulkBar{padding:6px 10px}.bulkBar>div{width:100%}.bulkBar>div button{flex:1;padding:6px 4px;white-space:nowrap}}
+@media(max-width:760px){
+ .bulkBar{padding:4px 10px 8px;gap:3px;font-size:14px}
+ .bulkBar>div{width:100%}
+ .bulkBar button{padding:6px;white-space:nowrap}
+ .bulkBar .bulkTools button{flex:1}
+ #memberActions .selectionTools{display:flex;flex-wrap:wrap;gap:4px}
+ #memberActions .selectionTools>*{flex:1 1 auto}
+ #memberActions .moveGroup{min-width:0;max-width:100%;padding-inline:6px}
+}
 
 /* Course editor */
 #desk .lessonPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0;align-items:end}

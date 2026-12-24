@@ -55,11 +55,11 @@ function pickCell(name,id){
 }
 // Student table: the header box selects the rows currently shown (respects search and group filter).
 const pickHeadMembers='<label class="pickTarget"><input type="checkbox" class="pickAllMembers" aria-label="全選" onchange="selectMembers(this)"></label>'
-const pickHead='<label class="pickTarget"><input type="checkbox" class="pickAllRows" aria-label="全選" onchange="bulkAll(this)"></label>'
+const pickHead='<label class="pickTarget"><input type="checkbox" class="pickAllRows" aria-label="全選" onchange="bulkAll(this.checked)"></label>'
 // One bulk bar for every admin table. actions: [label, handler name, extra class, 'one' = needs exactly one selected row].
 function bulkBar(kind,actions=[]){
- return '<section id="bulkBar" class="bulkBar" data-kind="'+kind+'" hidden aria-label="已選項目操作"><strong id="bulkCount" role="status"></strong><div>'+
-  '<button type="button" id="bulkAll" onclick="bulkToggleAll()">全選</button><button type="button" onclick="bulkClear()">取消選取</button>'+
+ return '<section id="bulkBar" class="bulkBar" data-kind="'+kind+'" hidden aria-label="已選項目操作"><div class="selectionHead"><strong id="bulkCount" role="status"></strong>'+
+  '<button type="button" id="bulkAll" onclick="bulkAll(true)">全選</button><button type="button" onclick="bulkAll(false)">取消選取</button></div><div class="bulkTools">'+
   actions.map(([label,fn,cls,only])=>'<button type="button" class="bulkAct '+(cls||'')+'" data-fn="'+fn+'"'+(only?' data-only="'+only+'"':'')+' onclick="bulkRun(this)">'+label+'</button>').join('')+'</div></section>'
 }
 function bulkRun(button){
@@ -78,19 +78,28 @@ function bulkChange(){
   all.indeterminate=!!marked.length&&marked.length<rows.length
  }
  $('bulkCount').textContent='已選 '+marked.length+' 項'
- $('bulkAll').textContent=rows.length&&marked.length===rows.length?'取消全選':'全選'
- for(const b of bar.querySelectorAll('[data-only="one"]')){b.disabled=marked.length!==1;b.title=b.disabled?'一次只能選一項':''}
+ const all=$('bulkAll')
+ const selectedAll=marked.length===rows.length
+ if(selectedAll&&document.activeElement===all)all.nextElementSibling.focus()
+ all.hidden=selectedAll
+ const actions={
+  cancelCourses:i=>!meta(i).cancel,restoreCourses:i=>meta(i).cancel,
+  enableTeachers:i=>!db.teachers[i].active,disableTeachers:i=>db.teachers[i].active,
+  pinNews:i=>!db.news[i][4],unpinNews:i=>db.news[i][4]
+ }
+ for(const button of bar.querySelectorAll('.bulkAct')){
+  const applies=actions[button.dataset.fn]
+  button.hidden=button.dataset.only==='one'?marked.length!==1:!!applies&&!marked.some(row=>applies(+row.value))
+ }
  const opening=bar.hidden&&marked.length>0
  bar.hidden=!marked.length
  if(opening)flowAnimate(bar)
 }
-function bulkAll(box){for(const x of app.querySelectorAll('.pickRow'))x.checked=box.checked;bulkChange()}
-function bulkToggleAll(){
- const rows=[...app.querySelectorAll('.pickRow')],on=rows.some(x=>!x.checked)
- rows.forEach(x=>x.checked=on);bulkChange()
+function bulkAll(checked){
+ for(const row of app.querySelectorAll('.pickRow'))row.checked=checked
+ bulkChange()
 }
-function bulkClear(){for(const x of app.querySelectorAll('.pickRow'))x.checked=false;bulkChange()}
-// First active member of the item's group, so the preview shows what that audience sees.
+
 function sampleMember(scope){
  const j=scope&&scope!=='all'?db.codes.indexOf(scope):-1
  const pool=j>=0?db.groups[j]:db.groups.flat()
@@ -337,8 +346,13 @@ function memberCount(){
  head.checked=!!visible.length&&shown===visible.length
  head.indeterminate=!!shown&&shown<visible.length
  $('selection').textContent='已選 '+marked.length+' 人'+(hidden?'（含未顯示 '+hidden+' 人）':'')
- $('enableMembers').disabled=!disabled
- $('disableMembers').disabled=disabled===marked.length
+ $('enableMembers').hidden=!disabled
+ $('disableMembers').hidden=disabled===marked.length
+ const move=$('moveTo')
+ move.hidden=db.groups.length<2
+ for(const option of move.options){
+  if(option.value!=='')option.disabled=marked.every(row=>db.groups[+option.value].includes(row.value))
+ }
  const opening=bar.hidden&&marked.length>0
  bar.hidden=!marked.length
  if(opening)flowAnimate(bar)

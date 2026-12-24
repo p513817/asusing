@@ -2,7 +2,7 @@ function managedEventModel(){
  const list=shows.flatMap((s,i)=>s[10]?[]:[i])
  return {kind:'managedEvents',
   header:adminHeading('活動管理',btn('＋ 建立活動','eventEdit()','btn'))+
-   (list.length?'<label class="managedEventSelect"><input type="checkbox" class="pickAllRows" onchange="bulkAll(this)">全選活動</label>':''),
+   (list.length?'<label class="managedEventSelect"><input type="checkbox" class="pickAllRows" onchange="bulkAll(this.checked)">全選活動</label>':''),
   cards:list.map(i=>liveCard(shows[i],{
    info:'<div>已報名 '+(db.rsvp[i]||[]).length+' 人</div>',
    links:'<div class="managedEventActions">'+pickCell(shows[i][1],i)+
