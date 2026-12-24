@@ -1,4 +1,5 @@
-import {useState,type ReactNode} from 'react'
+import {gsap} from 'gsap'
+import {useLayoutEffect,useRef,useState,type ReactNode} from 'react'
 import {ActivityCard,LessonCard,ScheduleStatus} from './Member'
 import type {Courses,Events} from './model'
 
@@ -67,11 +68,43 @@ function DayStamp({date}:{date:string}){
   </time>
 }
 
+function useTimelineMotion(month:string,dates:string){
+  const ref=useRef<HTMLDivElement>(null)
+  useLayoutEffect(()=>{
+    const list=ref.current
+    if(!list||typeof IntersectionObserver==='undefined')return
+    const media=gsap.matchMedia()
+    media.add('(prefers-reduced-motion: no-preference)',context=>{
+      // Animate each newly visible date once. Never hide content while waiting for the observer.
+      let active=true
+      const reveal=context.add('reveal',(rows:Element[])=>{
+        gsap.from(rows,{y:14,opacity:.4,duration:.36,stagger:.035,ease:'power2.out',clearProps:'transform,opacity'})
+      })
+      const observer=new IntersectionObserver(entries=>{
+        const rows=[]
+        for(const entry of entries){
+          if(!entry.isIntersecting)continue
+          observer.unobserve(entry.target)
+          if(entry.boundingClientRect.top>(entry.rootBounds?.top??0)&&!entry.target.matches(':focus-within')){
+            rows.push(entry.target)
+          }
+        }
+        if(active&&rows.length)reveal(rows)
+      },{root:list.closest('#app')})
+      list.querySelectorAll('.timelineDay').forEach(row=>observer.observe(row))
+      return ()=>{active=false;observer.disconnect()}
+    })
+    return ()=>media.revert()
+  },[month,dates])
+  return ref
+}
+
 function MonthList({entries,featured,label}:Pick<ScheduleProps,'entries'|'featured'|'label'>){
   const [selected,select]=useState('*')
   const groups=groupEntries(entries,7)
   const month=groups.has(selected)?selected:'*'
   const visible=Array.from(groups).filter(([key])=>month==='*'||key===month)
+  const motion=useTimelineMotion(month,entries.map(e=>e.date).join(','))
   const years=[...new Set(visible.map(([key])=>key.slice(0,4)).filter(Boolean))].sort()
   const compact=groups.size>1&&years.length===1
   if(entries.length===1&&featured)return <section className="monthList"><div className="featuredCard">{featured}</div></section>
@@ -80,6 +113,7 @@ function MonthList({entries,featured,label}:Pick<ScheduleProps,'entries'|'featur
       <option value="*">所有月份</option>
       {Array.from(groups.keys(),key=><option key={key} value={key}>{monthLabel(key)}</option>)}
     </select></label>}
+    <div className="timelineBody" key={month} ref={motion}>
     {visible.map(([key,items])=><section className="timelineMonth" key={key}>
       <h3>{compact&&key?Number(key.slice(5))+" 月":monthLabel(key)}<small>{items.length}{label==='課程'?' 堂':' 項'}</small></h3>
       {Array.from(groupEntries(items,10),([date,day])=><div className="timelineDay" key={date}>
@@ -91,6 +125,7 @@ function MonthList({entries,featured,label}:Pick<ScheduleProps,'entries'|'featur
         </div>
       </div>)}
     </section>)}
+    </div>
   </section>
 }
 

@@ -34,7 +34,6 @@ dialog.teacherDialog .dayContent{overflow:auto;overscroll-behavior:contain;paddi
 dialog.teacherDialog h2{color:inherit}
 @media(prefers-reduced-motion:no-preference){
  .teacherDialog[open]{animation:profileEnter .18s var(--settle)}
- .monthList button.scheduleRow{transition:background-color .16s,border-color .16s}
 }
 @keyframes profileEnter{from{opacity:0;translate:0 6px}to{opacity:1;translate:0 0}}
 .teacherDialog h2,.teacherBio h3{margin:0}
@@ -50,7 +49,7 @@ button.teacherLink{color:var(--tag-ink);background:var(--tag-soft);min-height:44
 .monthList>label{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:14px}
 .monthList>label strong{font-size:17px;color:var(--tag-ink);letter-spacing:.03em}
 .monthList select{width:auto;min-height:44px;margin:0;font-size:14px;background-color:var(--card);border-radius:12px}
-.timelineMonth h3{position:sticky;top:0;z-index:1;background:#f3f4ee}
+.timelineMonth h3{position:sticky;top:-14px;z-index:1;background:#f3f4ee}
 .timelineMonth :is(button,.scheduleRow){scroll-margin-block:52px 12px}
 .timelineMonth{--axis:54px;--node:24px;margin:12px 0 18px}
 .timelineMonth h3{display:flex;align-items:center;gap:12px;margin:0 0 4px;padding:8px 0;color:var(--tag-ink);font-size:16px}
@@ -59,6 +58,7 @@ button.teacherLink{color:var(--tag-ink);background:var(--tag-soft);min-height:44
 .timelineDay{position:relative;display:grid;grid-template-columns:var(--axis) minmax(0,1fr);padding:5px 0}
 .timelineDay:before,.timelineDay:after{content:"";position:absolute;left:var(--axis);top:var(--node);background:var(--field-line)}
 .timelineDay:not(:last-child):before{width:1px;height:100%}
+.timelineMonth:not(:last-child) .timelineDay:last-child:before{width:1px;bottom:0}
 .timelineDay:after{height:9px;width:9px;margin:-4px;border-radius:50%;background:var(--card);border:2px solid #79978c;box-sizing:border-box}
 .timelineDay:has(.featuredCard):after{background:var(--tag-ink);border-color:var(--tag-ink);box-shadow:0 0 0 4px var(--tag-soft)}
 .dayStamp{display:flex;flex-direction:column;text-align:center;padding:6px 12px 0 0;font-size:13px;color:var(--muted);line-height:1.35;letter-spacing:0}
@@ -169,3 +169,11 @@ dialog.memberDetail button.teacherLink{margin:0 0 12px;padding-inline:14px;borde
 .schedulePicker .sheet tr[hidden]{display:none}
 .schedulePicker .sheet button{min-height:44px}
 @media(hover:hover){#app .existingSchedule:hover,.dayEntries button:hover{background:var(--tag-soft)}}
+
+@media(prefers-reduced-motion:no-preference){
+ .timelineBody{animation:monthArrival .16s ease-out}
+ .timelineDay:focus-within{opacity:1!important;transform:none!important}
+ .monthList button.scheduleRow{transition:background-color .16s,border-color .16s,scale .12s}
+ .monthList button.scheduleRow:active{scale:.99}
+}
+@keyframes monthArrival{from{opacity:.6}to{opacity:1}}
