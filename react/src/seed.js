@@ -81,7 +81,7 @@ const playScenes=[
  {id:'parallel',label:'多班並行',annual:true,date:'2027-05-20',hint:'查看 5 月 26、27 日的平行課，複製一堂課測試衝突提醒。'},
  {id:'summer',label:'社團活動',annual:true,date:'2027-06-08',hint:'切換到學員報名交流活動、投票，再回到管理員查看名單。'},
  {id:'yearEnd',label:'年度回顧',annual:true,date:'2027-12-01',hint:'查看各月歷史課程。成果發表日期待定，尚未排入行事曆。'},
- {id:'open',label:'報名開放',date:'2026-12-19',hint:'用學員身分請假，再切回管理端審核。'},
+ {id:'open',label:'報名開放',date:'2026-12-19',hint:'Demo01 可邀 Demo09 代課或換課，切換身分回覆。'},
  {id:'closed',label:'投票結束',date:'2026-12-24',hint:'查看安可曲票選結果，或處理子謙的請假。'},
  {id:'empty',label:'全站空白',date:'2026-12-19',hint:'從學員管理新增群組，或建立第一堂全社課程。'}
 ]
@@ -115,6 +115,10 @@ if(playMode){
     const user=db.groups[0][1]
     db.leave[user+':'+i]=[user,i,'出差','同班同學代課']
    }
+  }
+  if(playScene.id==='open'){
+   // Stagger the practice sessions so the two groups can exchange seats.
+   for(const row of db.courses)if(row[3]==='B')row[0]=({'2026-12-30':'2026-12-29','2027-01-06':'2027-01-05'})[row[0]]||row[0]
   }
   if(playScene.id==='closed'){
    const student=db.groups[db.codes.indexOf('A')]?.[1]

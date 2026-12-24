@@ -99,7 +99,7 @@ function profileMenu(restore){
  if(auth)return openProfileDialog('管理員',btn('學員視角','previewMember()','row')+btn('系統設定','go(11)','row')+btn('切換帳號','account()','row')+btn('登出','signOut()','row'))
  const g=myClass(),name=memberName(db.user)
  const role=db.groups.some(a=>a[0]===db.user)?'班長':'學員'
- const count=Object.values(db.leave).filter(r=>r[0]===db.user).length
+ const count=personalLeaves().length
  const link=(icon,title,value,action)=>btn(profileIcon(icon)+title+'<span>'+esc(value)+'</span>'+profileIcon('next'),action,'profileLink '+icon)
  openProfileDialog('個人資訊','<section class="profilePanel"><div class="profileIdentity"><span aria-hidden="true">'+esc(Array.from(name)[0])+'</span>'+
   '<div><strong>'+esc(name)+'</strong>'+(playMode||name===db.user?'':'<small>帳號 '+esc(db.user)+'</small>')+'</div><b>'+role+'</b></div>'+
@@ -122,11 +122,13 @@ function ownClass(onBack=()=>profileMenu('group'),backLabel='返回個人資訊'
  profileDetail(list.length?esc(groupLabel(myClass())):'我的班級',list.map((u,i)=>'<div class="profileMember"><strong>'+esc(memberName(u))+'</strong>'+(!i?'<span>班長</span>':'')+(u===db.user?'<span>我</span>':'')+'</div>').join('')||'<p>尚未分班</p>',backLabel,onBack)
 }
 function leaveHistory(){
- const list=Object.entries(db.leave).filter(([,r])=>r[0]===db.user).sort((a,b)=>db.courses[b[1][1]][0].localeCompare(db.courses[a[1][1]][0]))
- profileDetail('請假紀錄',list.map(([k,[,i]])=>{
+ const list=personalLeaves().sort((a,b)=>db.courses[b[1]][0].localeCompare(db.courses[a[1]][0]))
+ profileDetail('請假紀錄',list.map(r=>{
+  const [user,i,,,a]=r,received=user!==db.user
   const [date,title]=db.courses[i]
-  const t='<strong><small>'+esc(date.replaceAll('-','/'))+'</small>'+esc(title)+'</strong><span>'+(db.review[k]?'已確認':'已送出')+'</span>'
-  return canCourse(i)?btn(t+profileIcon('next'),'course('+i+')','profileMember'):'<div class="profileMember">'+t+'</div>'
+  const t='<strong><small>'+esc(date.replaceAll('-','/'))+'</small>'+esc(title)+' · '+leaveKind(r)+(a?.peer?'<br>'+esc(exchangeSummary(r)):'')+'</strong><span>'+(leaveEffective(r)&&a?'已生效 · ':'')+leaveStatusText(r)+'</span>'
+  if(received&&leaveState(r)==='waiting')return '<button class="profileMember" data-key="'+esc(user+':'+i)+'" onclick="replyLeave(this.dataset.key)">'+t+'</button>'
+  return canCourse(i)&&db.leave[user+':'+i]===r?btn(t+profileIcon('next'),'course('+i+')','profileMember'):'<div class="profileMember">'+t+'</div>'
  }).join('')||'<p>目前沒有請假紀錄。</p>','返回個人資訊',()=>profileMenu('history'))
 }
 function signOut(){

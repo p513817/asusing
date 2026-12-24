@@ -91,14 +91,12 @@ dialog.editor h2{margin:0;font-size:23px}
  #app .flowSummary strong{font-size:16px}
 }
 .leaveActions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px}
-.leaveActions button,.sheet .leaveReview,.leaveArchive summary{min-height:44px;padding:10px 14px}
-.leaveArchive{margin-top:18px}
-.leaveArchive summary{cursor:pointer;font-weight:600}
+.leaveActions button,.leaveReview{min-height:44px;padding:10px 14px}
 #leaveError,#withdrawError,#withdrawLeave{color:#97351f}
 #leaveError:empty,#withdrawError:empty{margin:0}
 #reviewStatus:not(:empty){padding:10px 0;color:#24574b}
 .ballot .option:has(input:disabled){color:#69635c;background:#f4f1eb;cursor:default}
-.ballot .option:focus-within,.leaveActions button:focus-visible,.leaveReview:focus-visible,.leaveArchive summary:focus-visible{outline:2px solid #24574b;outline-offset:3px}
+.ballot .option:focus-within,.leaveActions button:focus-visible,.leaveReview:focus-visible,#leaveQueue summary:focus-visible{outline:2px solid #24574b;outline-offset:3px}
 .memberSearch input{flex:1 1 160px;min-width:0}
 #pickShown{font-size:14px;min-width:88px;padding-inline:10px;font-variant-numeric:tabular-nums}
 #pickShown[hidden]{display:none}

@@ -8,6 +8,8 @@
 
 一般展示版載入時保留 localStorage 原始字串，寫入或重設前比對快照。跨分頁變更會通知使用者，空白登入頁會重新載入。登入、登出不寫回整份資料。舊分頁需重新整理後再編輯。比對與寫入並非原子操作，無法保證同時寫入的交易隔離。體驗模式只使用分頁記憶體。
 
+請假沿用 `db.leave[帳號:課程索引]`。前四欄保留申請人、課程、原因和舊聯絡欄，新申請不再蒐集聯絡方式。選填第五欄記錄代課或交換的對象、交換課程和回覆狀態。雙方課表從同一筆已接受的邀請推算，不修改分班。撤回或重送時以 `db.leaveLog` 保留舊紀錄，管理確認仍使用 `db.review`。同學回覆頁不顯示原因，Mock 沒有伺服器端存取控制。
+
 | 項目 | 已實作 | 規劃中 |
 | --- | --- | --- |
 | 介面 | React 19、TypeScript、既有 JavaScript、GSAP 3 | 逐步移除畫面直接修改資料的操作 |
@@ -45,7 +47,7 @@ flowchart TD
 | 畫面與導覽 | `src/index.tsx`、`src/Member.tsx`、`src/Views.tsx`、`src/model.ts`、`src/presenter.js` |
 | 權限與儲存 | `src/providers/contract.ts`、`src/providers/mockProvider.ts`、`src/services/index.ts` |
 | 登入、課程與活動邏輯 | `src/services/authService.ts`、`courseService.ts`、`activityService.ts` |
-| 課程、請假、分組 | `src/course.js`、`src/calendar.js`、`src/groups.js`、`src/admin/overview.js` |
+| 課程、請假、分組 | `src/course.js`、`src/leave.js`、`src/calendar.js`、`src/groups.js`、`src/admin/overview.js` |
 | 報名、問卷、投票 | `src/events.js`、`src/questionnaire.js`、`src/polls.js`、`src/admin/` |
 | 動效與樣式 | `src/motion.js`、`src/month-motion.js`、`src/login-notes.js`、`src/styles/` |
 | 建置與示範資料 | `scripts/demo.mjs`、`scripts/services.mjs`、`data/demo.json`、`data/settings.json` |

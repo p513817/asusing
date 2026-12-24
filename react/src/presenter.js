@@ -5,10 +5,10 @@ function scopeInfo(group){
 function lessonInfo(i){
  const [date,title,,group]=db.courses[i]
  const now=clubNow(),past=lessonEnd(i)<=now
- const form=!questions(i).length?'':answerOf(i)?'已填寫':formClosed(i)?'表單未開放':'待填表單'
+ const form=!allowed(group)||!questions(i).length?'':answerOf(i)?'已填寫':formClosed(i)?'表單未開放':'待填表單'
  return {i,date,title,scope:scopeInfo(group),type:courseType(i),tentative:!!meta(i).tentative,form,
   hours:lessonFrom(i)+'–'+lessonTo(i),scheduleRows:courseMetaRows(i),
-  absent:!!db.leave[db.user+':'+i],past,live:!past&&lessonStart(i)<=now,
+  arrangement:leaveSlot(db.user,i),absent:['已請假','已換出'].includes(leaveSlot(db.user,i)),past,live:!past&&lessonStart(i)<=now,
   open:()=>course(i)}
 }
 function homeModel(){
@@ -19,7 +19,7 @@ function homeModel(){
   const days=(Date.parse(date)-Date.parse(taipeiDay()))/86400000
   reminder=days===0?(lessonStart(i)<=clubNow()?'上課中':'今天上課'):
    days===1?'明天上課':days+' 天後上課'
-  if(db.leave[db.user+':'+i])reminder='已請假'
+  if(leaveSlot(db.user,i))reminder=leaveSlot(db.user,i)
  }
  const next=i<0?undefined:{title:db.courses[i][1],date:db.courses[i][0],open:()=>course(i),detail:[
   meta(i).tentative?'日期暫定':'',lessonFrom(i)+'–'+lessonTo(i),defaultRoom(i)||'地點待定',teacherNames(meta(i).teacherIds)
@@ -36,7 +36,7 @@ function calendarModel(){
   if(!entries.has(date))entries.set(date,[])
   entries.get(date).push({type,tentative,conflict,scope:scopeInfo(group)})
  }
- db.courses.forEach(([date,,,group],i)=>{if(date.startsWith(prefix)&&calendarCourse(i))push(date,courseType(i),group,meta(i).tentative,conflicts.has('course:'+i))})
+ db.courses.forEach(([date,,,group],i)=>{if(date.startsWith(prefix)&&calendarCourse(i))push(date,leaveSlot(db.user,i)||courseType(i),group,meta(i).tentative,conflicts.has('course:'+i))})
  for(const row of calendarEvents())if(row[0].startsWith(prefix))push(row[0],'活動',row[2],false,conflicts.has('event:'+shows.indexOf(row)))
  const days=Array.from({length:new Date(firstYear,firstMonth+m,0).getDate()},(_,index)=>{
   const num=index+1,date=prefix+'-'+String(num).padStart(2,'0'),tags=entries.get(date)||[]

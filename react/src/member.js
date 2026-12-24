@@ -1,6 +1,10 @@
 function homework(){
  const jobs=[]
  const add=(title,label,action,due='')=>jobs.push({title,label,action,due})
+ for(const [k,r] of Object.entries(db.leave)){
+  if(r[4]?.peer===db.user&&leaveState(r)==='waiting')add(memberName(r[0])+' 邀請你'+leaveKind(r)+' · '+db.courses[r[1]][0]+' '+db.courses[r[1]][1],'回覆邀請',()=>replyLeave(k),leaveDeadline(r))
+  if(r[0]===db.user&&['rejected','expired'].includes(leaveState(r))&&!leaveClosed(db.courses[r[1]][0]))add(db.courses[r[1]][1]+' · '+leaveStatusText(r),'重新安排',()=>course(r[1]))
+ }
  for(const i of ids()){
   const c=db.courses[i],x=meta(i)
   if(!allowed(c[3])||!questions(i).length||formClosed(i)||answerOf(i))continue

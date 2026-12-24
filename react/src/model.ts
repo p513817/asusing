@@ -3,7 +3,7 @@ export type Scope = {name:string; tone:number}
 export type Tag = {tentative?:boolean;conflict?:boolean;type:string; scope:Scope}
 export type Lesson = Tag & {
   i:number; date:string; hours:string; title:string; form:string; scheduleRows:string
-  absent:boolean; past:boolean; live:boolean; open:Action
+  arrangement?:string; absent:boolean; past:boolean; live:boolean; open:Action
 }
 export type Login = {kind:'login'; art:string; login:(user:string,pass:string)=>string}
 export type Home = {

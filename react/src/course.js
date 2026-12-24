@@ -36,11 +36,18 @@ function course(i,{leaveSubmitted=false}={}){
  if(leaveSubmitted)$('leaveConfirmation')?.focus()
 }
 function courseDetails(i,leaveSubmitted=false,standalone=false){
- const [d,t]=db.courses[i],deadline=new Date(Date.parse(d)-86400000).toISOString().slice(0,10)
+ const [d,t]=db.courses[i]
  const key=db.user+':'+i,absent=!auth&&db.leave[key]
- const status=absent?'<p class="leaveStatus'+(leaveSubmitted?' flowSuccess':'')+'" role="status"'+
-  (leaveSubmitted?' id="leaveConfirmation" tabindex="-1"':'')+'>請假已送出 · '+(db.review[key]?'管理員已確認':'等待管理員確認')+'</p>':''
- const action=auth?'':absent?'<button onclick="cancelLeave('+i+')">撤回請假</button>':
+ const slot=leaveSlot(db.user,i),invite=absent?.[4]
+ const deadline=leaveDeadline(absent||[db.user,i])
+ const message=absent?(invite?esc(exchangeSummary(absent))+' · '+(leaveEffective(absent)?'已生效':leaveStatusText(absent)+'，原課不變'):'請假已送出')+
+  (leaveEffective(absent)?' · '+(db.review[key]?'管理員已確認':'等待管理員確認'):''):slot
+ const status=message?'<p class="leaveStatus'+(leaveSubmitted?' flowSuccess':'')+'" role="status"'+
+  (leaveSubmitted?' id="leaveConfirmation" tabindex="-1"':'')+'>'+message+'</p>':''
+ const retry=invite&&['rejected','expired'].includes(leaveState(absent))&&!leaveClosed(d)
+ const action=auth||(!absent&&slot)?'':absent?
+  (retry?'<button onclick="leaveForm('+i+')">重新安排</button>':'')+
+  (invite&&leaveClosed(leaveDates(absent)[0])?'':'<button onclick="cancelLeave('+i+')">撤回請假</button>'):
   leaveClosed(d)?'<span class="tag">請假已截止</span>':'<button onclick="leaveForm('+i+')">申請請假</button>'
  const plan=outline(i),{practice,sections=[]}=meta(i)
  const block=(title,text)=>text?'<h3>'+esc(title)+'</h3><p>'+esc(text)+'</p>':''
@@ -55,7 +62,7 @@ function courseDetails(i,leaveSubmitted=false,standalone=false){
   courseMeta(i)+
   (content?'<div class="lessonPlan">'+content+'</div>':'')+
   (resources||download?'<div class="lessonLinks">'+(resources||'<h3>課程資源</h3>')+download+'</div>':'')+
-  relationSection('course',i)+surveyBtn(i)+'<div class="lessonLeave detailActions"><div><p>請假截止　'+deadline+' 12:00</p>'+status+'</div>'+action+'</div></section>'
+  relationSection('course',i)+surveyBtn(i)+'<div class="lessonLeave detailActions"><div><p>'+(invite?'調課':'請假')+'截止　'+deadline+' 12:00</p>'+status+'</div>'+action+'</div></section>'
 }
 function leaveSummary(i){
  const [date,title]=db.courses[i]
@@ -63,36 +70,34 @@ function leaveSummary(i){
 }
 function leaveForm(i){
  if(auth||!canCourse(i))return
- if(leaveClosed(db.courses[i][0])||db.leave[db.user+':'+i])return course(i)
- const user=db.user
- pop('申請請假',leaveSummary(i)+
-  '<form id="lf"><label>請假原因<textarea required maxlength="500" name="why" placeholder="例如出差"></textarea></label>'+
-  '<label>代課同學聯絡方式<input required name="contact" placeholder="例如 Amy / LINE demo"></label>'+
-  '<p>僅供試用，請勿輸入真實個資。</p><p id="leaveError" role="alert"></p>'+
+ const user=db.user,k=user+':'+i,prior=db.leave[k]
+ if(leaveClosed(db.courses[i][0])||(prior?!['rejected','expired'].includes(leaveState(prior)):leaveSlot(user,i)))return course(i)
+ pop('請假與調課',leaveSummary(i)+
+  '<form id="lf"><label>申請方式<select name="kind" onchange="inviteFields('+i+')"><option value="plain">單純請假</option><option value="cover">同學代課</option><option value="swap">交換課程</option></select></label>'+
+  '<div id="inviteFields"></div><label>請假原因<textarea required maxlength="500" name="why" placeholder="例如出差">'+esc(prior?.[2]||'')+'</textarea></label>'+
+  '<p>邀請不顯示原因，試用請勿輸入真實個資。</p><p id="leaveError" role="alert"></p>'+
   '<div class="leaveActions dialogActions"><button type="button" onclick="course('+i+')">返回課程</button><button class="btn">確認送出</button></div></form>')
  $('lf').elements?.namedItem('why')?.focus()
  $('lf').onsubmit=e=>{
   e.preventDefault()
-  if(auth||db.user!==user||!canCourse(i))return
-  const k=user+':'+i,form=e.target
+  if(auth||db.user!==user||!canCourse(i)||db.leave[k]!==prior||(!prior&&leaveSlot(user,i)))return
   const fail=msg=>{$('leaveError').textContent=msg}
-  if(db.leave[k])return course(i)
   if(leaveClosed(db.courses[i][0]))return fail('已超過請假截止時間，請聯絡管理員。')
-  const data=new FormData(form),values=[]
-  for(const [name,label] of [['why','請假原因'],['contact','代課同學聯絡方式']]){
-   const value=String(data.get(name)??'').trim()
-   if(!value){
-    fail('請填寫'+label+'。')
-    form.elements?.namedItem(name)?.focus()
-    return
-   }
-   values.push(value)
+  const data=new FormData(e.target),why=String(data.get('why')??'').trim()
+  if(!why)return fail('請填寫請假原因。')
+  const kind=data.get('kind')||'plain',peer=data.get('peer'),other=kind==='swap'?Number(data.get('other')??NaN):null
+  const entry=[user,i,why,'']
+  if(kind!=='plain'){
+   if(!canArrange(user,i,kind,peer,other))return fail('同學或課程無法配合，請重新選擇。')
+   entry.push({kind,peer,other,state:'waiting'})
   }
+  if(prior)(db.leaveLog??=[]).push(prior)
   const previous=db.review[k]
   delete db.review[k]
-  db.leave[k]=[user,i,...values]
+  db.leave[k]=entry
   if(!save()){
-   delete db.leave[k]
+   if(prior)db.leave[k]=db.leaveLog.pop()
+   else delete db.leave[k]
    if(previous!==undefined)db.review[k]=previous
    return fail('瀏覽器無法儲存，已保留填寫內容，請再試一次。')
   }
@@ -103,17 +108,20 @@ function leaveForm(i){
 function cancelLeave(i){
  if(auth||!canCourse(i))return
  const k=db.user+':'+i,entry=db.leave[k]
- if(!entry)return course(i)
- const warning=leaveClosed(db.courses[i][0])?'已過請假截止時間，撤回後無法再次申請。':'撤回後，這筆請假紀錄將會移除。'
+ if(!entry||entry[4]&&leaveClosed(leaveDates(entry)[0]))return course(i)
+ const warning=leaveClosed(db.courses[i][0])?'已過請假截止時間，撤回後無法再次申請。':'撤回後恢復原課表，保留撤回紀錄。'
  pop('撤回請假？',leaveSummary(i)+'<p>'+warning+'</p><p id="withdrawError" role="alert"></p>'+
   '<div class="leaveActions dialogActions"><button class="btn" onclick="course('+i+')">保留請假</button><button id="withdrawLeave">確認撤回</button></div>')
  $('withdrawLeave').previousElementSibling?.focus()
  $('withdrawLeave').onclick=()=>{
   if(auth||!canCourse(i)||k!==db.user+':'+i||db.leave[k]!==entry)return
+  if(entry[4]&&leaveClosed(leaveDates(entry)[0]))return $('withdrawError').textContent='已過調課期限。'
   const review=db.review[k]
+  ;(db.leaveLog??=[]).push([...entry.slice(0,3),'',{kind:'plain',...entry[4],state:'withdrawn'}])
   delete db.leave[k]
   delete db.review[k]
   if(!save()){
+   db.leaveLog.pop()
    db.leave[k]=entry
    if(review!==undefined)db.review[k]=review
    $('withdrawError').textContent='撤回失敗，原請假紀錄仍保留，請再試一次。'
