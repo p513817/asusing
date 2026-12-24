@@ -67,12 +67,15 @@ button.teacherLink{color:var(--tag-ink);background:var(--tag-soft);min-height:44
 @media(prefers-reduced-motion:no-preference){.monthChoices{animation:showTools .16s ease-out}}
 .timelineFilter[data-active=true],.schedulePanel :is(.periodSwitch,.timelineFilter):hover{background:var(--tag-soft)}
 .schedulePanel :is(.periodSwitch:focus-visible,.timelineFilter:focus-visible,.monthChoices button:focus-visible){outline:2px solid var(--ring);outline-offset:-2px}
-.scheduleAnchor:has(:popover-open) .scheduleFab svg{display:none}
-.scheduleAnchor:has(:popover-open) .scheduleFab:before{content:"×";font:24px/1 sans-serif}
+.scheduleFab :is(.toolDots,.toolClose){transform-origin:12px 12px}
+.scheduleFab .toolClose{opacity:0;transform:rotate(-45deg) scale(.72)}
+.scheduleAnchor:has(:popover-open) .toolDots{opacity:0;transform:rotate(45deg) scale(.72)}
+.scheduleAnchor:has(:popover-open) .toolClose{opacity:1;transform:none}
 @media(max-width:760px){
  .scheduleAnchor{--dock:calc(82px + env(safe-area-inset-bottom))}
 }
 @media(prefers-reduced-motion:no-preference){
+ .scheduleFab :is(.toolDots,.toolClose){transition:opacity .14s ease-out,transform .2s var(--settle)}
  .schedulePanel:popover-open{animation:showTools .2s cubic-bezier(.2,.75,.3,1)}
 }
 @keyframes showTools{from{opacity:0;transform:translateY(6px) scale(.94)}}
@@ -161,7 +164,20 @@ dialog.memberDetail button.teacherLink{margin:0 0 12px;padding-inline:14px;borde
 .monthKey span.conflictKey:before{background:var(--red);border-radius:50%}
 .monthKey span.tentativeKey:before{background:transparent;outline:1px dashed currentColor}
 
-.scheduleRow.isEnrolled{border-color:#619387}
+.monthList .scheduleRow.isEnrolled{border-color:#619387}
+.scheduleStatus .enrolledCheck{vertical-align:-2px;margin-right:4px}
+@media(prefers-reduced-motion:no-preference){
+ .enrolledCheck path{stroke-dasharray:1;animation:confirmEnrollment .28s ease-out}
+ .timelineDay:after{transition:transform .18s var(--settle),background-color .18s ease-out}
+ .timelineDay:has(button:is(:focus-visible,:active)):after{transform:scale(1.25);background:var(--tag-ink)}
+ .cardArrow{display:inline-block;transition:transform .18s var(--settle)}
+ .scheduleRow:is(:focus-visible,:active) .cardArrow,.featuredCard:has(.cardOpen:is(:focus-visible,:active)) .cardArrow{transform:translateX(3px)}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .timelineDay:has(button:hover):after{transform:scale(1.25);background:var(--tag-ink)}
+ .scheduleRow:hover .cardArrow,.featuredCard:has(.cardOpen:hover) .cardArrow{transform:translateX(3px)}
+}
+@keyframes confirmEnrollment{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 .scheduleStatus{display:inline-block;padding:2px 8px;border-radius:7px;letter-spacing:0;font-size:13px;line-height:1.6;background:#edece5;color:#555c58}
 .scheduleStatus.active{background:#dceee5;color:#205344}
 .scheduleStatus.action{background:#fae9df;color:#913819}

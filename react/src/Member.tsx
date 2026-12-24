@@ -96,7 +96,7 @@ function CardAction({label,open,children}:{label:string;open:()=>void;children:R
   return <>
     <div className="cardFooter">
       <span className="cardStage">{children}</span>
-      <span aria-hidden="true">›</span>
+      <span className="cardArrow" aria-hidden="true">›</span>
     </div>
     <button type="button" className="cardOpen" aria-label={label} aria-haspopup="dialog" onClick={open}/>
   </>
@@ -106,7 +106,11 @@ export function ScheduleStatus({text}:{text:string}){
   const tone=text==='暫定'?'pending':text==='已請假'?'leave':
     ['開放報名','待投票','待填寫','待填表單','前往投票','填寫問卷'].includes(text)?'action':
     ['已報名','上課中','進行中'].includes(text)?'active':'quiet'
-  return <span className={'scheduleStatus '+tone}>{text==='已報名'&&<span aria-hidden="true">✓ </span>}{text}</span>
+  return <span className={'scheduleStatus '+tone}>
+    {text==='已報名'&&<svg className="enrolledCheck" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M2.5 8.5 6 12 13.5 4" pathLength="1" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+    </svg>}{text}
+  </span>
 }
 export function ActivityCard({card}:{card:ActivityCardModel}){
   return <Card {...card} caption={<span>{card.caption}</span>}>

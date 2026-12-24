@@ -203,6 +203,9 @@ try {
       }
       async function switchPeriod(name){
         await page.locator('.scheduleFab').click()
+        const icon=page.locator('.scheduleFab .toolClose')
+        await icon.evaluate(async el=>{getComputedStyle(el).opacity;await Promise.allSettled(el.getAnimations().map(a=>a.finished))})
+        assert.equal(await icon.evaluate(el=>getComputedStyle(el).opacity),'1')
         await page.locator('.periodSwitch').filter({hasText:name}).click()
         await page.locator('.schedulePanel').waitFor({state:'hidden'})
       }
@@ -483,6 +486,8 @@ try {
         assert.equal(await event.locator('.relationLink[onclick^="openPoll"]').count(),1)
         await event.getByRole('button',{name:'我要報名'}).click()
         assert.match(await concert.innerText(),/已報名/)
+        assert.equal(await concert.locator('.enrolledCheck path').evaluate(el=>getComputedStyle(el).animationName),
+          reducedMotion==='reduce'?'none':'confirmEnrollment')
         await open.press('Enter')
         await event.getByRole('button',{name:'取消報名'}).click()
         assert.match(await concert.innerText(),/開放報名/)
