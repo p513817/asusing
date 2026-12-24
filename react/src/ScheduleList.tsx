@@ -1,5 +1,5 @@
 import {Tooltip} from './Tooltip'
-import {FilterIcon} from './ScheduleFilters'
+import {FilterChip,FilterIcon} from './ScheduleFilters'
 import {gsap} from 'gsap'
 import {useId,useLayoutEffect,useRef,useState,type ReactNode} from 'react'
 import {ScheduleCard,ScheduleStatus} from './Member'
@@ -49,6 +49,9 @@ function ScheduleList({label,tab,counts,filter,entries,featured}:ScheduleProps){
     {tab===1&&<p className="historyCaption">歷史{label} · {counts[tab]} {label==='課程'?'堂':'項'}</p>}
     <ScheduleTools label={label} tab={tab} counts={counts} filter={switchPeriod}
       months={[...groups.keys()]} month={month} select={select}/>
+    {month!=='*'&&<div className="appliedFilters" role="group" aria-label="已套用篩選">
+      <FilterChip name="月份" label={caption(month)} remove={()=>select('*')}/>
+    </div>}
     {entries.length?<MonthList key={tab} groups={groups} month={month} label={label} entries={entries} featured={featured}/>:
       <p className="eventEmpty">{(tab?'目前沒有歷史':'近期沒有')+label}</p>}
   </div>

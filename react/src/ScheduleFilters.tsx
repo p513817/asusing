@@ -74,6 +74,16 @@ export function ScheduleDialog({title,close,children}:{title:string;close:()=>vo
 const filterLabels={group:'群組',teacher:'老師',status:'狀態',kind:'類型'} as const
 const filterKeys=Object.keys(filterLabels) as (keyof typeof filterLabels)[]
 
+export function FilterChip({name,label,remove}:{name:string;label:string;remove:()=>void}){
+  return <button type="button" aria-label={'移除'+name+'篩選：'+label} onClick={e=>{
+    const button=e.currentTarget
+    const target=button.nextElementSibling||button.previousElementSibling||
+      button.closest('.scheduleList')?.querySelector('.scheduleFab')||document.querySelector('.filterIcon')
+    remove()
+    if(target instanceof HTMLElement)target.focus({preventScroll:true})
+  }}>{label}<span aria-hidden="true">×</span></button>
+}
+
 export function AppliedFilters({initial,groups,teachers,change}:ScheduleFiltersProps){
   const active=filterKeys.filter(key=>initial[key])
   if(!active.length)return null
@@ -82,13 +92,8 @@ export function AppliedFilters({initial,groups,teachers,change}:ScheduleFiltersP
       const value=initial[key]
       const options=key==='group'?groups:key==='teacher'?teachers:[]
       const label=options.find(o=>o.id===value)?.name||value
-      return <button key={key+value} type="button" aria-label={'移除'+filterLabels[key]+'篩選：'+label}
-        onClick={e=>{
-          const button=e.currentTarget
-          const target=button.nextElementSibling||button.previousElementSibling||document.querySelector('.filterIcon')
-          change({...initial,[key]:''})
-          if(target instanceof HTMLElement)target.focus({preventScroll:true})
-        }}>{label}<span aria-hidden="true">×</span></button>
+      return <FilterChip key={key+value} name={filterLabels[key]} label={label||''}
+        remove={()=>change({...initial,[key]:''})}/>
     })}
   </div>
 }
