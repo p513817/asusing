@@ -1,6 +1,6 @@
 {
   "hosting": {
-    "site": "asusing-9af9d",
+    "site": "asusing-demo",
     "public": "dist-demo",
     "ignore": ["**/.*", "**/node_modules/**"]
   }

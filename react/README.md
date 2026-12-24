@@ -44,9 +44,9 @@ npm.cmd run dev
 
 ## 發布 Firebase 展示站
 
-在 `react/` 執行。先安裝 Firebase CLI（`npm.cmd install -g firebase-tools`）並以 `firebase.cmd login` 登入。用 `firebase.cmd hosting:sites:list --project demo` 確認站點為 `asusing-9af9d`。
+在 `react/` 執行。先安裝 Firebase CLI（`npm.cmd install -g firebase-tools`）並以 `firebase.cmd login` 登入。用 `firebase.cmd hosting:sites:list --project demo` 確認專案 `asusing-9af9d` 包含展示站 `asusing-demo`。
 
-確認工作區只含可公開的虛構資料後，執行 `npm.cmd run deploy:demo` 會重新建置並公開發布 `dist-demo/`，包含尚未提交的程式變更。發布後可從 https://asusing-9af9d.web.app/?demo=play 免登入體驗。資料仍保存在各自的瀏覽器中。
+確認工作區只含可公開的虛構資料後，執行 `npm.cmd run deploy:demo` 會重新建置並公開發布 `dist-demo/`，包含尚未提交的程式變更。發布後可從 https://asusing-demo.web.app/?demo=play 免登入體驗。資料仍保存在各自的瀏覽器中。
 
 ### GitHub Actions 展示站授權
 

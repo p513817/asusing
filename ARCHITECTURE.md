@@ -16,7 +16,7 @@
 | 登入 | Mock 帳密、學員與管理員角色 | Firebase Authentication、Google 登入、社員白名單 |
 | 資料 | 記憶體狀態、localStorage、sessionStorage | Cloud Firestore、Security Rules、多人同步 |
 | 教材 | 課程可附多組資源名稱與網址 | YouTube 影片、Google Drive 教材連結 |
-| 發布 | 展示站可手動發布或由 GitHub Actions 驗證後發布至 Firebase Hosting | 正式站部署 |
+| 發布 | 展示站可手動發布或由 GitHub Actions 驗證後發布至 Firebase Hosting 專案 `asusing-9af9d` 的 `asusing-demo` 站點 | 正式站部署 |
 
 目前沒有 Firebase SDK、正式後端或已啟用的 Firebase 模式。選擇 Firebase 的主要考量是社團可能長期低流量，希望降低閒置維運負擔。免費額度與計費條件需在實際上線前重新核對。
 
