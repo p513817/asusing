@@ -40,4 +40,16 @@ check(service.activities.toggle(registrations,0,'User',()=>false)==='failed'&&!(
 check(service.activities.toggle(registrations,0,'User',()=>true)==='joined','join')
 check(service.activities.toggle(registrations,0,'User',()=>false)==='failed'&&registrations[0][0]==='User','rollback withdrawal')
 check(service.activities.toggle(registrations,0,'User',()=>true)==='withdrawn'&&!registrations[0].length,'withdraw')
+const slot={id:'course:0',title:'A',date:'2026-12-30',from:'19:00',to:'21:00',place:'２０１ 教室',scope:'A',teacherIds:['1','2']}
+const parallel={...slot,id:'event:0',title:'B',place:'202',scope:'en',teacherIds:[]}
+const compare=other=>api.conflicts([slot],[{...parallel,...other}])
+check(!compare({}).length,'independent simultaneous classes')
+check(!compare(slot).length,'ignore self')
+check(!compare({from:'21:00',to:'22:00',scope:'all'}).length,'adjacent time slots')
+check(!compare({date:'2026-12-31',scope:'all'}).length,'different dates')
+check(compare({scope:'all'})[0].group&&compare({scope:'A'})[0].group,'club and class scopes')
+check(compare({place:'201教室'})[0].room,'normalize venue')
+check(compare({from:'20:15',teacherIds:['2']})[0].teachers.join()==='2','shared co-teacher')
+check(compare({title:'Ａ'})[0].duplicate,'duplicate name and time')
+check(api.conflicts([slot,{...parallel,scope:'all'}],[slot]).length===1,'count batch pairs once')
 console.log(count,'service checks passed')

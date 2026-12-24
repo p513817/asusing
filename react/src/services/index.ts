@@ -5,6 +5,7 @@ import {courseService} from './courseService'
 import {activityService} from './activityService'
 
 export {mockProvider}
+export {conflicts} from './scheduleConflictService'
 export function create(provider: ClubProvider) {
   return {
     auth: authService(provider),

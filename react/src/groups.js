@@ -125,7 +125,11 @@ function editorPage(title,body,submit,button='儲存'){
  const form=$('desk'),state=editor
  form.onsubmit=e=>{
   e.preventDefault()
-  runAdminEdit(()=>submit(new FormData(e.target)))
+  const data=new FormData(e.target)
+  const publish=()=>runAdminEdit(()=>submit(data))
+  const warnings=state.check?.(data)
+  if(warnings?.length)return window.studio.confirmConflicts(warnings,publish,state.button)
+  publish()
  }
  form.addEventListener?.('input',()=>{state.dirty=true})
  markEditorChips()
@@ -184,6 +188,7 @@ function resumeEditor(){
  const box=form?.querySelector?.('.relationBox')
  if(box&&parent.wantKind&&typeof linkNewRelated==='function')linkNewRelated(box,parent.wantKind,parent.before)
  parent.rebind?.()
+ form.dispatchEvent?.(new Event('schedule-refresh'))
  markEditorChips()
  app.scrollTop=parent.scroll||0
 }

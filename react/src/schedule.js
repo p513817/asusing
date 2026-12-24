@@ -49,9 +49,42 @@ function bindSchedule(kind,i,copy=false){
  const ids=(event?row?.[12]:db.details[i]?.teacherIds)||[]
  const rooms=db.courses.flatMap((_,j)=>meta(j).standalone||meta(j).removed?[]:[defaultRoom(j)])
  const places=[...new Set([...rooms,...shows.filter(s=>!s[10]).map(s=>s[8])].filter(Boolean))]
+ const check=data=>{
+  if(!event&&!copy&&db.details[i]?.cancel)return []
+  const date=data.get(event?'d':'day'),from=data.get('a'),to=data.get('b')
+  if(!validLessonDay(date)||!validTimes(from,to))return []
+  return scheduleWarnings([{id:kind+':'+(copy?-1:i),date,from,to,
+   title:data.get(event?'name':'title').trim(),scope:data.get('scope'),
+   place:data.get(event?'where':'place').trim()||(event?'':demoConfig.room),teacherIds:data.getAll('teacherIds')}])
+ }
+ editor.check=check
  window.studio.mountSchedule(host,{...teacherProps(),fields:{
+  check,
   event,places,selected:ids.filter(id=>!copy||db.teachers.some(t=>t.id===id&&t.active)),
   from:i<0?'19:00':event?row[6]:lessonFrom(i),to:i<0?'21:00':event?row[7]:lessonTo(i),
   place:event?row?.[8]||'':i<0?demoConfig.room:defaultRoom(i)
  }})
+}
+function courseSlot(i){
+ const [date,title,,scope]=db.courses[i]
+ return {id:'course:'+i,date,title,scope,from:lessonFrom(i),to:lessonTo(i),place:defaultRoom(i),teacherIds:meta(i).teacherIds||[]}
+}
+function scheduleWarnings(candidates){
+ const slots=db.courses.flatMap((_,i)=>{
+  const x=meta(i)
+  return x.standalone||x.removed||x.cancel?[]:[courseSlot(i)]
+ })
+ shows.forEach(([date,title,scope,,,,from,to,place,,removed,,teacherIds],i)=>{
+  if(!removed)slots.push({id:'event:'+i,date,title,scope,from,to,place:place||'',teacherIds:teacherIds||[]})
+ })
+ const group=code=>code==='all'?'全社':db.labels[db.codes.indexOf(code)]||code
+ return ClubServices.conflicts(candidates,slots).map(({slot,other,teachers,room,group:shared,duplicate})=>{
+  const reasons=[]
+  if(shared)reasons.push('班級重疊（'+group(other.scope)+'）')
+  if(room)reasons.push('同一地點（'+other.place+'）')
+  if(teachers.length)reasons.push('同一老師（'+teacherNames(teachers)+'）')
+  if(duplicate)reasons.push('同名同時段')
+  const prefix=candidates.length>1?'「'+slot.title+'」與':''
+  return prefix+(other.id.startsWith('event:')?'活動':'課程')+'「'+other.title+'」 '+other.date+' '+other.from+'–'+other.to+' · '+reasons.join('、')
+ })
 }

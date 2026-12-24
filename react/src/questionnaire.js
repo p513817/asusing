@@ -196,6 +196,7 @@ function bindLessonDraft(i,copy,standalone,locked){
      else el.value=data.values[j]??''
     })
     for(const q of form.querySelectorAll('.qbox'))q.querySelector('.opts').hidden=!['單選','複選','下拉'].includes(q.querySelector('.qk').value)
+    form.dispatchEvent(new Event('schedule-refresh'))
     preview();prior=read();draft.dirty=true;status.textContent='已還原草稿，尚未發布。';resume.remove()
    }catch{status.textContent='無法讀取草稿，請重新開啟編輯。'}
   }

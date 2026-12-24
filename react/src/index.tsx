@@ -4,7 +4,7 @@ import {flushSync} from 'react-dom'
 import {gsap} from 'gsap'
 import type {Screen} from './model'
 import {PlayControls} from './PlayControls'
-import {SchedulePanel,type ScheduleProps} from './SchedulePanel'
+import {SchedulePanel,confirmConflicts,type ScheduleProps} from './SchedulePanel'
 import {Navigation,Profile,Page} from './Views'
 
 const main=document.getElementById('app')!
@@ -42,5 +42,5 @@ function paint(screen:Screen,retained:HTMLElement[]=[]){
     content?.render(<Page view={view}/>)
   })
 }
-Object.assign(window,{gsap,studio:{paint,mountPaginationDots,mountSchedule}})
+Object.assign(window,{gsap,studio:{paint,mountPaginationDots,mountSchedule,confirmConflicts}})
 

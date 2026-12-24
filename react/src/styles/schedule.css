@@ -11,3 +11,13 @@
 #desk .teacherChoice[hidden]{display:none}
 #desk .teacherChoice:has(:checked){background:var(--tag-soft);color:var(--tag-ink)}
 .teacherChoice input[type=checkbox]{width:18px;height:18px;margin:0;flex:none}
+
+.scheduleWarnings{background:var(--gold);color:var(--ink);padding:14px 14px 14px 32px;border-radius:12px;overflow-wrap:anywhere;line-height:1.6;margin:10px 0}
+.scheduleWarnings li+li{margin-top:10px}
+dialog.scheduleConfirm{margin:auto;width:min(510px,92vw);padding:22px}
+.scheduleConfirm h2{margin:0;font-size:1.25rem}
+.scheduleConfirm .scheduleWarnings{max-height:40dvh;overflow:auto}
+.scheduleConfirm .teacherChoice{min-height:48px;margin-block:12px}
+.scheduleConfirm .actions{justify-content:flex-end}
+.scheduleConfirm button{min-height:44px}
+.scheduleConfirm button:disabled{opacity:.48;cursor:not-allowed}

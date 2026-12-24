@@ -186,12 +186,19 @@ function filterCourses(){
  bulkChange()
 }
 function courseState(i){
- ask(meta(i).cancel?'恢復課程':'取消課程',db.courses[i][1]+'。歷史資料會保留。',()=>{meta(i).cancel=!meta(i).cancel})
+ cancelCourses([i],!!meta(i).cancel)
 }
 function copyCourse(list){build(list[0],true)}
 // Cancel keeps the lesson and its history; delete hides it. Both act on the whole selection.
 function cancelCourses(list,restore=false){
  const hit=list.filter(i=>!!meta(i).cancel===restore)
+ if(restore&&auth&&hit.length){
+  const warnings=scheduleWarnings(hit.filter(i=>!meta(i).standalone&&!meta(i).removed).map(courseSlot))
+  if(warnings.length)return window.studio.confirmConflicts(warnings,()=>runAdminEdit(()=>{
+   for(const i of hit)meta(i).cancel=false
+   commit()
+  }),'恢復 '+hit.length+' 堂課程')
+ }
  if(!hit.length)return flowNotice(restore?'所選課程都沒有被取消':'所選課程都已取消',true)
  ask((restore?'恢復 ':'取消 ')+hit.length+' 堂課程',nameList(hit,i=>db.courses[i][1])+'。歷史資料會保留。',()=>{for(const i of hit)meta(i).cancel=!restore},restore?'確認恢復':'確認取消')
 }

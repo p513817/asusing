@@ -38,6 +38,7 @@ function login(user){return authenticate(user,user)}
 const home=()=>window.studio.page(homeModel())
 const events=()=>window.studio.page(eventModel())
 login('DemoStaff')
+window.studio.confirmConflicts=(warnings,publish)=>panel('確認排程衝突',warnings.join('、'),publish)
 // Lesson questionnaires are migrated into linked forms; verify, then start the relation tests from a clean slate.
 const migratedForms=db.relations.filter(([c,f])=>c.startsWith('course:')&&f.startsWith('form:'))
 check(migratedForms.length===3&&migratedForms.every(([c,f])=>{const course=Number(c.slice(7)),form=Number(f.slice(5));return !questions(course).length&&questions(form).length===3&&meta(form).standalone&&db.courses[form][3]===db.courses[course][3]}),'lesson questionnaires become linked forms')
@@ -111,7 +112,7 @@ previewItem('course',previewCourse+9999);check(auth,'unknown item preview is ign
 modal.close()
 cancelCourses([previewCourse]);check(modal.innerHTML.includes('取消 1 堂課程'),'bulk cancel asks first')
 submit({});check(meta(previewCourse).cancel,'bulk cancel applies')
-restoreCourses([previewCourse]);submit({});check(!meta(previewCourse).cancel,'bulk restore applies')
+restoreCourses([previewCourse]);check(meta(previewCourse).cancel&&modal.innerHTML.includes('確認排程衝突'),'conflicting restore waits for confirmation');submit({});check(!meta(previewCourse).cancel,'bulk restore applies')
 copyCourse([previewCourse]);check(editor&&app.innerHTML.includes('複製課程'),'bulk copy opens the copy editor');closeEditor()
 copyForm([previewForm]);check(editor&&app.innerHTML.includes('表單設計'),'bulk copy opens the form editor');closeEditor()
 go(9);check(app.innerHTML.includes('data-fn="copyForm"')&&app.innerHTML.includes('data-fn="exportForm"')&&!app.innerHTML.includes('moreBtn')&&!app.innerHTML.includes('學員預覽'),'form rows keep reply and edit only')

@@ -1,8 +1,9 @@
-import {useRef,useState} from 'react'
+import {createRoot} from 'react-dom/client'
+import {useLayoutEffect,useRef,useState} from 'react'
 import {flushSync} from 'react-dom'
 
 type Teacher={id:string,name:string,specialty:string,active:boolean}
-type Fields={event:boolean,from:string,to:string,places:string[],place:string,selected:string[]}
+type Fields={event:boolean,from:string,to:string,places:string[],place:string,selected:string[],check:(data:FormData)=>string[]}
 export type ScheduleProps={
   teachers:Teacher[]
   store:(teacher:Teacher)=>string|{teachers:Teacher[],id:string}
@@ -68,5 +69,56 @@ export function SchedulePanel({teachers,store,fields}:ScheduleProps){
       {query.trim()&&!options.some(matches)&&<button type="button" onClick={()=>save({...blank,name:query})}>立即新增「{query.trim()}」並選取</button>}
       <div role="status">{message}</div>
     </fieldset>
+    <ScheduleNotice check={fields.check}/>
   </>
+}
+
+function ConflictList({warnings}:{warnings:string[]}){
+  return <ul className="scheduleWarnings">{warnings.map((item,i)=><li key={i}>{item}</li>)}</ul>
+}
+function ScheduleNotice({check}:Pick<Fields,'check'>){
+  const box=useRef<HTMLDivElement>(null)
+  const [warnings,setWarnings]=useState<string[]>([])
+  useLayoutEffect(()=>{
+    const form=box.current!.closest('form')!
+    const refresh=()=>setWarnings(check(new FormData(form)))
+    refresh()
+    form.addEventListener('input',refresh)
+    form.addEventListener('change',refresh)
+    form.addEventListener('schedule-refresh',refresh)
+    return ()=>{
+      form.removeEventListener('input',refresh)
+      form.removeEventListener('change',refresh)
+      form.removeEventListener('schedule-refresh',refresh)
+    }
+  },[check])
+  return <div ref={box} role="status">{warnings.length>0&&<>
+    <strong>有 {warnings.length} 筆排程衝突</strong>
+    <ConflictList warnings={warnings}/>
+  </>}</div>
+}
+export function confirmConflicts(warnings:string[],publish:()=>void,action:string){
+  const host=document.body.appendChild(document.createElement('div'))
+  const root=createRoot(host)
+  function Confirmation(){
+    const dialog=useRef<HTMLDialogElement>(null)
+    const [checked,setChecked]=useState(false)
+    useLayoutEffect(()=>{dialog.current!.showModal()},[])
+    return <dialog className="scheduleConfirm" ref={dialog} aria-labelledby="conflictHeading"
+      onClose={e=>{
+        const confirmed=e.currentTarget.returnValue==='confirm'
+        root.unmount()
+        host.remove()
+        if(confirmed)publish()
+      }}>
+      <h2 id="conflictHeading">確認排程衝突</h2>
+      <ConflictList warnings={warnings}/>
+      <label className="teacherChoice"><input type="checkbox" checked={checked} onChange={e=>setChecked(e.target.checked)}/>我已確認以上衝突，仍要繼續</label>
+      <div className="actions">
+        <button type="button" onClick={()=>dialog.current!.close()}>返回調整</button>
+        <button type="button" className="btn" disabled={!checked} onClick={()=>dialog.current!.close('confirm')}>仍要{action}</button>
+      </div>
+    </dialog>
+  }
+  root.render(<Confirmation/>)
 }
