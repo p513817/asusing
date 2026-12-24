@@ -12,11 +12,7 @@ function tagPair(type,group){
 function courseTags(i){
  return tagPair(courseType(i),db.courses[i][3])+(meta(i).tentative&&!meta(i).cancel?'<span class="tentativeTag">暫定</span>':'')
 }
-function outline(i){
- const [,t,,g,plan]=db.courses[i]
- if(meta(i).sections||['en','jp'].includes(g)||['體驗課','聲音鑑定'].includes(db.courses[i][2]))return plan||''
- return plan||(demoConfig.groupDefaults?.[g]?.outline||demoConfig.outline).replaceAll('{title}',()=>t)
-}
+function outline(i){return db.courses[i][4]||''}
 function defaultRoom(i){return meta(i).place??demoConfig.groupDefaults?.[db.courses[i][3]]?.room??demoConfig.room}
 function lessonFrom(i){return meta(i).from||'19:00'}
 function lessonTo(i){return meta(i).to||'21:00'}

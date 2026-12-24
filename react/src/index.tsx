@@ -1,3 +1,4 @@
+import {LessonSections,type Section} from './LessonSections'
 import {showTeachers} from './Teachers'
 import {mountPaginationDots} from './PaginationDots'
 import {createRoot,type Root} from 'react-dom/client'
@@ -16,10 +17,17 @@ let content:Root|undefined
 
 // Existing dialog and scheduling actions read the committed DOM synchronously.
 const panels=new Map<HTMLElement,Root>()
-function mountSchedule(host:HTMLElement,props:ScheduleProps){
+function mountPanel(host:HTMLElement,panel:React.ReactNode){
+  panels.get(host)?.unmount()
   const root=createRoot(host)
   panels.set(host,root)
-  flushSync(()=>root.render(<SchedulePanel {...props}/>))
+  flushSync(()=>root.render(panel))
+}
+function mountSchedule(host:HTMLElement,props:ScheduleProps){
+  mountPanel(host,<SchedulePanel {...props}/>)
+}
+function mountSections(host:HTMLElement,initial:Section[]){
+  mountPanel(host,<LessonSections initial={initial}/>)
 }
 function paint(screen:Screen,retained:HTMLElement[]=[]){
   for(const [host,root] of panels){
@@ -43,5 +51,5 @@ function paint(screen:Screen,retained:HTMLElement[]=[]){
     content?.render(<Page view={view}/>)
   })
 }
-Object.assign(window,{gsap,studio:{paint,mountPaginationDots,mountSchedule,showTeachers,confirmConflicts}})
+Object.assign(window,{gsap,studio:{paint,mountPaginationDots,mountSchedule,mountSections,showTeachers,confirmConflicts}})
 

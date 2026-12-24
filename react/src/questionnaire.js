@@ -64,8 +64,8 @@ function build(i=-1,copy=false,standalone=false){
   (standalone?'':'<label>日期狀態<select name="tentative"><option value="">已確認</option><option value="1" '+(x.tentative?'selected':'')+'>暫定</option></select></label>')+'</div>'+
   '<fieldset class="lessonKinds" '+(standalone?'hidden':'')+'><legend>課程類型</legend><div>'+types+'</div></fieldset>'+
   (standalone?'':'<div class="scheduleFields"></div><div id="lessonPreview" role="status"></div>'))
- const content=section('課程內容','<label>課綱<textarea name="plan" rows="3" placeholder="留空套用預設課綱">'+esc(plan||'')+'</textarea></label>'+
-  '<label>回家作業<textarea name="practice" rows="3" placeholder="留空套用預設作業">'+esc(x.practice||'')+'</textarea></label>',{hide:standalone})
+ const content=section('課程內容','<label>課綱<textarea name="plan" rows="3" placeholder="選填，留空不顯示">'+esc(plan||'')+'</textarea></label>'+
+  '<label>回家作業<textarea name="practice" rows="3" placeholder="選填，留空不顯示">'+esc(x.practice||'')+'</textarea></label><div class="sectionEditor"></div>',{hide:standalone})
  const resources=section('課程資源','<div id="resources">'+links.map(resourceField).join('')+'</div><button type="button" class="addQ" onclick="addResource()">＋ 新增資源</button>',{hide:standalone,count:'<span id="resourceCount" class="count">'+links.length+' 筆</span>'})
  const related=standalone?'':section('相關項目','<p>連結既有的活動、表單或投票，取消連結只會移除關聯。連結既有表單會共用同一份回覆。</p>'+relationBox('course:'+i,'courseRelation')+'<p id="relationSummary" aria-live="polite"></p>',{id:'courseRelations',count:'<span id="relationCount" class="count">'+(i<0?0:peers(db.relations||[],'course:'+i).size)+' 項</span>'})
  const assessment=!standalone?'':section('表單題目',formSettings({...x,lock:locked})+
@@ -83,7 +83,11 @@ function build(i=-1,copy=false,standalone=false){
  if(!name)return fail('請輸入課程名稱')
  schedule(i,[f.get('day'),name,f.get('kind'),f.get('scope'),f.get('plan').trim(),qs],f,copy,standalone,locked)
  },standalone?'儲存表單':i<0||copy?'發布課程':'儲存課程')
- if(!standalone)bindSchedule('course',i,copy)
+ if(!standalone){
+  bindSchedule('course',i,copy)
+  const host=$('desk')?.querySelector?.('.sectionEditor')
+  if(host)window.studio.mountSections(host,x.sections||[])
+ }
  if(editor)editor.rebind=()=>bindLessonDraft(i,copy,standalone,locked)
  bindLessonDraft(i,copy,standalone,locked)
 }
@@ -144,12 +148,13 @@ function bindLessonDraft(i,copy,standalone,locked){
  // Preserve the old field order and serialize the radio group as one value.
  const controls=()=>{
   const fixed=['title','day','scope','kind','plan','place','a','b']
-  const rest=Array.from(form.querySelectorAll('input,textarea,select')).filter(el=>el!==practice&&el.name!=='tentative'&&!el.closest?.('.relationBox,.relationPicker,[data-template-picker],.scheduleFields')&&!fixed.includes(el.name))
+  const rest=Array.from(form.querySelectorAll('input,textarea,select')).filter(el=>el!==practice&&el.name!=='tentative'&&!el.closest?.('.relationBox,.relationPicker,[data-template-picker],.scheduleFields,.sectionEditor')&&!fixed.includes(el.name))
   return [...fixed.map(name=>form.elements[name]).filter(Boolean),...rest]
  }
  const read=()=>JSON.stringify({
   questions:form.querySelectorAll('.qbox').length,resources:form.querySelectorAll('.resource').length,
   related:Array.from(form.querySelectorAll('[name=courseRelation]:checked'),el=>el.value),
+  sections:Array.from(form.querySelectorAll('.lessonSection'),row=>[row.querySelector('input').value,row.querySelector('textarea').value]),
   version:3,tentative:form.elements.tentative?.value,teacherIds:Array.from(form.querySelectorAll('[name=teacherIds]:checked'),el=>el.value),practice:practice?.value,values:controls().map(el=>el.type==='checkbox'?el.checked:el.value)
  })
  function preview(){
@@ -180,6 +185,8 @@ function bindLessonDraft(i,copy,standalone,locked){
     if(!Array.isArray(data.values)||![data.resources,data.questions].every(n=>Number.isInteger(n)&&n>=0&&n<=data.values.length))throw Error()
     if(!locked&&$('questions'))$('questions').innerHTML=Array.from({length:data.questions},()=>qBox()).join('')
     $('resources').innerHTML=Array.from({length:data.resources},()=>resourceField()).join('')
+    const host=form.querySelector('.sectionEditor')
+    if(host&&Array.isArray(data.sections))window.studio.mountSections(host,data.sections)
     if(form.elements.tentative&&data.tentative!=null)form.elements.tentative.value=data.tentative
     if(practice&&typeof data.practice==='string')practice.value=data.practice
     if(Array.isArray(data.related)){

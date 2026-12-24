@@ -34,16 +34,19 @@ function course(i,{leaveSubmitted=false}={}){
   (leaveSubmitted?' id="leaveConfirmation" tabindex="-1"':'')+'>請假已送出 · '+(db.review[key]?'管理員已確認':'等待管理員確認')+'</p>':''
  const action=auth?'':absent?'<button onclick="cancelLeave('+i+')">撤回請假</button>':
   leaveClosed(d)?'<span class="tag">請假已截止</span>':'<button onclick="leaveForm('+i+')">申請請假</button>'
- const plan=outline(i),planText='<p>'+esc(plan)+'</p>'
- const planSection=auth?'<h3>上課大綱</h3>'+planText:
-  '<details class="lessonOutline"><summary>上課大綱</summary>'+planText+'</details>'
- const download='<a download="練習單.txt" href="data:text/plain;charset=utf-8,'+encodeURIComponent(t+'\n'+plan)+'">下載練習單</a>'
+ const plan=outline(i),{practice,sections=[]}=meta(i)
+ const block=(title,text)=>auth?'<h3>'+esc(title)+'</h3><p>'+esc(text)+'</p>':
+  '<details class="lessonOutline"><summary>'+esc(title)+'</summary><p>'+esc(text)+'</p></details>'
+ const content=(plan?block('上課大綱',plan):'')+sections.map(([title,text])=>block(title,text)).join('')+
+  (practice?'<h3>回家作業</h3><p>'+esc(practice)+'</p>':'')
+ const resources=resourceList(i)
+ const sheet=[t,plan,...sections.flat(),practice].filter(Boolean).join('\n\n')
+ const download=content?'<a download="練習單.txt" href="data:text/plain;charset=utf-8,'+encodeURIComponent(sheet)+'">下載練習單</a>':''
  pop(cardTitle(t),'<section class="courseDetails dayContent">'+
   (auth&&['小班課','大班課'].includes(courseType(i))?'<button onclick="swapType('+i+')">改為'+(courseType(i)==='大班課'?'小班課':'大班課')+'</button>':'')+
   courseMeta(i)+
-  '<div class="lessonPlan">'+planSection+
-  '<h3>回家作業</h3><p>'+esc(meta(i).practice||demoConfig.practice)+'</p></div>'+
-  '<div class="lessonLinks">'+(resourceList(i)||'<h3>課程資源</h3>')+download+'</div>'+
+  (content?'<div class="lessonPlan">'+content+'</div>':'')+
+  (resources||download?'<div class="lessonLinks">'+(resources||'<h3>課程資源</h3>')+download+'</div>':'')+
   relationSection('course',i)+surveyBtn(i)+'<div class="lessonLeave detailActions"><div><p>請假截止　'+deadline+' 12:00</p>'+status+'</div>'+action+'</div></section>',courseTags(i),{detail:'course'})
  if(leaveSubmitted)$('leaveConfirmation')?.focus()
 }

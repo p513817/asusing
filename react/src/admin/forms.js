@@ -40,6 +40,9 @@ function validTimes(from,to){
  return clock.test(from)&&clock.test(to)&&from<to
 }
 function schedule(i,row,f,copy,standalone,locked){
+ const bodies=f.getAll('sectionBody')
+ const sections=f.getAll('sectionTitle').map((title,j)=>[title.trim(),bodies[j]?.trim()])
+ if(sections.some(([title,body])=>!title||!body))return fail('請填寫教材段落的標題與內容，或移除空白段落。')
  const links=readResources(f)
  if(links.some(([n,u])=>!n||!linkSafe(u)))return fail('請填寫完整資源名稱及 HTTP 或 HTTPS 連結。')
  const start=f.get('start'),until=f.get('until')
@@ -52,7 +55,7 @@ function schedule(i,row,f,copy,standalone,locked){
  const targets=f.getAll('courseRelation')
  const idx=i<0||copy?db.courses.length:i
  db.courses[idx]=row
- db.details[idx]={...db.details[idx],links,standalone,practice:f.get('practice')?.trim()||'',start,until,
+ db.details[idx]={...db.details[idx],links,standalone,sections,practice:f.get('practice')?.trim()||'',start,until,
   once:!!f.get('once'),anon:locked?meta(i).anon:!!f.get('anon'),from,to,teacherIds:f.getAll('teacherIds'),tentative:f.get('tentative')==='1',place:f.get('place')?.trim()||''}
  if(!standalone&&(targets.length||peers(db.relations||[],'course:'+idx).size))replaceRelations('course:'+idx,targets)
  if(!save()){

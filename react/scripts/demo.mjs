@@ -30,6 +30,12 @@ const settings=JSON.parse(read('data/settings.json'))
 // Public demo only. No real accounts or credentials are required.
 settings.admin ??= {user:'DemoStaff',password:'DemoStaff'}
 const data=JSON.parse(read('data/demo.json'))
+// Only the legacy walkthrough uses sample assignments.
+for(const course of data.courses){
+ if(['en','jp'].includes(course.group))continue
+ course.plan??=(settings.groupDefaults?.[course.group]?.outline||settings.outline).replaceAll('{title}',()=>course.title)
+ course.practice??=settings.practice
+}
 const annual=annualProgram(data.groups)
 const groups=new Set(['all',...data.groups.map(g=>g.id)])
 const accounts=[settings.admin.user,...data.groups.flatMap(g=>g.members)].map(u=>u.trim().toLowerCase())
