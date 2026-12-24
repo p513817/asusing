@@ -9,7 +9,14 @@
 .staffMode .btn,.barTop button,.tools button{border-radius:var(--radius)}
 .barTop,.tools,.filters,.pair{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .barTop{justify-content:space-between;margin:0 0 18px}
-.barTop h2,.barTop h3{margin:3px 0}
+.barTop h2,.barTop h3{margin:3px 0;line-height:1.35;letter-spacing:.055em;overflow-wrap:anywhere}
+.barTop>div{min-width:0}
+.barTop>div>small{display:block;font-size:13px;letter-spacing:.08em;color:var(--muted);overflow-wrap:anywhere}
+.barTop .tools button{min-height:var(--tap);padding-inline:16px}
+.staffMode .groupTabs button[aria-pressed=true]{background:var(--active);border-color:var(--active);color:var(--card)}
+.staffMode .groupTabs button small,.selectionHead strong{font-variant-numeric:tabular-nums}
+.staffMode .selectionHead strong{color:var(--active)}
+.staffMode .sheet td[data-label="狀態"]{white-space:nowrap}
 .tools button:not(.btn){border:1px solid var(--line);background:var(--card)}
 .tools button:hover,.sheet button:hover,.metrics button:hover{background:var(--hover-surface);color:var(--accent-hover)}
 .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:24px 0 32px}
@@ -127,7 +134,8 @@ dialog.editor #desk :is(input,textarea,select,.addQ){scroll-margin-block:86px ca
 .staffMode .groupTabs button:not(.moreBtn){min-height:36px;padding:4px 14px;font-size:14px}
 .groupTabs button small{margin-left:4px;color:inherit;opacity:.88;font-size:12px}
 .groupTabs .chipAdd{border-style:dashed}
-@media(max-width:620px){.barTop>.tools:has(>:nth-child(2)){width:100%}}
+@media(max-width:620px){.barTop>.tools:has(>:nth-child(2)){width:100%}
+ .barTop>.tools:has(>:nth-child(2))>button{flex:1 1 auto}}
 /* Toast with an action (undo) must be clickable; the plain toast stays click-through */
 #memberActions .moveGroup{min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px}
 .sheet :is(th,td):has(>.pickTarget){width:1%;padding-inline:8px 0}

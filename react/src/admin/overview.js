@@ -251,6 +251,9 @@ function editTeacher(index=-1){
   commit(index<0?'已新增老師':'已更新老師資料')
  },'儲存老師')
 }
+function accountStatus(enabled){
+ return '<span class="statusPill '+(enabled?'live':'done')+'">'+(enabled?'啟用':'停用')+'</span>'
+}
 function filterChip(label,count,selected,action){
  return '<button class="'+(selected?'selected':'')+'" aria-pressed="'+selected+'" onclick="'+action+'">'+esc(label)+' <small>'+count+'</small></button>'
 }
@@ -274,7 +277,7 @@ function teacherTable(){
  if(!indices.length)return '<p class="flowEmpty">找不到符合條件的老師。'+btn('清除篩選','filterTeacherStatus(-1,true)')+'</p>'
  return table([pickHead,'老師','專長','近期安排','狀態','操作'],indices.map(i=>{
   const t=db.teachers[i]
-  return [pickCell(t.name,i),esc(t.name),esc(t.specialty)||'—',teacherAgenda(t.id).length+' 場',t.active?'啟用':'停用',
+  return [pickCell(t.name,i),esc(t.name),esc(t.specialty)||'—',teacherAgenda(t.id).length+' 場',accountStatus(t.active),
    '<button type="button" aria-label="編輯 '+esc(t.name)+'" onclick="editTeacher('+i+')">編輯</button>']
  }),indices.map(i=>'teacherProfile('+i+')'))
 }
@@ -317,7 +320,7 @@ function groupChips(){
 }
 function students(){
  let k=-1
- const rows=db.groups.flatMap((g,j)=>g.map(u=>{k++;return activeGroup>=0&&activeGroup!==j?null:['<label class="pickTarget"><input type="checkbox" class="pick" aria-label="選取 '+esc(u)+'" value="'+esc(u)+'" onchange="memberCount()"></label>',esc(memberName(u)),esc(u),badge(db.codes[j]),db.off.includes(u)?'停用':'啟用',g[0]===u?'班長':btn('設為班長','leader('+k+')')]})).filter(Boolean)
+ const rows=db.groups.flatMap((g,j)=>g.map(u=>{k++;return activeGroup>=0&&activeGroup!==j?null:['<label class="pickTarget"><input type="checkbox" class="pick" aria-label="選取 '+esc(u)+'" value="'+esc(u)+'" onchange="memberCount()"></label>',esc(memberName(u)),esc(u),badge(db.codes[j]),accountStatus(!db.off.includes(u)),g[0]===u?'班長':btn('設為班長','leader('+k+')')]})).filter(Boolean)
  return adminHeading('學員管理',btn('匯出 CSV','exportMembers()')+btn('＋ 批次新增','bulkAdd()','btn'))+
  groupChips()+
  '<div class="tools memberSearch"><input id="memberQuery" type="search" placeholder="搜尋姓名、帳號或班別" aria-label="搜尋學員" oninput="findStudents(this.value)"></div>'+
