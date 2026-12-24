@@ -6,6 +6,7 @@ export type Teacher={id:string,name:string,specialty:string,active:boolean,biogr
 export type Directory={
   teachers:Teacher[]
   store:(teacher:Teacher)=>string|{teachers:Teacher[],id:string}
+  edit:(index?:number)=>void
   upcoming?:(id:string)=>string[]
 }
 export const blankTeacher:Teacher={id:'',name:'',specialty:'',active:true}
@@ -36,33 +37,15 @@ export function showTeachers(teachers:Teacher[],agenda?:string[]){
   </>))
   dialog.showModal()
 }
-export function TeacherDirectory({teachers,store,upcoming}:Directory){
-  const [list,setList]=useState(teachers)
-  const [editing,setEditing]=useState<Teacher|null>(null)
+export function TeacherDirectory({teachers:list,edit,upcoming}:Directory){
   const [query,setQuery]=useState('')
   const [status,setStatus]=useState('')
-  const [message,setMessage]=useState('')
   const visible=list.filter(t=>(!status||String(t.active)===status)&&(t.name+' '+t.specialty).toLowerCase().includes(query.toLowerCase().trim()))
-  function begin(item:Teacher|null){setEditing(item);setMessage('')}
   return <section className="card teacherManager">
     <div className="teacherHeading">
-      <h3>{editing?editing.id?'編輯老師':'新增老師':'老師名單（'+list.length+'）'}</h3>
-      {!editing&&<button type="button" className="btn" onClick={()=>begin(blankTeacher)}>＋ 新增老師</button>}
+      <h3>老師名單（{list.length}）</h3>
+      <button type="button" className="btn" onClick={()=>edit()}>＋ 新增老師</button>
     </div>
-    {editing?<form onSubmit={event=>{
-      event.preventDefault()
-      const result=store(editing)
-      if(typeof result==='string'){setMessage(result);return}
-      setList(result.teachers);setEditing(null);setQuery('');setStatus('');setMessage('已儲存老師資料。')
-    }}>
-      <label>老師姓名<input autoFocus required maxLength={32} value={editing.name} onChange={e=>setEditing({...editing,name:e.target.value})}/></label>
-      <label>專長（選填）<input maxLength={60} value={editing.specialty} onChange={e=>setEditing({...editing,specialty:e.target.value})}/></label>
-      <label>個人簡介<textarea rows={3} maxLength={600} value={editing.biography||''} onChange={e=>setEditing({...editing,biography:e.target.value})}/></label>
-      <label>教學與演出經歷<textarea rows={4} maxLength={1000} value={editing.experience||''} onChange={e=>setEditing({...editing,experience:e.target.value})}/></label>
-      <label className="teacherChoice"><input type="checkbox" checked={editing.active} onChange={e=>setEditing({...editing,active:e.target.checked})}/>啟用</label>
-      <small>停用後，既有課程和活動仍保留老師姓名。</small>
-      <div className="actions"><button type="button" onClick={()=>begin(null)}>取消</button><button className="btn">儲存老師</button></div>
-    </form>:<>
       <div className="teacherFilters">
         <input type="search" aria-label="搜尋姓名或專長" placeholder="搜尋姓名或專長" value={query} onChange={e=>setQuery(e.target.value)}/>
         <select aria-label="老師狀態" value={status} onChange={e=>setStatus(e.target.value)}>
@@ -76,10 +59,9 @@ export function TeacherDirectory({teachers,store,upcoming}:Directory){
           <button className="teacherSummary" onClick={()=>showTeachers([t],agenda)}>
             <Avatar name={t.name}/><span><strong>{t.name}</strong>{!t.active&&'（已停用）'}<small>{t.specialty}</small><small>近期 {agenda.length} 場</small></span>
           </button>
-          <button type="button" aria-label={'編輯 '+t.name} onClick={()=>begin(t)}>編輯</button>
+          <button type="button" aria-label={'編輯 '+t.name} onClick={()=>edit(list.indexOf(t))}>編輯</button>
         </div>
       })}
-    </>}
-    <div role="status">{message}</div>
+
   </section>
 }

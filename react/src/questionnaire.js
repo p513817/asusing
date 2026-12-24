@@ -58,17 +58,17 @@ function build(i=-1,copy=false,standalone=false,date=taipeiDay()){
  const links=x.links||[],items=questions(i)
  // Every part of the editor is a visible section; nothing is folded away.
  const section=(title,body,{id='',cls='',hide=false,count=''}={})=>'<section class="editorSection '+cls+'" '+(id?'id="'+id+'" ':'')+(hide?'hidden':'')+'><h3>'+title+count+'</h3>'+body+'</section>'
- const basics=section(standalone?'表單資訊':'基本資訊','<small id="draftStatus" role="status"></small>'+field(standalone?'表單名稱':'課程名稱','title',t,'text','required maxlength="60"')+
+ const basics=editorSection(standalone?'表單資訊':'基本資訊','<small id="draftStatus" role="status"></small>'+field(standalone?'表單名稱':'課程名稱','title',t,'text','required maxlength="60"')+
   '<div class="lessonPair" '+(standalone?'hidden':'')+'>'+field('上課日期','day',d,'date','required min="'+demoConfig.calendar.start+'" max="'+demoConfig.calendar.end+'"')+'</div>'+
   '<div class="lessonPair"><label>群組<select name="scope">'+scopeOpts(g)+'</select></label>'+
   (standalone?'':'<label>日期狀態<select name="tentative"><option value="">已確認</option><option value="1" '+(x.tentative?'selected':'')+'>暫定</option></select></label>')+'</div>'+
   '<fieldset class="lessonKinds" '+(standalone?'hidden':'')+'><legend>課程類型</legend><div>'+types+'</div></fieldset>'+
   (standalone?'':'<div class="scheduleFields"></div><div id="lessonPreview" role="status"></div>'))
- const content=section('課程內容','<label>課綱<textarea name="plan" rows="3" placeholder="選填，留空不顯示">'+esc(plan||'')+'</textarea></label>'+
+ const content=editorSection('課程內容','<label>課綱<textarea name="plan" rows="3" placeholder="選填，留空不顯示">'+esc(plan||'')+'</textarea></label>'+
   '<label>回家作業<textarea name="practice" rows="3" placeholder="選填，留空不顯示">'+esc(x.practice||'')+'</textarea></label><div class="sectionEditor"></div>',{hide:standalone})
- const resources=section('課程資源','<div id="resources">'+links.map(resourceField).join('')+'</div><button type="button" class="addQ" onclick="addResource()">＋ 新增資源</button>',{hide:standalone,count:'<span id="resourceCount" class="count">'+links.length+' 筆</span>'})
- const related=standalone?'':section('相關項目','<p>連結既有的活動、表單或投票，取消連結只會移除關聯。連結既有表單會共用同一份回覆。</p>'+relationBox('course:'+i,'courseRelation')+'<p id="relationSummary" aria-live="polite"></p>',{id:'courseRelations',count:'<span id="relationCount" class="count">'+(i<0?0:peers(db.relations||[],'course:'+i).size)+' 項</span>'})
- const assessment=!standalone?'':section('表單題目',formSettings({...x,lock:locked})+
+ const resources=editorSection('課程資源','<div id="resources">'+links.map(resourceField).join('')+'</div><button type="button" class="addQ" onclick="addResource()">＋ 新增資源</button>',{hide:standalone,count:'<span id="resourceCount" class="count">'+links.length+' 筆</span>'})
+ const related=standalone?'':editorSection('相關項目','<p>連結既有的活動、表單或投票，取消連結只會移除關聯。連結既有表單會共用同一份回覆。</p>'+relationBox('course:'+i,'courseRelation')+'<p id="relationSummary" aria-live="polite"></p>',{id:'courseRelations',count:'<span id="relationCount" class="count">'+(i<0?0:peers(db.relations||[],'course:'+i).size)+' 項</span>'})
+ const assessment=!standalone?'':editorSection('表單題目',formSettings({...x,lock:locked})+
   (locked?'<p>已有回覆，保留原始題目。可在課程頁查看統計。</p>':'<div id="questions">'+items.map(qBox).join('')+'</div><button type="button" class="addQ" onclick="addQ()">＋ 新增問題</button>'),{cls:'wide',count:'<span id="questionCount" class="count">'+items.length+' 題</span>'})
  editorPage(standalone?'表單設計':copy?'複製課程':i<0?'新增課程':'編輯課程',basics+content+resources+related+assessment,f=>{
  // Courses no longer own questions; linked forms carry them. Keep any legacy rows untouched.

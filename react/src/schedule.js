@@ -42,19 +42,25 @@ function teacherAgenda(id){
  }
  return lessons.map(s=>s.date+' '+s.from+'–'+s.to+' · '+s.title).sort()
 }
+function updateTeacher({id,name,specialty,active,biography='',experience='',avatarPath=''}){
+ if(!auth||staffPreview!==null)return '請先切換至管理員。'
+ name=name.trim()
+ if(!name)return '請輸入老師姓名。'
+ if(db.teachers.some(t=>t.id!==id&&scheduleKey(t.name)===scheduleKey(name)))return '已有同名老師，請檢查名單或加上識別字。'
+ const teacher={id:id||'t'+(db.teachers.length+1),name,specialty:specialty.trim(),active,biography:biography.trim(),experience:experience.trim(),avatarPath}
+ db.teachers=id?db.teachers.map(t=>t.id===id?teacher:t):[...db.teachers,teacher]
+ return {teachers:db.teachers,id:teacher.id}
+}
+// Quick additions must keep the current scheduling form mounted.
+function quickAddTeacher(teacher){
+ const before=db.teachers
+ const result=updateTeacher(teacher)
+ if(typeof result==='string'||save())return result
+ db.teachers=before
+ return '老師資料未儲存，請再試一次。'
+}
 function teacherProps(){
- return {teachers:db.teachers,upcoming:teacherAgenda,store({id,name,specialty,active,biography='',experience='',avatarPath=''}){
-  if(!auth||staffPreview!==null)return '請先切換至管理員。'
-  const before=db.teachers
-  name=name.trim()
-  if(!name)return '請輸入老師姓名。'
-  if(before.some(t=>t.id!==id&&scheduleKey(t.name)===scheduleKey(name)))return '已有同名老師，請檢查名單或加上識別字。'
-  const teacher={id:id||'t'+(before.length+1),name,specialty:specialty.trim(),active,biography:biography.trim(),experience:experience.trim(),avatarPath}
-  db.teachers=id?before.map(t=>t.id===id?teacher:t):[...before,teacher]
-  if(save())return {teachers:db.teachers,id:teacher.id}
-  db.teachers=before
-  return '老師資料未儲存，請再試一次。'
- }}
+ return {teachers:db.teachers,upcoming:teacherAgenda,store:quickAddTeacher,edit:editTeacher}
 }
 function bindSchedule(kind,i,copy=false){
  const host=$('desk')?.querySelector?.('.scheduleFields')

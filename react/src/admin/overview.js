@@ -222,6 +222,26 @@ function clearLessonSearch(){
  adminFilters.courses={}
  render()
 }
+function editTeacher(index=-1){
+ if(!auth)return
+ const teacher=index<0?{active:true}:db.teachers[index]
+ if(!teacher)return
+ const basics=editorSection('基本資訊',
+  field('老師姓名','teacherName',teacher.name,'text','required maxlength="32"')+
+  field('專長（選填）','specialty',teacher.specialty,'text','maxlength="60"')+
+  '<label class="teacherChoice"><input type="checkbox" name="active" '+(teacher.active?'checked':'')+'>啟用</label>'+
+  '<small>停用後，既有課程和活動仍保留老師姓名。</small>')
+ const profile=editorSection('師資介紹',
+  '<p>學員可從課程或活動詳情查看以下內容。</p>'+
+  '<label>個人簡介<textarea name="biography" rows="3" maxlength="600">'+esc(teacher.biography||'')+'</textarea></label>'+
+  '<label>教學與演出經歷<textarea name="experience" rows="4" maxlength="1000">'+esc(teacher.experience||'')+'</textarea></label>')
+ editorPage(index<0?'新增老師':'編輯老師',basics+profile,data=>{
+  const result=updateTeacher({...teacher,name:data.get('teacherName'),specialty:data.get('specialty'),
+   biography:data.get('biography'),experience:data.get('experience'),active:!!data.get('active')})
+  if(typeof result==='string')return fail(result)
+  commit(index<0?'已新增老師':'已更新老師資料')
+ },'儲存老師')
+}
 function teacherAdmin(){
  return adminHeading(adminNames[12])+'<div id="teacherManager"></div>'
 }
