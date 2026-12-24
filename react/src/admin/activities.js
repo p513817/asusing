@@ -1,15 +1,15 @@
-function managedEventModel(){
+function activityAdmin(){
  const list=shows.flatMap((s,i)=>s[10]?[]:[i])
- return {kind:'managedEvents',sync:bulkChange,
-  header:adminHeading('活動管理',btn('＋ 建立活動','eventEdit()','btn'))+
-   (list.length?'<label class="managedEventSelect"><input type="checkbox" class="pickAllRows" onchange="bulkAll(this.checked)">全選本頁活動</label>':''),
-  cards:list.map(i=>liveCard(shows[i],{
-   info:'<div>已報名 '+(db.rsvp[i]||[]).length+' 人</div>',
-   links:'<div class="managedEventActions">'+pickCell(shows[i][1],i)+
-    btn('學員預覽',openCall('event',i))+btn('編輯','eventEdit('+i+')')+btn('名單','participants('+i+')')+'</div>'
-  })),
-  bulk:bulkBar('events',[['刪除所選','removeShows','removeSelected']])
- }
+ const heading=adminHeading('活動管理',btn('＋ 建立活動','eventEdit()','btn'))
+ if(!list.length)return heading+'<p class="flowEmpty" role="status">尚未建立活動。可從上方「建立活動」安排第一場活動。</p>'
+ return heading+table([pickHead,'活動','日期','地點','對象','報名人數','狀態','操作'],list.map(i=>{
+  const event=shows[i],[date,title,scope]=event
+  const phase=showPhase(event),state=['進行中','開放報名','已結束'][phase]
+  const when='<span class="courseWhen" data-value="'+esc(date+' '+event[6])+'">'+scheduleDate(date,date.startsWith(taipeiDay().slice(0,4)))+'<small>'+esc(event[6]+'–'+event[7])+'</small></span>'
+  const status='<span class="statusPill '+(phase===2?'done':'live')+'">'+state+'</span>'
+  return [pickCell(title,i),esc(title),when,esc(event[8]||'地點待定'),badge(scope||'all'),(db.rsvp[i]||[]).length+' 人',status,
+   '<span class="activityRowActions">'+btn('編輯','eventEdit('+i+')')+btn('名單','participants('+i+')')+'</span>']
+ }),list.map(i=>openCall('event',i)))+bulkBar('events',[['刪除所選','removeShows','removeSelected']])
 }
 function participants(i){
  if(!auth)return

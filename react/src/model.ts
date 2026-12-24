@@ -20,13 +20,11 @@ export type Calendar = {
 }
 type ActivityBase = {date:string;id:string;title:string;scope:Scope;caption:string;info:string}
 export type MemberActivity = ActivityBase & {open:Action|null;status:string;summary:string[];joined?:boolean}
-export type ActivityCardModel = ActivityBase & {variant:string;className:string;art?:string;links:string}
 export type Events = {
   kind:'events'; tab:number; counts:number[]; cards:MemberActivity[]
   filter:(tab:number)=>void
 }
-export type ManagedEvents = {kind:'managedEvents';sync:()=>void;header:string;cards:ActivityCardModel[];bulk:string}
-export type View = Login | Home | Courses | Calendar | Events | ManagedEvents | {kind:'admin';html:string}
+export type View = Login | Home | Courses | Calendar | Events | {kind:'admin';html:string}
 type Scene = {id:string;label:string;date:string;hint:string}
 export type Playground = {
   scene:Scene; scenes:Scene[]; current:string

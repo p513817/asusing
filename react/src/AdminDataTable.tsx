@@ -8,8 +8,6 @@ import {
   createFilteredRowModel,createSortedRowModel,createPaginatedRowModel
 } from '@tanstack/react-table'
 import {DateRange,type DateInterval} from './ScheduleFilters'
-import {ActivityCard} from './Member'
-import type {ActivityCardModel} from './model'
 
 const features=tableFeatures({
   columnFilteringFeature,globalFilteringFeature,columnVisibilityFeature,rowSelectionFeature,
@@ -21,10 +19,11 @@ type Roster={groups:string[];active:number;change:(i:number)=>void}
 type Item={
   attributes?:Attributes
   id:string; values:Record<string,string>; html:string[]; month?:string
-  pick?:string; card?:ActivityCardModel
+  pick?:string
 }
-type ListKind='members'|'teachers'|'leaves'|'courses'
+type ListKind='events'|'members'|'teachers'|'leaves'|'courses'
 const searches={
+  events:{id:'eventQuery',fields:['活動','地點','對象'],placeholder:'搜尋活動、地點或對象'},
   courses:{id:'query',fields:['課程'],placeholder:'搜尋課程名稱'},
   members:{id:'memberQuery',fields:['學員','帳號','分組'],placeholder:'搜尋姓名、帳號或班別'},
   teachers:{id:'teacherQuery',fields:['老師','專長'],placeholder:'搜尋姓名或專長'},
@@ -72,21 +71,12 @@ export function sheetModel(spec:Sheet):Grid{
       if(label==='角色'&&cell.querySelector('button'))values[label]='學員'
       return opens&&j===primary?'<button type="button" class="rowOpen" onclick="'+opens[i]+'">'+markup+'</button>':markup
     })
-    if(kind==='leaves')values['月份']=values['日期'].slice(0,7)
+    if(kind==='leaves'||kind==='events')values['月份']=values['日期'].slice(0,7)
     if(months[i])month=months[i]
     return {attributes:spec.attributes[i],id:pick===undefined?'static:'+i:'row:'+pick,values,html,pick,month}
   })
-  const facets=kind==='courses'?['月份','群組','老師','狀態','類型']:kind==='leaves'?['月份','狀態']:['對象','狀態','角色','分類','置頂'].filter(k=>labels.includes(k))
+  const facets=kind==='events'?['月份','對象','狀態']:kind==='courses'?['月份','群組','老師','狀態','類型']:kind==='leaves'?['月份','狀態']:['對象','狀態','角色','分類','置頂'].filter(k=>labels.includes(k))
   return {roster:spec.roster,items,labels,primary:labels[primary],kind,sync,facets,preferences}
-}
-
-export function EventGrid({cards,sync}:{cards:ActivityCardModel[];sync:()=>void}){
-  const grid=useMemo<Grid>(()=>({
-    labels:['活動','日期','對象','狀態'],primary:'活動',facets:['月份','對象','狀態'],sync,
-    items:cards.map(card=>({id:card.id,pick:card.id.split(':')[1],html:[],card,
-      values:{活動:card.title,日期:card.date,月份:card.date.slice(0,7),對象:card.scope.name,狀態:card.caption}}))
-  }),[cards,sync])
-  return <AdminDataTable grid={grid}/>
 }
 
 // Bridge the existing batch actions to the mounted table.
@@ -116,7 +106,6 @@ export function AdminDataTable({grid}:{grid:Grid}){
   const {labels,items,facets,kind,primary,preferences}=grid
   const member=kind==='members'
   const input=kind?searches[kind]:undefined
-  const cards=!!items[0]?.card
   const root=useRef<HTMLDivElement>(null)
   const [panel,setPanel]=useState<OpenPanel|null>(null)
   const close=useCallback(()=>setPanel(null),[])
@@ -164,7 +153,7 @@ export function AdminDataTable({grid}:{grid:Grid}){
     if(preferences)Object.assign(preferences,{sorting,columnVisibility,pageSize:pagination.pageSize,query:globalFilter,filters:columnFilters})
     const host=root.current!
     const boxes=()=>host.querySelectorAll<HTMLInputElement>('.pick,.pickRow')
-    const id=(box:HTMLInputElement)=>cards?'event:'+box.value:'row:'+box.value
+    const id=(box:HTMLInputElement)=>'row:'+box.value
     for(const box of boxes())box.checked=!!rowSelection[id(box)]
     gridActions.capture=()=>{
       const selected:Record<string,true>={}
@@ -223,12 +212,12 @@ export function AdminDataTable({grid}:{grid:Grid}){
     {(columnFilters.length>0||globalFilter||(group&&group.active>=0))&&<button type="button" className="gridClear" onClick={clear}>清除篩選 ×</button>}
     <div className="gridViews">
       {trigger('sort','排序',key?key.id+(key.desc?' ↓':' ↑'):'')}
-      {!cards&&trigger('columns','欄位',hidden?String(hidden):'')}
+      {trigger('columns','欄位',hidden?String(hidden):'')}
     </div>
   </div>
   const type=panel?.mode
   const finish=()=>{close();panel?.anchor.focus({preventScroll:true})}
-  return <div className={'adminGrid'+(cards?' cardGrid':'')} ref={root}>
+  return <div className="adminGrid" ref={root}>
     {toolbar?createPortal(tools,toolbar):tools}
     {panel&&<ResponsivePopover key={facet} anchor={panel.anchor} title={type==='columns'?'顯示欄位':type==='sort'?'排序方式':facet} close={close}>
       <div className="gridFields">
@@ -267,7 +256,6 @@ export function AdminDataTable({grid}:{grid:Grid}){
         <button type="button" className="gridDone" onClick={finish}>顯示 {total} 筆結果</button>
       </footer>}
     </ResponsivePopover>}
-    {cards?<div className="duet managedActivities">{current.map(r=><ActivityCard key={r.id} card={r.original.card!}/>)}</div>:
     <div className="sheet"><table aria-label={primary+'管理'}><thead><tr>{labels.map(label=>{
       const col=table.getColumn(label||'pick')!
       const dir=col.getIsSorted()
@@ -285,7 +273,7 @@ export function AdminDataTable({grid}:{grid:Grid}){
         {labels.map((label,j)=>columnVisibility[label]===false?null:
           <td key={label} className={label===primary?'primary':undefined} data-label={label} dangerouslySetInnerHTML={{__html:item.html[j]}}/>)}
       </tr>
-    })}</tbody></table></div>}
+    })}</tbody></table></div>
     {!total&&<p className="flowEmpty" role="status">沒有符合條件的資料。<button type="button" onClick={()=>{
       clear()
     }}>清除搜尋與條件</button></p>}

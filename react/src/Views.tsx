@@ -4,7 +4,6 @@ import {Dialog} from './Dialog'
 import {CourseList,EventList} from './ScheduleList'
 import {memo,useLayoutEffect,useState} from 'react'
 import type {Screen,View,Calendar,Tag} from './model'
-import {EventGrid} from './AdminDataTable'
 import {Dashboard,SignIn} from './Member'
 
 export function Navigation({links}:Screen){
@@ -136,11 +135,6 @@ export function Page({view}:{view:View}){
     case 'courses':return <CourseList {...view}/>
     case 'calendar':return <Month key={view.index} {...view}/>
     case 'events':return <EventList {...view}/>
-    case 'managedEvents':return <>
-      <div className="managedEventMarkup" dangerouslySetInnerHTML={{__html:view.header}}/>
-      {view.cards.length?<EventGrid cards={view.cards} sync={view.sync}/>:<p className="eventEmpty" role="status">尚未建立活動。可從上方「建立活動」安排第一場活動。</p>}
-      <div className="managedEventMarkup" dangerouslySetInnerHTML={{__html:view.bulk}}/>
-    </>
     case 'admin':return null
   }
 }

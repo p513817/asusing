@@ -58,7 +58,7 @@ function currentView(){
  if(db.signedOut)return {kind:'login',art:$('art').innerHTML,login:authenticate}
  if(auth&&editor)return {kind:'admin',html:editorHtml()}
  if(page===1)return calendarModel()
- if(auth)return page===3?managedEventModel():{kind:'admin',html:(adminPages[page]||polls)()}
+ if(auth)return {kind:'admin',html:(adminPages[page]||polls)()}
  if(page===3)return eventModel()
  if(page===7)return {kind:'courses',
   lessons:db.courses.map((_,i)=>i).filter(canCourse).map(lessonInfo).sort((a,b)=>lessonStart(a.i)-lessonStart(b.i))}

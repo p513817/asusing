@@ -3,51 +3,35 @@
   clip-path:inset(50%);white-space:nowrap
 }
 .gigInfo svg{width:19px;height:19px;flex:none}
-:is(.featuredCard,.managedActivities) .poster{padding:16px 5%;letter-spacing:.07em;min-height:100px;display:flex;flex-direction:column;justify-content:center}
-:is(.featuredCard,.managedActivities) .poster>div{display:flex;align-items:center;gap:10px;font-size:12px;flex-wrap:wrap}
-:is(.featuredCard,.managedActivities) .poster>div,:is(.featuredCard,.managedActivities) .poster h2{max-width:73%;overflow-wrap:anywhere}
-:is(.featuredCard,.managedActivities) .poster h2{font-size:22px;line-height:1.35;margin:8px 0 0;color:inherit;letter-spacing:.06em;text-align:left}
-:is(.featuredCard,.managedActivities) .poster:after{top:50%;right:4%;transform:translateY(-54%) rotate(14deg);font-size:92px;line-height:1}
-:is(.featuredCard,.managedActivities) .poster:not(.solo):not(.coffee){background:radial-gradient(circle at 84% 50%,#e87949 0 26px,transparent 27px),#214e45}
-:is(.featuredCard,.managedActivities) .coffee{background:#803d2c}
+.featuredCard .poster{padding:16px 5%;letter-spacing:.07em;min-height:100px;display:flex;flex-direction:column;justify-content:center}
+.featuredCard .poster>div{display:flex;align-items:center;gap:10px;font-size:12px;flex-wrap:wrap}
+.featuredCard .poster>div,.featuredCard .poster h2{max-width:73%;overflow-wrap:anywhere}
+.featuredCard .poster h2{font-size:22px;line-height:1.35;margin:8px 0 0;color:inherit;letter-spacing:.06em;text-align:left}
+.featuredCard .poster:after{top:50%;right:4%;transform:translateY(-54%) rotate(14deg);font-size:92px;line-height:1}
+.featuredCard .poster:not(.solo):not(.coffee){background:radial-gradient(circle at 84% 50%,#e87949 0 26px,transparent 27px),#214e45}
+.featuredCard .coffee{background:#803d2c}
 .gigInfo{padding:16px 5% 8px;flex:1;overflow-wrap:anywhere}
-:is(.featuredCard,.managedActivities) .gigInfo h3{display:inline-block;max-width:100%;font-size:15px;line-height:1.55;background:#fae3d2;color:#82331c;padding:4px 10px;border-radius:6px;margin:0 0 9px;letter-spacing:.02em}
-:is(.featuredCard,.managedActivities) .coffee+.gigInfo h3{background:#f7e9c7;color:#664525}
-:is(.featuredCard,.managedActivities) .solo+.gigInfo h3{background:#deedef;color:#294f57}
-:is(.managedActivities .gigInfo,.activityMeta)>div{display:flex;gap:8px;align-items:center;min-height:28px;color:#435950;font-size:14px}
+.featuredCard .gigInfo h3{display:inline-block;max-width:100%;font-size:15px;line-height:1.55;background:#fae3d2;color:#82331c;padding:4px 10px;border-radius:6px;margin:0 0 9px;letter-spacing:.02em}
+.featuredCard .coffee+.gigInfo h3{background:#f7e9c7;color:#664525}
+.featuredCard .solo+.gigInfo h3{background:#deedef;color:#294f57}
+.activityMeta>div{display:flex;gap:8px;align-items:center;min-height:28px;color:#435950;font-size:14px}
 .gigInfo time{word-break:normal;overflow-wrap:normal}
-.gigLinks{padding:0 5% 5px}
-.managedEventMarkup{display:contents}
-.managedEventSelect,.managedEventActions,.managedEventActions .pickTarget{
-  display:flex;align-items:center;gap:8px
-}
-.managedEventSelect{width:fit-content;min-height:44px;margin:0;cursor:pointer}
-.managedEventSelect input,.managedEventActions input{width:19px;height:19px;margin:0;accent-color:var(--red)}
-#app .managedActivities{
-  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));
-  gap:14px;margin:6px 0 12px;overflow:visible
-}
-.managedEventActions{flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--line)}
-.managedEventActions .pickTarget{justify-content:center;min-width:44px;margin:0;cursor:pointer}
-.managedEventActions button{min-height:44px;padding:6px 10px}
-.gigLinks .survey{margin:0;padding:10px 0}
 @media(max-width:860px){
  .featuredCard{align-items:flex-start}
  .featuredCard article{align-self:flex-start}
 }
 @media(max-width:365px){
- :is(.managedActivities .gigInfo,.activityMeta)>div{font-size:13px}
+ .activityMeta>div{font-size:13px}
 }
 .eventEmpty p{margin:0}
 .eventEmpty button{min-height:var(--tap);margin-top:12px;padding-inline:16px;border:1px solid var(--field-line);background:var(--card);color:var(--active)}
 .eventEmpty{text-align:center;color:#576860;padding:36px 10px;border:1px dashed #ccc9bf;border-radius:14px}
-.gigLinks .formState{font-size:14px;color:#576860;margin:10px 0}
 
 
 
 
 
-:is(.featuredCard,.managedActivities) .poster h2{margin:0 0 8px}
+.featuredCard .poster h2{margin:0 0 8px}
 .featuredCard .scheduleCard .poster{background:linear-gradient(120deg,#244e45,var(--green,#305953));color:var(--paper)}
 .featuredCard .scheduleCard .poster:after{content:none}
 .featuredCard .scheduleCard .poster :is(h2,div){max-width:100%}
@@ -87,4 +71,5 @@
   overflow:hidden
 }
 
-:is(.featuredCard,.managedActivities) .poster .cardArt{display:contents}
+.featuredCard .poster .cardArt{display:contents}
+.activityRowActions{display:inline-flex;gap:6px;white-space:nowrap}

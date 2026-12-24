@@ -11,7 +11,6 @@
 .gridTools .gridOptions small{border-radius:5px;background:var(--mint);color:var(--active);padding:2px 6px;max-width:110px;text-overflow:ellipsis;overflow:hidden}
 .gridTools .gridClear{border:none;background:transparent;color:var(--muted);padding-inline:5px}
 .gridTools .grid-sort{display:none}
-.cardGrid .grid-sort{display:inline-flex}
 .gridPanel{border:1px solid var(--line);color:var(--ink);background:var(--card);padding:0;overflow:auto;overscroll-behavior:contain;font-size:15px}
 .gridPopover{max-height:var(--radix-popover-content-available-height);width:min(280px,calc(100vw - 20px));z-index:100;border-radius:16px;box-shadow:0 10px 36px #14312c29}
 .gridPopover>h2,.gridSheet>header,.gridPanel footer{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:var(--card)}

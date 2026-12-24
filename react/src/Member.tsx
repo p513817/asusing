@@ -1,5 +1,5 @@
 import {useState,type ReactNode} from 'react'
-import type {Scope,Login,Home,Lesson,ActivityCardModel,MemberActivity} from './model'
+import type {Scope,Login,Home,Lesson,MemberActivity} from './model'
 
 export function Badge({scope}:{scope:Scope}){
   return <span className={'scope tone'+scope.tone}>{scope.name}</span>
@@ -112,13 +112,6 @@ export function ScheduleStatus({text}:{text:string}){
     </svg>}{text}
   </span>
 }
-export function ActivityCard({card}:{card:ActivityCardModel}){
-  return <Card {...card} caption={<span>{card.caption}</span>}>
-    <div className="gigInfo" dangerouslySetInnerHTML={{__html:card.info}}/>
-    {card.links?<div className="gigLinks" dangerouslySetInnerHTML={{__html:card.links}}/>:null}
-  </Card>
-}
-
 export function ScheduleCard({item}:{item:Lesson|MemberActivity}){
   if(!item.open)return null
   const lesson='scheduleRows' in item
