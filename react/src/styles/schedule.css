@@ -66,12 +66,11 @@ dialog.memberDetail button.teacherLink{margin:0 0 12px;padding-inline:14px;borde
 #app .monthList button:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
 #app .sceneInfo small{color:var(--muted)}
 
-.scheduleFilters,.scheduleActions,.calendarTools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.scheduleFilters>*,.calendarTools>select{flex:1 1 135px;min-width:0;margin:0;font-size:16px;min-height:44px}
+.scheduleFilters,.scheduleActions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.scheduleFilters>*{flex:1 1 135px;min-width:0;margin:0;font-size:16px;min-height:44px}
 .scheduleFilters #query{flex-grow:2}
-.calendarTools{max-width:640px;margin:12px auto 16px}
 .scheduleActions{margin:10px 0 14px}
-:is(.calendarTools,.scheduleActions)>button{min-height:44px;font-size:14px;color:var(--tag-ink);letter-spacing:0;padding:0 10px}
+.scheduleActions>button{min-height:44px;font-size:14px;color:var(--tag-ink);letter-spacing:0;padding:0 10px}
 #app .scheduleTrigger,.scheduleChoices button:not(.btn){
  display:flex;justify-content:center;align-items:center;gap:7px;border-radius:var(--radius);font-weight:600;
  background:var(--tag-soft);color:var(--tag-ink);padding:10px 14px;line-height:1.4
@@ -93,9 +92,8 @@ dialog.memberDetail button.teacherLink{margin:0 0 12px;padding-inline:14px;borde
 .scheduleChoices button{min-height:46px;font-size:15px;padding:8px}
 .scheduleChoices button:disabled{opacity:.5}
 @media(max-width:650px){
- .scheduleFilters,.calendarTools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
- .scheduleFilters>*,.calendarTools>select{width:100%;padding-inline:8px;letter-spacing:0}
- .calendarTools{margin:8px 0 12px}
+ .scheduleFilters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) 44px;gap:8px}
+ .scheduleFilters>*{width:100%;padding-inline:8px;letter-spacing:0}
  .scheduleActions{gap:4px}
  .scheduleActions>button,#app .scheduleActions .scheduleTrigger{padding-inline:7px}
 }
@@ -124,3 +122,26 @@ dialog.memberDetail button.teacherLink{margin:0 0 12px;padding-inline:14px;borde
  .monthList .scheduleRow{gap:10px;padding:12px}
  .scheduleRow small{font-size:13px}
 }
+
+.agendaToolbar{display:flex;justify-content:center;align-items:center;gap:10px}
+.agendaToolbar .monthBar{flex:0 1 420px;min-width:0}
+#app .filterIcon{display:grid;place-items:center;position:relative;flex:0 0 44px;width:44px;height:44px;padding:0;color:var(--tag-ink);border:1px solid var(--field-line);border-radius:12px;background:var(--card)}
+#app .filterIcon:has(span),#app .filterIcon:hover{background:var(--tag-soft);border-color:var(--active)}
+.filterIcon span{position:absolute;right:-5px;top:-5px;min-width:19px;border-radius:10px;background:var(--tag-ink);color:white;font-size:12px;line-height:19px}
+.filterFields{display:grid;gap:14px}
+.filterFields select{width:100%;margin:4px 0 0;min-height:44px;font-size:16px}
+@media(max-width:650px){
+ .agendaToolbar{gap:6px}
+ .agendaToolbar:has(.filterIcon) .monthChoice{font-size:clamp(16px,5vw,20px);padding:0 2px;gap:3px}
+}
+
+#app .existingSchedule,.dayEntries button{width:100%;text-align:left;min-height:48px;color:var(--tag-ink)}
+#app .existingSchedule{display:flex;align-items:center;justify-content:space-between;margin-top:12px;border:1px solid var(--field-line);border-radius:var(--radius);padding:10px 14px;font-size:15px}
+.dayEntries h3{font-size:15px;margin:20px 0 6px}
+.dayEntries button{display:grid;gap:4px;padding:12px 2px;border-top:1px solid var(--line);border-radius:0;white-space:normal;overflow-wrap:anywhere}
+.dayEntries button span{font-size:13px;color:var(--muted)}
+#modal.schedulePicker{position:fixed;inset:0;margin:auto;width:min(800px,94%);border-radius:20px}
+.schedulePicker .memberSearch{position:sticky;top:0;background:var(--paper);z-index:1}
+.schedulePicker .sheet tr[hidden]{display:none}
+.schedulePicker .sheet button{min-height:44px}
+@media(hover:hover){#app .existingSchedule:hover,.dayEntries button:hover{background:var(--tag-soft)}}

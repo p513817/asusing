@@ -5,7 +5,7 @@ type Option={id:string,name:string}
 export type ScheduleFiltersProps={
   groups:Option[],teachers:Option[],initial:Criteria,change:(value:Criteria)=>void
   courses?:{months:string[],kinds:string[],nearest:()=>void}
-  calendar?:{month:string,date:string,add:(date:string,event:boolean)=>void}
+  calendar?:boolean
 }
 export function ScheduleFilters({groups,teachers,initial,change,courses,calendar}:ScheduleFiltersProps){
   const [value,setValue]=useState(initial)
@@ -16,23 +16,10 @@ export function ScheduleFilters({groups,teachers,initial,change,courses,calendar
     setValue(next)
     change(next)
   }
-  const people=<>
-    <select id="groupFilter" aria-label="篩選群組" value={value.group||''} onChange={e=>update({group:e.target.value})}>
-      <option value="">所有群組</option>{groups.map(g=><option key={g.id} value={g.id}>{g.name}</option>)}
-    </select>
-    <select aria-label="篩選老師" value={value.teacher||''} onChange={e=>update({teacher:e.target.value})}>
-      <option value="">所有老師</option>{teachers.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}
-    </select>
-  </>
   const reset=<button type="button" className="clearSchedule" disabled={!Object.values(value).some(Boolean)}
     onClick={()=>{setValue({});change({})}}>清除篩選</button>
-  if(calendar)return <div className="calendarTools" role="group" aria-label="行事曆工具">
-    {people}{reset}
-    <button type="button" className="scheduleTrigger" aria-haspopup="dialog" onClick={()=>setEditing(true)}>＋ 新增排程</button>
-    {editing&&<ScheduleDialog title="新增排程" close={close}>
-      <NewSchedule calendar={calendar} close={close}/>
-    </ScheduleDialog>}
-  </div>
+  const filters=<FilterMenu groups={groups} teachers={teachers} courses={courses} initial={value} change={update}/>
+  if(calendar)return filters
   if(!courses)return null
   return <div className="courseFilters">
     <div className="scheduleFilters">
@@ -40,13 +27,7 @@ export function ScheduleFilters({groups,teachers,initial,change,courses,calendar
       <select aria-label="篩選月份" value={value.month||''} onChange={e=>update({month:e.target.value,start:'',end:''})}>
         <option value="">所有月份</option>{courses.months.map(m=><option key={m}>{m}</option>)}
       </select>
-      {people}
-      <select aria-label="篩選狀態" value={value.status||''} onChange={e=>update({status:e.target.value})}>
-        <option value="">所有狀態</option>{['未結束','已結束','已取消','暫定','已確認'].map(s=><option key={s}>{s}</option>)}
-      </select>
-      <select aria-label="課程類型" value={value.kind||''} onChange={e=>update({kind:e.target.value})}>
-        <option value="">所有類型</option>{courses.kinds.map(k=><option key={k}>{k}</option>)}
-      </select>
+      {filters}
     </div>
     <div className="scheduleActions">
       <button type="button" className={value.start||value.end?"scheduleTrigger hasRange":"scheduleTrigger"} aria-haspopup="dialog" onClick={()=>setEditing(true)}>
@@ -63,7 +44,7 @@ export function ScheduleFilters({groups,teachers,initial,change,courses,calendar
   </div>
 }
 
-function ScheduleDialog({title,close,children}:{title:string;close:()=>void;children:ReactNode}){
+export function ScheduleDialog({title,close,children}:{title:string;close:()=>void;children:ReactNode}){
   const ref=useRef<HTMLDialogElement>(null)
   const id=useId()
   useLayoutEffect(()=>{
@@ -77,20 +58,37 @@ function ScheduleDialog({title,close,children}:{title:string;close:()=>void;chil
   </dialog>
 }
 
-function NewSchedule({calendar,close}:{calendar:NonNullable<ScheduleFiltersProps['calendar']>;close:()=>void}){
-  const [date,setDate]=useState(calendar.date)
-  const [year,month]=calendar.month.split('-').map(Number)
-  const min=calendar.month+'-01',max=calendar.month+'-'+new Date(year,month,0).getDate()
-  function add(event:boolean){
-    close()
-    calendar.add(date,event)
-  }
+function FilterMenu({groups,teachers,courses,initial,change}:ScheduleFiltersProps){
+  const [open,setOpen]=useState(false)
+  const [draft,setDraft]=useState<Criteria>({})
+  const count=[initial.group,initial.teacher,initial.kind,initial.status].filter(Boolean).length
+  const label=courses?'篩選課程':'篩選行事曆'
+  const fields:[keyof Criteria,string,(Option|string)[]][]=[['group','群組',groups],['teacher','老師',teachers]]
+  if(courses)fields.push(['status','狀態',['未結束','已結束','已取消','暫定','已確認']],['kind','類型',courses.kinds])
   return <>
-    <label>新增排程日期<input type="date" min={min} max={max} value={date} onChange={e=>setDate(e.target.value)}/></label>
-    <div className="scheduleChoices">
-      <button type="button" disabled={date<min||date>max} onClick={()=>add(false)}>＋ 課程</button>
-      <button type="button" disabled={date<min||date>max} onClick={()=>add(true)}>＋ 活動</button>
-    </div>
+    <button type="button" className="filterIcon" aria-haspopup="dialog" aria-label={label+(count?'，已套用 '+count+' 項':'')}
+      title={label} onClick={()=>{setDraft(initial);setOpen(true)}}>
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+        <path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/>
+      </svg>
+      {!!count&&<span>{count}</span>}
+    </button>
+    {open&&<ScheduleDialog title={label} close={()=>setOpen(false)}>
+      <div className="filterFields">
+        {fields.map(([key,name,items])=>
+          <label key={key}>{name}<select aria-label={'篩選'+name} value={draft[key]||''} onChange={e=>setDraft({...draft,[key]:e.target.value})}>
+            <option value="">所有{name}</option>
+            {items.map(item=>typeof item==='string'?<option key={item}>{item}</option>:<option key={item.id} value={item.id}>{item.name}</option>)}
+          </select></label>)}
+      </div>
+      <div className="scheduleChoices">
+        <button type="button" onClick={()=>setDraft({})}>重設條件</button>
+        <button type="button" className="btn" onClick={()=>{
+          setOpen(false)
+          change({group:draft.group,teacher:draft.teacher,status:draft.status,kind:draft.kind})
+        }}>套用篩選</button>
+      </div>
+    </ScheduleDialog>}
   </>
 }
 

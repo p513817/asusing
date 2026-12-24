@@ -51,6 +51,18 @@ function eventAgendaItem(s){
 function openEventDetails(s){
  if(s&&!s[10]&&allowed(s[2]))openDaySlides([eventAgendaItem(s)])
 }
+function dayPlan(date){
+ const items=[...relationItems().values()].filter(item=>item.date===date&&
+  (item.kind==='course'?calendarCourse(item.index):item.kind==='event'&&calendarEvents().includes(shows[item.index])))
+ return {
+  course:()=>build(-1,false,false,date),event:()=>eventEdit(-1,date),pick:()=>pickSchedule(date),
+  items:items.map(item=>({
+   id:item.key,title:item.title,group:item.group+' · '+relationKinds[item.kind],
+   time:item.kind==='course'?lessonFrom(item.index):shows[item.index][6],
+   open:()=>openRelation(item.key)
+  })).sort((a,b)=>a.time.localeCompare(b.time))
+ }
+}
 function chooseDay(j){
  day=month(m)+'-'+String(j).padStart(2,'0')
  const ids=agendaCourses(day).filter(calendarCourse),events=calendarEvents().filter(s=>s[0]===day)

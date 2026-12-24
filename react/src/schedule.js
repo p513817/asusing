@@ -139,13 +139,6 @@ function scheduleFilters(view){
   const months=[...new Set(ids().filter(canCourse).map(i=>db.courses[i][0].slice(0,7)))]
   if(!months.includes(initial.month))delete initial.month
   props.courses={months,kinds:lessonKinds,nearest:()=>openNearest()}
- }else{
-  const prefix=month(m)
-  props.calendar={month:prefix,date:day?.startsWith(prefix)?day:prefix+'-01',add:(date,event)=>{
-   if(!validLessonDay(date)||!date.startsWith(prefix))return
-   if(event)eventEdit(-1,date)
-   else build(-1,false,false,date)
-  }}
- }
+ }else props.calendar=true
  return props
 }

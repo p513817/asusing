@@ -1,6 +1,6 @@
-import {ScheduleFilters} from './ScheduleFilters'
+import {ScheduleFilters,ScheduleDialog} from './ScheduleFilters'
 import {CourseList,EventList} from './ScheduleList'
-import {memo,useLayoutEffect} from 'react'
+import {memo,useLayoutEffect,useState} from 'react'
 import type {Screen,View,Calendar,Tag} from './model'
 import {ActivityCard,Dashboard,SignIn} from './Member'
 
@@ -40,37 +40,58 @@ export function DayTags({tags}:{tags:Tag[]}){
     <span className="calRest">{pills.slice(1)}</span>
   </>
 }
-function Month({filters,months,index,today,offset,days,openNearest,choose,change,bind}:Calendar){
+function Month({plan,filters,months,index,today,offset,days,openNearest,choose,change,bind}:Calendar){
+  const [selected,setSelected]=useState('')
+  const planner=selected&&plan?.(selected)
+  function launch(action:()=>void){
+    setSelected('')
+    action()
+  }
   const tags=days.flatMap(day=>day.tags)
   const events=tags.filter(tag=>tag.type==='活動').length
   useLayoutEffect(bind,[bind])
   return <>
-    <div className="monthBar">
-      <div className="monthNav">
-        <button id="prevMonth" aria-label="上個月" disabled={!index} onClick={()=>change(index-1)}><Arrow direction="prev"/></button>
-        <label className="monthChoice"><span aria-live="polite" aria-atomic="true">{months[index]}</span><Arrow direction="next"/>
-          <select id="chooseMonth" aria-label="選擇月份" value={index} onChange={e=>change(Number(e.target.value))}>
-            {months.map((name,i)=><option key={name} value={i}>{name}</option>)}
-          </select>
-        </label>
-        <button id="nextMonth" aria-label="下個月" disabled={index===months.length-1} onClick={()=>change(index+1)}><Arrow direction="next"/></button>
+    <div className="agendaToolbar">
+      <div className="monthBar">
+        <div className="monthNav">
+          <button id="prevMonth" aria-label="上個月" disabled={!index} onClick={()=>change(index-1)}><Arrow direction="prev"/></button>
+          <label className="monthChoice"><span aria-live="polite" aria-atomic="true">{months[index]}</span><Arrow direction="next"/>
+            <select id="chooseMonth" aria-label="選擇月份" value={index} onChange={e=>change(Number(e.target.value))}>
+              {months.map((name,i)=><option key={name} value={i}>{name}</option>)}
+            </select>
+          </label>
+          <button id="nextMonth" aria-label="下個月" disabled={index===months.length-1} onClick={()=>change(index+1)}><Arrow direction="next"/></button>
+        </div>
       </div>
+      {filters&&<ScheduleFilters {...filters}/>}
     </div>
     <div id="agendaControls">
       <button type="button" id="backToday" disabled={!months[today]} onClick={()=>change(today)}>回到今天</button>
       <button type="button" onClick={openNearest}>最近課程</button>
       <small role="status">課程 {tags.length-events} 堂{events>0&&(' · 活動 '+events+' 場')}</small>
     </div>
-    {filters&&<ScheduleFilters {...filters}/>}
+    {planner&&<ScheduleDialog title={selected.replaceAll('-','/')} close={()=>setSelected('')}>
+      <div className="scheduleChoices">
+        <button type="button" onClick={()=>launch(planner.course)}>＋ 新增課程</button>
+        <button type="button" onClick={()=>launch(planner.event)}>＋ 新增活動</button>
+      </div>
+      <button type="button" className="existingSchedule" onClick={()=>launch(planner.pick)}>從現有排程複製或改期 <span aria-hidden="true">›</span></button>
+      {planner.items.length>0&&<section className="dayEntries">
+        <h3>當日行程</h3>
+        {planner.items.map(item=><button type="button" key={item.id} onClick={()=>launch(item.open)}>
+          <span>{item.time} · {item.group}</span><strong>{item.title}</strong>
+        </button>)}
+      </section>}
+    </ScheduleDialog>}
     <div className="weekRow">{[...'日一二三四五六'].map(w=><span key={w}>{w}</span>)}</div>
     <div className="monthFrame" aria-label={months[index]+'行事曆'}><div className="calendar">
       {Array.from({length:offset},(_,i)=><div key={i}/>)}
       {days.map(d=>{
         const label=d.tags.map(t=>t.scope.name+' '+t.type+(t.tentative?' 暫定':'')+(t.conflict?' 排程衝突':'')).join(' ')
         return <button key={d.date} data-day={d.num} aria-current={d.today?'date':undefined}
-          aria-label={d.date+' '+label+(d.nearest?' 最近課程':'')+(d.closed?' 請假已截止':'')}
+          aria-label={d.date+(filters?' 查看或新增排程 ':' ')+label+(d.nearest?' 最近課程':'')+(d.closed?' 請假已截止':'')}
           className={['day',label&&'active',d.expired&&'expired',d.nearest&&'nearest'].filter(Boolean).join(' ')}
-          title={d.closed ? "請假已截止" : undefined} onClick={()=>choose(d.num)}><span className="num">{d.num}</span><DayTags tags={d.tags}/></button>
+          title={d.closed ? "請假已截止" : undefined} onClick={()=>plan?setSelected(d.date):choose(d.num)}><span className="num">{d.num}</span><DayTags tags={d.tags}/></button>
       })}
     </div></div>
     {!tags.length&&<p>本月沒有課程或活動。</p>}

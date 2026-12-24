@@ -67,7 +67,7 @@ function schedule(i,row,f,copy,standalone,locked){
  finishLessonDraft(true)
  const nested=editorStack.length>0
  day=row[0];m=monthIndex(day)
- if(!nested)page=standalone?9:7
+ if(!nested&&page!==1)page=standalone?9:7
  editor=null;modal.close()
  if(nested)resumeEditor();else render()
  flowNotice(standalone?'表單已儲存':i>=0&&!copy?'課程已更新':'課程已發布')

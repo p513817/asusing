@@ -13,6 +13,7 @@ export type Home = {
 }
 export type Courses = {kind:'courses'; lessons:Lesson[]}
 export type Calendar = {
+  plan?:(date:string)=>{course:Action;event:Action;pick:Action;items:{id:string;time:string;group:string;title:string;open:Action}[]}
   filters?:import('./ScheduleFilters').ScheduleFiltersProps;kind:'calendar'; months:string[]; offset:number; index:number; today:number
   openNearest:Action; choose:(day:number)=>void; change:(month:number)=>void; bind:Action
   days:{num:number; date:string; tags:Tag[]; nearest:boolean; today:boolean; expired:boolean; closed:boolean}[]

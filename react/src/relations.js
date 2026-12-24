@@ -130,6 +130,28 @@ function removeRelation(button){
  button.closest('.relationChip').remove()
  refreshRelationBox(box)
 }
+function searchableItems(label,head,rows){
+ return '<div class="tools memberSearch"><input type="search" aria-label="搜尋'+label+'" placeholder="搜尋名稱、日期或群組" oninput="findRelations(this.value)"></div>'+
+  '<p id="relationEmpty" class="flowEmpty" hidden>沒有符合的項目。</p>'+table(head,rows)
+}
+function pickSchedule(date){
+ if(!auth||!validLessonDay(date))return
+ const items=[...relationItems().values()].filter(item=>item.kind==='event'||item.kind==='course'&&!meta(item.index).cancel)
+ const rows=items.sort((a,b)=>a.date.localeCompare(b.date)).map(item=>{
+  const action=copy=>'scheduleFrom(&quot;'+item.key+'&quot;,&quot;'+date+'&quot;,'+copy+')'
+  return [esc(item.title),relationKinds[item.kind],esc(item.date),esc(item.group),
+   btn('複製',action(true))+(item.date===date?'':btn('改期',action(false)))]
+ })
+ pop('排至 '+esc(date.replaceAll('-','/')),'<p>複製會建立新排程，改期會調整原排程。確認內容並儲存後才生效。</p>'+
+  searchableItems('排程',['名稱','類型','日期','群組','操作'],rows))
+ modal.className='wide schedulePicker'
+}
+function scheduleFrom(key,date,copy){
+ if(!auth||!validLessonDay(date))return
+ const item=relationItems().get(key)
+ if(item?.kind==='course'&&!meta(item.index).cancel)build(item.index,copy,false,date)
+ if(item?.kind==='event')eventEdit(item.index,date,copy)
+}
 let relationPick=null
 function relationRowBoxes(){return Array.from(modal.querySelectorAll('.pickRel'))}
 function openRelationDialog(button,kind){
@@ -140,8 +162,7 @@ function openRelationDialog(button,kind){
  const head=['<label class="pickTarget"><input type="checkbox" class="pickAllRel" aria-label="全選" onchange="relationAll(this)"></label>','名稱','日期','群組']
  const rows=list.map(item=>['<label class="pickTarget"><input type="checkbox" class="pickRel" aria-label="選取 '+esc(item.title)+'" value="'+item.key+'" '+(chosen.has(item.key)?'checked':'')+' onchange="relationChange()"></label>',
   esc(item.title)+(courseEditor?relationPreview(item):''),esc(item.date||'—'),esc(item.group||'—')])
- pop('選擇'+relationKinds[kind],'<div class="tools memberSearch"><input type="search" aria-label="搜尋'+relationKinds[kind]+'" placeholder="搜尋名稱、日期或群組" oninput="findRelations(this.value)"></div>'+
-  '<p id="relationEmpty" class="flowEmpty" hidden>沒有符合的項目。</p>'+table(head,rows)+
+ pop('選擇'+relationKinds[kind],searchableItems(relationKinds[kind],head,rows)+
   '<div class="relationDialogFooter"><button type="button" onclick="newRelated(&quot;'+kind+'&quot;)">＋ 新增額外'+relationKinds[kind]+'</button><span id="relationTotal" role="status"></span><button type="button" onclick="modal.close()">取消</button><button type="button" class="btn" onclick="applyRelationPick()">完成</button></div>')
  modal.className='wide'
  relationChange()
@@ -166,7 +187,7 @@ function findRelations(q){
   if(!tr.hidden)matches++
  }
  modal.querySelector('#relationEmpty').hidden=matches>0
- relationChange()
+ if(modal.querySelector('.pickAllRel'))relationChange()
 }
 function applyRelationPick(){
  if(!relationPick?.box.isConnected)return modal.close()

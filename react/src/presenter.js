@@ -44,7 +44,7 @@ function calendarModel(){
   return {num,date,tags,nearest:date===next,today:date===today,closed:courseDay&&leaveClosed(date),
    expired:date<today}
  })
- return {kind:'calendar',filters,months:Array.from({length:finalMonth+1},(_,i)=>monthName(i)),
+ return {kind:'calendar',filters,plan:auth?dayPlan:undefined,months:Array.from({length:finalMonth+1},(_,i)=>monthName(i)),
   offset:new Date(firstYear,firstMonth-1+m,1).getDay(),index:m,today:monthIndex(today),
   days,openNearest,choose:chooseDay,change,bind:bindMonth}
 }
