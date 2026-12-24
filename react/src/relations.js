@@ -49,7 +49,7 @@ function relationLink(item,source) {
  }
  return '<button type="button" class="relationLink" data-source="'+source+'" data-target="'+item.key+'" onclick="'+run+'">'+
   '<span><small>'+relationKinds[kind]+(context?' · '+esc(context):'')+'</small><strong>'+esc(title)+'</strong></span>'+
-  (action?'<b>'+esc(action)+'</b>':'')+'<i aria-hidden="true">›</i></button>'
+  (action?'<b>'+esc(action)+'</b>':'<i aria-hidden="true">›</i>')+'</button>'
 }
 
 function relationSection(kind, index, compact=false) {

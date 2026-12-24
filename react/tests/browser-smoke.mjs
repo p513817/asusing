@@ -1133,6 +1133,12 @@ async function checkDialogActions(page){
   assert.equal(await disclosure.evaluate(el=>getComputedStyle(el,'::after').transitionDuration),'0s')
   await disclosure.click()
   await links.last().scrollIntoViewIfNeeded()
+  assert.equal(await links.locator('b').count(),2)
+  assert.equal(await links.locator('i[aria-hidden=true]').count(),4)
+  assert.ok(await links.evaluateAll(rows=>rows.every(row=>{
+    const [info,action]=row.children
+    return row.childElementCount===2&&action.getBoundingClientRect().left>=info.getBoundingClientRect().right
+  })))
   assert.equal(await modal.locator('.relationLink:visible').count(),6)
   assert.ok(await modal.locator('.dayContent').evaluate(el=>el.scrollWidth<=el.clientWidth))
   assert.ok(await modal.getByText('我要報名').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight))
