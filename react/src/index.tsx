@@ -1,3 +1,4 @@
+import {showTeachers} from './Teachers'
 import {mountPaginationDots} from './PaginationDots'
 import {createRoot,type Root} from 'react-dom/client'
 import {flushSync} from 'react-dom'
@@ -42,5 +43,5 @@ function paint(screen:Screen,retained:HTMLElement[]=[]){
     content?.render(<Page view={view}/>)
   })
 }
-Object.assign(window,{gsap,studio:{paint,mountPaginationDots,mountSchedule,confirmConflicts}})
+Object.assign(window,{gsap,studio:{paint,mountPaginationDots,mountSchedule,showTeachers,confirmConflicts}})
 

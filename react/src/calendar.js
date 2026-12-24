@@ -42,7 +42,7 @@ function showBody(s){
   else related=gigRow('vote',filled?'查看我的回答':'填寫問卷',filled?'已填寫':x.until?x.until.slice(5).replace('-','/')+' 截止':'', (closed?'readReply(':'survey(')+ref+')')
  }
  related+=relationSection('event',shows.indexOf(s))
- return '<div class="info">'+eventMeta(s,s[9])+'</div>'+related+
+ return '<div class="info">'+eventMeta(s,s[9])+teacherButton(s[12])+'</div>'+related+
   (p==null||!db.polls[p]||!canPoll(p)?'':eventVote(p))+'<div class="detailActions joinedRow">'+eventRegistration(s)+'</div>'
 }
 function eventAgendaItem(s){

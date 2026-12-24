@@ -24,7 +24,7 @@ function courseMetaRows(i){
  return detailMetaRows(db.courses[i][0],lessonFrom(i),lessonTo(i),defaultRoom(i)||'地點待定','講師',teacherNames(meta(i).teacherIds))
 }
 function courseMeta(i){
- return '<dl class="detailMeta">'+courseMetaRows(i)+'</dl>'
+ return '<dl class="detailMeta">'+courseMetaRows(i)+'</dl>'+teacherButton(meta(i).teacherIds)
 }
 function course(i,{leaveSubmitted=false}={}){
  if(!canCourse(i))return

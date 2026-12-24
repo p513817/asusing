@@ -28,14 +28,28 @@ function initTeachers(state){
 function teacherNames(ids=[]){
  return ids.map(id=>db.teachers.find(t=>t.id===id)?.name).filter(Boolean).join('、')
 }
+function teacherButton(ids=[]){
+ const indices=ids.map(id=>db.teachers.findIndex(t=>t.id===id)).filter(i=>i>=0)
+ return indices.length?'<button class="teacherLink" type="button" onclick="window.studio.showTeachers(['+indices.map(i=>'db.teachers['+i+']').join(',')+'])">查看師資介紹 ›</button>':''
+}
+function teacherAgenda(id){
+ const lessons=db.courses.flatMap((_,i)=>{
+  const x=meta(i)
+  return !x.removed&&!x.cancel&&!x.standalone&&x.teacherIds?.includes(id)&&lessonEnd(i)>clubNow()?[courseSlot(i)]:[]
+ })
+ for(const [date,title,,,,,from,to,,,removed,,ids] of shows){
+  if(!removed&&ids?.includes(id)&&Date.parse(date+'T'+to+':00+08:00')>clubNow())lessons.push({date,title,from,to})
+ }
+ return lessons.map(s=>s.date+' '+s.from+'–'+s.to+' · '+s.title).sort()
+}
 function teacherProps(){
- return {teachers:db.teachers,store({id,name,specialty,active}){
+ return {teachers:db.teachers,upcoming:teacherAgenda,store({id,name,specialty,active,biography='',experience='',avatarPath=''}){
   if(!auth||staffPreview!==null)return '請先切換至管理員。'
   const before=db.teachers
   name=name.trim()
   if(!name)return '請輸入老師姓名。'
   if(before.some(t=>t.id!==id&&scheduleKey(t.name)===scheduleKey(name)))return '已有同名老師，請檢查名單或加上識別字。'
-  const teacher={id:id||'t'+(before.length+1),name,specialty:specialty.trim(),active}
+  const teacher={id:id||'t'+(before.length+1),name,specialty:specialty.trim(),active,biography:biography.trim(),experience:experience.trim(),avatarPath}
   db.teachers=id?before.map(t=>t.id===id?teacher:t):[...before,teacher]
   if(save())return {teachers:db.teachers,id:teacher.id}
   db.teachers=before

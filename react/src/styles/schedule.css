@@ -30,3 +30,18 @@ dialog.scheduleConfirm{margin:auto;width:min(510px,92vw);padding:22px}
 @media(max-width:430px){#desk .lessonKinds>div{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tentativeTag{display:inline-block;margin-inline-start:6px;background:var(--gold);color:var(--ink);padding:3px 8px;border-radius:8px;font-size:13px}
 .calPill.tentative{outline:1px dashed currentColor;outline-offset:-1px}
+
+.teacherFilters{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin:18px 0}
+.teacherFilters :is(select,input),.teacherManager textarea{min-width:0;width:100%;margin:0}
+.teacherManager form{margin-top:16px}
+.teacherManager :is(input:not([type=checkbox]),select,textarea){font-size:16px}
+.teacherRow .teacherSummary,.teacherBio>div{display:flex;align-items:center;gap:14px;min-width:0;flex:1;text-align:left;padding:6px 0}
+.teacherSummary small{display:block;font-weight:400;margin-top:4px;line-height:1.5}
+.teacherRow>button:last-child{flex:none}
+.teacherAvatar{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;background:var(--tag-soft);color:var(--tag-ink);font-size:18px;font-weight:600}
+dialog.teacherDialog{margin:auto;overflow-wrap:anywhere}
+.teacherDialog h2,.teacherBio h3{margin:0}
+.teacherBio{padding:16px 0;border-bottom:1px solid var(--line)}
+.teacherBio strong{display:block;color:var(--tag-ink);margin-top:10px}
+.teacherBio p,.teacherBio h4{margin:12px 0 0;line-height:1.8;white-space:pre-line}
+button.teacherLink{color:var(--tag-ink);background:var(--tag-soft);min-height:44px;margin:4px 0 12px;padding:8px 14px;border-radius:12px}

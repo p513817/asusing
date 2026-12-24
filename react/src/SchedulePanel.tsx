@@ -2,24 +2,21 @@ import {createRoot} from 'react-dom/client'
 import {useLayoutEffect,useRef,useState} from 'react'
 import {flushSync} from 'react-dom'
 
-type Teacher={id:string,name:string,specialty:string,active:boolean}
+import {TeacherDirectory,blankTeacher,type Directory,type Teacher} from './Teachers'
 type Fields={
   previous:{date:string,scope:string,count:number}|null
   teachersNow:()=>Teacher[]
   event:boolean,from:string,to:string,places:string[],place:string,selected:string[],check:(data:FormData)=>string[]}
-export type ScheduleProps={
-  teachers:Teacher[]
-  store:(teacher:Teacher)=>string|{teachers:Teacher[],id:string}
-  fields?:Fields
-}
-const blank={id:'',name:'',specialty:'',active:true}
+export type ScheduleProps=Directory & {fields?:Fields}
 function TeacherLabel({teacher:t}:{teacher:Teacher}){
   return <span>{t.name}{t.specialty&&<small> · {t.specialty}</small>}{!t.active&&<small>（已停用）</small>}</span>
 }
-export function SchedulePanel({teachers,store,fields}:ScheduleProps){
+export function SchedulePanel({fields,...props}:ScheduleProps){
+  return fields?<ScheduleFields {...props} fields={fields}/>:<TeacherDirectory {...props}/>
+}
+function ScheduleFields({teachers,store,fields}:Directory & {fields:Fields}){
   const [list,setList]=useState(teachers)
   const [message,setMessage]=useState('')
-  const [editing,setEditing]=useState<Teacher|null>(null)
   const [query,setQuery]=useState('')
   const search=useRef<HTMLInputElement>(null)
   useLayoutEffect(()=>{
@@ -34,31 +31,12 @@ export function SchedulePanel({teachers,store,fields}:ScheduleProps){
     if(typeof result==='string'){setMessage(result);return}
     flushSync(()=>{
       setList(result.teachers)
-      setEditing(null)
       setQuery('')
-      setMessage(fields?'已加入名單並選取。':'已儲存老師資料。')
+      setMessage('已加入名單並選取。')
     })
     const option=search.current?.form?.querySelector<HTMLInputElement>('input[name=teacherIds][value="'+result.id+'"]')
     if(option&&!option.checked)option.click()
   }
-  if(!fields)return <section className="card teacherManager">
-    <div className="teacherHeading">
-      <h3>老師名單（{list.length}）</h3>
-      {!editing&&<button type="button" className="btn" onClick={()=>{setMessage('');setEditing(blank)}}>＋ 新增老師</button>}
-    </div>
-    <p>課程和活動共用這份名單。停用後，已排定的課程與活動仍會保留老師姓名。</p>
-    {list.map(t=><div className="teacherRow" key={t.id}>
-      <TeacherLabel teacher={t}/>
-      <button type="button" disabled={!!editing} aria-label={'編輯 '+t.name} onClick={()=>{setMessage('');setEditing(t)}}>編輯</button>
-    </div>)}
-    {editing&&<form onSubmit={e=>{e.preventDefault();save(editing)}}>
-      <label>老師姓名<input autoFocus required maxLength={32} value={editing.name} onChange={e=>setEditing({...editing,name:e.target.value})}/></label>
-      <label>專長（選填）<input maxLength={40} value={editing.specialty} onChange={e=>setEditing({...editing,specialty:e.target.value})}/></label>
-      <label className="teacherChoice"><input type="checkbox" checked={editing.active} onChange={e=>setEditing({...editing,active:e.target.checked})}/>啟用</label>
-      <div className="actions"><button type="button" onClick={()=>{setEditing(null);setMessage('')}}>取消</button><button className="btn">儲存老師</button></div>
-    </form>}
-    <div role="status">{message}</div>
-  </section>
   const {from,to,event,place,places,selected}=fields
   const options=list.filter(t=>t.active||selected.includes(t.id))
   const matches=(t:Teacher)=>(t.name+' '+t.specialty).toLowerCase().includes(query.trim().toLowerCase())
@@ -79,7 +57,7 @@ export function SchedulePanel({teachers,store,fields}:ScheduleProps){
           <TeacherLabel teacher={t}/>
         </label>)}
       </div>
-      {query.trim()&&!options.some(matches)&&<button type="button" onClick={()=>save({...blank,name:query})}>立即新增「{query.trim()}」並選取</button>}
+      {query.trim()&&!options.some(matches)&&<button type="button" onClick={()=>save({...blankTeacher,name:query})}>立即新增「{query.trim()}」並選取</button>}
       <div role="status">{message}</div>
     </fieldset>
     <ScheduleNotice {...fields}/>
