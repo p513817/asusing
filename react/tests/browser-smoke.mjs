@@ -760,7 +760,7 @@ async function checkAnnualProgram(browser,url){
   await page.setViewportSize({width:1366,height:844})
   await page.goto(url+'?demo=play&scene=yearEnd')
   await page.evaluate(()=>{switchPlayUser('Demo19');go(7)})
-  assert.equal(await page.locator('.monthList section>button').count(),14)
+  assert.equal(await page.locator('.monthList .scheduleRow').count(),14)
   await page.goto(url+'?demo=play&scene=summer')
   await page.evaluate(()=>go(1))
   const summerDay=page.locator('.day[data-day="10"]')

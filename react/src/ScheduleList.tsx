@@ -40,7 +40,7 @@ function ScheduleList({label,tab,counts,filter,entries,featured}:ScheduleProps){
         {period+label} <span>{counts[i]}</span>
       </button>)}
     </div>
-    {entries.length?<MonthList key={tab} entries={entries} featured={featured}/>:
+    {entries.length?<MonthList key={tab} label={label} entries={entries} featured={featured}/>:
       <p className="eventEmpty">{(tab?'目前沒有歷史':'近期沒有')+label}</p>}
   </div>
 }
@@ -49,25 +49,45 @@ function monthLabel(key:string){
   return key?key.slice(0,4)+' 年 '+Number(key.slice(5))+' 月':'未定日期'
 }
 
-function MonthList({entries,featured}:Pick<ScheduleProps,'entries'|'featured'>){
-  const [selected,select]=useState('*')
+function groupEntries(entries:Entry[],length:number){
   const groups=new Map<string,Entry[]>()
   for(const entry of entries){
-    const key=entry.date.slice(0,7)
+    const key=entry.date.slice(0,length)
     if(!groups.has(key))groups.set(key,[])
     groups.get(key)!.push(entry)
   }
+  return groups
+}
+
+function DayStamp({date}:{date:string}){
+  if(!date)return <span className="dayStamp">待定</span>
+  const weekday='日一二三四五六'[new Date(date).getUTCDay()]
+  return <time className="dayStamp" dateTime={date} aria-label={date+' 星期'+weekday}>
+    <b>{date.slice(8)}</b><span>週{weekday}</span>
+  </time>
+}
+
+function MonthList({entries,featured,label}:Pick<ScheduleProps,'entries'|'featured'|'label'>){
+  const [selected,select]=useState('*')
+  const groups=groupEntries(entries,7)
   const month=groups.has(selected)?selected:'*'
+  const visible=Array.from(groups).filter(([key])=>month==='*'||key===month)
+  if(entries.length===1&&featured)return <section className="monthList"><div className="featuredCard">{featured}</div></section>
   return <section className="monthList">
     {groups.size>1&&<label>按月查看<select value={month} onChange={e=>select(e.target.value)}>
       <option value="*">所有月份</option>
       {Array.from(groups.keys(),key=><option key={key} value={key}>{monthLabel(key)}</option>)}
     </select></label>}
-    {Array.from(groups,([key,items])=>month!=='*'&&key!==month?null:<section key={key}>
-      <h3>{monthLabel(key)}</h3>
-      {items.map(item=>featured&&item===entries[0]
-        ? <div className="featuredCard" key={item.id}>{featured}</div>
-        : <ScheduleRow key={item.id} item={item}/>)}
+    {visible.map(([key,items])=><section className="timelineMonth" key={key}>
+      <h3>{monthLabel(key)}<small>{items.length}{label==='課程'?' 堂':' 項'}</small></h3>
+      {Array.from(groupEntries(items,10),([date,day])=><div className="timelineDay" key={date}>
+        <DayStamp date={date}/>
+        <div className="dayItems">
+          {day.map(item=>featured&&item===entries[0]
+            ? <div className="featuredCard" key={item.id}>{featured}</div>
+            : <ScheduleRow key={item.id} item={item}/>)}
+        </div>
+      </div>)}
     </section>)}
   </section>
 }
@@ -75,12 +95,11 @@ function MonthList({entries,featured}:Pick<ScheduleProps,'entries'|'featured'>){
 function ScheduleRow({item}:{item:Entry}){
   const {date,title,detail,joined,open}=item
   const content=<>
-    {date?<time dateTime={date}>{date.slice(5,10).replace('-','/')}</time>:<span>待定</span>}
     <span><strong>{title}</strong><small>{detail.map((text,i)=><span key={i}>{text}</span>)}</small>
       {joined&&<span className="statusPill">✓ 已報名</span>}
     </span>
   </>
   return open?<button type="button" className={joined?'scheduleRow isEnrolled':'scheduleRow'}
-    aria-haspopup="dialog" onClick={open}>{content}<span aria-hidden="true">›</span></button>:
+    aria-label={[date,title,...detail,joined&&"已報名"].filter(Boolean).join("，")} aria-haspopup="dialog" onClick={open}>{content}<span aria-hidden="true">›</span></button>:
     <div className="scheduleRow">{content}</div>
 }

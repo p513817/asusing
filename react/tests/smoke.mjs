@@ -335,7 +335,7 @@ Date.now=()=>Date.parse('2026-12-25T19:30:00+08:00')
 check(activityClock()!==stamp&&showPhase(shows[0])===0,'half-hour start')
 shows[0][6]=oldStart
 Date.now=originalNow;filterEvents(0)
-check(app.innerHTML.includes('cardOpen')&&/datetime="2026-12-25"/i.test(app.innerHTML)&&app.innerHTML.includes('12/25'),'compact schedule dates')
+check(app.innerHTML.includes('cardOpen')&&/datetime="2026-12-25"/i.test(app.innerHTML)&&app.innerHTML.includes('週五'),'timeline weekdays')
 signup(1)
 check(app.innerHTML.includes('isEnrolled')&&app.innerHTML.includes('已報名')&&!app.innerHTML.includes('取消報名'),'registration on schedule row')
 signup(1)
