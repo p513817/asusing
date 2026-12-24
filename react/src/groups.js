@@ -4,7 +4,7 @@ function groupOpts(v){return db.labels.map((n,i)=>'<option value="'+i+'" '+(v===
 function scopeOpts(v){return '<option value="all">全社</option>'+db.codes.map((g,j)=>'<option value="'+g+'" '+(g===v?'selected':'')+'>'+esc(db.labels[j])+'</option>').join('')}
 let flowTimer
 const flowTweens=new WeakMap()
-function flowAnimate(node){
+function flowAnimate(node,{fadeOnly=false}={}){
  if(!node||!window.gsap?.from)return
  flowTweens.get(node)?.revert()
  const media=matchMedia('(prefers-reduced-motion: reduce)')
@@ -13,8 +13,8 @@ function flowAnimate(node){
  const clear=()=>{media.removeEventListener?.('change',stop);flowTweens.delete(node)}
  const stop=()=>{tween?.revert();clear()}
  try{
-  tween=window.gsap.from(node,{opacity:0,y:5,ease:'power3.out',
-   duration:.18,overwrite:'auto',
+  const entrance=fadeOnly?{opacity:.72,duration:.2}:{opacity:0,y:5,duration:.18}
+  tween=window.gsap.from(node,{...entrance,ease:'power3.out',overwrite:'auto',
    clearProps:'opacity,transform',onComplete:clear,onInterrupt:clear})
   flowTweens.set(node,tween)
   media.addEventListener?.('change',stop)
@@ -24,6 +24,7 @@ function flowAnimate(node){
 function flowNotice(text,error=false,success=false,action=null){
  if(!document.createElement||!document.body.append)return
  let node=$('flowNotice')
+ const updating=!!node&&!node.hidden
  if(!node){
   node=document.createElement('div')
   node.id='flowNotice'
@@ -34,16 +35,30 @@ function flowNotice(text,error=false,success=false,action=null){
  node.className=(error?'flowError':success?'flowSuccess':'')+(action?' flowAction':'')
  node.setAttribute('role',error?'alert':'status')
  node.textContent=text
- flowAnimate(node)
+ flowAnimate(node,{fadeOnly:updating})
+ let remaining=action?7000:3400
+ let deadline
+ const hide=()=>{clearTimeout(flowTimer);node.hidden=true}
+ const resume=()=>{
+  deadline=performance.now()+remaining
+  flowTimer=setTimeout(hide,remaining)
+ }
  if(action){
   const undo=document.createElement('button')
-  undo.type='button';undo.textContent=action.label;undo.onclick=()=>{node.hidden=true;action.run()}
+  undo.type='button';undo.textContent=action.label;undo.onclick=()=>{hide();action.run()}
+  if(!error){
+   undo.onfocus=()=>{
+    clearTimeout(flowTimer)
+    remaining=Math.max(0,deadline-performance.now())
+   }
+   undo.onblur=()=>{if(undo.isConnected&&!node.hidden)resume()}
+  }
   node.append(undo)
  }
- if(!error)flowTimer=setTimeout(()=>{node.hidden=true},action?7000:3400)
+ if(!error)resume()
  else {
   const close=document.createElement('button')
-  close.type='button';close.textContent='關閉提示';close.onclick=()=>{node.hidden=true}
+  close.type='button';close.textContent='關閉提示';close.onclick=hide
   node.append(close)
  }
 }
