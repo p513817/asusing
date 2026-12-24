@@ -43,6 +43,22 @@
 .monthKey span{gap:6px}
 .monthKey span:before{content:"";height:10px;width:10px;border-radius:3px;background:#cdccc7}
 @media(hover:hover){.monthFrame .calendar .day:hover{background:#f7ecd9}}
+
+body:not(.staffMode) .monthNav{
+  padding:3px 4px;border:1px solid var(--shell-line);border-radius:18px;background:var(--surface)
+}
+body:not(.staffMode) .monthNav button{border-radius:13px}
+body:not(.staffMode) #agendaControls{margin:8px 0 10px}
+body:not(.staffMode) #agendaControls button{
+  padding-inline:10px;background:var(--surface);border:1px solid var(--shell-line);text-decoration:none
+}
+body:not(.staffMode) .weekRow{
+  margin-bottom:5px;padding-block:7px;background:#e9eee7;border-radius:9px
+}
+body:not(.staffMode) .monthFrame .day[aria-current]{background:#fff3e7}
+@media(hover:hover) and (pointer:fine){
+  body:not(.staffMode) #agendaControls button:enabled:hover{background:#e9eee7}
+}
 @media(max-width:760px){
  .weekRow,.monthFrame .calendar{gap:3px}
  .monthFrame .day{min-height:80px;align-items:center;padding:4px 1px;border-radius:8px}
