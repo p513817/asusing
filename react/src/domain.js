@@ -18,7 +18,7 @@ function lessonFrom(i){return meta(i).from||'19:00'}
 function lessonTo(i){return meta(i).to||'21:00'}
 function lessonStart(i){return Date.parse(db.courses[i][0]+'T'+lessonFrom(i)+':00+08:00')}
 function lessonEnd(i){return Date.parse(db.courses[i][0]+'T'+lessonTo(i)+':00+08:00')}
-function nearest(){return services.courses.nearest(db.courses,canCourse,lessonEnd,clubNow(),lessonStart)}
+function nearest(){return services.courses.nearest(db.courses,i=>canCourse(i)&&!meta(i).cancel,lessonEnd,clubNow(),lessonStart)}
 const editorStack=[]
 let page=0,m=Math.max(0,Math.min(finalMonth,monthIndex(taipeiDay()))),day=taipeiDay(),auth=false,activeGroup=-1,editor=null
 let staffPreview=null
@@ -34,8 +34,11 @@ function resetDemo(){
 function agendaCourses(date){
  return db.courses.flatMap(([d],i)=>d===date&&canCourse(i)?[i]:[])
 }
+function calendarNearest(){
+ return services.courses.nearest(db.courses,i=>calendarCourse(i)&&!meta(i).cancel,lessonEnd,clubNow(),lessonStart)
+}
 function openNearest(){
- const i=nearest()
+ const i=auth&&page===1?calendarNearest():nearest()
  if(i<0)return flowNotice('目前沒有即將上課的課程。')
  day=db.courses[i][0]
  m=monthIndex(day)

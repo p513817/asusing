@@ -48,9 +48,9 @@ function syncQuestion(box){
  const summary=box.querySelector('.optSummary')
  summary.textContent=opts.join('、');summary.hidden=!choice||!opts.length
 }
-function build(i=-1,copy=false,standalone=false){
+function build(i=-1,copy=false,standalone=false,date=taipeiDay()){
  if(!auth)return
- const [d,t,kind,g,plan]=db.courses[i]||[taipeiDay(),'','小班課','all','']
+ const [d,t,kind,g,plan]=db.courses[i]||[date,'','小班課','all','']
  const x=i<0?{}:meta(i)
  standalone=standalone||x.standalone||false
  const locked=!copy&&submissions(i).length>0

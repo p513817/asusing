@@ -28,21 +28,23 @@ function homeModel(){
   news:db.news.slice(0,3).map(([date,category,title],i)=>({date,category,title,unread:!db.noticeReads?.includes(noticeReadKey(i)),open:()=>notice(i)}))}
 }
 function calendarModel(){
- const today=taipeiDay(),next=db.courses[nearest()]?.[0],prefix=month(m)
+ const filters=auth?scheduleFilters('calendar'):undefined
+ const today=taipeiDay(),next=db.courses[calendarNearest()]?.[0],prefix=month(m)
+ const conflicts=auth?conflictIds(prefix):new Set()
  const entries=new Map()
- function push(date,type,group,tentative=false){
+ function push(date,type,group,tentative=false,conflict=false){
   if(!entries.has(date))entries.set(date,[])
-  entries.get(date).push({type,tentative,scope:scopeInfo(group)})
+  entries.get(date).push({type,tentative,conflict,scope:scopeInfo(group)})
  }
- db.courses.forEach(([date,,,group],i)=>{if(date.startsWith(prefix)&&canCourse(i))push(date,courseType(i),group,meta(i).tentative)})
- for(const [date,,group] of visibleShows())if(date.startsWith(prefix))push(date,'活動',group)
+ db.courses.forEach(([date,,,group],i)=>{if(date.startsWith(prefix)&&calendarCourse(i))push(date,courseType(i),group,meta(i).tentative,conflicts.has('course:'+i))})
+ for(const row of calendarEvents())if(row[0].startsWith(prefix))push(row[0],'活動',row[2],false,conflicts.has('event:'+shows.indexOf(row)))
  const days=Array.from({length:new Date(firstYear,firstMonth+m,0).getDate()},(_,index)=>{
   const num=index+1,date=prefix+'-'+String(num).padStart(2,'0'),tags=entries.get(date)||[]
   const courseDay=tags.some(t=>t.type!=='活動')
   return {num,date,tags,nearest:date===next,today:date===today,closed:courseDay&&leaveClosed(date),
    expired:date<today}
  })
- return {kind:'calendar',months:Array.from({length:finalMonth+1},(_,i)=>monthName(i)),
+ return {kind:'calendar',filters,months:Array.from({length:finalMonth+1},(_,i)=>monthName(i)),
   offset:new Date(firstYear,firstMonth-1+m,1).getDay(),index:m,today:monthIndex(today),
   days,openNearest,choose:chooseDay,change,bind:bindMonth}
 }

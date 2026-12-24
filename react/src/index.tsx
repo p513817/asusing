@@ -1,3 +1,4 @@
+import {ScheduleFilters,type ScheduleFiltersProps} from './ScheduleFilters'
 import {LessonSections,type Section} from './LessonSections'
 import {showTeachers} from './Teachers'
 import {mountPaginationDots} from './PaginationDots'
@@ -26,6 +27,9 @@ function mountPanel(host:HTMLElement,panel:React.ReactNode){
 function mountSchedule(host:HTMLElement,props:ScheduleProps){
   mountPanel(host,<SchedulePanel {...props}/>)
 }
+function mountFilters(host:HTMLElement,props:ScheduleFiltersProps){
+  mountPanel(host,<ScheduleFilters {...props}/>)
+}
 function mountSections(host:HTMLElement,initial:Section[]){
   mountPanel(host,<LessonSections initial={initial}/>)
 }
@@ -51,5 +55,5 @@ function paint(screen:Screen,retained:HTMLElement[]=[]){
     content?.render(<Page view={view}/>)
   })
 }
-Object.assign(window,{gsap,studio:{paint,mountPaginationDots,mountSchedule,mountSections,showTeachers,confirmConflicts}})
+Object.assign(window,{gsap,studio:{paint,mountPaginationDots,mountSchedule,mountSections,mountFilters,showTeachers,confirmConflicts}})
 

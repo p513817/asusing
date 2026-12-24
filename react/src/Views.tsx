@@ -1,3 +1,4 @@
+import {ScheduleFilters} from './ScheduleFilters'
 import {mountPaginationDots} from './PaginationDots'
 import {memo,useLayoutEffect,useRef,useState} from 'react'
 import type {Screen,View,Events,Courses,Calendar,Tag} from './model'
@@ -39,7 +40,7 @@ export function DayTags({tags}:{tags:Tag[]}){
     <span className="calRest">{pills.slice(1)}</span>
   </>
 }
-function Month({months,index,today,offset,days,openNearest,choose,change,bind}:Calendar){
+function Month({filters,months,index,today,offset,days,openNearest,choose,change,bind}:Calendar){
   const tags=days.flatMap(day=>day.tags)
   const events=tags.filter(tag=>tag.type==='活動').length
   useLayoutEffect(bind,[bind])
@@ -60,11 +61,12 @@ function Month({months,index,today,offset,days,openNearest,choose,change,bind}:C
       <button type="button" onClick={openNearest}>最近課程</button>
       <small role="status">課程 {tags.length-events} 堂{events>0&&(' · 活動 '+events+' 場')}</small>
     </div>
+    {filters&&<ScheduleFilters {...filters}/>}
     <div className="weekRow">{[...'日一二三四五六'].map(w=><span key={w}>{w}</span>)}</div>
     <div className="monthFrame" aria-label={months[index]+'行事曆'}><div className="calendar">
       {Array.from({length:offset},(_,i)=><div key={i}/>)}
       {days.map(d=>{
-        const label=d.tags.map(t=>t.scope.name+' '+t.type).join(' ')
+        const label=d.tags.map(t=>t.scope.name+' '+t.type+(t.tentative?' 暫定':'')+(t.conflict?' 排程衝突':'')).join(' ')
         return <button key={d.date} data-day={d.num} aria-current={d.today?'date':undefined}
           aria-label={d.date+' '+label+(d.nearest?' 最近課程':'')+(d.closed?' 請假已截止':'')}
           className={['day',label&&'active',d.expired&&'expired',d.nearest&&'nearest'].filter(Boolean).join(' ')}
@@ -72,7 +74,7 @@ function Month({months,index,today,offset,days,openNearest,choose,change,bind}:C
       })}
     </div></div>
     {!tags.length&&<p>本月沒有課程或活動。</p>}
-    <div className="monthKey"><span>已過日期</span></div>
+    <div className="monthKey"><span>已過日期</span>{tags.some(t=>t.tentative)&&<span className="tentativeKey">暫定日期</span>}{tags.some(t=>t.conflict)&&<span className="conflictKey">排程衝突</span>}</div>
   </>
 }
 function CourseList({lessons,goTo,keyDown,stop}:Courses){

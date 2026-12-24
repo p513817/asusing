@@ -45,9 +45,9 @@ function removeShows(list){
   commit(list.length===1?'活動已刪除':'已刪除 '+list.length+' 場活動')
  },'刪除活動')
 }
-function eventEdit(i=-1){
+function eventEdit(i=-1,date=taipeiDay()){
  if(!auth)return
- const s=shows[i]||[taipeiDay(),'','all',null,2,'CLUB LIVE','19:00','21:00']
+ const s=shows[i]||[date,'','all',null,2,'CLUB LIVE','19:00','21:00']
  const eventIndex=i<0?shows.length:i
  const section=(title,body)=>'<section class="editorSection"><h3>'+title+'</h3>'+body+'</section>'
  const info=section('活動資訊',field('名稱','name',s[1],'text','required maxlength="40"')+'<div class="lessonPair">'+field('日期','d',s[0],'date','required min="'+demoConfig.calendar.start+'" max="'+demoConfig.calendar.end+'"')+picker(s[2])+'</div><div class="scheduleFields"></div><label>說明<textarea name="desc" rows="4">'+esc(s[9]||'')+'</textarea></label>')

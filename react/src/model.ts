@@ -1,6 +1,6 @@
 type Action = () => void
 export type Scope = {name:string; tone:number}
-export type Tag = {tentative?:boolean;type:string; scope:Scope}
+export type Tag = {tentative?:boolean;conflict?:boolean;type:string; scope:Scope}
 export type Lesson = Tag & {
   i:number; date:string; title:string; form:string; scheduleRows:string
   absent:boolean; past:boolean; live:boolean; open:Action
@@ -13,7 +13,7 @@ export type Home = {
 }
 export type Courses = {kind:'courses'; lessons:Lesson[]; goTo:Events['goTo']; keyDown:Events['keyDown']; stop:Action}
 export type Calendar = {
-  kind:'calendar'; months:string[]; offset:number; index:number; today:number
+  filters?:import('./ScheduleFilters').ScheduleFiltersProps;kind:'calendar'; months:string[]; offset:number; index:number; today:number
   openNearest:Action; choose:(day:number)=>void; change:(month:number)=>void; bind:Action
   days:{num:number; date:string; tags:Tag[]; nearest:boolean; today:boolean; expired:boolean; closed:boolean}[]
 }

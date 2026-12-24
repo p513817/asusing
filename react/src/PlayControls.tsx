@@ -26,7 +26,7 @@ export function PlayControls({scene,scenes,current,members,switchUser,restart}:P
     </button>
     {createPortal(<dialog ref={panel} className="playPanel" aria-labelledby="playTitle">
       <div className="flex">
-        <h2 id="playTitle">體驗控制台</h2>
+        <h2 id="playTitle">Demo 體驗中心</h2>
         <button aria-label="關閉" onClick={()=>panel.current?.close()}>✕</button>
       </div>
       <label htmlFor="playUser">檢視身分</label>
@@ -42,6 +42,7 @@ export function PlayControls({scene,scenes,current,members,switchUser,restart}:P
         <div className="sceneInfo">
           <strong>台北時間 · {choice.date} 12:00</strong>
           <p>{choice.hint}</p>
+          {choice.date.startsWith('2027')&&<small>時段與班別配置僅供體驗，請以正式公告為準。</small>}
         </div>
       </fieldset>
       <p role="status">{changing?'切換情境會清空進度，並以管理員身分重新開始。':'切換身分會保留操作。重新整理或關閉分頁後，資料與草稿都會清空。'}</p>

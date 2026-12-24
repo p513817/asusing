@@ -85,7 +85,7 @@ function courseSlot(i){
  const [date,title,,scope]=db.courses[i]
  return {id:'course:'+i,date,title,scope,from:lessonFrom(i),to:lessonTo(i),place:defaultRoom(i),teacherIds:meta(i).teacherIds||[]}
 }
-function scheduleWarnings(candidates){
+function activeSlots(){
  const slots=db.courses.flatMap((_,i)=>{
   const x=meta(i)
   return x.standalone||x.removed||x.cancel?[]:[courseSlot(i)]
@@ -93,6 +93,14 @@ function scheduleWarnings(candidates){
  shows.forEach(([date,title,scope,,,,from,to,place,,removed,,teacherIds],i)=>{
   if(!removed)slots.push({id:'event:'+i,date,title,scope,from,to,place:place||'',teacherIds:teacherIds||[]})
  })
+ return slots
+}
+function conflictIds(prefix=''){
+ const slots=activeSlots().filter(s=>s.date.startsWith(prefix))
+ return new Set(ClubServices.conflicts(slots,[]).flatMap(({slot,other})=>[slot.id,other.id]))
+}
+function scheduleWarnings(candidates){
+ const slots=activeSlots()
  const group=code=>code==='all'?'全社':db.labels[db.codes.indexOf(code)]||code
  return ClubServices.conflicts(candidates,slots).map(({slot,other,teachers,room,group:shared,duplicate})=>{
   const reasons=[]
@@ -103,4 +111,38 @@ function scheduleWarnings(candidates){
   const prefix=candidates.length>1?'「'+slot.title+'」與':''
   return prefix+(other.id.startsWith('event:')?'活動':'課程')+'「'+other.title+'」 '+other.date+' '+other.from+'–'+other.to+' · '+reasons.join('、')
  })
+}
+
+function matchesSchedule({group,teacher},scope,ids=[]){
+ return (!group||group===scope)&&(!teacher||ids.includes(teacher))
+}
+function calendarCourse(i){
+ return canCourse(i)&&(!auth||matchesSchedule(adminFilters.calendar,db.courses[i][3],meta(i).teacherIds))
+}
+function calendarEvents(){
+ return visibleShows().filter(row=>!auth||matchesSchedule(adminFilters.calendar,row[2],row[12]))
+}
+function scheduleFilters(view){
+ const groups=[{id:'all',name:'全社'},...db.codes.map((id,i)=>({id,name:db.labels[i]}))]
+ const teachers=db.teachers.map(({id,name})=>({id,name}))
+ const initial=adminFilters[view]
+ if(!groups.some(g=>g.id===initial.group))delete initial.group
+ const props={groups,teachers,initial,change:value=>{
+  adminFilters[view]=value
+  if(view==='courses')filterCourses()
+  else render()
+ }}
+ if(view==='courses'){
+  const months=[...new Set(ids().filter(canCourse).map(i=>db.courses[i][0].slice(0,7)))]
+  if(!months.includes(initial.month))delete initial.month
+  props.courses={months,kinds:lessonKinds,nearest:()=>openNearest()}
+ }else{
+  const prefix=month(m)
+  props.calendar={month:prefix,date:day?.startsWith(prefix)?day:prefix+'-01',add:(date,event)=>{
+   if(!validLessonDay(date)||!date.startsWith(prefix))return
+   if(event)eventEdit(-1,date)
+   else build(-1,false,false,date)
+  }}
+ }
+ return props
 }

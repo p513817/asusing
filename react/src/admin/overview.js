@@ -9,12 +9,12 @@ function rowClick(e,tr){
  if(e.target.closest('button,a,input,select,textarea,label,summary'))return
  tr.querySelector('.rowOpen')?.click()
 }
-function table(head,rows,opens=null){
+function table(head,rows,opens=null,months=[]){
  // Header cells may hold markup (a select-all checkbox); the mobile card label uses the text only.
  const label=x=>String(x).replace(/<[^>]*>/g,'')
  // The first identifying column becomes the card title on phones.
  const primary=head.findIndex(x=>['學員','課程','活動','表單','投票','標題','名稱'].includes(label(x)))
- return '<div class="sheet"><table><thead><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+ (rows.map((cols,r)=>'<tr'+(opens?' class="openable" onclick="rowClick(event,this)"':'')+'>'+cols.map((v,j)=>'<td '+(j===primary?'class="primary" ':'')+'data-label="'+label(head[j])+'">'+(opens&&j===primary?'<button type="button" class="rowOpen" onclick="'+opens[r]+'">'+v+'</button>':v)+'</td>').join('')+'</tr>').join('')||'<tr><td colspan="'+head.length+'">目前沒有資料</td></tr>')+'</tbody></table></div>'
+ return '<div class="sheet"><table><thead><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+ (rows.map((cols,r)=>'<tr'+(months[r]?' data-month="'+esc(months[r])+'"':'')+(opens?' class="openable" onclick="rowClick(event,this)"':'')+'>'+cols.map((v,j)=>'<td '+(j===primary?'class="primary" ':'')+'data-label="'+label(head[j])+'">'+(opens&&j===primary?'<button type="button" class="rowOpen" onclick="'+opens[r]+'">'+v+'</button>':v)+'</td>').join('')+'</tr>').join('')||'<tr><td colspan="'+head.length+'">目前沒有資料</td></tr>')+'</tbody></table></div>'
 }
 // Row overflow menu: an icon button that opens a small popup next to it (top layer, so tables never clip it).
 let moreSerial=0
@@ -158,7 +158,7 @@ function formProgress(i){
 function pendingLeaves(){return Object.keys(db.leave).filter(k=>!db.review[k]&&canCourse(db.leave[k][1]))}
 function dashboard(){
  if(!auth)return ''
- const coming=ids().filter(i=>canCourse(i)&&lessonEnd(i)>clubNow())
+ const coming=ids().filter(i=>canCourse(i)&&!meta(i).cancel&&lessonEnd(i)>clubNow())
  const forms=ids().filter(i=>questions(i).length&&!formClosed(i)&&!meta(i).cancel)
  const todo=forms.reduce((n,i)=>n+missing(i).length,0)
  const metrics=[['在籍學員',db.groups.flat().filter(u=>!db.off.includes(u)).length,8,'共 '+db.groups.length+' 組'],['近期課程',coming.length,7,coming.length?esc(db.courses[coming[0]][0]+' · '+db.courses[coming[0]][1]):'目前沒有課程'],['待確認請假',pendingLeaves().length,10,'查看紀錄'],['未填人次',todo,9,'共 '+forms.length+' 份進行中']]
@@ -169,20 +169,31 @@ function dashboard(){
 }
 function courseTable(list,short=false){
  if(!list.length)return '<p class="flowEmpty">沒有符合條件的課程。'+(short?'':btn('清除篩選','clearLessonSearch()'))+'</p>'
+ const conflicts=conflictIds()
  const head=['日期','課程','班別','請假','回覆','操作']
  return table(short?head:[pickHead,...head],list.map(i=>{
  const [d,t]=db.courses[i],n=Object.values(db.leave).filter(r=>r[1]===i).length
- const row=[d+'<br>'+esc(lessonFrom(i)+' – '+lessonTo(i)),esc(t)+(meta(i).cancel?' <span class="statusPill done">已取消</span>':''),courseTags(i),n,questions(i).length?btn(submissions(i).length+'/'+enrolled(i).length,'survey('+i+')'):'—',btn('編輯','build('+i+')')]
+ const row=[d+'<br>'+esc(lessonFrom(i)+' – '+lessonTo(i)),esc(t)+(conflicts.has('course:'+i)?' <span class="statusPill conflictKey">排程衝突</span>':'')+(meta(i).cancel?' <span class="statusPill done">已取消</span>':''),courseTags(i),n,questions(i).length?btn(submissions(i).length+'/'+enrolled(i).length,'survey('+i+')'):'—',btn('編輯','build('+i+')')]
  return short?row:[pickCell(t,i),...row]
- }),list.map(i=>openCall('course',i)))
+ }),list.map(i=>openCall('course',i)),short?[]:list.map((i,n)=>{
+  const key=db.courses[i][0].slice(0,7)
+  return n&&db.courses[list[n-1]][0].startsWith(key)?'':monthName(monthIndex(key))
+ }))
 }
 function lessonAdmin(){
- return adminHeading('課程管理',btn('＋ 新增課程','build()','btn'))+'<div class="filters"><input id="query" aria-label="搜尋課程" placeholder="搜尋課程名稱" oninput="filterCourses()"><select id="groupFilter" aria-label="篩選群組" onchange="filterCourses()"><option value="">所有群組</option>'+scopeOpts('')+'</select><select id="statusFilter" aria-label="篩選狀態" onchange="filterCourses()"><option value="">所有狀態</option><option>未結束</option><option>已結束</option><option>已取消</option><option>暫定</option><option>已確認</option></select><select id="kindFilter" aria-label="課程類型" onchange="filterCourses()"><option value="">所有類型</option>' +lessonKinds.map(t=>'<option>'+t+'</option>').join('')+'</select></div><div id="courseTable">'+courseTable(ids().filter(canCourse))+'</div>'+bulkBar('courses',[['複製','copyCourse','','one'],['取消課程','cancelCourses'],['恢復課程','restoreCourses'],['刪除所選','removeCourses','removeSelected']])
+ return adminHeading('課程管理',btn('＋ 新增課程','build()','btn'))+'<div id="courseFilters"></div><div id="courseTable">'+courseTable(ids().filter(canCourse))+'</div>'+bulkBar('courses',[['複製','copyCourse','','one'],['取消課程','cancelCourses'],['恢復課程','restoreCourses'],['刪除所選','removeCourses','removeSelected']])
 }
 function filterCourses(){
- adminFilters.courses=courseFilterIds.map(id=>$(id).value)
- const q=$('query').value.trim().toLowerCase(),g=$('groupFilter').value,state=$('statusFilter').value,k=$('kindFilter').value
- $('courseTable').innerHTML=courseTable(ids().filter(i=>{const [d,t,,scope]=db.courses[i];return !meta(i).standalone&&t.toLowerCase().includes(q)&&(!g||g===(scope||'all'))&&(!k||courseType(i)===k)&&(!state||(!meta(i).cancel&&state===(meta(i).tentative?'暫定':'已確認'))||state===(meta(i).cancel?'已取消':lessonEnd(i)>clubNow()?'未結束':'已結束'))}))
+ const {query='',month='',start,end,kind,status}=adminFilters.courses
+ const list=ids().filter(i=>{
+  const [date,title,,scope]=db.courses[i],x=meta(i)
+  if(x.standalone||!matchesSchedule(adminFilters.courses,scope,x.teacherIds))return false
+  if(!date.startsWith(month)||start&&date<start||end&&date>end)return false
+  if(kind&&courseType(i)!==kind||!title.toLowerCase().includes(query.trim().toLowerCase()))return false
+  const states=x.cancel?['已取消']:[x.tentative?'暫定':'已確認',lessonEnd(i)>clubNow()?'未結束':'已結束']
+  return !status||states.includes(status)
+ })
+ $('courseTable').innerHTML=courseTable(list)
  bulkChange()
 }
 function courseState(i){
@@ -208,8 +219,8 @@ function removeCourses(list){
 }
 
 function clearLessonSearch(){
- for(const id of ['query','groupFilter','statusFilter','kindFilter'])$(id).value=''
- filterCourses()
+ adminFilters.courses={}
+ render()
 }
 function teacherAdmin(){
  return adminHeading(adminNames[12])+'<div id="teacherManager"></div>'
