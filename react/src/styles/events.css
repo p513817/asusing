@@ -68,10 +68,7 @@
 .featuredCard .courseCard .poster{background:linear-gradient(120deg,#244e45,var(--green,#305953));color:var(--paper)}
 .featuredCard .courseCard .poster:after{content:none}
 .featuredCard .courseCard .poster :is(h2,div){max-width:100%}
-.featuredCard .courseFormState{
-  display:inline-block;margin:2px 0 0;padding:4px 8px;border-radius:6px;
-  background:#e8eee7;color:#38534a;font-size:13px
-}
+
 .featuredCard .cardFooter{
   display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
   margin:auto 5% 0;padding:10px 0;border-top:1px solid var(--line)
@@ -79,7 +76,7 @@
 .featuredCard .cardStage{color:#52655e;font-size:13px}
 .featuredCard article:has(.cardOpen){position:relative;isolation:isolate}
 .featuredCard .isEnrolled{border-color:#619387}
-.featuredCard .isEnrolled .cardStage{background:#dceee5;color:#205344;border-radius:8px;padding:4px 10px;font-weight:600}
+.featuredCard .cardStage{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .featuredCard .cardFooter{min-height:44px;padding-block:7px}
 #app .featuredCard .poster{min-height:0;padding-block:13px}
 #app .featuredCard .poster h2{font-size:clamp(18px,3vw,21px);letter-spacing:.025em;max-width:calc(100% - 46px)}

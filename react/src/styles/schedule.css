@@ -125,7 +125,15 @@ dialog.memberDetail button.teacherLink{margin:0 0 12px;padding-inline:14px;borde
 .monthKey span.tentativeKey:before{background:transparent;outline:1px dashed currentColor}
 
 .scheduleRow.isEnrolled{border-color:#619387}
-.scheduleRow .statusPill{display:inline-block;margin-top:6px;background:var(--tag-soft);color:var(--tag-ink)}
+.scheduleStatus{display:inline-block;padding:2px 8px;border-radius:7px;letter-spacing:0;font-size:13px;line-height:1.6;background:#edece5;color:#555c58}
+.scheduleStatus.active{background:#dceee5;color:#205344}
+.scheduleStatus.action{background:#fae9df;color:#913819}
+.scheduleStatus.pending{background:var(--gold);color:#795019}
+.scheduleStatus.leave{background:var(--sky);color:#345862}
+.scheduleRow .scheduleStatus,.gigInfo>.scheduleStatus{margin:6px 6px 0 0}
+.history .dayStamp b,.history .scheduleRow strong{color:#505e59}
+.history .scheduleRow{background:var(--surface)}
+.scheduleRow small span:first-child{font-variant-numeric:tabular-nums;color:var(--tag-ink)}
 .scheduleRow small span{overflow-wrap:anywhere}
 .scheduleRow strong{text-wrap:balance}
 @media(max-width:480px){

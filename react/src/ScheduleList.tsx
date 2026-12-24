@@ -1,9 +1,9 @@
 import {useState,type ReactNode} from 'react'
-import {ActivityCard,LessonCard} from './Member'
+import {ActivityCard,LessonCard,ScheduleStatus} from './Member'
 import type {Courses,Events} from './model'
 
 type Entry = {
-  id:string; date:string; title:string; detail:string[]; open:(()=>void)|null
+  id:string; date:string; title:string; detail:string[]; states:string[]; open:(()=>void)|null
   joined?:boolean
 }
 type ScheduleProps = Pick<Events,'tab'|'counts'|'filter'> & {
@@ -16,7 +16,7 @@ export function CourseList({lessons}:Courses){
   const current=groups[tab]
   const entries=current.map(c=>({
     id:String(c.i),date:c.date,title:c.tentative?c.title.replace(/（暫定）$/,''):c.title,open:c.open,
-    detail:[c.hours,c.scope.name,c.type,c.live?'上課中':'',c.tentative?'暫定':'',
+    detail:[c.hours,c.scope.name,c.type],states:[c.live?'上課中':'',c.tentative?'暫定':'',
       c.absent?'已請假':'',c.form].filter(Boolean)
   }))
   return <ScheduleList label="課程" tab={tab} counts={groups.map(g=>g.length)} filter={setTab}
@@ -26,14 +26,14 @@ export function CourseList({lessons}:Courses){
 export function EventList({cards,tab,counts,filter}:Events){
   const entries=cards.map(c=>({
     id:c.id,date:c.date,title:c.title,open:c.open,joined:c.joined,
-    detail:[...c.summary,c.scope.name,c.caption]
+    detail:[c.summary[0],c.scope.name,c.caption],states:[c.joined?'已報名':c.summary[1]].filter(Boolean)
   }))
   return <ScheduleList label="活動" tab={tab} counts={counts} filter={filter}
     entries={entries} featured={tab===0&&cards[0]?.open&&<ActivityCard card={cards[0]}/>}/>
 }
 
 function ScheduleList({label,tab,counts,filter,entries,featured}:ScheduleProps){
-  return <div className="scheduleList">
+  return <div className={tab?"scheduleList history":"scheduleList"}>
     <h2 className="tabTitle">{label==='課程'?label:'社團活動'}</h2>
     <div className="eventTabs" role="group" aria-label={label+'狀態'}>
       {['近期','歷史'].map((period,i)=><button key={i} aria-pressed={tab===i} onClick={()=>{if(tab!==i)filter(i)}}>
@@ -93,13 +93,13 @@ function MonthList({entries,featured,label}:Pick<ScheduleProps,'entries'|'featur
 }
 
 function ScheduleRow({item}:{item:Entry}){
-  const {date,title,detail,joined,open}=item
+  const {date,title,detail,states,joined,open}=item
   const content=<>
     <span><strong>{title}</strong><small>{detail.map((text,i)=><span key={i}>{text}</span>)}</small>
-      {joined&&<span className="statusPill">✓ 已報名</span>}
+      {states.map(text=><ScheduleStatus key={text} text={text}/>)}
     </span>
   </>
   return open?<button type="button" className={joined?'scheduleRow isEnrolled':'scheduleRow'}
-    aria-label={[date,title,...detail,joined&&"已報名"].filter(Boolean).join("，")} aria-haspopup="dialog" onClick={open}>{content}<span aria-hidden="true">›</span></button>:
+    aria-label={[date,title,...detail,...states].filter(Boolean).join("，")} aria-haspopup="dialog" onClick={open}>{content}<span aria-hidden="true">›</span></button>:
     <div className="scheduleRow">{content}</div>
 }

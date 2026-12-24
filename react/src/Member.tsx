@@ -104,11 +104,18 @@ function CardAction({label,open,children}:{label:string;open:()=>void;children:R
     <button type="button" className="cardOpen" aria-label={label} aria-haspopup="dialog" onClick={open}/>
   </>
 }
+export function ScheduleStatus({text}:{text:string}){
+  if(!text)return null
+  const tone=text==='暫定'?'pending':text==='已請假'?'leave':
+    ['開放報名','待投票','待填寫','待填表單','前往投票','填寫問卷'].includes(text)?'action':
+    ['已報名','上課中','進行中'].includes(text)?'active':'quiet'
+  return <span className={'scheduleStatus '+tone}>{text==='已報名'&&<span aria-hidden="true">✓ </span>}{text}</span>
+}
 export function ActivityCard({card}:{card:ActivityCardModel}){
   return <Card {...card} caption={<span>{card.caption}</span>}>
     <div className="gigInfo" dangerouslySetInnerHTML={{__html:card.info}}/>
     {card.open&&<CardAction label={card.title+'，'+card.status} open={card.open}>
-      {card.joined&&<span aria-hidden="true">✓ </span>}{card.status}
+      <ScheduleStatus text={card.status}/>
     </CardAction>}
     {card.links?<div className="gigLinks" dangerouslySetInnerHTML={{__html:card.links}}/>:null}
   </Card>
@@ -117,10 +124,10 @@ export function LessonCard({c,near}:{c:Lesson;near:boolean}){
   return <Card title={c.title} scope={c.scope} className="courseCard" caption={<em className={'pill '+(c.type==='大班課'?'large':'small')}>{c.type}</em>}>
     <div className="gigInfo">
       <dl className="detailMeta" dangerouslySetInnerHTML={{__html:c.scheduleRows}}/>
-      {c.form&&<p className="courseFormState">{c.form}</p>}
+      {c.form&&<ScheduleStatus text={c.form}/>}
     </div>
     <CardAction label={'查看課程：'+c.title} open={c.open}>
-      {c.tentative&&'暫定 · '}{c.absent&&'已請假 · '}{c.past?'已結束':c.live?'上課中':near?'最近一堂':'未開始'}
+      {c.tentative&&<ScheduleStatus text="暫定"/>}{c.absent&&<ScheduleStatus text="已請假"/>}{c.past?'已結束':c.live?'上課中':near?'最近一堂':'未開始'}
     </CardAction>
   </Card>
 }
