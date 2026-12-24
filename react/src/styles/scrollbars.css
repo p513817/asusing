@@ -34,5 +34,3 @@
  }
 }
 /* The card carousel uses its own page indicators. */
-#rail{scrollbar-width:none}
-#rail::-webkit-scrollbar{display:none}

@@ -35,7 +35,6 @@ function readReply(i){
  if(r&&linkedVisible(i)&&allowed(db.courses[i][3]))pop('我的回答',relationSection('form',i)+questions(i).map((q,j)=>'<p>'+esc(q.title)+'　'+esc(r.values[j].join('、')||'未填')+'</p>').join(''))
 }
 function filterEvents(k){
- railMotion?.stop()
  eventTab=k;render()
  app.querySelector?.('.eventTabs [aria-pressed="true"]')?.focus?.({preventScroll:true})
 }
@@ -61,11 +60,6 @@ function eventRegistration(s){
  if(!joined)return btn('我要報名',action,'btn')
  return status+btn('取消報名',action,'secondary')
 }
-function restoreRail(pos){
- if(page!==3||!$('rail'))return
- $('rail').scrollLeft=pos||0
- if($('rail').dispatchEvent)$('rail').dispatchEvent(new Event('scroll'))
-}
 function activityGroups(){
  const groups=[[],[]]
  for(const s of visibleShows()){
@@ -85,13 +79,13 @@ function onlineCard(t){
  const date=t.due?esc(t.due.replaceAll('-','/'))+(t.phase===1?' 開放':' 截止'):'未設截止日'
  return {date:t.due||'',id:t.id,title:t.title,scope:scopeInfo(t.group),caption:'線上'+t.label,
   variant:'solo',className:'onlineCard',info:'<div>'+gigIcon('date')+date+'</div><div>'+gigIcon('vote')+t.state+'</div>',
-  open:t.open,status:action}
+  open:t.open,status:t.open?action:t.state,summary:[t.due?(t.phase===1?'開放':'截止'):'未設截止日',t.state]}
 }
 function liveCard(s,management=null){
  const phase=showPhase(s)
  const joined=!management&&enrolledShow(s)
  const body=management?{info:gigOverview(s)+management.info,links:management.links}:{
-  info:gigOverview(s),open:()=>openEventDetails(s),joined,
+  info:gigOverview(s),summary:[s[6]+'–'+s[7],phase===1&&!joined?'開放報名':''].filter(Boolean),open:()=>openEventDetails(s),joined,
   status:joined?'已報名':phase===1?'開放報名':'報名已截止'
  }
  return {date:s[0],id:'event:'+shows.indexOf(s),title:s[1],scope:scopeInfo(s[2]),caption:phase===2?'已結束':phase===0?'進行中':management?'開放報名':'活動',
@@ -99,45 +93,3 @@ function liveCard(s,management=null){
   ...body}
 
 }
-function eventIndex(){
- const r=$('rail'),max=r.scrollWidth-r.clientWidth
- return max>0?Math.max(0,Math.min(r.children.length-1,Math.round(r.scrollLeft/max*(r.children.length-1)))):0
-}
-let railMotion=null
-function slideEvent(index){
- const r=$('rail')
- if(!r)return
- const el=r.children[index]
- if(!el)return
- railMotion?.stop()
- const left=el.offsetLeft-r.firstElementChild.offsetLeft
- const reduce=matchMedia('(prefers-reduced-motion: reduce)')
- if(reduce.matches||!window.gsap?.to||!r.style){
-  r.scrollTo({left,behavior:reduce.matches?'instant':'smooth'})
-  return
- }
- const {scrollSnapType,scrollBehavior}=r.style
- const state={rail:r,index,x:r.scrollLeft,stop}
- function stop(){
-  if(railMotion!==state)return
-  railMotion=null
-  state.tween?.kill()
-  r.style.scrollSnapType=scrollSnapType
-  r.style.scrollBehavior=scrollBehavior
-  r.removeEventListener('pointerdown',stop)
-  r.removeEventListener('wheel',stop)
-  reduce.removeEventListener?.('change',stop)
- }
- railMotion=state
- r.style.scrollSnapType='none'
- r.style.scrollBehavior='auto'
- r.addEventListener('pointerdown',stop,{passive:true})
- r.addEventListener('wheel',stop,{passive:true})
- reduce.addEventListener?.('change',stop)
- try{
-  state.tween=window.gsap.to(state,{x:left,duration:.38,ease:'power2.inOut',
-   onUpdate:()=>{r.scrollLeft=state.x},onComplete:stop,onInterrupt:stop})
- }catch{stop();r.scrollLeft=left}
-}
-function railKey(e){if(e.target===e.currentTarget&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();slideEvent((railMotion?.rail===e.currentTarget?railMotion.index:eventIndex())+(e.key==='ArrowRight'?1:-1))}}
-

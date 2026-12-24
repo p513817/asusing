@@ -19,9 +19,7 @@ function refreshSchedule(){
  lastSlot=slot
  lastActivity=stamp
  if(!refresh)return
- const pos=page===3?$('rail')?.scrollLeft:0
  render()
- if(page===3)restoreRail(pos)
 }
 setInterval(refreshSchedule,15000)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshSchedule()})
@@ -32,7 +30,7 @@ const scrollIdle=new WeakMap()
 document.addEventListener('scroll',event=>{
  if(!compactScroll.matches)return
  const area=event.target===document?document.scrollingElement:event.target
- if(!area?.classList||area.id==='rail')return
+ if(!area?.classList)return
  area.classList.add('scrolling')
  clearTimeout(scrollIdle.get(area))
  scrollIdle.set(area,setTimeout(()=>{

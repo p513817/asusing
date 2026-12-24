@@ -76,9 +76,7 @@ function vote(i,b){if(auth||!canPoll(i))return;
  let note=playMode?'投票成功，已記錄於本次體驗。':'投票成功，已儲存在此瀏覽器。'
  if(!save())note='已計入本次示範，瀏覽器無法儲存，重新整理後會遺失。'
  if(modal.open){
- const pos=$('rail')?.scrollLeft||0
  render()
- restoreRail(pos)
  modal.querySelector('h2').textContent='投票結果'
  }
  card.innerHTML='<p role="status" class="feedback">'+note+'</p>'+poll(i,false,true)

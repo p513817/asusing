@@ -43,7 +43,7 @@ db.courses[1][3]='B'
 check(!agendaCourses('2026-12-22').length,'group restriction')
 check(agendaCourses('2026-12-23')[0]===0,'visible course')
 const shows=[['2027-01-03','Concert','A',null,null,null,'19:00']]
-const visibleShows=()=>shows,showPhase=()=>1,$=id=>id==='rail'?null:({desk:form,draftStatus:status,resources:{},questions:{}})[id],restoreRail=()=>{},pop=(t,b)=>opened=t+b,btn=label=>label
+const visibleShows=()=>shows,showPhase=()=>1,$=id=>({desk:form,draftStatus:status,resources:{},questions:{}})[id],pop=(t,b)=>opened=t+b,btn=label=>label
 signup(0)
 check(db.rsvp[0].includes('Demo01')&&rendered==='報名成功'&&opened==='','signup notice without song prompt')
 ok=false;signup(0)

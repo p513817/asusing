@@ -70,8 +70,7 @@ function signup(i){
  const result=services.activities.toggle(db.rsvp,i,db.user,save)
  if(result==='failed')return pop('無法儲存','報名狀態沒有變更，請再試一次。')
  const wasJoined=result==='withdrawn'
- const pos=$('rail')?.scrollLeft
- modal.close();render();restoreRail(pos)
+ modal.close();render()
  flowNotice(wasJoined?'已取消報名':'報名成功',false,true)
 }
 function bulletins(){

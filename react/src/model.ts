@@ -2,7 +2,7 @@ type Action = () => void
 export type Scope = {name:string; tone:number}
 export type Tag = {tentative?:boolean;conflict?:boolean;type:string; scope:Scope}
 export type Lesson = Tag & {
-  i:number; date:string; title:string; form:string; scheduleRows:string
+  i:number; date:string; hours:string; title:string; form:string; scheduleRows:string
   absent:boolean; past:boolean; live:boolean; open:Action
 }
 export type Login = {kind:'login'; art:string; login:(user:string,pass:string)=>string}
@@ -11,20 +11,18 @@ export type Home = {
   tasks:{title:string; label:string; due:string; action:Action}[]
   news:{unread:boolean; date:string; category:string; title:string; open:Action}[]
 }
-export type Courses = {kind:'courses'; lessons:Lesson[]; goTo:Events['goTo']; keyDown:Events['keyDown']; stop:Action}
+export type Courses = {kind:'courses'; lessons:Lesson[]}
 export type Calendar = {
   filters?:import('./ScheduleFilters').ScheduleFiltersProps;kind:'calendar'; months:string[]; offset:number; index:number; today:number
   openNearest:Action; choose:(day:number)=>void; change:(month:number)=>void; bind:Action
   days:{num:number; date:string; tags:Tag[]; nearest:boolean; today:boolean; expired:boolean; closed:boolean}[]
 }
-export type ActivityCardModel = {date:string;id:string;title:string;scope:Scope;caption:string;variant:string;className:string;art?:string;info:string} & (
-  | {open:Action|null;status:string;joined?:boolean;links?:never}
-  | {links:string;open?:never}
-)
+type ActivityBase = {date:string;id:string;title:string;scope:Scope;caption:string;variant:string;className:string;art?:string;info:string}
+export type MemberActivity = ActivityBase & {open:Action|null;status:string;summary:string[];joined?:boolean;links?:never}
+export type ActivityCardModel = MemberActivity | (ActivityBase & {links:string;open?:never})
 export type Events = {
-  kind:'events'; tab:number; counts:number[]; cards:ActivityCardModel[]
-  filter:(tab:number)=>void; goTo:(index:number)=>void
-  keyDown:(event:React.KeyboardEvent<HTMLDivElement>)=>void
+  kind:'events'; tab:number; counts:number[]; cards:MemberActivity[]
+  filter:(tab:number)=>void
 }
 export type ManagedEvents = {kind:'managedEvents';header:string;cards:ActivityCardModel[];bulk:string}
 export type View = Login | Home | Courses | Calendar | Events | ManagedEvents | {kind:'admin';html:string}

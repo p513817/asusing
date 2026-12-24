@@ -7,7 +7,7 @@ function lessonInfo(i){
  const now=clubNow(),past=lessonEnd(i)<=now
  const form=!questions(i).length?'':answerOf(i)?'已填寫':formClosed(i)?'表單未開放':'待填表單'
  return {i,date,title,scope:scopeInfo(group),type:courseType(i),tentative:!!meta(i).tentative,form,
-  scheduleRows:courseMetaRows(i),
+  hours:lessonFrom(i)+'–'+lessonTo(i),scheduleRows:courseMetaRows(i),
   absent:!!db.leave[db.user+':'+i],past,live:!past&&lessonStart(i)<=now,
   open:()=>course(i)}
 }
@@ -52,8 +52,7 @@ function eventModel(){
  const groups=activityGroups()
  const tab=eventTab??(!groups[0].length&&groups[1].length?1:0)
  return {kind:'events',tab,counts:groups.map(g=>g.length),filter:filterEvents,
-  cards:groups[tab].map(row=>row.show?liveCard(row.show):onlineCard(row.item)),
-  goTo:slideEvent,keyDown:railKey}
+  cards:groups[tab].map(row=>row.show?liveCard(row.show):onlineCard(row.item))}
 }
 function currentView(){
  if(db.signedOut)return {kind:'login',art:$('art').innerHTML,login:authenticate}
@@ -61,7 +60,7 @@ function currentView(){
  if(page===1)return calendarModel()
  if(auth)return page===3?managedEventModel():{kind:'admin',html:(adminPages[page]||polls)()}
  if(page===3)return eventModel()
- if(page===7)return {kind:'courses',goTo:slideEvent,keyDown:railKey,stop:()=>railMotion?.stop(),
+ if(page===7)return {kind:'courses',
   lessons:db.courses.map((_,i)=>i).filter(canCourse).map(lessonInfo).sort((a,b)=>lessonStart(a.i)-lessonStart(b.i))}
  return homeModel()
 }

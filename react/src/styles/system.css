@@ -93,7 +93,6 @@ button:not(:disabled),input,textarea,select{
 }
 #app .flowSummary button:focus-visible{outline:3px solid var(--ring)}
 #app .day:focus-visible{outline-offset:-3px}
-#app #rail{overscroll-behavior-inline:contain}
 dialog{box-shadow:0 24px 72px #0b211d47,0 4px 16px #0b211d1f}
 dialog::backdrop{background:rgb(0 0 0 / 45%)}
 @media(prefers-reduced-transparency:reduce){

@@ -122,9 +122,7 @@ function survey(i){
  const missing=qs.findIndex((q,j)=>q.must&&!values[j].length)
  if(missing>=0)return fail('請回答第 '+(missing+1)+' 題。')
  if(old)old.values=values;else db.answers.push({i,u:db.user,values})
- const pos=$('rail')?.scrollLeft
  commit('回答已儲存。'+(meta(i).once?'本次回答已鎖定。':'可在截止前修改。'))
- restoreRail(pos)
  },old?'更新回答':'送出回答')
 }
 

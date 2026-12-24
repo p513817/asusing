@@ -177,34 +177,13 @@ try {
         await link.click()
         assert.equal(await main.evaluate(el => el.scrollTop), 0)
       }
-      async function checkDeck() {
-        if (width === 390) {
-          const marker = page.locator('.eventDots .paginationWorm')
-          await marker.waitFor()
-          const rail = page.locator('#rail')
-          const start = (await marker.boundingBox()).x
-          await rail.evaluate(el=>{
-            el.style.scrollSnapType='none'
-            el.style.scrollBehavior='auto'
-            el.scrollLeft=(el.scrollWidth-el.clientWidth)/(el.children.length-1)*.4
-          })
-          if(reducedMotion==='reduce'){
-            await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))
-            assert.equal((await marker.boundingBox()).x,start)
-          }else{
-            await page.waitForFunction(()=>parseFloat(document.querySelector('.paginationWorm').style.getPropertyValue('--inset'))<5)
-            assert.ok((await marker.boundingBox()).x>start)
-          }
-          await rail.evaluate(el=>{
-            el.scrollLeft=0
-            el.style.scrollSnapType=''
-            el.style.scrollBehavior=''
-          })
-          await page.waitForFunction(()=>document.querySelector('.paginationWorm').style.getPropertyValue('--inset')==='5px')
-          const bottom = await page.locator('.eventDots').evaluate(el => el.getBoundingClientRect().bottom)
-          assert.ok(Math.abs(bottom - initialShell[2][0]) < 1)
-        }
-        const title = page.locator('#rail .cardTitle').first()
+      async function checkList() {
+        const count=Number(await page.locator('.eventTabs [aria-pressed=true] span').innerText())
+        assert.equal(await page.locator('.featuredCard,.scheduleRow').count(),count)
+        if(!count) return page.locator('.eventEmpty').waitFor()
+        assert.ok(await page.locator('.monthList').evaluate(el=>el.scrollWidth<=el.clientWidth))
+        if (!await page.locator('.featuredCard').count()) return
+        const title = page.locator('.featuredCard .cardTitle').first()
         const original = await title.textContent()
         await title.evaluate(el => { el.textContent = '超長標題測試'.repeat(30) })
         assert.ok(await title.evaluate(el => {
@@ -219,20 +198,20 @@ try {
         await title.waitFor()
         assert.equal(await title.evaluate(el => getComputedStyle(el).clipPath !== 'none'), true)
         const tabs = await page.locator('.eventTabs').boundingBox()
-        const rail = await page.locator('#rail').boundingBox()
+        const rail = await page.locator('.monthList').boundingBox()
         assert.ok(Math.abs(tabs.x - rail.x) < 1 && Math.abs(tabs.width - rail.width) < 1)
       }
       if (!admin) {
         await navigate('課程')
         await checkTabs('課程')
-        await checkSchedule('#rail .courseCard', ['時間','地點','講師'])
-        assert.equal(await page.locator('#rail .courseCard .detailMeta').first().innerHTML(), nextLessonSchedule)
-        await checkDeck()
+        await checkSchedule('.featuredCard .courseCard', ['時間','地點','講師'])
+        assert.equal(await page.locator('.featuredCard .courseCard .detailMeta').first().innerHTML(), nextLessonSchedule)
+        await checkList()
         const lesson = page.getByRole('button', {name:/^查看課程：/}).first()
         await lesson.waitFor()
         assert.ok(await main.evaluate(el => Math.abs(el.getBoundingClientRect().right - innerWidth) < 1))
         const before = await lesson.evaluate(el => el.getBoundingClientRect().right)
-        const card = page.locator('#rail .courseCard').first()
+        const card = page.locator('.featuredCard .courseCard').first()
         const [bounds,hit] = await card.evaluate(el=>[el.getBoundingClientRect(),el.querySelector('.cardOpen').getBoundingClientRect()])
         assert.ok(Math.abs(bounds.width-hit.width)<=2 && Math.abs(bounds.height-hit.height)<=2)
         await lesson.click({position:{x:24,y:24}})
@@ -248,10 +227,8 @@ try {
           await page.locator('#app.scrolling').waitFor({state:'attached'})
           await page.locator('#app.scrolling').waitFor({state:'detached'})
           await main.evaluate(el => { el.style.maxHeight = '' })
-          await page.locator('.eventDots button').last().click()
-          await page.locator('.eventDots button:last-of-type[aria-current=true]').waitFor()
           await page.locator('.eventTabs button').last().click()
-          await page.locator('.eventDots button:first-child[aria-current=true]').waitFor()
+          await checkList()
           await page.locator('.eventTabs button').first().click()
           assert.equal(await lesson.evaluate(el => el.getBoundingClientRect().right), before)
           assert.deepEqual(await shell(), initialShell)
@@ -472,39 +449,28 @@ try {
       }
       if (!admin) {
         await checkTabs('社團活動')
-        await checkSchedule('#rail .gigInfo', ['時間','地點'])
-        await checkDeck()
-        const ballot=page.locator('#rail .onlineCard').filter({hasText:'下期想加開'})
-        await ballot.locator('.cardOpen').click()
+        await checkList()
+        const ballot=page.locator('.monthList').getByRole('button',{name:/下期想加開/})
+        await ballot.click()
         await page.locator('dialog[open] .ballot').waitFor()
         await page.keyboard.press('Escape')
         await page.locator('dialog[open]').waitFor({state:'hidden'})
-        const concert=page.locator('#rail article').filter({has:page.getByRole('heading',{name:'冬日小唱會',exact:true})})
-        assert.equal(await concert.locator('button').count(),1)
-        const open=concert.locator('.cardOpen')
+        const concert=page.locator('.scheduleRow').filter({hasText:'冬日小唱會'})
+        const open=concert
         await open.click({position:{x:24,y:24}})
         const event=page.locator('dialog[open] .calendarEvent')
+        await checkSchedule('dialog[open] .calendarEvent',['時間','地點','說明'])
         await event.locator('.eventVote').waitFor()
         await event.getByRole('button',{name:'我要報名'}).click()
-        assert.match(await concert.locator('.cardStage').innerText(),/已報名/)
+        assert.match(await concert.innerText(),/已報名/)
         await open.press('Enter')
         await event.getByRole('button',{name:'取消報名'}).click()
-        assert.equal(await concert.locator('.cardStage').innerText(),'開放報名')
+        assert.match(await concert.innerText(),/開放報名/)
         const tabs = page.locator('.eventTabs button')
-        const dots = page.locator('.eventDots button')
-        const cards = page.locator('#rail article')
-        assert.equal(await dots.count(), await cards.count())
-        assert.equal(await dots.first().isVisible(), width <= 860)
-        if (width <= 860) {
-          await dots.last().click()
-          await page.locator('.eventDots button:last-of-type[aria-current=true]').waitFor()
-          await page.locator('#rail').press('ArrowLeft')
-          await page.locator('.eventDots button:nth-last-of-type(2)[aria-current=true]').waitFor()
-        }
         await tabs.last().click()
-        if (await cards.count() < 2) assert.equal(await dots.count(), 0)
+        await checkList()
         await tabs.first().click()
-        assert.equal(await dots.first().getAttribute('aria-current'), 'true')
+        await checkList()
         assert.equal(await tabs.first().getAttribute('aria-pressed'), 'true')
         assert.equal(await page.locator('#nav [aria-current=page]').count(), 1)
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
@@ -704,6 +670,9 @@ async function checkAnnualProgram(browser,url){
   const errors=[]
   page.on('pageerror',error=>{errors.push(error.message);console.error(error.message)})
   await page.goto(url+'?demo=play')
+  await page.evaluate(()=>go(6))
+  assert.ok(await page.locator('.metrics small').evaluateAll(nodes=>nodes.length===4&&nodes.every(el=>el.clientHeight===nodes[0].clientHeight)))
+  assert.match(await page.locator('.courseWhen').first().innerText(),/03\/17（三）/)
   await page.evaluate(()=>go(7))
   const rows=page.locator('#courseTable tbody tr')
   assert.equal(await rows.count(),41)
@@ -741,7 +710,7 @@ async function checkAnnualProgram(browser,url){
   await page.keyboard.press('Escape')
   await page.locator('#modal').waitFor({state:'hidden'})
   await page.getByRole('button',{name:/歷史課程/}).click()
-  await page.locator('.courseCard .cardOpen').last().click()
+  await page.locator('.scheduleRow').filter({hasText:'歌唱社體驗課'}).click()
   await checkVisibleOutline(page.locator('#modal'))
   const sections=page.locator('.lessonOutline')
   assert.equal(await sections.count(),5)
@@ -769,7 +738,7 @@ async function checkAnnualProgram(browser,url){
   await page.goto(url+'?demo=play&scene=summer')
   await page.evaluate(()=>{switchPlayUser('Demo01');go(3)})
   await page.locator('.cardOpen').filter({hasText:''}).first().waitFor()
-  assert.match(await page.locator('#rail').innerText(),/夏季歌唱交流日/)
+  assert.match(await page.locator('.featuredCard').innerText(),/夏季歌唱交流日/)
   await page.goto(url+'?demo=play&scene=start')
   assert.equal(await page.evaluate(()=>{switchPlayUser('#guest');return db.courses.filter((row,i)=>canCourse(i)&&row[3]!=='all').length}),0)
   await page.goto(url+'?demo=play&scene=parallel')
