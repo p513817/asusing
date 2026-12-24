@@ -15,7 +15,7 @@ type ScheduleProps = Pick<Events,'tab'|'counts'|'filter'> & {
 
 export function CourseList({lessons}:Courses){
   const groups=[lessons.filter(c=>!c.past),lessons.filter(c=>c.past).reverse()]
-  const [tab,setTab]=useState(groups[0].length?0:1)
+  const [tab,setTab]=useState(!groups[0].length&&groups[1].length?1:0)
   const current=groups[tab]
   const entries=current.map(c=>({
     id:String(c.i),date:c.date,title:c.tentative?c.title.replace(/（暫定）$/,''):c.title,open:c.open,
@@ -53,7 +53,13 @@ function ScheduleList({label,tab,counts,filter,entries,featured}:ScheduleProps){
       <FilterChip name="月份" label={caption(month)} remove={()=>select('*')}/>
     </div>}
     {entries.length?<MonthList key={tab} groups={groups} month={month} label={label} entries={entries} featured={featured}/>:
-      <p className="eventEmpty">{(tab?'目前沒有歷史':'近期沒有')+label}</p>}
+      <div className="eventEmpty">
+        <p role="status">{counts[1-tab]?(tab?'目前沒有歷史':'近期沒有')+label:'目前沒有'+label+'。'}</p>
+        {counts[1-tab]>0&&<button type="button" onClick={e=>{
+          e.currentTarget.closest('.scheduleList')?.querySelector<HTMLButtonElement>('.scheduleFab')?.focus({preventScroll:true})
+          switchPeriod(1-tab)
+        }}>查看{tab?'近期':'歷史'}{label}（{counts[1-tab]}）</button>}
+      </div>}
   </div>
 }
 

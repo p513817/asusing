@@ -159,7 +159,7 @@ function removeRelation(button){
 }
 function searchableItems(label,head,rows){
  return '<div class="tools memberSearch"><input type="search" aria-label="搜尋'+label+'" placeholder="搜尋名稱、日期或群組" oninput="findRelations(this.value)"></div>'+
-  '<p id="relationEmpty" class="flowEmpty" hidden>沒有符合的項目。</p>'+table(head,rows)
+  '<p id="relationEmpty" class="flowEmpty" role="status"'+(rows.length?' hidden':'')+'>'+(rows.length?'沒有符合的項目。':'目前沒有可選的'+esc(label)+'。')+'</p>'+(rows.length?table(head,rows):'')
 }
 function pickSchedule(date){
  if(!auth||!validLessonDay(date))return
@@ -196,11 +196,12 @@ function openRelationDialog(button,kind){
 }
 function relationChange(){
  const boxes=relationRowBoxes(),shown=boxes.filter(x=>!x.closest('tr').hidden),head=modal.querySelector('.pickAllRel')
+ modal.querySelector('#relationTotal').textContent='已選 '+boxes.filter(x=>x.checked).length+' 項'
+ if(!head)return
  const on=shown.filter(x=>x.checked).length
  head.disabled=!shown.length
  head.checked=!!shown.length&&on===shown.length
  head.indeterminate=!!on&&on<shown.length
- modal.querySelector('#relationTotal').textContent='已選 '+boxes.filter(x=>x.checked).length+' 項'
 }
 function relationAll(head){
  for(const x of relationRowBoxes())if(!x.closest('tr').hidden)x.checked=head.checked

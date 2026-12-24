@@ -110,7 +110,7 @@ export function Page({view}:{view:View}){
       <div className="managedEventMarkup" dangerouslySetInnerHTML={{__html:view.header}}/>
       {view.cards.length?<div className="duet managedActivities">
         {view.cards.map(card=><ActivityCard key={card.id} card={card}/>)}
-      </div>:<p className="eventEmpty">目前沒有活動。</p>}
+      </div>:<p className="eventEmpty" role="status">尚未建立活動。可從上方「建立活動」安排第一場活動。</p>}
       <div className="managedEventMarkup" dangerouslySetInnerHTML={{__html:view.bulk}}/>
     </>
     case 'admin':return null

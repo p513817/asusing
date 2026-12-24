@@ -649,7 +649,19 @@ async function checkPlayground(browser,url){
     await page.waitForURL(url+'?demo=play&scene='+id)
     if(id==='closed')assert.match(await page.locator('.metrics').innerText(),/待確認請假\s*1/)
     if(id==='closed')await switchTo('Demo01')
-    if(id==='empty')assert.match(await page.locator('.flowSummary').innerText(),/尚未排課/)
+    if(id==='empty'){
+      assert.match(await page.locator('.flowSummary').innerText(),/尚未排課/)
+      await page.evaluate(()=>go(7))
+      assert.match(await page.locator('.eventEmpty').innerText(),/目前沒有課程/)
+      await switchTo('')
+      await page.evaluate(()=>go(8))
+      assert.ok(await page.locator('#pickShown').isHidden())
+      assert.match(await page.locator('.flowEmpty:visible').innerText(),/新增群組/)
+      await page.evaluate(()=>build())
+      await page.locator('.relationBox button').first().click()
+      assert.match(await page.locator('#relationEmpty').innerText(),/目前沒有可選/)
+      await page.keyboard.press('Escape')
+    }
     else{
       await page.locator('.updates .row').first().click()
       await page.locator('.noticeLink').click()

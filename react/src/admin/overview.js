@@ -10,11 +10,21 @@ function rowClick(e,tr){
  tr.querySelector('.rowOpen')?.click()
 }
 function table(head,rows,opens=null,months=[]){
+ if(!rows.length){
+  const hints={
+   學員:db.groups.length?'此群組尚無學員。可使用「批次新增」加入學員。':'請先新增群組，再加入學員。',
+   投票:'尚未建立投票。可從上方「新增投票」設定題目及選項。',
+   表單:auth?'尚未建立表單。可從上方「獨立表單」新增問卷。':'目前沒有可填寫的表單。',
+   標題:'尚未發布公告。可從上方「發布公告」撰寫第一則公告。'
+  }
+  const field=head.find(name=>Object.hasOwn(hints,name))
+  return '<p class="flowEmpty" role="status">'+(field?hints[field]:'目前沒有資料。')+'</p>'
+ }
  // Header cells may hold markup (a select-all checkbox); the mobile card label uses the text only.
  const label=x=>String(x).replace(/<[^>]*>/g,'')
  // The first identifying column becomes the card title on phones.
  const primary=head.findIndex(x=>['學員','老師','課程','活動','表單','投票','標題','名稱'].includes(label(x)))
- return '<div class="sheet"><table><thead><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+ (rows.map((cols,r)=>'<tr'+(months[r]?' data-month="'+esc(months[r])+'"':'')+(opens?' class="openable" onclick="rowClick(event,this)"':'')+'>'+cols.map((v,j)=>'<td '+(j===primary?'class="primary" ':'')+'data-label="'+label(head[j])+'">'+(opens&&j===primary?'<button type="button" class="rowOpen" onclick="'+opens[r]+'">'+v+'</button>':v)+'</td>').join('')+'</tr>').join('')||'<tr><td colspan="'+head.length+'">目前沒有資料</td></tr>')+'</tbody></table></div>'
+ return '<div class="sheet"><table><thead><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map((cols,r)=>'<tr'+(months[r]?' data-month="'+esc(months[r])+'"':'')+(opens?' class="openable" onclick="rowClick(event,this)"':'')+'>'+cols.map((v,j)=>'<td '+(j===primary?'class="primary" ':'')+'data-label="'+label(head[j])+'">'+(opens&&j===primary?'<button type="button" class="rowOpen" onclick="'+opens[r]+'">'+v+'</button>':v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
 }
 // Row overflow menu: an icon button that opens a small popup next to it (top layer, so tables never clip it).
 let moreSerial=0
@@ -177,7 +187,7 @@ function dashboard(){
  '<div class="pair"><section class="card"><h3>表單追蹤</h3>'+forms.slice(0,4).map(formProgress).join('')+'</section><section class="card"><h3>最近公告</h3>'+rows(3)+'</section></div>'
 }
 function courseTable(list,short=false){
- if(!list.length)return '<p class="flowEmpty">'+(short?'目前沒有近期課程。':Object.values(adminFilters.courses).some(Boolean)?'沒有符合條件的課程。':'尚未新增課程。')+'</p>'
+ if(!list.length)return '<p class="flowEmpty" role="status">'+(short?'目前沒有近期課程。':Object.values(adminFilters.courses).some(Boolean)?'沒有符合條件的課程。':'尚未新增課程。')+'</p>'
  const conflicts=conflictIds()
  const year=taipeiDay().slice(0,4)
  const head=['日期','課程','班別','請假','回覆','操作']
@@ -343,6 +353,11 @@ function memberCount(){
  const hidden=marked.filter(x=>x.closest('tr').hidden).length
  const disabled=marked.filter(x=>db.off.includes(x.value)).length
  const head=app.querySelector('.pickAllMembers'),shown=visible.filter(x=>x.checked).length
+ if(!head){
+  $('pickShown').hidden=true
+  bar.hidden=true
+  return
+ }
  head.disabled=!visible.length
  head.checked=!!visible.length&&shown===visible.length
  head.indeterminate=!!shown&&shown<visible.length
@@ -472,6 +487,6 @@ function findStudents(q){
   tr.hidden=!tr.dataset.search.includes(query)
   if(!tr.hidden)matches++
  }
- $('memberEmpty').hidden=matches>0||!q.trim()
+ $('memberEmpty').hidden=matches>0||!q.trim()||!app.querySelector('.pickAllMembers')
  memberCount()
 }

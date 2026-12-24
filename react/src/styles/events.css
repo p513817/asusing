@@ -38,6 +38,8 @@
 @media(max-width:365px){
  :is(.managedActivities .gigInfo,.activityMeta)>div{font-size:13px}
 }
+.eventEmpty p{margin:0}
+.eventEmpty button{min-height:var(--tap);margin-top:12px;padding-inline:16px;border:1px solid var(--field-line);background:var(--card);color:var(--active)}
 .eventEmpty{text-align:center;color:#576860;padding:36px 10px;border:1px dashed #ccc9bf;border-radius:14px}
 .gigLinks .formState{font-size:14px;color:#576860;margin:10px 0}
 
