@@ -1,10 +1,7 @@
 
 /* Motion runs once per navigation, never on an ordinary render. */
 #app>*,#app .hero :is(h1,p,.btn),#app .hero .train{animation:none}
-#app .hero .notes{animation:none}
-#app .hero .cloud,#app .hero .spin{animation:none}
 #app .hero rect[filter="url(#grain)"]{display:none}
-button:hover{transform:none}
 button,.option,.lesson{transition:background-color .16s,color .16s,border-color .16s,box-shadow .2s,transform .18s cubic-bezier(.22,.75,.22,1)}
 @media(prefers-reduced-motion:no-preference){
  #app.sequenced :is(.vista,.hero) .train,dialog.motionDialog[open],dialog.motionDialog.editor[open],dialog.motionDialog[open] .bar div{animation:none!important}

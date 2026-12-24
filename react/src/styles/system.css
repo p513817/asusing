@@ -66,9 +66,6 @@ button:not(:disabled),input,textarea,select{
   dialog{max-height:88dvh;overscroll-behavior:contain}
   input,textarea,select{font-size:16px}
 }
-@media(prefers-reduced-motion:reduce){
-  *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
-}
 
 
 /* Keep touch feedback separate from the transforms used for page transitions. */

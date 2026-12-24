@@ -3,7 +3,7 @@
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 "Microsoft JhengHei",sans-serif}
 button,input,textarea,select{font:inherit;color:inherit;border:0;background:none}
 button{cursor:pointer;padding:8px 12px;border-radius:12px;transition:.2s}
-button:hover{background:#23463e0d;transform:translateY(-2px)}
+@media(hover:hover) and (pointer:fine){button:enabled:hover{background:#23463e0d}}
 button:disabled{opacity:.5;cursor:default}
 header{border-bottom:1px solid var(--line)}
 .wrap{width:min(1120px,92%);margin:auto}
@@ -35,7 +35,6 @@ p{color:#51635a;margin:6px 0 16px}
 .btn:hover{background:#315d54}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:22px 0 34px}
 .tile{display:flex;align-items:center;text-align:left;gap:16px;padding:20px;border-radius:18px;background:var(--bg)}
-.tile:hover{background:var(--bg);transform:translateY(-4px)}
 .tile svg{width:54px}
 .tile b{font-size:20px;display:block}
 .tile small{letter-spacing:1px;color:#495e56}
@@ -70,9 +69,6 @@ input{accent-color:var(--ink)}
 .selected{background:var(--ink);color:white}
 .selected:hover{background:#315d54}
 a{color:var(--ink)}
-.spin{transform-origin:302px 158px;animation:spin 14s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}
-}
 
 @media(max-width:880px){header .wrap{flex-wrap:wrap;padding:14px 0;gap:9px}
 nav{order:3;overflow:auto;width:100%}
@@ -106,8 +102,6 @@ h2{font-size:22px}
 .card .flex{gap:8px}
 }
 
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}
-}
 
 
 body{letter-spacing:.025em}
@@ -140,7 +134,6 @@ h2{letter-spacing:.08em}
 .tile,.tile:hover{background:transparent;border-radius:0;padding:4px 10%;gap:18px}
 .tile+.tile{border-left:1px solid var(--line)}
 .tile svg{padding:10px;background:var(--bg);border-radius:54% 43% 51% 47%;width:60px;transform:rotate(-5deg);transition:transform .22s}
-.tile:hover svg{transform:rotate(6deg)}
 .tile b{font-family:var(--type);letter-spacing:.12em}
 .tile small{color:#506b72;letter-spacing:.08em}
 .tile span{color:#7b6347}
@@ -256,15 +249,6 @@ h1,h2,h3,.tile strong{font-weight:600}
 }
 
 
-.cloud{animation:breeze 15s ease-in-out infinite alternate}
-
-@keyframes breeze{to{transform:translateX(-38px)}
-}
-
-.notes{animation:sing 4s ease-in-out infinite alternate}
-
-@keyframes sing{to{transform:translate(7px,-9px)}
-}
 
 .hero h1,.hero p,.hero .btn{animation:printIn .85s ease-out both}
 
@@ -275,7 +259,9 @@ h1,h2,h3,.tile strong{font-weight:600}
 }
 
 .tile svg{transition:transform .45s}
-.tile:hover svg{transform:rotate(9deg) translateY(-4px)}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .tile:hover svg{transform:rotate(9deg) translateY(-4px)}
+}
 
 }
 
