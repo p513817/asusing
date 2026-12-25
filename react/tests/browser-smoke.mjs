@@ -344,7 +344,7 @@ try {
           return start.right<end.left||start.bottom<end.top
         }))
         await lessonDate.fill('2026-12-23')
-        await page.locator('#desk [name=a]').fill('18:30')
+        await page.locator('#desk [name=a]').fill(width>390?'18:00':'18:30')
         if(width>390){
           const time=page.locator('#desk [name=a]')
           await time.click()

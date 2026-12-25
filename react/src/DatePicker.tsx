@@ -95,7 +95,7 @@ function TimePicker({input,dispose}:{input:HTMLInputElement;dispose:()=>void}){
   const column=(name:string,count:number,current:number,set:(n:number)=>void)=>
     <div><strong>{name}</strong><div role="radiogroup" aria-label={name}>
       {Array.from({length:count},(_,n)=><label key={n}>
-        <input type="radio" name={name} checked={current===n} onChange={()=>set(n)}/>
+        <input type="radio" name={name} checked={current===n} onClick={e=>e.currentTarget.focus()} onChange={()=>set(n)}/>
         <span>{pad(n)}</span>
       </label>)}
     </div></div>
