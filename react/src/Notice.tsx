@@ -1,4 +1,5 @@
 import {useEffect,useState} from 'react'
+import {Check} from 'lucide-react'
 import {toast,Toaster} from 'sonner'
 
 type Kind='error'|'success'|'info'|'warning'|'loading'
@@ -26,7 +27,10 @@ function Message({text,kind,action}:{text:string;kind:Kind;action?:Action}){
   return <div id="flowNotice" data-kind={kind} role={kind==='error'?'alert':'status'}
     onMouseEnter={()=>setHover(true)} onMouseLeave={()=>setHover(false)}
     onFocus={()=>setFocus(true)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setFocus(false)}}>
-    <b aria-hidden="true">{symbols[kind]}</b>
+    <b aria-hidden="true">{kind==='success'?<>
+      <Check size={15} strokeWidth={3}/>
+      <i className="petalBurst"/>
+    </>:symbols[kind]}</b>
     <span>{text}</span>
     {action&&<button type="button" onClick={()=>{close();action.run()}}>{action.label}</button>}
     <button type="button" aria-label="關閉提示" onClick={close}>×</button>

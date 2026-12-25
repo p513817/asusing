@@ -17,6 +17,7 @@ type Attributes=Record<string,string[]>
 type Roster={groups:string[];active:number;change:(i:number)=>void}
 type Item={
   attributes?:Attributes
+  statusChanged?:boolean
   id:string; values:Record<string,string>; html:string[]; month?:string
   pick?:string
 }
@@ -53,12 +54,18 @@ function dateMarkup(label:string,html:string){
   return html.replace(/(^|<time\b[^>]*>)(\d{2})(?=\d{2}[-/]\d{2}[-/]\d{2})/,'$1<span class="dateCentury">$2</span>')
 }
 
+// Table preferences survive a paint and are discarded when the session resets.
+const statusHistory=new WeakMap<Preferences,Map<string,string>>()
+
 // Only the existing admin renderers supply markup. Use text values for table operations.
 export function sheetModel(spec:Sheet):Grid{
   const {head,rows,opens,months,primary,kind,sync,preferences}=spec
   const labels=head.map(h=>h.startsWith('<')?'':h)
   const template=document.createElement('template')
   let month=''
+  const previous=preferences&&statusHistory.get(preferences)
+  const next=new Map<string,string>()
+  let flashes=0
   const items=rows.map((row,i)=>{
     const values:Record<string,string>={}
     let pick:string|undefined
@@ -80,8 +87,19 @@ export function sheetModel(spec:Sheet):Grid{
     })
     if(kind==='leaves'||kind==='events')values['月份']=values['日期'].slice(0,7)
     if(months[i])month=months[i]
-    return {attributes:spec.attributes[i],id:pick===undefined?'static:'+i:'row:'+pick,values,html,pick,month}
+    const state=values['狀態']
+    let statusChanged=false
+    if(state&&preferences&&(kind==='leaves'||kind==='members'||kind==='teachers'||labels[primary]==='投票'||labels[primary]==='表單')){
+      const key=kind==='leaves'?JSON.stringify([values['學員'],values['日期'],values['課程']]):pick??String(i)
+      next.set(key,state)
+      if(flashes<6&&previous?.has(key)&&previous.get(key)!==state){
+        statusChanged=true
+        flashes++
+      }
+    }
+    return {statusChanged,attributes:spec.attributes[i],id:pick===undefined?'static:'+i:'row:'+pick,values,html,pick,month}
   })
+  if(preferences&&next.size)statusHistory.set(preferences,next)
   const facets=kind==='events'?['月份','對象','狀態']:kind==='courses'?['月份','群組','老師','狀態','類型']:kind==='leaves'?['月份','狀態']:['對象','狀態','角色','分類','置頂'].filter(k=>labels.includes(k))
   return {preview:spec.preview,roster:spec.roster,items,labels,primary:labels[primary],kind,sync,facets,preferences}
 }
@@ -300,7 +318,7 @@ export function AdminDataTable({grid}:{grid:Grid}){
       const account=columnVisibility['狀態']===false?null:form?formState:
         (member||kind==='teachers'||kind==='leaves'||primary==='投票')?item.values['狀態']:null
       const pin=item.values['置頂']
-      return <tr key={row.id} data-pinned={pin?pin==='置頂':undefined} data-expanded={open} data-participation={form||primary==='投票'||undefined} data-list={kind||primary} hidden={!visible.has(row.id)} data-month={month||undefined} className={member?'':'openable'}
+      return <tr key={row.id} data-status-changed={item.statusChanged||undefined} data-pinned={pin?pin==='置頂':undefined} data-expanded={open} data-participation={form||primary==='投票'||undefined} data-list={kind||primary} hidden={!visible.has(row.id)} data-month={month||undefined} className={member?'':'openable'}
         onClick={e=>{if(!(e.target as Element).closest('button,a,input,select,textarea,label,summary'))e.currentTarget.querySelector<HTMLButtonElement>('.rowOpen')?.click()}}>
         {labels.map((label,j)=>label==='置頂'||columnVisibility[label]===false?null:label===primary?
           <td key={label} className="primary" data-label={label} aria-description={pin}>

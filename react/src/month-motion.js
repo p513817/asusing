@@ -110,6 +110,7 @@ function monthSlide(old,dir,offset=0){
  const preference=matchMedia('(prefers-reduced-motion: reduce)')
  if(!grid||grid===old||preference.matches)return
  const frame=grid.parentElement
+ const labels=app.querySelectorAll('.monthChoice .monthFull,.monthChoice .monthLabel')
  old.inert=true
  old.setAttribute('aria-hidden','true')
  old.classList.add('monthLeaving')
@@ -120,6 +121,7 @@ function monthSlide(old,dir,offset=0){
   finishMonthSlide=null
   preference.removeEventListener?.('change',done)
   transition?.kill()
+  for(const label of labels){label.style.removeProperty('transform');label.style.removeProperty('opacity')}
   old.remove()
   grid.style.removeProperty('transform')
  }
@@ -131,6 +133,7 @@ function monthSlide(old,dir,offset=0){
    transition=t
    t.eventCallback?.('onComplete',done)
    const timing={duration:offset ? .27 : .33,ease:offset?'power3.out':'power2.inOut'}
+   if(labels.length)t.fromTo(labels,{y:dir*8,opacity:.55},{y:0,opacity:1,duration:.2,ease:'power2.out',clearProps:'transform,opacity'},0)
    t.fromTo(grid,{x:offset,xPercent:dir*101},{...timing,x:0,xPercent:0,clearProps:'transform'},0)
    t.fromTo(old,{x:offset},{...timing,x:0,xPercent:-dir*101,opacity:.65},0)
    return

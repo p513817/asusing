@@ -186,14 +186,14 @@ body:has(:is(#memberActions,#bulkBar):not([hidden])) .adminFab{display:none}
  body:has(#adminPage h1) #profile b{margin:0}
 }
 @media(prefers-reduced-motion:no-preference){
- .fabTrigger svg{transition:transform .18s var(--glide)}
+ .fabTrigger svg{transition:transform .21s cubic-bezier(.24,1.42,.45,1)}
  .adminFab .fabTrigger:active{transform:scale(.95)}
  .adminFab .fabMenu:popover-open{animation:fabOpen .16s var(--glide)}
  .fabMenu:popover-open>div{animation:fabItem .15s var(--glide) backwards}
- .fabMenu:popover-open>div:nth-last-child(2){animation-delay:25ms}
- .fabMenu:popover-open>div:nth-last-child(3){animation-delay:50ms}
- .fabMenu:popover-open>div:nth-last-child(4){animation-delay:75ms}
- .fabMenu:popover-open>div:nth-last-child(5){animation-delay:100ms}
+ .fabMenu:popover-open>div:nth-last-child(2){animation-delay:15ms}
+ .fabMenu:popover-open>div:nth-last-child(3){animation-delay:30ms}
+ .fabMenu:popover-open>div:nth-last-child(4){animation-delay:45ms}
+ .fabMenu:popover-open>div:nth-last-child(5){animation-delay:60ms}
 }
-@keyframes fabOpen{from{opacity:0;transform:translateY(6px) scale(.96)}}
+@keyframes fabOpen{from{opacity:0;transform:translateY(6px) scale(.94)}70%{transform:scale(1.012)}}
 @keyframes fabItem{from{opacity:0;transform:translateY(4px)}}

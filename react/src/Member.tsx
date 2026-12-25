@@ -1,4 +1,4 @@
-import {useState,type ReactNode} from 'react'
+import {useEffect,useRef,useState,type ReactNode} from 'react'
 import {Music} from 'lucide-react'
 import type {Scope,Login,Home,Lesson,MemberActivity} from './model'
 
@@ -19,7 +19,9 @@ export function SignIn({art,login}:Login){
   const [error,report]=useState('')
   return <section className="boarding" aria-labelledby="clubTitle">
     <div className="vista">
-      <div className="mast"><div className="wordmark"><i aria-hidden="true"><Music size="65%"/></i> ASUSING</div>
+      <div className="mast"><div className="wordmark"><i aria-hidden="true"><Music size="65%"/></i>
+        <span aria-label="ASUSING" role="img">{Array.from('ASUSING',(letter,i)=>
+          <span key={i} aria-hidden="true" style={{animationDelay:i*32+'ms'}}>{letter}</span>)}</span></div>
         <h1 id="clubTitle">華碩歌唱社</h1></div>
       <Scene art={art}/>
     </div>
@@ -68,11 +70,46 @@ function taskDate(date:string,today:string){
   const reminder=days===0?'今天截止':days===1?'明天截止':'截止'
   return short(date)+' '+reminder
 }
+function useCardLight(enabled:boolean){
+  const ref=useRef<HTMLButtonElement>(null)
+  useEffect(()=>{
+    const card=ref.current
+    if(!enabled||!card)return
+    const media=matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)')
+    let frame=0,x=0,y=0
+    const move=(event:PointerEvent)=>{
+      if(event.pointerType==='touch')return
+      x=event.clientX
+      y=event.clientY
+      if(!frame)frame=requestAnimationFrame(()=>{
+        frame=0
+        const rect=card.getBoundingClientRect()
+        card.style.setProperty('--light-x',x-rect.left+'px')
+        card.style.setProperty('--light-y',y-rect.top+'px')
+      })
+    }
+    function stop(){
+      cancelAnimationFrame(frame)
+      frame=0
+      card?.removeEventListener('pointermove',move)
+    }
+    function sync(){
+      stop()
+      if(media.matches)card?.addEventListener('pointermove',move)
+    }
+    sync()
+    media.addEventListener('change',sync)
+    return ()=>{stop();media.removeEventListener('change',sync)}
+  },[enabled])
+  return ref
+}
+
 export function Dashboard({next,today,name,reminder,tasks,news,all}:Home){
+  const light=useCardLight(!!next)
   return <>
     <h1 className="homeGreeting">嗨，{name}！<Blossom/></h1>
     <section className="flowSummary" aria-label="最近課程">
-      {next?<button className="nextLesson" type="button" onClick={next.open}>
+      {next?<button ref={light} className="nextLesson" type="button" onClick={next.open}>
         <svg aria-hidden="true" className="waves" width="150" height="66">
           <defs>
             <pattern id="clubWaves" width="36" height="18" patternUnits="userSpaceOnUse">

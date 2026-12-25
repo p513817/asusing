@@ -23,7 +23,7 @@ function play(){
  if(reduce.matches||!stage||!document.createElementNS)return
  const a=active={progress:0}
  const w=window.innerWidth,h=window.innerHeight,unit=Math.min(w,h)
- const count=w<600?17:31
+ const count=w<600?10:18
  const duration=w<600?2.15:2.55
  const wave=Math.PI*2
  const clamp=x=>Math.min(1,Math.max(0,x))
@@ -65,8 +65,11 @@ function play(){
    n.style.transform='translate3d('+(x-size/2)+'px,'+(y-size/2)+'px,0) rotate('+rotation+'deg) scale('+scale+')'
   }
  })
+ // Cap decorative updates independently of the display refresh rate.
+ let last=-1
  function draw(t){
-  if(active!==a)return
+  if(active!==a||t<1&&(t-last)*duration<1/40)return
+  last=t
   for(const move of notes)move(t)
  }
  draw(0)

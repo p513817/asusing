@@ -124,7 +124,7 @@ dialog>.flex:first-child button[aria-label="關閉"]{
   body:not(.staffMode) #side #nav:has(.on)::before{
    content:"";position:absolute;inset:1px auto 1px 0;width:calc(25% - 3px);border-radius:19px;
    background:linear-gradient(130deg,#fbe9db,#f7dfd0);box-shadow:inset 0 0 0 1px #ac482010;
-   pointer-events:none;transform:translateX(var(--nav-x,0px));transition:transform .32s var(--settle)
+   pointer-events:none;transform:translateX(var(--nav-x,0px));transition:transform .23s var(--settle)
   }
   #nav:has(>button:nth-child(2).on){--nav-x:calc(100% + 4px)}
   #nav:has(>button:nth-child(3).on){--nav-x:calc(200% + 8px)}

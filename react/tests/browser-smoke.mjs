@@ -27,6 +27,7 @@ try {
   const engine = (process.argv[2] ?? process.env.BROWSER) === 'webkit' ? webkit : chromium
   browser = await engine.launch()
   const url = 'http://127.0.0.1:' + server.address().port + '/club/'
+  await checkMotionFeedback(browser,url)
   await checkCompactScreens(browser,url)
   await checkScheduleCards(browser,url)
   await checkKeyboardAccess(browser,url)
@@ -860,6 +861,40 @@ async function checkLeaveTable(browser,url){
    assert.equal(await p.locator('#leaveTable tbody tr').count(),1)
   }
  }finally{await p.close()}
+}
+
+async function checkMotionFeedback(browser,url){
+  const page=await browser.newPage({viewport:{width:390,height:760},hasTouch:true,reducedMotion:'no-preference'})
+  try{
+    await page.goto(url+'?demo=play&scene=full')
+    await page.evaluate(()=>{switchPlayUser('');go(7)})
+    await page.evaluate(()=>go(6))
+    await page.waitForFunction(()=>document.querySelector('.metrics strong[data-frame]'))
+    await page.emulateMedia({reducedMotion:'reduce'})
+    await page.waitForFunction(()=>!document.querySelector('[data-frame]'))
+    await page.evaluate(()=>{switchPlayUser('Demo01');go(0);openPoll(0)})
+    await page.emulateMedia({reducedMotion:'no-preference'})
+    await page.locator('.ballot input').first().check()
+    await page.getByText('送出投票',{exact:true}).click()
+    await page.getByText('確認送出',{exact:true}).click()
+    await page.locator('.voteSuccess').waitFor()
+    assert.equal(await page.locator('.pollPercent').first().textContent(),'100')
+    await page.emulateMedia({reducedMotion:'reduce'})
+    await page.waitForFunction(()=>!document.querySelector('[data-frame]'))
+    assert.ok(await page.locator('.voteSuccess .petalBurst').isHidden())
+    await page.keyboard.press('Escape')
+    await page.evaluate(()=>go(1))
+    await page.emulateMedia({reducedMotion:'no-preference'})
+    const label=page.locator('.monthLabel')
+    const original=await label.textContent()
+    await page.locator('#nextMonth').click()
+    await page.locator('#prevMonth').click()
+    await page.waitForFunction(()=>!document.querySelector('.monthLabel').style.transform)
+    assert.equal(await label.textContent(),original)
+    await page.evaluate(()=>go(0))
+    await page.locator('.nextLesson').hover()
+    assert.equal(await page.locator('.nextLesson').evaluate(el=>el.style.getPropertyValue('--light-x')),'')
+  }finally{await page.close()}
 }
 
 async function checkCompactScreens(browser,url){

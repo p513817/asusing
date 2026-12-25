@@ -55,7 +55,7 @@ function poll(i,adminView=false,inner=false){if(!canPoll(i))return '';adminView=
  if(v&&!adminView)s+='<p class="feedback">你的選擇　'+v.map(j=>esc(opts[j])).join('、')+'</p>'
  s+=opts.map((o,j)=>{
  const n=counts[j]+users.filter(u=>db.votes[u+':'+i].includes(j)).length,mine=!adminView&&v?.includes(j)
- return show?'<div class="flex"><span>'+esc(o)+(mine?' ✓':'')+'</span><b>'+n+' 票 · '+Math.round(n/Math.max(1,total)*100)+'%</b></div><div class="bar '+(mine?'mine':'')+'"><div style="width:'+Math.min(100,n/Math.max(1,total)*100)+'%"></div></div>':'<label class="option"><input onchange="reviewReset(this)" type="'+(max===1?'radio':'checkbox')+'" name="p'+i+'" value="'+j+'">'+esc(o)+'</label>'
+ return show?'<div class="flex"><span>'+esc(o)+(mine?' ✓':'')+'</span><b>'+n+' 票 · <span class="pollPercent">'+Math.round(n/Math.max(1,total)*100)+'</span>%</b></div><div class="bar '+(mine?'mine':'')+'"><div style="width:'+Math.min(100,n/Math.max(1,total)*100)+'%"></div></div>':'<label class="option"><input onchange="reviewReset(this)" type="'+(max===1?'radio':'checkbox')+'" name="p'+i+'" value="'+j+'">'+esc(o)+'</label>'
  }).join('')
  return s+(show?'<small>'+(done?'最終結果':'目前結果')+' · 比例依投票人數計算</small>':'<div class="feedback" role="status"></div><div class="dialogActions"><button type="button" hidden onclick="reviewReset(this)">返回修改</button><button type="button" class="btn" onclick="vote('+i+',this)">送出投票</button></div>')+(inner?'':'</div>')
 }
@@ -91,7 +91,8 @@ function vote(i,b){if(auth||!canPoll(i))return;
  render()
  modal.querySelector('h2').textContent='投票結果'
  }
- card.innerHTML='<p role="status" class="feedback">'+note+'</p>'+poll(i,false,true)
+ card.innerHTML='<p role="status" class="feedback voteSuccess"><i class="petalBurst" aria-hidden="true"></i>'+note+'</p>'+poll(i,false,true)
+ studioMotion.pollResults(card)
  card.focus({preventScroll:true});card.scrollIntoView({block:'nearest',inline:'nearest'})
 }
 

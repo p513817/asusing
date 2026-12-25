@@ -51,13 +51,13 @@ button,.option,.lesson{transition:background-color .16s,color .16s,border-color 
 
 /* Short feedback on the element that changed, with no persistent animation layers. */
 @media(prefers-reduced-motion:no-preference){
- .blossom{animation:petalOpen .42s .12s var(--glide) backwards}
+ .blossom{animation:petalOpen .48s .12s var(--glide) backwards}
  .playEntry span,.gridAction svg,#revealPass svg,dialog>.flex button[aria-label="關閉"] svg{
   transition:transform .18s var(--glide)
  }
  #revealPass[aria-pressed=true] svg{transform:scale(1.12)}
  .playEntry:is(:focus-visible,:active) span{transform:translateX(3px)}
- #nav button.on svg,.sceneChoices button[aria-pressed=true],.adminGrid input[type=checkbox]:checked{
+ .sceneChoices button[aria-pressed=true]{
   animation:stampTap .22s var(--glide)
  }
  dialog details[open]>summary~:first-of-type{animation:softReveal .18s ease-out}
@@ -68,7 +68,63 @@ button,.option,.lesson{transition:background-color .16s,color .16s,border-color 
   dialog>.flex button[aria-label="關閉"]:hover svg{transform:rotate(12deg)}
  }
 }
-@keyframes petalOpen{from{opacity:0;transform:rotate(-48deg) scale(.65)}}
+@keyframes petalOpen{from{opacity:0;transform:rotate(-68deg) scale(.7)}}
 @keyframes stampTap{0%{transform:scale(.93)}65%{transform:scale(1.04)}}
 @keyframes softReveal{from{opacity:0;transform:translateY(-3px)}}
 @keyframes noteTilt{35%{transform:rotate(-10deg)}70%{transform:rotate(5deg)}}
+
+/* The original digits reserve the final width throughout a count. */
+.metrics strong,.pollPercent{font-variant-numeric:tabular-nums}
+.pollPercent[data-frame]{text-align:right;display:inline-block}
+:is(.metrics strong,.pollPercent)[data-frame]{position:relative;-webkit-text-fill-color:transparent}
+:is(.metrics strong,.pollPercent)[data-frame]::after{
+ content:attr(data-frame);content:attr(data-frame) / "";position:absolute;inset:0;-webkit-text-fill-color:currentColor
+}
+#flowNotice[data-kind=success] b{position:relative;display:grid;place-items:center;flex:none;height:21px}
+.voteSuccess{position:relative;padding-left:24px}
+.voteSuccess::before{content:"✓";position:absolute;left:2px;color:var(--active)}
+.petalBurst{display:none}
+.monthChoice .monthFull{display:inline-block}
+@media(prefers-reduced-motion:no-preference){
+ .wordmark>span>span{display:inline-block;animation:letterRise .32s var(--glide) backwards}
+ #flowNotice[data-kind=success] b svg,.voteSuccess::before{animation:stampTap .24s var(--glide)}
+ #flowNotice[data-kind=success] b svg path{stroke-dasharray:24;animation:inkCheck .24s var(--glide)}
+ .petalBurst{
+  display:block;position:absolute;top:50%;left:50%;width:5px;height:7px;margin:-3px 0 0 -2px;
+  border-radius:70% 20% 70% 30%;opacity:0;pointer-events:none;
+  box-shadow:0 -19px #da8065,17px -9px #da9c41,17px 10px #81a997,0 19px #da8065,-17px 10px #da9c41,-17px -9px #81a997;
+  animation:petalsOut .48s .03s ease-out
+ }
+ .voteSuccess .petalBurst{left:9px;top:13px}
+ .adminGrid tr[data-status-changed] .accountLight{animation:lightOnce .38s ease-out}
+ .adminGrid tr[data-status-changed] .statusPill::before{animation:lightOnce .38s ease-out}
+ .flowEmpty::before,.eventEmpty::before,.quiet::before{
+  content:"♫";content:"♫" / "";display:inline-block;margin-right:6px;color:var(--red);
+  animation:notePop .32s var(--glide)
+ }
+}
+@media(prefers-reduced-motion:no-preference) and (forced-colors:none){
+ .adminGrid .pickTarget{position:relative}
+ .adminGrid .pickTarget:has(input:checked)::after{
+  content:"";position:absolute;pointer-events:none;width:11px;height:6px;top:50%;left:50%;
+  border:solid white;border-width:0 0 2px 2px;transform:translate(-50%,-70%) rotate(-45deg);
+ }
+ .adminGrid .pickTarget:has(input:checked:focus)::after{animation:tickDraw .16s ease-out}
+ .adminGrid .pickTarget input:checked:not(:indeterminate){appearance:none;background:var(--red);border:0;border-radius:3px}
+ .adminGrid .pickTarget:has(input:indeterminate)::after{display:none}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ #app .nextLesson{overflow:hidden}
+ #app .nextLesson::before{
+  content:"";position:absolute;left:0;top:0;pointer-events:none;width:260px;height:260px;border-radius:50%;
+  background:radial-gradient(circle,#ffdc8a29,transparent 70%);opacity:0;transition:opacity .18s ease-out;
+  transform:translate3d(calc(var(--light-x,50%) - 50%),calc(var(--light-y,50%) - 50%),0)
+ }
+ #app .nextLesson:hover::before{opacity:1}
+}
+@keyframes letterRise{from{opacity:.45;transform:translateY(4px)}}
+@keyframes tickDraw{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes inkCheck{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+@keyframes petalsOut{0%{opacity:0;transform:scale(.35) rotate(-15deg)}32%{opacity:1}100%{opacity:0;transform:scale(1.25) rotate(20deg)}}
+@keyframes lightOnce{40%{box-shadow:0 0 0 4px #68b89742}}
+@keyframes notePop{from{opacity:0;transform:translateY(4px) rotate(-12deg)}65%{transform:translateY(-2px) rotate(6deg)}}

@@ -17,8 +17,38 @@ const studioMotion=(()=>{
    y:0,scale:1,duration:.2,ease:'back.out(1.5)',clearProps:'transform'
   })
  }
+ // Leave the actual value in place for layout and assistive technology.
+ function countUp(t,nodes,duration,at){
+  const cells=Array.from(nodes).slice(0,12).filter(el=>Number(el.textContent)>0)
+  if(!cells.length)return
+  const values=cells.map(el=>Number(el.textContent))
+  const state={progress:0}
+  const clear=()=>cells.forEach(el=>delete el.dataset.frame)
+  t.to(state,{inherit:false,progress:1,ease,duration,onUpdate(){
+   cells.forEach((el,i)=>{
+    const text=String(Math.round(values[i]*state.progress))
+    if(el.dataset.frame!==text)el.dataset.frame=text
+   })
+  },onComplete:clear},at)
+  return clear
+ }
+ let results=null,clearResults,clearMetrics
+ function pollResults(root){
+  results?.revert()
+  results=null
+  clearResults?.()
+  clearResults=null
+  if(reduce.matches||!window.gsap?.timeline)return
+  const bars=root.querySelectorAll('.ballot .bar div')
+  if(!bars.length)return
+  results=window.gsap.timeline()
+  results.from(bars,{scaleX:0,transformOrigin:'left',duration:.45,ease,clearProps:'transform'},0)
+  clearResults=countUp(results,root.querySelectorAll('.pollPercent'),.45,0)
+ }
  function stop(){
   timeline?.revert()
+  clearMetrics?.()
+  clearMetrics=null
   timeline=null
  }
  function beforePaint(){
@@ -61,6 +91,7 @@ const studioMotion=(()=>{
     intro('.eventEmpty',.045,.04)
    }else{
     intro(':scope > .barTop,:scope > h2,:scope > small,:scope > .flex,.monthBar',0)
+    if(auth&&page===6)clearMetrics=countUp(t,app.querySelectorAll('.metrics strong'),.55,.08)
     intro('.metrics > button,.roster article,.duet article,.lessons:first-of-type .lesson,.pollGroup',.065)
     intro(':scope > .sheet,:scope > .calendar,:scope > .pair,:scope > .row,:scope > .filters,.monthFrame',.04,.025,5)
    }
@@ -71,6 +102,12 @@ const studioMotion=(()=>{
   }catch(e){stop();app.classList.remove('sequenced')}
  }
  function resetDialog(){
+  if(results){
+   results.revert()
+   results=null
+   clearResults?.()
+   clearResults=null
+  }
   opening?.revert()
   opening=null
   modal.classList?.remove?.('motionDialog')
@@ -141,7 +178,8 @@ const studioMotion=(()=>{
    }
    opening=window.gsap.timeline()
    opening.from(modal,{opacity:.55,scale:.99,duration:.12,ease})
-   const bars=modal.querySelectorAll('.bar div')
+   pollResults(modal)
+   const bars=modal.querySelectorAll('.bar:not(.ballot .bar) div')
    if(bars.length)opening.from(bars,{scaleX:0,transformOrigin:'left',duration:.45,ease},.11)
   }catch{resetDialog()}
  }
@@ -154,7 +192,7 @@ const studioMotion=(()=>{
   try{
    opening?.pause()
    const {opacity,transform}=getComputedStyle(modal)
-   const target='scale(.985)'
+   const target=modal.classList.contains('studentPreview')&&!modal.classList.contains('memberDetail')?'translateY(12px) scale(.96)':'scale(.99)'
    const exit=modal.animate([{opacity,transform},{opacity:0,transform:target}],{
     duration:motionTime("quick")*1000,easing:'cubic-bezier(.33,.17,.67,.5)',fill:'forwards'
    })
@@ -181,6 +219,6 @@ const studioMotion=(()=>{
   if(closing){cancelExit();modal.close()}
   resetDialog()
  })
- return {shiftDetail,takePager,restorePager:pager=>{dayPager=pager},beforePaint,enter,dismiss,cancelExit,resetDialog,reveal,dayShift,mountDayPager}
+ return {pollResults,shiftDetail,takePager,restorePager:pager=>{dayPager=pager},beforePaint,enter,dismiss,cancelExit,resetDialog,reveal,dayShift,mountDayPager}
 })()
 
