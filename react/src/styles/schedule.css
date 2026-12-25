@@ -72,15 +72,15 @@ button.teacherLink{color:var(--tag-ink);background:var(--tag-soft);min-height:44
 @media(prefers-reduced-motion:no-preference){.monthChoices{animation:showTools .16s ease-out}}
 .timelineFilter[data-active=true],.schedulePanel :is(.periodSwitch,.timelineFilter):hover{background:var(--tag-soft)}
 .schedulePanel :is(.periodSwitch:focus-visible,.timelineFilter:focus-visible,.monthChoices button:focus-visible){outline:2px solid var(--ring);outline-offset:-2px}
-.scheduleFab :is(.toolDots,.toolClose){transform-origin:12px 12px}
-.scheduleFab .toolClose{opacity:0;transform:rotate(-45deg) scale(.72)}
-.scheduleAnchor:has(:popover-open) .toolDots{opacity:0;transform:rotate(45deg) scale(.72)}
-.scheduleAnchor:has(:popover-open) .toolClose{opacity:1;transform:none}
+:is(.scheduleFab,.fabTrigger) :is(.toolDots,.toolClose){transform-origin:12px 12px}
+:is(.scheduleFab,.fabTrigger) .toolClose{opacity:0;transform:rotate(-45deg) scale(.72)}
+:is(.scheduleAnchor,.adminFab):has(:popover-open) .toolDots{opacity:0;transform:rotate(45deg) scale(.72)}
+:is(.scheduleAnchor,.adminFab):has(:popover-open) .toolClose{opacity:1;transform:none}
 @media(max-width:760px){
  .scheduleAnchor{--dock:calc(64px + env(safe-area-inset-bottom))}
 }
 @media(prefers-reduced-motion:no-preference){
- .scheduleFab :is(.toolDots,.toolClose){transition:opacity .14s ease-out,transform .2s var(--settle)}
+ :is(.scheduleFab,.fabTrigger) :is(.toolDots,.toolClose){transition:opacity .14s ease-out,transform .2s var(--settle)}
  .schedulePanel:popover-open{animation:showTools .2s cubic-bezier(.2,.75,.3,1)}
 }
 @keyframes showTools{from{opacity:0;transform:translateY(6px) scale(.94)}}

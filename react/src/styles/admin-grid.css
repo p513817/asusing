@@ -109,6 +109,7 @@ dialog.gridSheet{position:fixed;padding:0;inset:auto 0 0;margin:auto;width:100%;
  .adminGrid .activityRowActions{display:contents}
  .staffMode #app .adminGrid .sheet td button.gridAction{display:grid;place-items:center;width:44px;height:44px;padding:0;background:transparent;color:var(--active);border:0}
  .adminGrid .gridAction svg{display:block;width:16px;height:16px}
+ #app .adminGrid .rowTitle .rowOpen{min-width:44px}
  .adminGrid .rowTitle{display:flex;align-items:center;gap:7px}
  .adminGrid .rowTitle>span:first-child{min-width:0}
  .adminGrid .accountLight{display:inline-flex;flex:none;font-size:12px;color:var(--muted)}
@@ -163,7 +164,6 @@ body:has(:is(#memberActions,#bulkBar):not([hidden])) .adminFab{display:none}
  background:var(--red);color:white;border:1px solid #ffffff66;box-shadow:0 4px 14px #58291235
 }
 .adminFab .fabTrigger:is(:hover,[aria-expanded=true]){background:#97331c}
-.adminFab .fabTrigger[aria-expanded=true] svg{transform:rotate(45deg)}
 .adminFab .fabMenu{
  position:fixed;inset:auto var(--edge) calc(var(--dock) + 60px) auto;margin:0;
  padding:6px;max-width:calc(100vw - 32px);max-height:calc(100dvh - var(--dock) - 76px);
@@ -187,7 +187,6 @@ body:has(:is(#memberActions,#bulkBar):not([hidden])) .adminFab{display:none}
  body:has(#adminPage h1) #profile b{margin:0}
 }
 @media(prefers-reduced-motion:no-preference){
- .fabTrigger svg{transition:transform .21s cubic-bezier(.24,1.42,.45,1)}
  .adminFab .fabTrigger:active{transform:scale(.95)}
  .adminFab .fabMenu:popover-open{animation:fabOpen .16s var(--glide)}
  .fabMenu:popover-open>div{animation:fabItem .15s var(--glide) backwards}

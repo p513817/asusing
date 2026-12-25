@@ -83,6 +83,7 @@
  .monthNav .monthChoice{font-size:20px}
 }
 @media(max-width:375px){
+ .weekRow,.monthFrame .calendar{column-gap:2px}
 }
 
 .daySlides{display:flex;flex-direction:column;flex:1;min-height:0;touch-action:pan-y pinch-zoom}

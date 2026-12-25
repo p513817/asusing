@@ -712,7 +712,9 @@ async function checkAdminGrid(browser,url){
     await p.evaluate(()=>{switchPlayUser('');go(8)})
     const fab=p.locator('.fabTrigger')
     assert.ok(await fab.evaluate(b=>b.offsetWidth>=44&&b.offsetHeight>=44))
+    assert.equal(await fab.locator('.toolDots').count(),1)
     await fab.click()
+    await p.waitForFunction(()=>getComputedStyle(document.querySelector('.fabTrigger .toolClose')).opacity==='1')
     const add=p.getByRole('menuitem',{name:'批次新增'})
     await add.click()
     await p.getByText('批次新增學員',{exact:true}).first().waitFor()
@@ -978,6 +980,7 @@ async function checkPlayground(browser,url){
     assert.equal(top,tableTop)
     assert.equal(await page.locator('#adminPage h1').innerText(),await page.locator('#app').getAttribute('aria-label'))
     assert.equal(await page.locator('.fabTrigger').count(),section===10?0:1)
+    assert.equal(await page.locator('.fabTrigger .toolDots').count(),[7,8].includes(section)?1:0)
     const list=page.locator('.adminGrid tbody')
     assert.ok(await list.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
     if([8,12].includes(section)){

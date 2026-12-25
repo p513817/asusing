@@ -1,3 +1,4 @@
+import {ActionMenuIcon} from './ActionMenuIcon'
 import {useId,useRef,useState,type KeyboardEvent} from 'react'
 import {createPortal} from 'react-dom'
 import {CalendarClock,Download,FolderPlus,Pencil,Plus,Trash2,UserPlus} from 'lucide-react'
@@ -49,7 +50,7 @@ function AdminFab({title,actions,group}:AdminList){
         last.current=e.key==='ArrowUp'
         menu.current?.showPopover()
       }}>
-      <Plus size={25} aria-hidden="true"/>
+      {multiple?<ActionMenuIcon/>:<Plus size={25} aria-hidden="true"/>}
     </button>
     {multiple&&<div id={id} ref={menu} className="fabMenu" popover="auto" role="menu" aria-label={label}
       onKeyDown={navigate} onBlur={e=>{

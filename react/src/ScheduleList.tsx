@@ -1,3 +1,4 @@
+import {ActionMenuIcon} from './ActionMenuIcon'
 import {Tooltip} from './Tooltip'
 import {FilterChip,FilterIcon} from './ScheduleFilters'
 import {gsap} from 'gsap'
@@ -69,10 +70,7 @@ export function ScheduleTrigger({trigger,id,label,filtered,hint}:{
   return (
     <button ref={trigger} type="button" className="scheduleFab" popoverTarget={id}
       aria-label={label} data-filtered={filtered}>
-      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-        <g className="toolDots"><circle cx="4" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="20" cy="12" r="2"/></g>
-        <path className="toolClose" d="M5 5L19 19M5 19L19 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-      </svg><Tooltip text={hint}/>
+      <ActionMenuIcon/><Tooltip text={hint}/>
     </button>
   )
 }
