@@ -148,9 +148,7 @@ function markEditorChips(){
  for(const box of app.querySelectorAll?.('.relationBox')||[])markPrimary(box)
 }
 function editorHtml(){
- const parent=editorStack.at(-1)
- const back=parent?parent.title:adminNames[editor.page]||'後台'
- return adminHeading(esc(editor.title),btn('← 返回'+esc(back),'closeEditor()'))+
+ return adminHeading(esc(editor.title))+
   '<form id="desk" class="editorPage">'+editor.body+
   '<div class="editorFooter"><p id="err" role="alert" class="feedback"></p><button type="button" onclick="closeEditor()">取消</button><button class="btn" type="submit">'+esc(editor.button)+'</button></div></form>'
 }

@@ -2,6 +2,7 @@ import {mountDialog,useModal} from './Dialog'
 import {useId,useLayoutEffect,useRef,useState} from 'react'
 import {flushSync} from 'react-dom'
 
+import {Choice} from './Choice'
 import {blankTeacher,type Teacher} from './Teachers'
 type Fields={
   previous:{date:string,scope:string,count:number}|null
@@ -15,16 +16,20 @@ export type ScheduleProps={
 export function SchedulePanel({teachers,store,fields}:ScheduleProps){
   const [list,setList]=useState(teachers)
   const [message,setMessage]=useState('')
-  const [query,setQuery]=useState('')
+  const [newName,setNewName]=useState<string|null>(null)
   const [picked,setPicked]=useState(fields.selected)
   function syncPicked(form:HTMLFormElement){
     setPicked(Array.from(form.querySelectorAll<HTMLInputElement>('[name=teacherIds]:checked'),el=>el.value))
   }
-  const search=useRef<HTMLInputElement>(null)
+  const picker=useRef<HTMLDivElement>(null)
+  function toggle(id:string){
+    const inputs=picker.current?.querySelectorAll<HTMLInputElement>('[name=teacherIds]')
+    Array.from(inputs??[]).find(input=>input.value===id)?.click()
+  }
   useLayoutEffect(()=>{
-    const form=search.current?.form
+    const form=picker.current?.closest('form')
     if(!form)return
-    const refresh=()=>{setList(fields.teachersNow());syncPicked(form);setQuery('')}
+    const refresh=()=>{setList(fields.teachersNow());syncPicked(form);setNewName(null)}
     form.addEventListener('schedule-refresh',refresh)
     return ()=>form.removeEventListener('schedule-refresh',refresh)
   },[fields])
@@ -33,15 +38,13 @@ export function SchedulePanel({teachers,store,fields}:ScheduleProps){
     if(typeof result==='string'){setMessage(result);return}
     flushSync(()=>{
       setList(result.teachers)
-      setQuery('')
+      setNewName(null)
       setMessage('已加入名單並選取。')
     })
-    const option=search.current?.form?.querySelector<HTMLInputElement>('input[name=teacherIds][value="'+result.id+'"]')
-    if(option&&!option.checked)option.click()
+    toggle(result.id)
   }
   const {from,to,event,place,places,selected}=fields
   const options=list.filter(t=>t.active||selected.includes(t.id))
-  const matches=(t:Teacher)=>t.name.toLowerCase().includes(query.trim().toLowerCase())
   return <>
     <div className="lessonPair">
       <label>開始時間<input type="time" name="a" required defaultValue={from}/></label>
@@ -49,19 +52,22 @@ export function SchedulePanel({teachers,store,fields}:ScheduleProps){
     </div>
     <label>地點<input name={event?'where':'place'} list="schedulePlaces" defaultValue={place} placeholder="輸入或選擇地點，留空為待定"/></label>
     <datalist id="schedulePlaces">{places.map(p=><option key={p} value={p}/>)}</datalist>
-    <details className="teacherPicker" onToggle={e=>{if(!e.currentTarget.open){setQuery('');setMessage('')}}}>
-      <summary><span>老師（選填，可複選）</span><strong>{options.filter(t=>picked.includes(t.id)).map(t=>t.name).join('、')||'選擇老師'}</strong></summary>
-      <input ref={search} type="search" aria-label="搜尋老師" placeholder="搜尋老師或輸入新姓名" maxLength={32} value={query}
-        onChange={e=>{setQuery(e.target.value);setMessage('')}} onKeyDown={e=>{if(e.key==='Enter')e.preventDefault()}}/>
-      <div className="teacherChoices">
-        {options.map(t=><label key={t.id} hidden={!matches(t)} className="teacherChoice">
-          <input type="checkbox" name="teacherIds" value={t.id} defaultChecked={selected.includes(t.id)} onChange={e=>syncPicked(e.currentTarget.form!)}/>
-          <span>{t.name}</span>
-        </label>)}
+    <div className="teacherPicker" ref={picker}>
+      <div className="teacherHeading"><span>老師（選填，可複選）</span>
+        <button type="button" aria-expanded={newName!==null} onClick={()=>{setNewName(newName===null?'':null);setMessage('')}}>{newName===null?'＋ 新增老師':'取消新增'}</button>
       </div>
-      {query.trim()&&!options.some(matches)&&<button type="button" onClick={()=>save({...blankTeacher,name:query})}>立即新增「{query.trim()}」並選取</button>}
+      <Choice label="老師（選填，可複選）" placeholder="選擇老師" value={picked} change={toggle}
+        options={options.map(t=>({value:t.id,label:t.name}))}/>
+      {/* Keep native form events and draft restoration in sync. */}
+      <div hidden>{options.map(t=><input key={t.id} type="checkbox" name="teacherIds" value={t.id}
+        defaultChecked={selected.includes(t.id)} onChange={e=>syncPicked(e.currentTarget.form!)}/>)}</div>
+      {newName!==null&&<div className="teacherAdd">
+        <input autoFocus aria-label="新老師姓名" placeholder="新老師姓名" maxLength={32} value={newName}
+          onChange={e=>{setNewName(e.target.value);setMessage('')}} onKeyDown={e=>{if(e.key==='Enter')e.preventDefault()}}/>
+        <button type="button" disabled={!newName.trim()} onClick={()=>save({...blankTeacher,name:newName.trim()})}>新增並選取</button>
+      </div>}
       <div role="status">{message}</div>
-    </details>
+    </div>
     <ScheduleNotice {...fields}/>
   </>
 }

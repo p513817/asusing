@@ -33,8 +33,8 @@ export function ResponsivePopover(props:Props){
     <Popover.Portal>
       <Popover.Content aria-label={title} className="gridPanel gridPopover" align="start" sideOffset={6} collisionPadding={10}
         onCloseAutoFocus={event=>event.preventDefault()}
-        onInteractOutside={e=>{if(anchor.contains(e.target as Node))e.preventDefault()}}
-        onEscapeKeyDown={()=>anchor.focus({preventScroll:true})}>
+        onInteractOutside={e=>{if(anchor.contains(e.target as Node)||(e.target instanceof Element&&e.target.closest('.datePicker')))e.preventDefault()}}
+        onEscapeKeyDown={e=>{const picker=document.querySelector<HTMLDialogElement>('.datePicker[open]');if(picker){e.preventDefault();picker.close()}else anchor.focus({preventScroll:true})}}>
         <Popover.Title>{title}</Popover.Title>
         {children}
       </Popover.Content>

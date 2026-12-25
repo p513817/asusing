@@ -175,20 +175,10 @@ dialog.editor #desk :is(input,textarea,select,.addQ){scroll-margin-block:86px ca
 
 /* Course editor */
 #desk .lessonPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0;align-items:end}
-#desk .lessonPair select:is([name=scope],[name=tentative]){appearance:none;cursor:pointer}
-#desk .lessonPair select:is([name=scope],[name=tentative])::picker-icon{display:none}
 #desk .lessonPair[hidden]{display:none}
 #desk .lessonPair>:only-child,#desk .lessonPair>label:has(+[hidden]){grid-column:1/-1}
-#desk .lessonPair label,#desk .lessonKinds{margin:0;min-width:0}
+#desk .lessonPair label{margin:0;min-width:0}
 #desk .lessonPair :is(input:not([type=radio]),select){display:block;min-width:0;height:46px;margin:4px 0 0;padding:8px;font-size:16px}
-#desk .lessonKinds{border:0;padding:0}
-#desk .lessonKinds legend{padding:0;color:inherit;font:inherit}
-.lessonKinds>div{display:flex;align-items:stretch;margin-top:4px;border-radius:10px;background:#e5eee8;color:var(--active)}
-#desk .lessonKinds label{position:relative;flex:1;cursor:pointer}
-#desk .lessonKinds input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
-.lessonKinds span{display:grid;place-items:center;min-height:46px;font-size:14px;letter-spacing:normal;border-radius:9px}
-.lessonKinds input:checked+span{background:var(--active);color:white;font-weight:600}
-.lessonKinds input:focus-visible+span{outline:3px solid var(--ring);outline-offset:2px}
 #lessonPreview:not(:empty){padding:10px 14px;border-radius:10px;font-size:14px;background:#faece3;color:#94341e}
 @media(max-width:410px){
  dialog.editor:has(.lessonPair){padding-inline:16px}
@@ -197,9 +187,6 @@ dialog.editor #desk :is(input,textarea,select,.addQ){scroll-margin-block:86px ca
 }
 @media(max-width:350px){
  #desk .lessonPair{grid-template-columns:minmax(0,1fr)}
-}
-@media(forced-colors:active){
- .lessonKinds input:checked+span{outline:2px solid Highlight;outline-offset:-3px}
 }
 
 /* Compact question editor */

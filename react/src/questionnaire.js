@@ -54,14 +54,13 @@ function build(i=-1,copy=false,standalone=false,date=db.courses[i]?.[0]||taipeiD
  const x=i<0?{}:meta(i)
  standalone=standalone||x.standalone||false
  const locked=!copy&&submissions(i).length>0
- const types=lessonKinds.map(type=>'<label><input type="radio" name="kind" value="'+type+'" '+(courseTypeSafe(i)===type?'checked':'')+'><span>'+type+'</span></label>').join('')
+ const types=lessonKinds.map(type=>'<option'+(courseTypeSafe(i)===type?' selected':'')+'>'+type+'</option>').join('')
  const links=x.links||[],items=questions(i)
  // Every part of the editor is a visible section; nothing is folded away.
  const basics=editorSection(standalone?'表單資訊':'基本資訊','<small id="draftStatus" role="status"></small>'+field(standalone?'表單名稱':'課程名稱','title',t,'text','required maxlength="60"')+
-  '<div class="lessonPair" '+(standalone?'hidden':'')+'>'+field('上課日期','day',date,'date','required min="'+demoConfig.calendar.start+'" max="'+demoConfig.calendar.end+'"')+'</div>'+
+  '<div class="lessonPair" '+(standalone?'hidden':'')+'>'+field('上課日期','day',date,'date','required min="'+demoConfig.calendar.start+'" max="'+demoConfig.calendar.end+'"')+'<label>課程類型<select name="kind">'+types+'</select></label></div>'+
   '<div class="lessonPair"><label>群組<select name="scope">'+scopeOpts(g)+'</select></label>'+
   (standalone?'':'<label>日期狀態<select name="tentative"><option value="">已確認</option><option value="1" '+(x.tentative?'selected':'')+'>暫定</option></select></label>')+'</div>'+
-  '<fieldset class="lessonKinds" '+(standalone?'hidden':'')+'><legend>課程類型</legend><div>'+types+'</div></fieldset>'+
   (standalone?'':'<div class="scheduleFields"></div><div id="lessonPreview" role="status"></div>'))
  const content=editorSection('課程內容','<label>課綱<textarea name="plan" rows="3" placeholder="選填，留空不顯示">'+esc(plan||'')+'</textarea></label>'+
   '<label>回家作業<textarea name="practice" rows="3" placeholder="選填，留空不顯示">'+esc(x.practice||'')+'</textarea></label><div class="sectionEditor"></div>',{hide:standalone})

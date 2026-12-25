@@ -217,7 +217,7 @@ login('Demo15')
 check(!noticeTarget('course:0')&&!noticeTarget('event:99999')&&!noticeTarget('poll:99999'),'unavailable announcement links')
 login('DemoStaff')
 build()
-const input={title:'資源測試',practice:'練習第一段',scope:'jp',day:'2026-12-22',kind:'小班課',a:'18:30',b:'20:15',resourceName:['note'],resourceUrl:['javascript:alert(1)']}
+const input={title:'資源測試',practice:'練習第一段',scope:'jp',day:'2026-12-22',kind:'成果發表',a:'18:30',b:'20:15',resourceName:['note'],resourceUrl:['javascript:alert(1)']}
 const count=db.courses.length
 submit(input);check(db.courses.length===count,'invalid link')
 input.resourceUrl=['https://example.org/file']
@@ -230,6 +230,7 @@ check(JSON.stringify([db.courses,db.details,db.relations])===beforeBatch,'restor
 localStorage.setItem=saveBatch
 submit(input);check(db.courses.length===count+1,'single lesson')
 check(input.courseRelation.every(target=>peers(db.relations,'course:'+count).has(target)),'course relations')
+build(count);check(app.innerHTML.includes('<option selected>成果發表</option>'),'edit preserves showcase course type')
 build(count,true);submit({...input,day:'2027-01-05'})
 check(db.courses[count+1][0]==='2027-01-05','copy course')
 login('Demo01');check(!canCourse(count),'scope')
