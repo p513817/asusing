@@ -93,7 +93,8 @@ function schedule(i,row,f,copy,standalone,locked){
 function answerInput(q,j,a){
  const id='a'+j,attr=' aria-labelledby="question-'+j+'" name="'+id+'"'+(q.must?' aria-required="true"':'')
  if(q.kind==='下拉'||q.kind==='評分')return '<select '+attr+'><option value="">請選擇</option>'+q.opts.map(o=>'<option '+(a.includes(o)?'selected':'')+'>'+esc(o)+'</option>').join('')+'</select>'
- if(['日期','連結','短文字'].includes(q.kind))return '<input type="'+(q.kind==='日期'?'date':q.kind==='連結'?'url':'text')+'" '+attr+' value="'+esc(a[0]||'')+'">'
+ if(q.kind==='日期')return '<input type="text" data-date inputmode="none" aria-haspopup="dialog" '+attr+' value="'+esc(a[0]||'')+'">'
+ if(['連結','短文字'].includes(q.kind))return '<input type="'+(q.kind==='連結'?'url':'text')+'" '+attr+' value="'+esc(a[0]||'')+'">'
  if(q.kind==='簡答')return '<textarea '+attr+' maxlength="1000">'+esc(a[0]||'')+'</textarea>'
  return q.opts.map(o=>'<label class="option"><input name="'+id+'" type="'+(q.kind==='單選'?'radio':'checkbox')+'" value="'+esc(o)+'" '+(a.includes(o)?'checked':'')+'>'+esc(o)+'</label>').join('')
 }

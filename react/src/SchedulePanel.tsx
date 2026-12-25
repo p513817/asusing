@@ -43,9 +43,7 @@ export function SchedulePanel({teachers,store,fields}:ScheduleProps){
     })
     toggle(result.id)
   }
-  const timeProps=matchMedia('(pointer:fine)').matches
-    ? {type:'text','data-time':'','aria-haspopup':'dialog' as const,pattern:'([01][0-9]|2[0-3]):[0-5][0-9]',placeholder:'HH:mm'}
-    : {type:'time'}
+  const timeProps={type:'text',inputMode:'none' as const,'data-time':'','aria-haspopup':'dialog' as const,pattern:'([01][0-9]|2[0-3]):[0-5][0-9]',placeholder:'HH:mm'}
   const {from,to,event,place,places,selected}=fields
   const options=list.filter(t=>t.active||selected.includes(t.id))
   return <>

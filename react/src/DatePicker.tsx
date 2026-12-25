@@ -83,7 +83,7 @@ function CalendarPicker({input,dispose,restoreFocus}:{input:HTMLInputElement;dis
 }
 
 const pad=(n:number)=>String(n).padStart(2,'0')
-function TimePicker({input,dispose}:{input:HTMLInputElement;dispose:()=>void}){
+function TimePicker({input,dispose,restoreFocus}:{input:HTMLInputElement;dispose:()=>void;restoreFocus:boolean}){
   const dialog=useModal()
   const [hour,setHour]=useState(Number(input.value.slice(0,2))||0)
   const [minute,setMinute]=useState(Number(input.value.slice(3,5))||0)
@@ -101,7 +101,7 @@ function TimePicker({input,dispose}:{input:HTMLInputElement;dispose:()=>void}){
     </div></div>
   return <dialog className="datePicker" ref={dialog} aria-label={title} onClose={()=>{
     dispose()
-    if(input.isConnected)input.focus({preventScroll:true})
+    if(restoreFocus&&input.isConnected)input.focus({preventScroll:true})
   }} onClick={e=>{if(e.target===e.currentTarget)dialog.current?.close()}}>
     <div className="dateCard">
       <div className="dateTitle">{title}<button type="button" aria-label="關閉時間選擇器" onClick={()=>dialog.current?.close()}><X size={19}/></button></div>
@@ -114,20 +114,17 @@ function TimePicker({input,dispose}:{input:HTMLInputElement;dispose:()=>void}){
 
 function openPicker(event:Event){
   const input=event.target
-  if(!(input instanceof HTMLInputElement)||!input.matches('input:is([type=date],[data-date],[data-time])')||input.disabled||input.readOnly)return
+  if(!(input instanceof HTMLInputElement)||!input.matches('input:is([data-date],[data-time])')||input.disabled||input.readOnly)return
   event.preventDefault()
   if(document.querySelector('.datePicker[open]'))return
-  if(input.hasAttribute('data-time')){
-    mountDialog(dispose=><TimePicker input={input} dispose={dispose}/>)
-    return
-  }
-  // A modal restores its previous focus automatically. On iOS that can open the native picker.
+  // Avoid restoring touch focus to the text field when the dialog closes.
   const restoreFocus=event instanceof KeyboardEvent||window.matchMedia('(pointer:fine)').matches
   if(!restoreFocus)input.blur()
-  mountDialog(dispose=><CalendarPicker input={input} dispose={dispose} restoreFocus={restoreFocus}/>)
+  const Picker=input.hasAttribute('data-time')?TimePicker:CalendarPicker
+  mountDialog(dispose=><Picker input={input} dispose={dispose} restoreFocus={restoreFocus}/>)
 }
 document.addEventListener('mousedown',e=>{
-  if(e.button===0&&e.target instanceof HTMLInputElement&&e.target.matches('input:is([type=date],[data-date],[data-time]):enabled:not([readonly])'))e.preventDefault()
+  if(e.button===0&&e.target instanceof HTMLInputElement&&e.target.matches('input:is([data-date],[data-time]):enabled:not([readonly])'))e.preventDefault()
 },true)
 document.addEventListener('input',event=>{
   const input=event.target

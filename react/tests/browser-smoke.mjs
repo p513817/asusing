@@ -328,10 +328,9 @@ try {
         await page.getByRole('button',{name:'新增課程',exact:true}).click()
         const lessonDate=page.locator('#desk [name=day]')
         await lessonDate.fill('2026-12-23')
-        if(width===390){
-          assert.equal(await lessonDate.getAttribute('type'),'text')
-          await lessonDate.tap()
-        }
+        assert.equal(await page.locator('#desk input:is([type=date],[type=time])').count(),0)
+        assert.equal(await lessonDate.getAttribute('type'),'text')
+        if(width===390)await lessonDate.tap()
         else await lessonDate.click()
         const calendarPicker=page.locator('.datePicker')
         await calendarPicker.getByLabel('下個月',{exact:true}).click()
@@ -344,10 +343,11 @@ try {
           return start.right<end.left||start.bottom<end.top
         }))
         await lessonDate.fill('2026-12-23')
-        await page.locator('#desk [name=a]').fill(width>390?'18:00':'18:30')
-        if(width>390){
+        {
           const time=page.locator('#desk [name=a]')
-          await time.click()
+          await time.fill('18:00')
+          if(width===390)await time.tap()
+          else await time.click()
           await calendarPicker.getByRole('radiogroup',{name:'分'}).getByRole('radio',{name:'31'}).click()
           await page.keyboard.press('ArrowUp')
           await calendarPicker.getByRole('button',{name:'套用 18:30'}).click()
@@ -1615,6 +1615,7 @@ async function checkAnnualProgram(browser,url){
   await openGridMenu(page)
   await range.click()
   const startDate=page.getByLabel('開始日期',{exact:true})
+  assert.equal(await startDate.getAttribute('type'),'text')
   await startDate.fill('2027-03-17')
   await startDate.click()
   const picker=page.locator('.datePicker')

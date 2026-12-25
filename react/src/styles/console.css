@@ -187,7 +187,7 @@ dialog.editor #desk :is(input,textarea,select,.addQ){scroll-margin-block:86px ca
 @media(max-width:410px){
  dialog.editor:has(.lessonPair){padding-inline:16px}
  #desk .lessonPair{gap:8px}
- #desk .lessonPair input[type=date]{padding-inline:4px}
+ #desk .lessonPair input[data-date]{padding-inline:4px}
 }
 @media(max-width:350px){
  #desk .lessonPair{grid-template-columns:minmax(0,1fr)}

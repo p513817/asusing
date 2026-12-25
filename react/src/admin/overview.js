@@ -176,7 +176,7 @@ function nameList(list,label){
  return names+(list.length>5?' 等 '+list.length+' 項':'')
 }
 function field(label,name,value='',type='text',extra=''){
- if(type==='date'&&typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches){
+ if(type==='date'){
   type='text'
   extra+=' data-date inputmode="none" aria-haspopup="dialog" pattern="[0-9]{4}-[0-9]{2}-[0-9]{2}"'
  }
