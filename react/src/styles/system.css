@@ -120,9 +120,21 @@ dialog>.flex:first-child button[aria-label="關閉"]{
  body:not(.staffMode) #profile{width:44px;height:44px;padding:0;justify-content:center;border:0;background:transparent}
  body:not(.staffMode) #profile b{width:32px;height:32px}
  body:not(.staffMode) #profile span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
- body:not(.staffMode) #profile svg,body:not(.staffMode) #side #nav button span{display:none}
- body:not(.staffMode) #side #nav{position:relative;gap:4px}
- body:not(.staffMode) #side #nav button{min-height:44px;height:44px;border-radius:19px;letter-spacing:.02em}
+ body:not(.staffMode) #profile svg{display:none}
+ body:not(.staffMode){--member-nav-height:56px}
+ body.compactNav:not(.staffMode){--member-nav-height:44px}
+ body:not(.staffMode) #side #nav button span{position:absolute;bottom:5px;line-height:16px}
+ body.compactNav #side #nav button span{opacity:0;visibility:hidden;transform:translateY(5px)}
+ body:not(.staffMode):not(.compactNav) #side #nav button svg{translate:0 -9px}
+ @media(prefers-reduced-motion:no-preference){
+  body:not(.staffMode) #side #nav{transition:height .18s ease-out}
+  body:not(.staffMode) #side #nav button span{transition:opacity .14s,transform .18s ease-out,visibility .14s}
+  body:not(.staffMode) #side #nav button svg{transition:translate .18s ease-out}
+  body:not(.staffMode) #side #nav button.on svg{animation:navTap .2s var(--settle)}
+  @keyframes navTap{from{transform:translateY(2px) scale(.92)}to{transform:none}}
+ }
+ body:not(.staffMode) #side #nav{position:relative;gap:4px;height:var(--member-nav-height);grid-template-rows:minmax(0,1fr)}
+ body:not(.staffMode) #side #nav button{min-height:44px;height:100%;border-radius:19px;letter-spacing:.02em}
  body:not(.staffMode) #side #nav button svg{transform-origin:center;transform-box:fill-box}
  body:not(.staffMode) #side #nav button.on svg{stroke-width:2.1}
  @supports selector(:has(*)){

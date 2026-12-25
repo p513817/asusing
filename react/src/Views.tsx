@@ -7,7 +7,30 @@ import {memo,useLayoutEffect,useState,useRef,useId} from 'react'
 import type {Screen,View,Calendar,Tag} from './model'
 import {Dashboard,SignIn} from './Member'
 
-export function Navigation({links}:Screen){
+export function Navigation({links,admin,view}:Screen){
+  const enabled=!admin&&view.kind!=='login'
+  useLayoutEffect(()=>{
+    if(!enabled)return
+    const main=document.getElementById('app')!
+    const mobile=matchMedia('(max-width:760px)')
+    let compact=false
+    function sync(){
+      // Separate thresholds prevent toggling when the viewport grows after collapse.
+      const next=mobile.matches&&main.scrollTop>(compact?4:20)
+      if(next===compact)return
+      compact=next
+      document.body.classList.toggle('compactNav',compact)
+    }
+    sync()
+    main.addEventListener('scroll',sync,{passive:true})
+    mobile.addEventListener('change',sync)
+    return ()=>{
+      main.removeEventListener('scroll',sync)
+      mobile.removeEventListener('change',sync)
+      document.body.classList.remove('compactNav')
+    }
+  },[enabled])
+
   return <>{links.map(link=><NavButton key={link.id} {...link}/>)}</>
 }
 const NavButton=memo(function NavButton(link:Screen['links'][number]){

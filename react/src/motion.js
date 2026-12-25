@@ -6,17 +6,6 @@ const studioMotion=(()=>{
  const reduce=matchMedia('(prefers-reduced-motion: reduce)')
  let route='',timeline=null,closing=null,opening=null
  const ease='power3.out'
- const compact=matchMedia('(max-width:760px)')
- let iconTween=null
- function acknowledgeTab(){
-  iconTween?.revert()
-  iconTween=null
-  if(!compact.matches||auth||db.signedOut||reduce.matches||!window.gsap?.fromTo)return
-  const icon=document.querySelector?.('#nav [aria-current="page"] svg')
-  if(icon)iconTween=window.gsap.fromTo(icon,{y:2,scale:.92},{
-   y:0,scale:1,duration:.2,ease:'back.out(1.5)',clearProps:'transform'
-  })
- }
  // Leave the actual value in place for layout and assistive technology.
  function countUp(t,nodes,duration,at){
   const cells=Array.from(nodes).slice(0,12).filter(el=>Number(el.textContent)>0)
@@ -53,15 +42,12 @@ const studioMotion=(()=>{
  }
  function beforePaint(){
   stop()
-  iconTween?.revert()
-  iconTween=null
  }
  function enter(){
   const next=[db.signedOut,auth,page,db.user,page===3?eventTab:''].join('/')
   const arrival=route.startsWith('true/')&&!db.signedOut
   const changed=next!==route
   const switchingTabs=changed&&!auth&&page===3&&route.startsWith('false/false/3/')
-  if(changed&&!switchingTabs)acknowledgeTab()
   const change=changed&&!db.signedOut&&!arrival
   route=next
   if(!app.classList)return
@@ -214,8 +200,6 @@ const studioMotion=(()=>{
   if(!reduce.matches)return
   clearDay()
   stop()
-  iconTween?.revert()
-  iconTween=null
   if(closing){cancelExit();modal.close()}
   resetDialog()
  })

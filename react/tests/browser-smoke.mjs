@@ -167,16 +167,31 @@ try {
         }
         return [window.scrollY, bounds('header'), bounds('#side')]
       })
-      const initialShell = await shell()
       const main = page.locator('#app')
+      if(width===390&&!admin){
+        await main.evaluate(el=>{el.scrollTop=0})
+        await page.waitForFunction(()=>document.querySelector('#side').getBoundingClientRect().height===63)
+      }
+      const initialShell = await shell()
+      if(width===390&&!admin)await main.evaluate(el=>{el.style.maxHeight='320px'})
       await main.evaluate(el => { el.scrollTop = el.scrollHeight })
-      assert.deepEqual(await shell(), initialShell)
+      if(width===390&&!admin){
+        await page.waitForFunction(()=>document.querySelector('#side').getBoundingClientRect().height===51)
+        await page.locator('#nav button span').first().waitFor({state:'hidden'})
+        assert.equal(await page.locator('#nav button span:visible').count(),0)
+        assert.ok(await page.locator('#nav button').evaluateAll(nodes=>nodes.every(n=>n.offsetHeight>=44)))
+        await main.evaluate(el=>{el.scrollTop=12;return new Promise(resolve=>requestAnimationFrame(()=>resolve(true)))})
+        assert.ok(await page.locator('body.compactNav').count())
+        await main.evaluate(el=>{el.style.maxHeight=''})
+      }else assert.deepEqual(await shell(),initialShell)
       await main.evaluate(el => { el.scrollTop = 0 })
       if (width === 390 && !admin) {
         assert.equal(initialShell[2][1], 844)
         assert.ok(initialShell[1][1]-initialShell[1][0]<=54)
-        assert.ok(initialShell[2][1]-initialShell[2][0]<=52)
-        assert.equal(await page.locator('#nav button span:visible,#profile svg:visible').count(),0)
+        await page.waitForFunction(()=>document.querySelector('#side').getBoundingClientRect().height===63)
+        assert.deepEqual(await shell(),initialShell)
+        assert.equal(await page.locator('#nav button span:visible').count(),4)
+        assert.equal(await page.locator('#profile svg:visible').count(),0)
         assert.ok(await page.locator('#nav button,#profile').evaluateAll(nodes=>nodes.every(n=>n.offsetHeight>=44&&n.offsetWidth>=44)))
         assert.equal(await main.evaluate(el => el.getBoundingClientRect().bottom), initialShell[2][0])
       }
@@ -252,6 +267,7 @@ try {
           await page.locator('#app.scrolling').waitFor({state:'attached'})
           await page.locator('#app.scrolling').waitFor({state:'detached'})
           await main.evaluate(el => { el.style.maxHeight = ''; el.scrollTop=0 })
+          await page.waitForFunction(()=>document.querySelector('#side').getBoundingClientRect().height===63)
           await switchPeriod('歷史課程')
           await checkList()
           await switchPeriod('近期課程')
@@ -906,6 +922,13 @@ async function checkMotionFeedback(browser,url){
     await page.locator('#prevMonth').click()
     await page.waitForFunction(()=>!document.querySelector('.monthLabel').style.transform)
     assert.equal(await label.textContent(),original)
+    for(let i=0;i<8;i++)await page.locator('#nav button').nth(i%2?1:2).click()
+    const positions=await page.locator('#nav button svg').evaluateAll(async icons=>{
+      await Promise.all(icons.flatMap(icon=>icon.getAnimations().map(a=>a.finished)))
+      return icons.map(icon=>icon.getBoundingClientRect().top)
+    })
+    assert.equal(positions.length,4)
+    assert.ok(Math.max(...positions)-Math.min(...positions)<1,'navigation icons stay aligned after repeated switches')
     await page.evaluate(()=>go(0))
     await page.locator('.nextLesson').hover()
     assert.equal(await page.locator('.nextLesson').evaluate(el=>el.style.getPropertyValue('--light-x')),'')
