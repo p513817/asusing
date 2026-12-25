@@ -43,12 +43,15 @@ export function SchedulePanel({teachers,store,fields}:ScheduleProps){
     })
     toggle(result.id)
   }
+  const timeProps=matchMedia('(pointer:fine)').matches
+    ? {type:'text','data-time':'','aria-haspopup':'dialog' as const,pattern:'([01][0-9]|2[0-3]):[0-5][0-9]',placeholder:'HH:mm'}
+    : {type:'time'}
   const {from,to,event,place,places,selected}=fields
   const options=list.filter(t=>t.active||selected.includes(t.id))
   return <>
     <div className="lessonPair">
-      <label>開始時間<input type="time" name="a" required defaultValue={from}/></label>
-      <label>結束時間<input type="time" name="b" required defaultValue={to}/></label>
+      <label>開始時間<input {...timeProps} name="a" required defaultValue={from}/></label>
+      <label>結束時間<input {...timeProps} name="b" required defaultValue={to}/></label>
     </div>
     <label>地點<input name={event?'where':'place'} list="schedulePlaces" defaultValue={place} placeholder="輸入或選擇地點，留空為待定"/></label>
     <datalist id="schedulePlaces">{places.map(p=><option key={p} value={p}/>)}</datalist>

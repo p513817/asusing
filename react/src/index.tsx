@@ -1,4 +1,9 @@
 import './DatePicker'
+// Native dialogs may mark automatic focus and restored focus as keyboard focus on iOS.
+document.addEventListener('pointerdown',event=>{
+  document.documentElement.toggleAttribute('data-touch',event.pointerType==='touch')
+},true)
+document.addEventListener('keydown',()=>document.documentElement.removeAttribute('data-touch'),true)
 import {AdminDataTable,sheetModel,gridActions,type Sheet} from './AdminDataTable'
 import {AdminPage} from './AdminPage'
 import {Notices,showNotice} from './Notice'

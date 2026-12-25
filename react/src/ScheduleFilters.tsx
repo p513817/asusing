@@ -67,8 +67,8 @@ export function DateRange({initial,apply}:{initial:DateInterval;apply:(range:Dat
   return <form onSubmit={e=>{e.preventDefault();if(!reversed)apply({start,end})}}>
     <p>可只填開始或結束日期。套用後會取代月份篩選。</p>
     <div className="scheduleDates">
-      <label>開始日期<input type="date" value={start} onChange={e=>setStart(e.target.value)}/></label>
-      <label>結束日期<input type="date" value={end} aria-invalid={reversed} aria-describedby={reversed?errorId:undefined} onChange={e=>setEnd(e.target.value)}/></label>
+      <label>開始日期<input type={matchMedia('(pointer:coarse)').matches?'text':'date'} data-date="" inputMode="none" aria-haspopup="dialog" value={start} onChange={e=>setStart(e.target.value)}/></label>
+      <label>結束日期<input type={matchMedia('(pointer:coarse)').matches?'text':'date'} data-date="" inputMode="none" aria-haspopup="dialog" value={end} aria-invalid={reversed} aria-describedby={reversed?errorId:undefined} onChange={e=>setEnd(e.target.value)}/></label>
     </div>
     {reversed&&<p id={errorId} role="alert">結束日期不可早於開始日期。</p>}
     <div className="scheduleChoices dialogActions">

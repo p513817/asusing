@@ -334,7 +334,11 @@ body.staffMode > #app:has(>.editorPage){display:flex;flex-direction:column;paddi
 :is(#flowNotice,.previewToast) button{color:inherit;font-weight:700;min-height:44px;min-width:44px;border-radius:10px}
 @media(hover:hover) and (pointer:fine){#flowNotice button:hover{background:#0001}}
 :is(#flowNotice,.previewToast) button:last-child{font-size:20px}
-@media(max-width:600px){body [data-sonner-toast]{display:flex;justify-content:center}}
+@media(max-width:600px){
+ .studentPreview>.previewToast{inset-inline:12px;margin-inline:auto}
+ body [data-sonner-toast]{display:flex;justify-content:center}
+}
+html[data-touch] :is(dialog,dialog button,dialog [tabindex],#app,.adminGrid,.rowOpen):focus{outline:none!important}
 @media(prefers-reduced-motion:reduce){[data-sonner-toast]{transition:none!important;animation:none!important}}
 
 .toolHint{display:none;position:absolute;z-index:5;right:0;bottom:calc(100% + 8px);white-space:nowrap;font:500 14px/1.4 system-ui;letter-spacing:0;background:var(--tag-ink);color:var(--card);padding:7px 11px;border-radius:9px;box-shadow:var(--selection-shadow)}

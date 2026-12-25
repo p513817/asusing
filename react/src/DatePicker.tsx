@@ -15,7 +15,7 @@ function commit(input:HTMLInputElement,value:string){
   for(const name of ['input','change'])input.dispatchEvent(new Event(name,{bubbles:true}))
 }
 
-function CalendarPicker({input,dispose}:{input:HTMLInputElement;dispose:()=>void}){
+function CalendarPicker({input,dispose,restoreFocus}:{input:HTMLInputElement;dispose:()=>void;restoreFocus:boolean}){
   const dialog=useModal()
   const grid=useRef<HTMLDivElement>(null)
   const today=taipeiDay()
@@ -48,7 +48,7 @@ function CalendarPicker({input,dispose}:{input:HTMLInputElement;dispose:()=>void
     <button type="button" aria-label={name} disabled={move(n)===cursor} onClick={()=>setCursor(move(n))}><Icon size={19}/></button>
   return <dialog className="datePicker" ref={dialog} aria-label={label} onClose={()=>{
     dispose()
-    if(input.isConnected)input.focus({preventScroll:true})
+    if(restoreFocus&&input.isConnected)input.focus({preventScroll:true})
   }} onClick={e=>{if(e.target===e.currentTarget)dialog.current?.close()}}>
     <div className="dateCard">
       <div className="dateTitle"><span>{label}</span><button type="button" aria-label="關閉日期選擇器" onClick={()=>dialog.current?.close()}><X size={19}/></button></div>
@@ -82,14 +82,64 @@ function CalendarPicker({input,dispose}:{input:HTMLInputElement;dispose:()=>void
   </dialog>
 }
 
-function openDate(event:Event){
+const pad=(n:number)=>String(n).padStart(2,'0')
+function TimePicker({input,dispose}:{input:HTMLInputElement;dispose:()=>void}){
+  const dialog=useModal()
+  const [hour,setHour]=useState(Number(input.value.slice(0,2))||0)
+  const [minute,setMinute]=useState(Number(input.value.slice(3,5))||0)
+  const value=pad(hour)+':'+pad(minute)
+  const title=input.labels?.[0]?.textContent||'選擇時間'
+  useLayoutEffect(()=>{
+    dialog.current?.querySelectorAll('input:checked').forEach(el=>el.scrollIntoView({block:'center'}))
+  },[])
+  const column=(name:string,count:number,current:number,set:(n:number)=>void)=>
+    <div><strong>{name}</strong><div role="radiogroup" aria-label={name}>
+      {Array.from({length:count},(_,n)=><label key={n}>
+        <input type="radio" name={name} checked={current===n} onChange={()=>set(n)}/>
+        <span>{pad(n)}</span>
+      </label>)}
+    </div></div>
+  return <dialog className="datePicker" ref={dialog} aria-label={title} onClose={()=>{
+    dispose()
+    if(input.isConnected)input.focus({preventScroll:true})
+  }} onClick={e=>{if(e.target===e.currentTarget)dialog.current?.close()}}>
+    <div className="dateCard">
+      <div className="dateTitle">{title}<button type="button" aria-label="關閉時間選擇器" onClick={()=>dialog.current?.close()}><X size={19}/></button></div>
+      <div className="timeColumns">{column('時',24,hour,setHour)}{column('分',60,minute,setMinute)}</div>
+      <div className="dateFoot"><button type="button" onClick={()=>dialog.current?.close()}>取消</button>
+        <button type="button" onClick={()=>{dialog.current?.close();commit(input,value)}}>套用 {value}</button></div>
+    </div>
+  </dialog>
+}
+
+function openPicker(event:Event){
   const input=event.target
-  if(!(input instanceof HTMLInputElement)||!input.matches('input[type=date]')||input.disabled||input.readOnly)return
+  if(!(input instanceof HTMLInputElement)||!input.matches('input:is([type=date],[data-date],[data-time])')||input.disabled||input.readOnly)return
   event.preventDefault()
   if(document.querySelector('.datePicker[open]'))return
-  mountDialog(dispose=><CalendarPicker input={input} dispose={dispose}/>)
+  if(input.hasAttribute('data-time')){
+    mountDialog(dispose=><TimePicker input={input} dispose={dispose}/>)
+    return
+  }
+  // A modal restores its previous focus automatically. On iOS that can open the native picker.
+  const restoreFocus=event instanceof KeyboardEvent||window.matchMedia('(pointer:fine)').matches
+  if(!restoreFocus)input.blur()
+  mountDialog(dispose=><CalendarPicker input={input} dispose={dispose} restoreFocus={restoreFocus}/>)
 }
-document.addEventListener('click',openDate,true)
+document.addEventListener('mousedown',e=>{
+  if(e.button===0&&e.target instanceof HTMLInputElement&&e.target.matches('input:is([type=date],[data-date],[data-time]):enabled:not([readonly])'))e.preventDefault()
+},true)
+document.addEventListener('input',event=>{
+  const input=event.target
+  if(!(input instanceof HTMLInputElement)||!input.matches('[data-date][type=text]'))return
+  const check=document.createElement('input')
+  check.type='date'
+  check.min=input.min
+  check.max=input.max
+  check.value=input.value
+  input.setCustomValidity(check.value===input.value&&check.validity.valid?'':'請選擇有效範圍內的日期')
+},true)
+document.addEventListener('click',openPicker,true)
 document.addEventListener('keydown',e=>{
-  if(e.key==='Enter'||e.key===' '||e.key==='F4'||(e.altKey&&e.key==='ArrowDown'))openDate(e)
+  if(e.key==='Enter'||e.key===' '||e.key==='F4'||(e.altKey&&e.key==='ArrowDown'))openPicker(e)
 },true)
