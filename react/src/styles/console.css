@@ -17,7 +17,7 @@
 .staffMode .selectionHead strong{color:var(--active)}
 .staffMode .sheet td[data-label="狀態"]{white-space:nowrap}
 .tools button:not(.btn){border:1px solid var(--line);background:var(--card)}
-.tools button:hover,.sheet button:hover,.metrics button:hover{background:var(--hover-surface);color:var(--accent-hover)}
+@media(hover:hover) and (pointer:fine){.tools button:hover,.sheet button:hover,.metrics button:hover{background:var(--hover-surface);color:var(--accent-hover)}}
 .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:24px 0 32px}
 .metrics button{background:var(--card);text-align:left;border:1px solid var(--line);border-top:3px solid #7a9597;padding:18px 20px;color:var(--muted)}
 .metrics button:nth-child(3){border-top-color:var(--red)}
@@ -74,7 +74,7 @@ dialog.editor h2{margin:0;font-size:23px}
 #app .flowSummary>*{display:grid;justify-items:start;gap:5px;padding:12px 16px;border-radius:14px;background:#fffaf0;border:1px solid #e4d8c7;color:#55483e;font-size:14px;line-height:1.45}
 #app .flowSummary strong{font-size:18px;color:#25564c}
 #app .flowSummary button strong{color:#a93b22}
-#app .flowSummary button:hover{background:#fff1e3;border-color:#cc957d}
+@media(hover:hover) and (pointer:fine){#app .flowSummary button:hover{background:#fff1e3;border-color:#cc957d}}
 .flowActions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 16px}
 .flowActions button,.flowActions select,#courseTable button,#desk [data-resume],.flowEmpty button{min-height:44px;min-width:44px}
 #draftStatus:not(:empty),.flowEmpty{display:block;padding:10px 14px;background:#eef2e8;border-radius:10px;color:#27554c}
@@ -278,8 +278,8 @@ dialog .ballot>h3+p{font-size:14px;line-height:1.6;text-wrap:pretty;color:var(--
 .qTools .qMust{display:flex;align-items:center;gap:8px;min-height:44px;margin:0}
 .qActions{display:flex;gap:2px}
 .qIcon{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:10px;background:transparent;color:var(--muted);cursor:pointer}
-.qIcon:hover{background:#eef2e8;color:var(--active)}
-.qIcon:last-child:hover{background:#fae7d9;color:#a43923}
+@media(hover:hover) and (pointer:fine){.qActions .qIcon:hover{background:transparent;color:var(--active)}}
+@media(hover:hover) and (pointer:fine){.qActions .qIcon:last-child:hover{color:#a43923}}
 @media(min-width:761px) and (pointer:fine){
  .qbox:not(:focus-within) :is(.opts,.qTools){display:none}
 }
@@ -304,16 +304,13 @@ dialog.wide .sheet{max-height:52vh;overflow:auto}
 .sheet tr.openable{cursor:pointer}
 #app .rowOpen{display:inline;min-height:44px;padding:0;border:0;border-radius:6px;background:none;color:inherit;font:inherit;font-weight:600;text-align:left;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:5px;box-shadow:none;transition:text-decoration-color .16s ease,color .16s ease}
 #app .rowOpen:focus-visible{outline:3px solid #25695d;outline-offset:2px;text-decoration-color:currentColor}
-@media(hover:hover){
+@media(hover:hover) and (pointer:fine){
  .sheet tr.openable{transition:background-color .16s ease,box-shadow .16s ease}
  .sheet tr.openable:hover:not(:has(.rowMore:hover)){background:#fbf1e4;box-shadow:inset 3px 0 0 var(--active)}
  .sheet tr.openable:hover:not(:has(.rowMore:hover)) .rowOpen{color:var(--active);text-decoration-color:currentColor}
 }
 .statusPill.pinned{background:#f6e3c8;color:#7a4a12}
 /* Read-only student preview dialog. */
-dialog.studentPreview{border-top:4px solid #25695d}
-.previewNote{margin:0 0 12px;padding:8px 12px;border-radius:10px;background:#e3efe6;color:#1f4f47;font-size:14px}
-.previewBody{opacity:.96}
 .bulkBar button:disabled{opacity:.45;cursor:not-allowed}
 
 /* Keep editor actions against the scrollport edge, including short forms. */
@@ -327,21 +324,22 @@ body.staffMode > #app:has(>.editorPage){display:flex;flex-direction:column;paddi
  .editorPage .editorFooter button{width:100%;padding-inline:8px}
 }
 
-#flowNotice{box-sizing:border-box;width:min(356px,100vw - 24px);display:flex;gap:9px;align-items:center;border:1px solid var(--line);border-radius:16px;padding:5px 5px 5px 14px;background:var(--card);color:var(--tag-ink);font:500 15px/1.5 system-ui;box-shadow:var(--selection-shadow)}
-#flowNotice span{flex:1;overflow-wrap:anywhere}
+.studentPreview>.previewToast{position:fixed;inset:max(12px,env(safe-area-inset-top)) 12px auto auto;margin:0;z-index:1}
+:is(#flowNotice,.previewToast){box-sizing:border-box;width:min(356px,100vw - 24px);display:flex;gap:9px;align-items:center;border:1px solid var(--line);border-radius:16px;padding:5px 5px 5px 14px;background:var(--card);color:var(--tag-ink);font:500 15px/1.5 system-ui;box-shadow:var(--selection-shadow)}
+:is(#flowNotice,.previewToast) span{flex:1;overflow-wrap:anywhere}
 #flowNotice[data-kind=success]{background:var(--tag-soft)}
 #flowNotice[data-kind=error]{background:#fff0e9;color:#923b24}
 #flowNotice[data-kind=warning]{background:#fff6d9;color:#76501d}
-#flowNotice b{border:1.5px solid currentColor;border-radius:50%;width:21px;line-height:21px;text-align:center}
-#flowNotice button{color:inherit;font-weight:700;min-height:44px;min-width:44px;border-radius:10px}
-#flowNotice button:hover{background:#0001}
-#flowNotice button:last-child{font-size:20px}
+:is(#flowNotice,.previewToast) b{border:1.5px solid currentColor;border-radius:50%;width:21px;line-height:21px;text-align:center}
+:is(#flowNotice,.previewToast) button{color:inherit;font-weight:700;min-height:44px;min-width:44px;border-radius:10px}
+@media(hover:hover) and (pointer:fine){#flowNotice button:hover{background:#0001}}
+:is(#flowNotice,.previewToast) button:last-child{font-size:20px}
 @media(max-width:600px){body [data-sonner-toast]{display:flex;justify-content:center}}
 @media(prefers-reduced-motion:reduce){[data-sonner-toast]{transition:none!important;animation:none!important}}
 
 .toolHint{display:none;position:absolute;z-index:5;right:0;bottom:calc(100% + 8px);white-space:nowrap;font:500 14px/1.4 system-ui;letter-spacing:0;background:var(--tag-ink);color:var(--card);padding:7px 11px;border-radius:9px;box-shadow:var(--selection-shadow)}
 button:focus-visible>.toolHint:not([hidden]){display:block}
-@media(hover:hover){button:hover>.toolHint:not([hidden]){display:block}}
+@media(hover:hover) and (pointer:fine){button:hover>.toolHint:not([hidden]){display:block}}
 .scheduleAnchor:has(:popover-open) .toolHint{display:none!important}
 button[aria-busy=true]{cursor:progress}
 button[aria-busy=true]:before{content:"";display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;margin-right:8px}

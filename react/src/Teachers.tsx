@@ -13,11 +13,27 @@ function Profile({teacher:t}:{teacher:Teacher}){
     {t.experience&&<><h4>教學與演出經歷</h4><p>{t.experience}</p></>}
   </article>
 }
-export function showTeachers(teachers:Teacher[],agenda?:string[]){
+type Assignment={id:string,title:string,type:string,when:string,open:()=>void}
+function Assignments({items,close}:{items:Assignment[],close:()=>void}){
+  return <div className="teacherAssignments">{items.map(item=>
+    <button type="button" key={item.id} aria-haspopup="dialog" onClick={()=>{close();item.open()}}>
+      <span>{item.type} · {item.title}</span><small>{item.when}</small>
+      <span aria-hidden="true">›</span>
+    </button>
+  )}</div>
+}
+export function showTeachers(teachers:Teacher[],agenda?:{upcoming:Assignment[],past:Assignment[]}){
   mountDialog(close=><Dialog className="teacherDialog memberDetail" title="師資介紹" close={close}>
     <div className="dayContent" tabIndex={0}>
     {teachers.map(t=><Profile key={t.id} teacher={t}/>)}
-    {agenda&&<><h3>近期安排</h3>{agenda.length?agenda.map((entry,i)=><p key={i}>{entry}</p>):<p>目前沒有排程。</p>}</>}
+    {agenda&&<>
+      <h3>近期安排</h3>
+      {agenda.upcoming.length?<Assignments items={agenda.upcoming} close={close}/>:<p>近期沒有安排。</p>}
+      {agenda.past.length>0&&<details>
+        <summary>過往安排（{agenda.past.length} 場）</summary>
+        <Assignments items={agenda.past} close={close}/>
+      </details>}
+    </>}
     </div>
   </Dialog>)
 }

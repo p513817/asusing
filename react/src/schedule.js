@@ -32,15 +32,19 @@ function teacherButton(ids=[]){
  const indices=ids.map(id=>db.teachers.findIndex(t=>t.id===id)).filter(i=>i>=0)
  return indices.length?'<button class="teacherLink" type="button" onclick="window.studio.showTeachers(['+indices.map(i=>'db.teachers['+i+']').join(',')+'])">查看師資介紹 ›</button>':''
 }
-function teacherAgenda(id){
- const lessons=db.courses.flatMap((_,i)=>{
-  const x=meta(i)
-  return !x.removed&&!x.cancel&&!x.standalone&&x.teacherIds?.includes(id)&&lessonEnd(i)>clubNow()?[courseSlot(i)]:[]
- })
- for(const [date,title,,,,,from,to,,,removed,,ids] of shows){
-  if(!removed&&ids?.includes(id)&&Date.parse(date+'T'+to+':00+08:00')>clubNow())lessons.push({date,title,from,to})
+function teacherAgenda(id,slots=activeSlots()){
+ const now=clubNow(),upcoming=[],past=[]
+ for(const slot of slots){
+  if(!slot.teacherIds.includes(id))continue
+  const [kind,key]=slot.id.split(':'),index=Number(key)
+  const lesson=kind==='course'
+  const end=lesson?lessonEnd(index):Date.parse(slot.date+'T'+slot.to+':00+08:00')
+  const list=end>now?upcoming:past
+  list.push({id:slot.id,title:slot.title,type:relationKinds[kind],when:slot.date+' '+slot.from+'–'+slot.to,
+   open:()=>{if(auth)lesson?course(index):openEventDetails(shows[index])}})
  }
- return lessons.map(s=>s.date+' '+s.from+'–'+s.to+' · '+s.title).sort()
+ const chronological=(a,b)=>a.when.localeCompare(b.when)
+ return {upcoming:upcoming.sort(chronological),past:past.sort(chronological).reverse()}
 }
 function updateTeacher({id,name,specialty,active,biography='',experience='',avatarPath=''}){
  if(!auth||staffPreview!==null)return '請先切換至管理員。'

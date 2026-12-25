@@ -6,14 +6,23 @@ type Props={renderValue?:(text:string)=>React.ReactNode;id?:string;label:string;
 
 export function Choice({renderValue,id,label,value,options,change,placeholder,search=false,disabled=false}:Props){
   const multi=Array.isArray(value)
+  const selected=multi?options.filter(o=>value.includes(o.value)):null
+  const names=selected?.map(o=>o.label)
   const uid=useId()
   const [host,setHost]=useState<HTMLDivElement|null>(null)
-  return <div className="clubChoice" ref={setHost} data-value={value}>
+  const [keyboard,setKeyboard]=useState(false)
+  return <div className="clubChoice" ref={setHost} data-value={value}
+    onPointerDownCapture={()=>setKeyboard(false)} onPointerMoveCapture={keyboard?()=>setKeyboard(false):undefined}>
     <Select<Option,boolean> inputId={id||uid} instanceId={uid} aria-label={label} unstyled classNamePrefix="choice"
-      classNames={{menuPortal:()=>id?id+'Portal':''}}
+      onKeyDown={()=>{if(multi)setKeyboard(true)}}
+      classNames={{menuPortal:()=>multi?(keyboard?'multiChoicePortal keyboardNav':'multiChoicePortal'):id?id+'Portal':''}}
       isMulti={multi} hideSelectedOptions={false} closeMenuOnSelect={!multi} blurInputOnSelect={!multi}
-      isClearable={false} options={options} value={multi?options.filter(o=>value.includes(o.value)):options.find(o=>o.value===value)??null} isDisabled={disabled}
-      isSearchable={search} placeholder={placeholder??(search?'輸入關鍵字…':'請選擇')} noOptionsMessage={()=>'沒有符合的選項'}
+      isClearable={false} options={options} value={selected??options.find(o=>o.value===value)??null} isDisabled={disabled}
+      controlShouldRenderValue={!multi} backspaceRemovesValue={!multi}
+      isSearchable={search} placeholder={names?.length?<span className="choiceSummary">
+        <span>{names.slice(0,2).join('、')}</span>
+        {names.length>2&&<small>另 {names.length-2} 位</small>}
+      </span>:placeholder??(search?'輸入關鍵字…':'請選擇')} noOptionsMessage={()=>'沒有符合的選項'}
       ariaLiveMessages={{
         guidance:({context,isSearchable})=>context==='menu'?'使用上下鍵移動，Enter 選取，Esc 收合。':
           (isSearchable?'可輸入關鍵字搜尋。':'')+'按向下鍵展開選項。',

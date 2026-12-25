@@ -1,6 +1,24 @@
 function esc(s){return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')}
 // Name of the member a read-only preview is rendered for; empty for ordinary dialogs.
 let previewWho=''
+let previewTimer
+function clearPreviewToast(){
+ clearTimeout(previewTimer)
+ modal.querySelector?.('.previewToast')?.remove()
+}
+function showPreviewToast(who){
+ if(!modal.nodeType)return
+ // A document-level toast sits behind a native modal. Keep this one in its top layer.
+ const toast=document.createElement('div')
+ toast.className='previewToast'
+ toast.popover='manual'
+ toast.innerHTML='<b aria-hidden="true">i</b><span role="status"></span><button type="button" aria-label="關閉提示">×</button>'
+ toast.querySelector('button').onclick=clearPreviewToast
+ modal.append(toast)
+ toast.showPopover?.()
+ toast.querySelector('span').textContent='學員預覽 · 以「'+who+'」的視角顯示，操作已停用'
+ previewTimer=setTimeout(clearPreviewToast,4000)
+}
 // Keep live controls and pager handlers while reading related items.
 const detailTrail=[]
 let detailStep=null
@@ -8,7 +26,7 @@ function clearTrail(){
  for(const frame of detailTrail)frame.pager?.destroy()
  detailTrail.length=0
 }
-modal.addEventListener?.('close',()=>{if(!modal.open)clearTrail()})
+modal.addEventListener?.('close',()=>{if(!modal.open){clearPreviewToast();clearTrail()}})
 function followRelationClick(event){
  const link=event.target.closest('.relationLink[data-target]')
  if(auth||!link||!modal.contains(link)||event.defaultPrevented)return
@@ -55,11 +73,12 @@ function pop(title,body,tags=null,{detail=''}={}){
  else clearTrail()
  studioMotion.cancelExit()
  studioMotion.resetDialog()
+ clearPreviewToast()
  const previewDetail=previewWho&&detail
  modal.className=[previewWho&&'studentPreview',detail&&'memberDetail'].filter(Boolean).join(' ')
  modal.scrollTop=0
  const labels=tags===null?'':'<div class="dayTags">'+tags+'</div>'
- modal.innerHTML='<div class="flex"><h2 id="dialogTitle">'+title+'</h2><button aria-label="關閉" onclick="studioMotion.dismiss()">✕</button>'+labels+'</div>'+(previewWho?'<p class="previewNote" role="status">學員預覽 · 以「'+esc(previewWho)+'」的視角顯示，操作已停用</p><div class="previewBody"'+(previewDetail?' tabindex="0"':' inert')+'>'+body+'</div>':body)
+ modal.innerHTML='<div class="flex"><h2 id="dialogTitle">'+title+'</h2><button aria-label="關閉" onclick="studioMotion.dismiss()">✕</button>'+labels+'</div>'+(previewWho?'<div class="previewBody"'+(previewDetail?' tabindex="0"':' inert')+'>'+body+'</div>':body)
  // Handle links inside the pager so its swipe guard runs first.
  if(!auth&&!previewDetail){
   const links=modal.querySelector?.('.dayContent,.relationList')
@@ -81,6 +100,7 @@ function pop(title,body,tags=null,{detail=''}={}){
   if(detailStep){studioMotion.shiftDetail(modal.querySelector('.dayContent'),1);studioMotion.pollResults(modal)}
   else studioMotion.reveal()
  }
+ if(previewWho)showPreviewToast(previewWho)
 }
 const narrow=matchMedia('(max-width:760px)')
 let menuMotion=null

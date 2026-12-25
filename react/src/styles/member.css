@@ -10,7 +10,7 @@
 .job{display:grid;grid-template-columns:1fr auto 110px;gap:22px;text-align:left;align-items:center;width:100%;padding:15px 19px;border:1px solid var(--line);margin:7px 0;border-radius:var(--radius-panel);background:var(--card);overflow-wrap:anywhere}
 .job time{color:#526962;font-size:14px}
 .job b{text-align:center;font-size:14px;color:#9d361c;background:#f9e5d6;border-radius:22px;padding:4px 10px}
-.job:hover{background:var(--hover-surface)}
+@media(hover:hover) and (pointer:fine){.job:hover{background:var(--hover-surface)}}
 .job:disabled{opacity:.8}
 .duet article:only-child{flex-basis:min(580px,100%)}
 body.signedOut #side,body.signedOut #mobile{display:none}

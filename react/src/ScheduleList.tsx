@@ -47,7 +47,7 @@ function ScheduleList({label,tab,counts,filter,entries,featured}:ScheduleProps){
   }
   return <div className={tab?"scheduleList history":"scheduleList"}>
     <h2 className="tabTitle">{label==='課程'?label:'社團活動'}</h2>
-    {tab===1&&<p className="historyCaption">歷史{label} · {counts[tab]} {label==='課程'?'堂':'項'}</p>}
+    {tab===1&&label!=='課程'&&<p className="historyCaption">歷史{label} · {counts[tab]} 項</p>}
     <ScheduleTools label={label} tab={tab} counts={counts} filter={switchPeriod}
       months={[...groups.keys()]} month={month} select={select}/>
     {month!=='*'&&<div className="appliedFilters" role="group" aria-label="已套用篩選">

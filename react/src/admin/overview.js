@@ -297,9 +297,10 @@ function teacherAdmin(){
 function teacherTable(){
  const indices=db.teachers.flatMap((t,i)=>t.removed?[]:[i])
  if(!indices.length)return '<p class="flowEmpty">新增第一位老師後，即可在課程與活動中指派。</p>'
+ const slots=activeSlots()
  return table([pickHead,'老師','專長','近期安排','狀態','操作'],indices.map(i=>{
   const t=db.teachers[i]
-  return [pickCell(t.name,i),esc(t.name),esc(t.specialty)||'—',teacherAgenda(t.id).length+' 場',accountStatus(t.active),
+  return [pickCell(t.name,i),esc(t.name),esc(t.specialty)||'—',teacherAgenda(t.id,slots).upcoming.length+' 場',accountStatus(t.active),
    gridAction('編輯','editTeacher('+i+')','編輯 '+t.name)]
  }),indices.map(i=>'teacherProfile('+i+')'))
 }

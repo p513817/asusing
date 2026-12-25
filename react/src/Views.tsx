@@ -1,4 +1,5 @@
 import {BookOpen,CalendarDays,CalendarClock,Music2} from 'lucide-react'
+import {showNotice} from './Notice'
 import {Choice} from './Choice'
 import {ScheduleFilters} from './ScheduleFilters'
 import {Dialog} from './Dialog'
@@ -129,8 +130,8 @@ function Month({plan,filters,months,index,today,offset,days,openNearest,choose,c
         </div>
       </div>
       <div className="monthTotals" role="status" aria-atomic="true">
-        <span title="課程"><BookOpen aria-hidden="true" size={18}/><span className="sr-only">課程</span><b key={tags.length-events}>{tags.length-events}</b><span className="sr-only">堂</span></span>
-        <span title="活動"><Music2 aria-hidden="true" size={18}/><span className="sr-only">活動</span><b key={events}>{events}</b><span className="sr-only">場</span></span>
+        <button type="button" onClick={()=>showNotice(`本月課程共 ${tags.length-events} 堂`)}><BookOpen aria-hidden="true" size={18}/><span className="sr-only">課程</span><b key={tags.length-events}>{tags.length-events}</b><span className="sr-only">堂</span></button>
+        <button type="button" onClick={()=>showNotice(`本月活動共 ${events} 場`)}><Music2 aria-hidden="true" size={18}/><span className="sr-only">活動</span><b key={events}>{events}</b><span className="sr-only">場</span></button>
       </div>
     </div>
     {planner&&<Dialog title={selected.replaceAll('-','/')} close={()=>setSelected('')}>
@@ -156,7 +157,7 @@ function Month({plan,filters,months,index,today,offset,days,openNearest,choose,c
         const weekday='日一二三四五六'[(offset+d.num-1)%7]
         return <button key={d.date} data-day={d.num} tabIndex={d===entry?0:-1}
           aria-disabled={available?undefined:true} aria-haspopup={available?'dialog':undefined} aria-current={d.today?'date':undefined}
-          className={['day',label&&'active',d.expired&&'expired',d.nearest&&'nearest'].filter(Boolean).join(' ')}
+          className={['day',label&&'active',d.expired&&'expired'].filter(Boolean).join(' ')}
           title={d.closed ? "請假已截止" : undefined} onClick={()=>{
             if(plan)setSelected(d.date)
             else if(available)choose(d.num)

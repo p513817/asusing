@@ -3,9 +3,11 @@
 .teacherHeading,.teacherAdd{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .teacherAdd{margin-top:8px}
 .teacherPicker button{min-height:44px;flex:none;color:var(--tag-ink)}
-.teacherPicker .choice__value-container{gap:4px;padding-block:5px}
-.teacherPicker .choice__multi-value{background:var(--tag-soft);color:var(--tag-ink);border-radius:8px;padding:4px 6px;gap:4px}
-.teacherPicker .choice__multi-value__remove{cursor:pointer}
+.teacherPicker .choice__value-container{min-width:0}
+.teacherPicker .choice__placeholder{min-width:0;max-width:100%}
+.choiceSummary{display:flex;align-items:center;gap:8px;color:var(--ink)}
+.choiceSummary>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.choiceSummary small{flex:none;color:var(--muted);font-size:14px;font-weight:400}
 #desk .teacherPicker .clubChoice input{min-height:0;border:0;padding:0;margin:0}
 #desk .teacherChoice{display:flex;align-items:center;gap:8px;margin:0;padding:6px 10px;min-height:44px;border-radius:10px;cursor:pointer}
 #desk .teacherChoice[hidden]{display:none}
@@ -62,10 +64,11 @@ button.teacherLink{color:var(--tag-ink);background:var(--tag-soft);min-height:44
 .monthChoices strong{grid-column:1/-1;padding:12px 10px 4px;color:var(--muted);font-size:14px}
 .schedulePanel .monthChoices button{min-height:44px;width:100%;font-size:15px;color:var(--tag-ink);border-radius:12px}
 .monthChoices>button:first-child{text-align:left;padding-left:12px}
-.schedulePanel .monthChoices button:hover{background:var(--tag-soft)}
+@media(hover:hover) and (pointer:fine){.schedulePanel .monthChoices button:hover{background:var(--tag-soft)}}
 .schedulePanel .monthChoices button[aria-pressed=true]{background:var(--tag-ink);color:var(--card)}
 @media(prefers-reduced-motion:no-preference){.monthChoices{animation:showTools .16s ease-out}}
-.timelineFilter[data-active=true],.schedulePanel :is(.periodSwitch,.timelineFilter):hover{background:var(--tag-soft)}
+.timelineFilter[data-active=true]{background:var(--tag-soft)}
+@media(hover:hover) and (pointer:fine){.schedulePanel :is(.periodSwitch,.timelineFilter):hover{background:var(--tag-soft)}}
 .schedulePanel :is(.periodSwitch:focus-visible,.timelineFilter:focus-visible,.monthChoices button:focus-visible){outline:2px solid var(--ring);outline-offset:-2px}
 :is(.scheduleFab,.fabTrigger) :is(.toolDots,.toolClose){transform-origin:12px 12px}
 :is(.scheduleFab,.fabTrigger) .toolClose{opacity:0;transform:rotate(-45deg) scale(.72)}
@@ -104,7 +107,7 @@ button.teacherLink{color:var(--tag-ink);background:var(--tag-soft);min-height:44
 .scheduleRow small{display:flex;gap:2px 10px;flex-wrap:wrap;letter-spacing:0;margin-top:4px;color:var(--muted);font-size:14px}
 .scheduleRow strong{overflow-wrap:anywhere}
 .featuredCard article{background:var(--card);border-radius:var(--radius-panel);border:1px solid var(--line);overflow:hidden;position:relative}
-@media(hover:hover){.monthList button.scheduleRow:hover{border-color:var(--active);background:var(--tag-soft)}}
+@media(hover:hover) and (pointer:fine){.monthList button.scheduleRow:hover{border-color:var(--active);background:var(--tag-soft)}}
 
 .lessonSection{padding:14px;border:1px solid var(--line);border-radius:14px;margin:18px 0;min-width:0}
 .lessonSection legend{color:var(--tag-ink);padding:0 6px}
@@ -122,7 +125,7 @@ dialog.memberDetail button.teacherLink{margin:0 0 12px;padding-inline:14px;borde
 }
 .appliedFilters{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .appliedFilters button{display:flex;align-items:center;gap:10px;min-height:44px;max-width:100%;padding:6px 12px;font-size:14px;letter-spacing:normal;overflow-wrap:anywhere;background:var(--tag-soft);color:var(--tag-ink)}
-.appliedFilters button:hover{background:var(--field-line)}
+@media(hover:hover) and (pointer:fine){.appliedFilters button:hover{background:var(--field-line)}}
 .appliedFilters span{font-size:18px;line-height:1}
 @media(prefers-reduced-motion:no-preference){
  .appliedFilters button{animation:filterIn .18s var(--settle)}
@@ -130,7 +133,7 @@ dialog.memberDetail button.teacherLink{margin:0 0 12px;padding-inline:14px;borde
 }
 @keyframes filterIn{from{opacity:.45;translate:0 3px}}
 @keyframes filterCount{from{opacity:.5;transform:scale(.75)}}
-@media(hover:hover){
+@media(hover:hover) and (pointer:fine){
  .scheduleChoices button:not(.btn):enabled:hover{background:var(--field-line)}
 }
 #app dialog.scheduleDialog{position:fixed;inset:0;margin:auto;width:min(460px,calc(100% - 32px));height:fit-content;max-height:88dvh;border-radius:20px;padding:22px;color:var(--ink);text-align:left}
@@ -206,8 +209,21 @@ dialog.memberDetail button.teacherLink{margin:0 0 12px;padding-inline:14px;borde
 body .choice__menu-portal{z-index:1100}
 .choice__menu-portal .choice__menu{margin-block:5px;border-radius:15px;border:1px solid var(--line);background:var(--card);padding:5px;box-shadow:var(--selection-shadow);color:var(--ink);font:400 16px/1.45 system-ui;letter-spacing:0;text-align:left}
 .choice__menu-portal .choice__option,.choice__menu-portal .choice__menu-notice{min-height:44px;padding:10px;border-radius:10px;cursor:pointer;overflow-wrap:anywhere}
-.choice__menu-portal .choice__option--is-focused{background:var(--tag-soft);color:var(--tag-ink)}
+.choice__menu-portal:not(.multiChoicePortal) .choice__option--is-focused:not(.choice__option--is-selected){background:var(--tag-soft);color:var(--tag-ink)}
 .choice__menu-portal .choice__option--is-selected{background:var(--tag-ink);color:var(--card);font-weight:600}
+.choice__menu-portal.multiChoicePortal .choice__option{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:400}
+.choice__menu-portal.multiChoicePortal .choice__option--is-selected{background:var(--tag-soft);color:var(--tag-ink)}
+.multiChoicePortal .choice__option--is-selected:has(+.choice__option--is-selected){border-bottom-left-radius:0;border-bottom-right-radius:0}
+.multiChoicePortal .choice__option--is-selected+.choice__option--is-selected{border-top-left-radius:0;border-top-right-radius:0}
+.multiChoicePortal .choice__option:after{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:transparent}
+.multiChoicePortal .choice__option--is-selected:after{background:currentColor}
+.multiChoicePortal.keyboardNav .choice__option--is-focused{outline:2px solid var(--ring);outline-offset:-2px}
+@media(hover:hover) and (pointer:fine){
+ .multiChoicePortal:not(.keyboardNav) .choice__option:not(.choice__option--is-selected):hover{background:var(--paper)}
+}
+@media(prefers-reduced-motion:no-preference){
+ .multiChoicePortal .choice__option,.multiChoicePortal .choice__option:after{transition:background-color .2s ease,color .2s ease}
+}
 @media(prefers-reduced-motion:no-preference){.choice__menu{animation:showTools .15s ease-out}}
 select{appearance:none;cursor:pointer}
 @supports (appearance:base-select){
@@ -215,7 +231,8 @@ select{appearance:none;cursor:pointer}
  select,select::picker(select){appearance:base-select}
  select::picker(select){background:var(--card);color:var(--ink);padding:5px;border-radius:15px;border:1px solid var(--line);box-shadow:var(--selection-shadow);max-height:48dvh;margin-block:4px}
  select option{border-radius:10px;min-height:44px;padding:9px;cursor:pointer}
- select option:hover,select option:focus{background:var(--tag-soft)}
+ select option:focus{background:var(--tag-soft)}
+ @media(hover:hover) and (pointer:fine){select option:hover{background:var(--tag-soft)}}
  select option:checked{background:var(--tag-ink);color:var(--card);font-weight:600}
 }
 
@@ -228,7 +245,7 @@ select{appearance:none;cursor:pointer}
 .schedulePicker .memberSearch{position:sticky;top:0;background:var(--paper);z-index:1}
 .schedulePicker .sheet tr[hidden]{display:none}
 .schedulePicker .sheet button{min-height:44px}
-@media(hover:hover){#app .existingSchedule:hover,.dayEntries button:hover{background:var(--tag-soft)}}
+@media(hover:hover) and (pointer:fine){#app .existingSchedule:hover,.dayEntries button:hover{background:var(--tag-soft)}}
 
 @media(prefers-reduced-motion:no-preference){
  .timelineBody{animation:monthArrival .16s ease-out}
@@ -259,7 +276,7 @@ dialog .dialogActions:has(>.btn:first-child){grid-template-columns:minmax(0,3fr)
 dialog .dialogActions:has(>[hidden]){grid-template-columns:1fr}
 dialog .dialogActions>button{min-width:0;min-height:46px;margin:0;padding:9px 6px;white-space:normal;overflow-wrap:anywhere;font-size:15px;letter-spacing:normal}
 dialog .dialogActions>button:not(.btn){background:var(--tag-soft);color:var(--tag-ink)}
-dialog .dialogActions>button:not(.btn):hover{background:var(--field-line)}
+@media(hover:hover) and (pointer:fine){dialog .dialogActions>button:not(.btn):hover{background:var(--field-line)}}
 dialog .dialogActions #withdrawLeave{color:#933d27;background:transparent;border:1px solid var(--line)}
 dialog .dialogActions>button[hidden]{display:none}
 dialog.memberDetail #desk{display:flex;flex-direction:column;flex:1;min-height:0}
@@ -300,13 +317,19 @@ dialog.datePicker{inset:0;height:fit-content;width:min(368px,calc(100vw - 16px))
 .dateCard button{display:grid;place-items:center;min-height:44px;min-width:0;padding:0;border-radius:12px;background:transparent;color:var(--tag-ink);font-weight:500}
 .dateCard :is(.dateTitle,.dateNav) button{width:44px}
 .dateCard button:disabled{opacity:.32;cursor:default}
-.dateCard button:enabled:hover{background:var(--tag-soft)}
+@media(hover:hover) and (pointer:fine){.dateCard button:enabled:hover{background:var(--tag-soft)}}
 .dateDays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}
 .dateDays span{font-size:13px;color:var(--muted);line-height:32px}
 .dateDays span:nth-child(n+8){min-height:44px}
 .dateDays button[aria-current]{box-shadow:inset 0 0 0 1.5px var(--active)}
-.dateDays button[aria-pressed=true],.dateDays button[aria-pressed=true]:hover{background:var(--tag-ink);color:var(--card);font-weight:700}
+.dateDays button[aria-pressed=true]{background:var(--tag-ink);color:var(--card);font-weight:700}
+@media(hover:hover) and (pointer:fine){.dateDays button[aria-pressed=true]:hover{background:var(--tag-ink);color:var(--card);font-weight:700}}
 .dateCard button:focus-visible{outline:2px solid var(--ring);outline-offset:-3px}
 .dateFoot{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}
 .dateFoot button{padding-inline:16px}
 .dateFoot button:last-child{background:var(--tag-soft);font-weight:600}
+.teacherDialog summary{cursor:pointer;line-height:44px;color:var(--tag-ink)}
+.teacherAssignments{display:grid;gap:8px;margin:8px 0}
+.teacherAssignments button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;text-align:left;padding:10px 12px;background:var(--tag-soft);color:var(--tag-ink);border:0;border-radius:10px;overflow-wrap:anywhere}
+.teacherAssignments small{grid-column:1;font-size:13px;font-variant-numeric:tabular-nums}
+.teacherAssignments [aria-hidden]{grid-area:1/2/3;align-self:center;font-size:20px}

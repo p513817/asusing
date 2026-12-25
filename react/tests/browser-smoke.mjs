@@ -271,6 +271,7 @@ try {
           await main.evaluate(el => { el.style.maxHeight = ''; el.scrollTop=0 })
           await page.waitForFunction(()=>document.querySelector('#side').getBoundingClientRect().height===63)
           await switchPeriod('歷史課程')
+          assert.equal(await page.locator('.historyCaption').count(),0)
           await checkList()
           await switchPeriod('近期課程')
           assert.equal(await lesson.evaluate(el => el.getBoundingClientRect().right), before)
@@ -304,7 +305,12 @@ try {
         await navigate('課程管理')
         await page.locator('#courseTable .rowOpen').first().click()
         const coursePreview = page.locator('dialog[open].memberDetail.studentPreview')
-        await coursePreview.locator('.previewNote').waitFor()
+        const previewToast=coursePreview.locator('.previewToast')
+        await previewToast.waitFor()
+        assert.match(await previewToast.innerText(),/學員預覽.*操作已停用/)
+        assert.equal(await coursePreview.locator('.previewNote').count(),0)
+        await previewToast.getByRole('button',{name:'關閉提示'}).click()
+        await previewToast.waitFor({state:'detached'})
         assert.equal(await coursePreview.locator(':scope > .flex').evaluate(el => getComputedStyle(el).display), 'grid')
         await checkVisibleOutline(coursePreview)
         assert.equal(await coursePreview.locator('a[download]').evaluate(el => el.inert), true)
@@ -423,11 +429,17 @@ try {
       assert.equal(await toolbar.locator('.monthLabel').textContent(),'26/DEC')
       assert.ok(await toolbar.evaluate(el=>{
         const month=el.querySelector('.monthNav').getBoundingClientRect()
-        const [courses,events]=Array.from(el.querySelectorAll('.monthTotals>span'),node=>node.getBoundingClientRect())
+        const [courses,events]=Array.from(el.querySelectorAll('.monthTotals>button'),node=>node.getBoundingClientRect())
         return el.offsetHeight<=54&&courses.right<=month.left&&month.right<=events.left&&
           [...el.querySelectorAll('button')].every(b=>b.offsetWidth>=44&&b.offsetHeight>=44)
       }),'month and totals share one row')
       assert.match(await toolbar.locator('.monthTotals').textContent(),/課程\d+堂活動\d+場/)
+      for(const button of await toolbar.locator('.monthTotals>button').all()){
+        const label=await button.textContent()
+        await button.click()
+        await page.locator('#flowNotice').filter({hasText:'本月'+label.slice(0,2)+'共 '+label.slice(2,-1)+' '+label.slice(-1)}).waitFor()
+      }
+      await page.locator('#flowNotice button[aria-label="關閉提示"]').click()
       const pill = page.locator('.calendar:not(.monthLeaving) .calPill:visible').first()
       await pill.waitFor()
       assert.ok(await pill.evaluate(el => {
@@ -792,6 +804,22 @@ async function checkMobileQuestionRemoval(browser,url){
     await page.getByRole('button',{name:'新增獨立表單'}).tap()
     const add=page.getByRole('button',{name:/新增問題/})
     const cards=page.locator('#questions .qbox')
+    // Touch browsers may keep :hover matched after a tap.
+    const unguarded=await page.evaluate(()=>{
+      const found=[]
+      function scan(rules){
+        for(const rule of rules){
+          if(rule instanceof CSSMediaRule&&!matchMedia(rule.conditionText).matches)continue
+          // Sonner injects styles for its unused built-in close button.
+          if(rule.selectorText?.includes('[data-sonner-')&&rule.selectorText.includes('[data-close-button]'))continue
+          if(rule.selectorText?.includes(':hover'))found.push(rule.selectorText)
+          if(rule.cssRules)scan(rule.cssRules)
+        }
+      }
+      for(const sheet of document.styleSheets)if(!sheet.href||new URL(sheet.href).origin===location.origin)scan(sheet.cssRules)
+      return found
+    })
+    assert.deepEqual(unguarded,[])
     const remove=cards.last().getByRole('button',{name:'移除題目'})
     await add.tap()
     await remove.waitFor()
@@ -803,6 +831,11 @@ async function checkMobileQuestionRemoval(browser,url){
     await cards.first().locator('textarea').fill('上午\n下午')
     await add.tap()
     // A tap must still land when the preceding question loses focus.
+    for(const [from,to,label] of [[0,1,'下移'],[1,0,'上移']]){
+      await cards.nth(from).getByRole('button',{name:label}).tap()
+      assert.equal(await cards.nth(to).locator('.qt').inputValue(),'選擇時段')
+      assert.ok(await cards.locator('.qIcon').evaluateAll(buttons=>buttons.every(b=>getComputedStyle(b).backgroundColor==='rgba(0, 0, 0, 0)')))
+    }
     await cards.first().locator('.qt').tap()
     await remove.tap()
     await cards.nth(1).waitFor({state:'detached'})
@@ -1422,13 +1455,21 @@ async function checkScheduling(browser,url){
   await desk.locator('[name=day]').fill('2027-09-01')
   await desk.locator('[name=scope]').selectOption('A')
   await desk.locator('.teacherPicker .choice__control').click()
+  const teacherOptions=page.locator('.multiChoicePortal .choice__option')
+  await teacherOptions.first().waitFor()
+  assert.ok(await teacherOptions.first().evaluate(el=>{
+    const style=getComputedStyle(el)
+    return style.outlineStyle==='none'&&style.backgroundColor==='rgba(0, 0, 0, 0)'
+  }))
+  await page.keyboard.press('ArrowDown')
+  assert.equal(await page.locator('.multiChoicePortal .choice__option--is-focused').evaluate(el=>getComputedStyle(el).outlineStyle),'solid')
   await page.getByRole('option',{name:'測試講師',exact:true}).click()
   await page.keyboard.press('Escape')
   assert.equal(await desk.locator('.teacherPicker input[type=search]').count(),0)
   await desk.getByRole('button',{name:/新增老師/}).click()
   await desk.getByLabel('新老師姓名').fill('另一位老師')
   await desk.getByText('新增並選取').click()
-  assert.deepEqual(await desk.locator('.teacherPicker .choice__multi-value__label').allTextContents(),['測試講師','另一位老師'])
+  assert.equal(await desk.locator('.teacherPicker .choiceSummary').textContent(),'測試講師、另一位老師')
   assert.equal(await desk.locator('[name=teacherIds]:checked').count(),2)
   await desk.locator('[type=submit]').click()
   await desk.waitFor({state:'hidden'})
@@ -1716,7 +1757,8 @@ async function checkAnnualProgram(browser,url){
   await desktop.locator('.scheduleFab').click()
   await desktop.getByRole('button',{name:/歷史課程/}).click()
   await desktop.locator('.schedulePanel').waitFor({state:'hidden'})
-  assert.match(await desktop.locator('.historyCaption').innerText(),/歷史課程/)
+  assert.equal(await desktop.locator('.historyCaption').count(),0)
+  assert.match(await desktop.locator('.timelineMonth h3').first().innerText(),/堂/)
   await desktop.close()
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)
   await page.setViewportSize({width:1366,height:844})

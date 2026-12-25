@@ -44,7 +44,8 @@ body{font-family:var(--type);text-rendering:optimizeLegibility}
 :is(.btn,.signSubmit){font-weight:600;letter-spacing:.02em}
 :is(input:not([type=checkbox],[type=radio]),select,textarea){min-height:var(--tap)}
 button:disabled{cursor:not-allowed}
-button:disabled:is(:hover,:active){transform:none;scale:1;box-shadow:none}
+button:disabled:active{transform:none;scale:1;box-shadow:none}
+@media(hover:hover) and (pointer:fine){button:disabled:hover{transform:none;scale:1;box-shadow:none}}
 button[aria-busy=true]{cursor:progress}
 button,input,select,textarea{font-family:inherit}
 button,input,select,textarea,a{touch-action:manipulation}
@@ -62,7 +63,7 @@ button:not(:disabled),input,textarea,select{
 #app .monthFrame{touch-action:pan-y pinch-zoom}
 @media(pointer:coarse){
   :is(header,dialog) button{min-height:var(--tap);min-width:var(--tap)}
-  button:hover{transform:none}
+  button:active{transform:none}
 }
 @media(max-width:760px){
   #app .summary{font-size:14px;line-height:1.6}
@@ -146,7 +147,8 @@ dialog>.flex:first-child button[aria-label="關閉"]{
   #nav:has(>button:nth-child(2).on){--nav-x:calc(100% + 4px)}
   #nav:has(>button:nth-child(3).on){--nav-x:calc(200% + 8px)}
   #nav:has(>button:nth-child(4).on){--nav-x:calc(300% + 12px)}
-  body:not(.staffMode) #side #nav button:is(.on,:hover){background:transparent}
+  body:not(.staffMode) #side #nav button.on{background:transparent}
+  @media(hover:hover) and (pointer:fine){body:not(.staffMode) #side #nav button:hover{background:transparent}}
  }
  dialog:not(.editor){
   position:fixed;inset:auto 0 0;margin:0 auto;width:100%;max-width:560px;
@@ -266,7 +268,7 @@ dialog .lessonLeave .leaveStatus:focus{outline:2px solid var(--active);outline-o
 dialog :is(.lessonLeave button,.courseDetails>button,.calendarEvent .secondary,.courseDetails .survey button,.calendarEvent .survey button){
  background:transparent;border:1px solid #728a81;color:var(--active);min-height:44px;padding:8px 16px;border-radius:var(--radius);font-size:15px;letter-spacing:normal
 }
-dialog :is(.courseDetails,.calendarEvent) :is(button:not(.btn),.survey button,a):hover{background:#244e450c}
+@media(hover:hover) and (pointer:fine){dialog :is(.courseDetails,.calendarEvent) :is(button:not(.btn),.survey button,a):hover{background:#244e450c}}
 dialog .calendarEvent .joinedRow>.btn{width:100%;min-height:46px}
 dialog .calendarEvent .joinedRow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0}
 dialog .calendarEvent .joinedRow strong{font-size:15px;color:var(--active)}
@@ -279,7 +281,6 @@ dialog.memberDetail[open] :is(.dayContent,.daySlides,#desk){flex:1 1 auto;min-he
 dialog.memberDetail[open] :is(.dayContent,.daySlides,.previewBody){min-width:0}
 dialog.memberDetail[open] .dayContent>:last-child{margin-bottom:0}
 dialog.memberDetail.studentPreview{border-top:0}
-dialog.memberDetail.studentPreview>.previewNote{flex:none;margin:0;padding:8px 22px;border-radius:0}
 dialog.memberDetail.studentPreview>.previewBody{display:flex;flex-direction:column;flex:auto;min-height:0;overflow:hidden;opacity:1}
 dialog.memberDetail[open]>.flex:first-child{
  display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:4px 8px;flex:none;position:static;
@@ -339,15 +340,17 @@ dialog:has(>.profilePanel,>.profileDetail) #dialogTitle{flex:1;margin:0;font-siz
 .profileBack{margin-left:-10px}
 .profileExit{width:100%;margin-top:14px;font-size:15px;font-weight:600;background:#f8ebe3;color:#983621}
 .profileDetail>p{text-align:center;color:#526b63;padding:24px 0}
-:is(.profileLink,.profileBack,button.profileMember):is(:hover,:focus-visible){background:#244e450c}
-.profileExit:is(:hover,:focus-visible){background:#f3dbce}
+:is(.profileLink,.profileBack,button.profileMember):focus-visible{background:#244e450c}
+@media(hover:hover) and (pointer:fine){:is(.profileLink,.profileBack,button.profileMember):hover{background:#244e450c}}
+.profileExit:focus-visible{background:#f3dbce}
+@media(hover:hover) and (pointer:fine){.profileExit:hover{background:#f3dbce}}
 .noticeMeta{font-size:14px;letter-spacing:.04em;color:#e4f2eb}
 dialog>.noticeDetail p{margin:0;white-space:pre-wrap;line-height:1.8;font-size:16px;letter-spacing:.02em}
 .noticeLink{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:14px;margin-top:20px;text-align:left;background:#e5efe8;color:var(--active);font-size:15px;border-radius:12px;overflow-wrap:anywhere}
 .noticeLink span{min-width:0;text-wrap:balance;line-height:1.6}
 .noticeLink strong{display:block;font-weight:600}
 .noticeLink svg{flex:none;margin-left:auto;width:18px;height:18px;stroke:currentColor;stroke-width:2;fill:none}
-.noticeLink:hover{background:#d1e5dc}
+@media(hover:hover) and (pointer:fine){.noticeLink:hover{background:#d1e5dc}}
 
 .relationList{min-width:0;margin-block:12px}
 .relationHeading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
@@ -365,7 +368,7 @@ dialog .relationHeading h3{font-size:16px;margin:0;color:var(--tag-ink)}
 .relationLink i{font:20px/1 system-ui;color:var(--muted)}
 .relationList summary{display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none;border-top:1px solid var(--hairline);scroll-margin-bottom:100px}
 .relationList :is(button,summary):focus-visible{outline-offset:-2px}
-@media(hover:hover){.relationList .relationLink:hover{background:var(--tag-soft)}}
+@media(hover:hover) and (pointer:fine){.relationList .relationLink:hover{background:var(--tag-soft)}}
 
 @media (max-width:760px) {
  dialog .editorFooter { position: sticky; bottom: 0; z-index: 1; background: var(--paper,#fffaf1); padding-bottom: max(.5rem,env(safe-area-inset-bottom)); }

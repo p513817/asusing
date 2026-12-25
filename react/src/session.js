@@ -46,6 +46,7 @@ function previewMember(){
  db.user=available.includes(db.user)?db.user:available[0]
  auth=false;activeGroup=-1;eventTab=null
  go(0)
+ flowNotice('學員預覽 · 以「'+memberName(db.user)+'」的視角顯示，變更不會儲存')
 }
 function endMemberPreview(){
  if(!staffPreview)return

@@ -25,7 +25,7 @@ function Message({text,kind,action}:{text:string;kind:Kind;action?:Action}){
     return ()=>clearTimeout(timer)
   },[paused,kind,action])
   return <div id="flowNotice" data-kind={kind} role={kind==='error'?'alert':'status'}
-    onMouseEnter={()=>setHover(true)} onMouseLeave={()=>setHover(false)}
+    onPointerEnter={e=>setHover(e.pointerType==='mouse')} onPointerLeave={()=>setHover(false)}
     onFocus={()=>setFocus(true)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setFocus(false)}}>
     <b aria-hidden="true">{kind==='success'?<>
       <Check size={15} strokeWidth={3}/>

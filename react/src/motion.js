@@ -158,7 +158,7 @@ const studioMotion=(()=>{
     // Preview pop-up: rise and settle, then let the note and content follow one after another.
     opening=window.gsap.timeline()
     opening.from(modal,{opacity:0,y:18,scale:.96,duration:.26,ease:'power3.out'})
-    const parts=modal.querySelectorAll('.previewNote,.previewBody>*')
+    const parts=modal.querySelectorAll('.previewBody>*')
     if(parts.length)opening.from(parts,{opacity:0,y:10,duration:.22,stagger:.05,ease:'power2.out',clearProps:'opacity,transform'},.08)
     return
    }
