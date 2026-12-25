@@ -150,6 +150,15 @@ gcloud.cmd iam service-accounts add-iam-policy-binding $account --project=$proje
 - 行事曆的日期區只占一個 Tab 停駐點。左右鍵移動一天，上下鍵移動一週，Home、End 移到當週的週日、週六。Page Up、Page Down 切換月份，若次月沒有同一天則停在月底。按 Enter 開啟當日內容，按 Esc 關閉。
 - 管理員選擇學員群組後，在「更多操作」按下方向鍵可從第一項開始，按上方向鍵可從最後一項開始。Esc 返回按鈕，Tab 離開選單。
 
+## Git hooks
+
+建議使用 Node.js 22。在專案根目錄執行一次 `git config --local core.hooksPath .githooks`。若已有自訂 hooks，請先整合。接著到 `react` 執行 `npm ci`。
+
+- 提交前會檢查暫存差異的空白字元，並使用本機已安裝的套件對暫存快照執行 `npm test`。變更鎖定檔後請重新執行 `npm ci`。
+- 推送前會在暫存目錄對每個要推送的版本執行 `npm ci` 和 `npm run verify`，涵蓋測試、兩種建置、行事曆手勢、Chromium 和 WebKit。刪除遠端分支時略過。失敗會中止操作，修正後請重新提交再推送。
+- 若本機 Node.js 主版本不同，hook 會透過 npx 使用 Node.js 22 執行測試。首次下載瀏覽器和安裝套件需要網路，完整檢查可能需要幾分鐘。Linux 可先執行 `npx playwright install --with-deps chromium webkit`。
+- 在 `react` 執行 `npm run verify` 可手動檢查工作目錄。遠端 Ubuntu 環境、產物上傳與 Firebase 部署仍以 GitHub Actions 結果為準。
+
 ## 瀏覽器驗證
 
 Playwright 版本由鎖檔固定。GitHub Actions 會在推送和提出合併請求時，以 Node.js 22 執行模擬測試、兩種建置及 Chromium、WebKit 檢查。工作流程只做驗證，沒有發布步驟。

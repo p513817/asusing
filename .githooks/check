@@ -1,0 +1,23 @@
+#!/bin/sh
+set -eu
+echo "ASUSING $2 ($1)"
+root=$PWD
+base=${TMPDIR:-/tmp}
+# Quick checks resolve installed dependencies from the parent project.
+if [ "$2" = quick ]; then base="$root/react"; fi
+dir=$(mktemp -d "$base/asusing-check.XXXXXXXX")
+trap 'rm -rf "$dir"' EXIT
+git archive --format=tar -o "$dir/source.tar" "$1" react
+tar -xf "$dir/source.tar" -C "$dir"
+unset $(git rev-parse --local-env-vars)
+cd "$dir/react"
+if [ "$2" = quick ]; then
+  task='npm test'
+else
+  task='npm ci --no-audit --no-fund && npm run verify'
+fi
+if [ "$(node -p 'process.versions.node.split(".")[0]')" = 22 ]; then
+  sh -c "$task"
+else
+  npx --yes --package=node@22 -c "$task"
+fi

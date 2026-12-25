@@ -168,3 +168,4 @@ vite.config.ts.timestamp-*
 **/test-results/
 
 /react/dist-demo/
+/react/asusing-check.*/

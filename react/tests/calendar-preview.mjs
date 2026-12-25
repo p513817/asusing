@@ -3,17 +3,24 @@ import assert from 'node:assert/strict'
 import { mkdtemp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { once } from 'node:events'
 
 const output = await mkdtemp(join(tmpdir(), 'asusing-calendar-'))
 console.log(output)
 const browser = await chromium.launch()
+let server
 try {
+  if(process.argv[2]==='--demo'){
+    process.env.PORT='0'
+    server=(await import('../scripts/serve.mjs')).server
+    if(!server.listening)await once(server,'listening')
+  }
   const page = await browser.newPage({
     viewport: {width: 390, height: 844}, hasTouch: true, reducedMotion: 'reduce'
   })
   page.setDefaultTimeout(5000)
   await page.clock.install({time:new Date('2026-12-19T12:00:00+08:00')})
-  await page.goto('http://127.0.0.1:'+(Number(process.env.PORT)||5173)+'/')
+  await page.goto('http://127.0.0.1:'+(server?.address().port||Number(process.env.PORT)||5173)+'/')
   await page.locator('form input:visible').first().fill('Demo01')
   await page.locator('input[type=password]').fill('Demo01')
   await page.locator('.signSubmit').click()
@@ -179,5 +186,6 @@ try {
     await sheet.waitFor({state:'hidden'})
   }
 } finally {
+  server?.close()
   await browser.close()
 }

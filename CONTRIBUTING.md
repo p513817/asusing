@@ -134,4 +134,4 @@ Cover both new registrations and withdrawals in the service tests.
 限制：剩餘風險、阻塞原因與可繼續的下一步。
 ```
 
-範例與範本用於協作，沒有自動安裝 Git hooks 或 CI。若要求與現有文件衝突，先指出具體差異，再按本次已確認的目標處理。
+GitHub Actions 會驗證推送與 PR。新複製的專案請依 [本機檢查](react/README.md#git-hooks) 啟用 Git hooks。若要求與現有文件衝突，先指出具體差異，再按本次已確認的目標處理。

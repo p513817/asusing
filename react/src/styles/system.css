@@ -284,9 +284,10 @@ dialog.memberDetail .dayTags{font-size:14px;line-height:1.55}
  dialog.wide .sheet{max-height:55dvh}
 }
 @media(max-height:480px){
- dialog.memberDetail[open]{overflow:auto}
- dialog.memberDetail[open] :is(.dayContent,.daySlides,#desk,.previewBody){flex:none;overflow:visible}
- dialog.memberDetail[open]>.flex:first-child{max-height:none}
+ /* Multi-event days keep the pager pinned while only the content scrolls. */
+ dialog.memberDetail[open]:not(:has(.dayPager)){overflow:auto}
+ dialog.memberDetail[open]:not(:has(.dayPager)) :is(.dayContent,.daySlides,#desk,.previewBody){flex:none;overflow:visible}
+ dialog.memberDetail[open]:not(:has(.dayPager))>.flex:first-child{max-height:none}
 }
 dialog.memberDetail>.flex:first-child button[aria-label]{color:inherit;background:radial-gradient(circle,#ffffff20 52%,transparent 54%)}
 dialog.memberDetail>.flex :focus-visible{outline-color:white}

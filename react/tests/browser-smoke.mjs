@@ -24,7 +24,7 @@ server.listen(0, '127.0.0.1')
 await once(server, 'listening')
 let browser
 try {
-  const engine = process.env.BROWSER === 'webkit' ? webkit : chromium
+  const engine = (process.argv[2] ?? process.env.BROWSER) === 'webkit' ? webkit : chromium
   browser = await engine.launch()
   const url = 'http://127.0.0.1:' + server.address().port + '/club/'
   await checkCompactScreens(browser,url)

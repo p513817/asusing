@@ -14,6 +14,10 @@
     "deploy:demo": "npm run build:demo && firebase deploy --only hosting --project demo",
     "preview:demo": "node scripts/serve.mjs --demo",
     "preview": "node scripts/serve.mjs",
+    "test:calendar": "node tests/calendar-preview.mjs --demo",
+    "test:chromium": "node tests/browser-smoke.mjs chromium",
+    "test:webkit": "node tests/browser-smoke.mjs webkit",
+    "verify": "npm test && npm run build && npm run build:demo && playwright install chromium webkit && npm run test:calendar && npm run test:chromium && npm run test:webkit",
     "test": "npm run check && node tests/production.mjs && node tests/services.mjs && node tests/smoke.mjs && node tests/leave-poll-flow.mjs && node tests/workflow-upgrades.mjs"
   },
   "dependencies": {
