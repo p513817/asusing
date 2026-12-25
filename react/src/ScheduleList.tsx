@@ -63,6 +63,20 @@ function ScheduleList({label,tab,counts,filter,entries,featured}:ScheduleProps){
   </div>
 }
 
+export function ScheduleTrigger({trigger,id,label,filtered,hint}:{
+  trigger:React.Ref<HTMLButtonElement>;id:string;label:string;filtered:boolean;hint:string
+}){
+  return (
+    <button ref={trigger} type="button" className="scheduleFab" popoverTarget={id}
+      aria-label={label} data-filtered={filtered}>
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <g className="toolDots"><circle cx="4" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="20" cy="12" r="2"/></g>
+        <path className="toolClose" d="M5 5L19 19M5 19L19 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+      </svg><Tooltip text={hint}/>
+    </button>
+  )
+}
+
 function ScheduleTools({label,tab,counts,filter,months,month,select}:Pick<ScheduleProps,'label'|'tab'|'counts'|'filter'> & {
   months:string[];month:string;select:(key:string)=>void
 }){
@@ -80,13 +94,8 @@ function ScheduleTools({label,tab,counts,filter,months,month,select}:Pick<Schedu
     trigger.current?.focus({preventScroll:true})
   }
   return <div className="scheduleAnchor">
-    <button ref={trigger} type="button" className="scheduleFab" popoverTarget={id}
-      aria-label={current+'，共 '+counts[tab]+' 項，更多選項'} data-filtered={month!=='*'}>
-      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-        <g className="toolDots"><circle cx="4" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="20" cy="12" r="2"/></g>
-        <path className="toolClose" d="M5 5L19 19M5 19L19 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-      </svg><Tooltip text="切換近期、歷史或篩選月份"/>
-    </button>
+    <ScheduleTrigger trigger={trigger} id={id} label={current+'，共 '+counts[tab]+' 項，更多選項'}
+      filtered={month!=='*'} hint="切換近期、歷史或篩選月份"/>
     <div ref={panel} id={id} className="schedulePanel" popover="auto" onToggle={e=>{if(e.newState==="closed")choose(false)}} role="group" aria-label={label+'工具列'}>
       {choosing?<MonthPicker months={months} value={month} back={()=>choose(false)} select={key=>{finish();select(key)}}/>:<>
       <button type="button" className="periodSwitch" onClick={()=>{finish();filter(target)}}>

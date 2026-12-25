@@ -194,9 +194,6 @@ dialog.memberDetail button.teacherLink{margin:0 0 12px;padding-inline:14px;borde
  .scheduleRow small{font-size:13px}
 }
 
-#app .filterIcon{display:grid;place-items:center;position:relative;flex:0 0 44px;width:44px;height:44px;padding:0;color:var(--tag-ink);border:1px solid var(--field-line);border-radius:12px;background:var(--card)}
-#app .filterIcon:has(span),#app .filterIcon:hover{background:var(--tag-soft);border-color:var(--active)}
-.filterIcon span{position:absolute;right:-5px;top:-5px;min-width:19px;border-radius:10px;background:var(--tag-ink);color:white;font-size:12px;line-height:19px}
 .filterFields{display:grid;gap:14px}
 .filterFields .clubChoice{margin-top:5px}
 .clubChoice{min-width:0;letter-spacing:normal;font-size:16px}

@@ -9,7 +9,7 @@ function change(n,offset=0){
  m=target
  day=m===monthIndex(taipeiDay())?taipeiDay():''
  render()
- if(focus&&['prevMonth','nextMonth','chooseMonth','backToday'].includes(focus)){
+ if(focus&&['prevMonth','nextMonth','chooseMonth'].includes(focus)){
   const control=$(focus)
   const destination=control.disabled?$('chooseMonth'):control
   destination.focus({preventScroll:true})

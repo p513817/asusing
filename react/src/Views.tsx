@@ -2,8 +2,8 @@ import {BookOpen,CalendarDays,CalendarClock,Music2} from 'lucide-react'
 import {Choice} from './Choice'
 import {ScheduleFilters} from './ScheduleFilters'
 import {Dialog} from './Dialog'
-import {CourseList,EventList,monthCode} from './ScheduleList'
-import {memo,useLayoutEffect,useState} from 'react'
+import {CourseList,EventList,monthCode,ScheduleTrigger} from './ScheduleList'
+import {memo,useLayoutEffect,useState,useRef,useId} from 'react'
 import type {Screen,View,Calendar,Tag} from './model'
 import {Dashboard,SignIn} from './Member'
 
@@ -52,6 +52,29 @@ function compactDetails(tags:Tag[]){
   return Array.from(counts,([name,count])=>count===1?name:name+'共 '+count+' 項').join('、')
 }
 
+function CalendarActions({filters,months,today,change,openNearest}:Pick<Calendar,'filters'|'months'|'today'|'change'|'openNearest'>){
+  const id=useId()
+  const trigger=useRef<HTMLButtonElement>(null)
+  const panel=useRef<HTMLDivElement>(null)
+  const filtered=!!(filters?.initial.group||filters?.initial.teacher)
+  function close(){
+    panel.current?.hidePopover()
+    trigger.current?.focus({preventScroll:true})
+  }
+  return <div className="scheduleAnchor calendarActions">
+    <ScheduleTrigger trigger={trigger} id={id} label={filtered?'行事曆操作，已套用篩選':'行事曆操作'} filtered={filtered} hint="行事曆操作"/>
+    <div ref={panel} id={id} className="schedulePanel" popover="auto" role="group" aria-label="行事曆工具列">
+      <button type="button" className="periodSwitch" disabled={!months[today]} onClick={()=>{close();change(today)}}>
+        <CalendarDays size={19} aria-hidden="true"/>回到今天
+      </button>
+      <button type="button" className="periodSwitch" onClick={()=>{close();openNearest()}}>
+        <CalendarClock size={19} aria-hidden="true"/>最近課程
+      </button>
+      {filters&&<ScheduleFilters {...filters} beforeOpen={close}/>}
+    </div>
+  </div>
+}
+
 function Month({plan,filters,months,index,today,offset,days,openNearest,choose,change,bind}:Calendar){
   const [selected,setSelected]=useState('')
   const planner=selected&&plan?.(selected)
@@ -65,14 +88,6 @@ function Month({plan,filters,months,index,today,offset,days,openNearest,choose,c
   useLayoutEffect(bind,[bind])
   return <>
     <div className="agendaToolbar">
-      <div id="agendaControls">
-        <button type="button" id="backToday" title="回到今天" aria-label="回到今天" disabled={!months[today]} onClick={()=>change(today)}>
-          <CalendarDays size={19} aria-hidden="true"/><span>回到今天</span>
-        </button>
-        <button type="button" title="最近課程" aria-label="最近課程" onClick={openNearest}>
-          <CalendarClock size={19} aria-hidden="true"/><span>最近課程</span>
-        </button>
-      </div>
       <div className="monthBar">
         <div className="monthNav">
           <button id="prevMonth" aria-label="上個月" disabled={!index} onClick={()=>change(index-1)}><Arrow direction="prev"/></button>
@@ -94,7 +109,6 @@ function Month({plan,filters,months,index,today,offset,days,openNearest,choose,c
         <span title="課程"><BookOpen aria-hidden="true" size={18}/><span className="sr-only">課程</span><b key={tags.length-events}>{tags.length-events}</b><span className="sr-only">堂</span></span>
         <span title="活動"><Music2 aria-hidden="true" size={18}/><span className="sr-only">活動</span><b key={events}>{events}</b><span className="sr-only">場</span></span>
       </div>
-      {filters&&<ScheduleFilters {...filters}/>}
     </div>
     {planner&&<Dialog title={selected.replaceAll('-','/')} close={()=>setSelected('')}>
       <div className="scheduleChoices">
@@ -139,6 +153,7 @@ function Month({plan,filters,months,index,today,offset,days,openNearest,choose,c
       })}
     </div></div>
     {!tags.length&&<p>本月沒有課程或活動。</p>}
+    <CalendarActions {...{filters,months,today,change,openNearest}}/>
     <div className="monthKey"><span>已過日期</span>{tags.some(t=>t.tentative)&&<span className="tentativeKey">暫定日期</span>}{tags.some(t=>t.conflict)&&<span className="conflictKey">排程衝突</span>}</div>
   </>
 }

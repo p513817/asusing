@@ -10,18 +10,15 @@
 .monthLabel{display:none}
 .monthChoice .choice__value-container{min-width:0}
 .chooseMonthPortal .choice__menu{min-width:160px;left:50%;translate:-50%}
-#agendaControls,.monthTotals{display:flex;align-items:center;gap:8px}
-#agendaControls button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 10px;color:var(--tag-ink);background:transparent;border:0;border-radius:10px;font-size:14px;white-space:nowrap}
-#agendaControls button:disabled{opacity:.45}
+.calendarActions~.monthKey{padding-bottom:56px}
+.staffMode .calendarActions{--dock:calc(20px + env(safe-area-inset-bottom))}
+.monthTotals{display:contents}
+.monthTotals>span:first-child{order:-1}
 .monthTotals>span{position:relative;display:flex;align-items:center;gap:6px;color:var(--tag-ink);font-size:14px;white-space:nowrap}
 .monthTotals>span+span{color:#815419}
 .monthTotals b{font-variant-numeric:tabular-nums}
 @media(max-width:1000px){
- .agendaToolbar{gap:4px}
- #agendaControls{gap:0}
- #agendaControls button{width:44px;padding:0}
- #agendaControls button span{display:none}
- .monthTotals{gap:0}
+ .agendaToolbar{gap:12px}
  .monthTotals>span{width:38px;height:44px;padding:7px 0 0 4px}
  .monthTotals .sr-only{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
  .monthTotals b{position:absolute;right:0;top:1px;background:var(--tag-ink);color:white;font:600 12px/17px system-ui;min-width:17px;text-align:center;padding-inline:3px;border-radius:12px}
@@ -38,19 +35,13 @@
  .monthLabel span:first-child{font-size:12px;color:var(--muted)}
  .monthLabel .monthSlash{display:none}
 }
-@media(max-width:460px){
- .agendaToolbar{gap:0;margin-inline:-6px}
- .agendaToolbar:has(.filterIcon) .monthTotals{flex-direction:column;gap:4px}
- .agendaToolbar:has(.filterIcon) .monthTotals>span{height:20px;padding:0;width:36px}
- .agendaToolbar:has(.filterIcon) .monthTotals svg{width:15px}
-}
 @media(prefers-reduced-motion:no-preference){
  .monthTotals b{animation:countIn .15s cubic-bezier(.23,1,.32,1)}
  @keyframes countIn{from{opacity:0}}
 }
 .monthChoice .choice__dropdown-indicator{display:none}
 @media(hover:hover){
- .monthNav button:enabled:hover,#agendaControls button:enabled:hover{background:#e9eee9}
+ .monthNav button:enabled:hover{background:#e9eee9}
  .monthNav .monthChoice:hover{color:#973a20}
 }
 .monthChoice:focus-within{outline:2px solid #326b60;border-radius:6px}

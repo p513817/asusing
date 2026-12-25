@@ -1,4 +1,4 @@
-import {Tooltip} from './Tooltip'
+import {createPortal} from 'react-dom'
 import {Choice} from './Choice'
 import {useId,useState} from 'react'
 import {Dialog} from './Dialog'
@@ -28,19 +28,19 @@ export function FilterChip({name,label,remove}:{name:string;label:string;remove:
   }}>{label}<span aria-hidden="true">×</span></button>
 }
 
-export function ScheduleFilters({groups,teachers,initial,change}:ScheduleFiltersProps){
+export function ScheduleFilters({groups,teachers,initial,change,beforeOpen}:ScheduleFiltersProps & {beforeOpen:()=>void}){
   const [open,setOpen]=useState(false)
   const [draft,setDraft]=useState<Criteria>({})
   const count=filterKeys.filter(key=>initial[key]).length
   const label='篩選行事曆'
   const fields:[keyof typeof filterLabels,(Option|string)[]][]=[['group',groups],['teacher',teachers]]
   return <>
-    <button type="button" className="filterIcon" aria-haspopup="dialog" aria-label={label+(count?'，已套用 '+count+' 項':'')}
-      onClick={()=>{setDraft(initial);setOpen(true)}}>
-      <FilterIcon/><Tooltip text={label}/>
+    <button type="button" className="periodSwitch filterIcon" aria-haspopup="dialog" aria-label={label+(count?'，已套用 '+count+' 項':'')}
+      onClick={()=>{beforeOpen();setDraft(initial);setOpen(true)}}>
+      <FilterIcon/>{label}
       {!!count&&<span key={count}>{count}</span>}
     </button>
-    {open&&<Dialog title={label} close={()=>setOpen(false)}>
+    {open&&createPortal(<Dialog title={label} close={()=>setOpen(false)}>
       <div className="filterFields">
         {fields.map(([key,items])=>
           <div key={key}>{filterLabels[key]}<Choice label={'篩選'+filterLabels[key]} value={draft[key]||''} search={key==='teacher'||items.length>8}
@@ -54,7 +54,7 @@ export function ScheduleFilters({groups,teachers,initial,change}:ScheduleFilters
           change(draft)
         }}>套用篩選</button>
       </div>
-    </Dialog>}
+    </Dialog>,document.body)}
   </>
 }
 
