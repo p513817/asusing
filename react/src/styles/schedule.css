@@ -115,6 +115,7 @@ dialog .lessonOutline summary{overflow-wrap:anywhere;line-height:1.5}
 dialog.memberDetail button.teacherLink{margin:0 0 12px;padding-inline:14px;border-color:transparent;background:var(--tag-soft)}
 #app .monthList .featuredCard .poster{border-radius:0}
 #app .monthList button:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
+#app .monthList button[data-pointer-return]:focus-visible{outline:none}
 #app .sceneInfo small{color:var(--muted)}
 
 .scheduleChoices button:not(.btn){
@@ -165,13 +166,13 @@ dialog.memberDetail button.teacherLink{margin:0 0 12px;padding-inline:14px;borde
 @media(prefers-reduced-motion:no-preference){
  .enrolledCheck path{stroke-dasharray:1;animation:confirmEnrollment .28s ease-out}
  .timelineDay:after{transition:transform .18s var(--settle),background-color .18s ease-out}
- .timelineDay:has(button:is(:focus-visible,:active)):after{transform:scale(1.25);background:var(--tag-ink)}
+ .timelineDay:has(button:is(:focus-visible:not([data-pointer-return]),:active)):after{transform:scale(1.25);background:var(--tag-ink)}
  .cardArrow{display:inline-block;transition:transform .18s var(--settle)}
- .scheduleRow:is(:focus-visible,:active) .cardArrow,.featuredCard:has(.cardOpen:is(:focus-visible,:active)) .cardArrow{transform:translateX(3px)}
+ .scheduleRow:is(:focus-visible:not([data-pointer-return]),:active) .cardArrow,.featuredCard:has(.cardOpen:is(:focus-visible:not([data-pointer-return]),:active)) .cardArrow{transform:translateX(3px)}
 }
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
- .timelineDay:has(button:hover):after{transform:scale(1.25);background:var(--tag-ink)}
- .scheduleRow:hover .cardArrow,.featuredCard:has(.cardOpen:hover) .cardArrow{transform:translateX(3px)}
+ .timelineDay:has(button:hover):after{background:var(--tag-ink)}
+ .scheduleRow:hover .cardArrow,.featuredCard:has(.cardOpen:hover) .cardArrow{color:var(--active)}
 }
 @keyframes confirmEnrollment{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 .scheduleStatus{display:inline-block;padding:2px 8px;border-radius:7px;letter-spacing:0;font-size:13px;line-height:1.6;background:#edece5;color:#555c58}

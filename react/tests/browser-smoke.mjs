@@ -27,6 +27,7 @@ try {
   const engine = process.env.BROWSER === 'webkit' ? webkit : chromium
   browser = await engine.launch()
   const url = 'http://127.0.0.1:' + server.address().port + '/club/'
+  await checkScheduleCards(browser,url)
   await checkKeyboardAccess(browser,url)
   await checkSessionSafety(browser,url)
   await checkAnnualProgram(browser,url)
@@ -1457,4 +1458,34 @@ async function checkDialogActions(page){
   }))
   await modal.getByText('返回修改').click()
   assert.ok(await modal.getByText('送出投票').isVisible())
+}
+
+async function checkScheduleCards(browser,url){
+  const p=await browser.newPage({viewport:{width:1366,height:1000}})
+  p.setDefaultTimeout(4500)
+  try{
+    await p.goto(url+'?demo=play&scene=full')
+    await p.evaluate(()=>switchPlayUser('Demo01'))
+    for(const section of [7,3]){
+      await p.evaluate(i=>go(i),section)
+      const cards=p.locator('.monthList :is(.cardOpen,button.scheduleRow)')
+      await cards.nth(1).waitFor()
+      await p.waitForTimeout(850)
+      for(const index of [0,1]){
+        const card=cards.nth(index)
+        await card.hover()
+        await card.click()
+        await p.locator('#modal').waitFor()
+        await p.keyboard.press('Escape')
+        await p.locator('#modal').waitFor({state:'hidden'})
+        await p.mouse.move(5,5)
+        assert.equal(await card.evaluate(b=>getComputedStyle(b).outlineStyle),'none')
+        await card.press('Enter')
+        await p.locator('#modal').waitFor()
+        await p.keyboard.press('Escape')
+        await p.locator('#modal').waitFor({state:'hidden'})
+        assert.ok(await card.evaluate(b=>document.activeElement===b&&getComputedStyle(b).outlineStyle!=='none'))
+      }
+    }
+  }finally{await p.close()}
 }

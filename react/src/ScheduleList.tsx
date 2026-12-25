@@ -209,7 +209,19 @@ function MonthList({entries,featured,label,groups,month}:Pick<ScheduleProps,'ent
 }){
   const visible=Array.from(groups).filter(([key])=>month==='*'||key===month)
   const motion=useTimelineMotion(month,entries.map(e=>e.date).join(','))
-  return <section className="monthList">
+  // Escape can restore :focus-visible even when a pointer opened the dialog.
+  const pointerOpener=useRef<HTMLButtonElement|null>(null)
+  return <section className="monthList"
+    onClickCapture={event=>{
+      const button=(event.target as Element).closest('button')
+      pointerOpener.current=event.detail>0?button:null
+    }}
+    onFocusCapture={event=>{
+      if(event.target===pointerOpener.current)event.target.dataset.pointerReturn='true'
+      pointerOpener.current=null
+    }}
+    onBlurCapture={event=>{delete event.target.dataset.pointerReturn}}
+    onKeyDownCapture={event=>{if(event.target instanceof HTMLElement)delete event.target.dataset.pointerReturn}}>
 
     <div className="timelineBody" key={month} ref={motion}>
     {visible.map(([key,items],i)=><section className="timelineMonth" key={key}>
