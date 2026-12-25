@@ -24,7 +24,7 @@ export type Events = {
   kind:'events'; tab:number; counts:number[]; cards:MemberActivity[]
   filter:(tab:number)=>void
 }
-export type View = Login | Home | Courses | Calendar | Events | {kind:'admin';html:string}
+export type View = Login | Home | Courses | Calendar | Events | {kind:'admin';html:string;list?:import('./AdminPage').AdminList}
 type Scene = {id:string;category:string;label:string;date:string;hint:string}
 export type Playground = {
   scene:Scene; scenes:Scene[]; current:string

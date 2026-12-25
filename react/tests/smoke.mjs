@@ -229,7 +229,7 @@ moveStudents({value:'3'});const stale=toast
 moveStudents({value:'2'});stale.run()
 check(db.groups[2].includes('Ada')&&!db.groups[3].includes('Ada'),'stale undo is refused')
 flowNotice=realNotice
-activeGroup=2;check(students().includes('Ada')&&!students().includes('Demo01')&&students().includes('新增群組'),'group chips filter the roster')
+activeGroup=2;check(students().includes('Ada')&&!students().includes('Demo01')&&adminList(8).actions.some(a=>a.label==='新增群組'),'group chips filter the roster')
 activeGroup=-1;check(!(2 in adminPages)&&!adminNames[2],'group page merged into students')
 const priorTerm=db.term,priorPage=page
 previewMember()

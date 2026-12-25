@@ -12,7 +12,7 @@ function pollGroup(title,ids,desc){
 function pollAdmin(){
  const ids=db.polls.map((_,i)=>i).filter(canPoll),by=(a,b)=>{const x=deadlineFor(a),y=deadlineFor(b);return !x||!y?Number(!!y)-Number(!!x):x.localeCompare(y)}
  const open=ids.filter(i=>!ended(i)).sort(by),past=ids.filter(ended).sort((a,b)=>by(b,a))
- return adminHeading('投票管理',btn('＋ 新增投票','newPoll()','btn'))+table([pickHead,'投票','對象','截止日','狀態','已投','操作'],[...open,...past].map(i=>[pickCell(db.polls[i][0],i),esc(db.polls[i][0]),badge(db.polls[i][5]||'all'),deadlineFor(i)||'不限',ended(i)?'<span class="statusPill done">已截止</span>':'<span class="statusPill live">進行中</span>',pollParticipation(i),gridAction('編輯',pollEditable(i)?'newPoll('+i+')':null)+gridAction('查看結果','openPoll('+i+')')]),[...open,...past].map(i=>openCall('poll',i)))+bulkBar('polls',[['刪除所選','removePolls','removeSelected']])
+ return table([pickHead,'投票','對象','截止日','狀態','已投','操作'],[...open,...past].map(i=>[pickCell(db.polls[i][0],i),esc(db.polls[i][0]),badge(db.polls[i][5]||'all'),deadlineFor(i)||'不限',ended(i)?'<span class="statusPill done">已截止</span>':'<span class="statusPill live">進行中</span>',pollParticipation(i),gridAction('編輯',pollEditable(i)?'newPoll('+i+')':null)+gridAction('查看結果','openPoll('+i+')')]),[...open,...past].map(i=>openCall('poll',i)))+bulkBar('polls',[['刪除所選','removePolls','removeSelected']])
 }
 // Soft delete (flag in column 8): votes stay stored, the poll disappears everywhere canPoll() is checked.
 function removePolls(list){

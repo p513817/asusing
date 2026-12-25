@@ -51,11 +51,13 @@ dialog.gridSheet{position:fixed;padding:0;inset:auto 0 0;margin:auto;width:100%;
 .gridPager{justify-content:flex-end;margin-block:14px;font-size:14px}
 .gridPager label{margin-right:auto}
 .gridPager button:disabled{opacity:.5}
-@media(max-width:800px){
+@media(max-width:1120px){
  .staffMode #app .gridTools>input[type=search]{flex:1;min-width:0;height:44px;font-size:16px}
  .gridTools{flex-wrap:nowrap;gap:8px}
  .gridTools>:is(.gridOptions,.gridViews,.gridClear){display:none}
  .gridTools .gridMenuButton{position:relative;display:grid;place-items:center;flex:0 0 44px;height:44px;padding:0}
+ .staffMode #app .gridTools .gridMenuButton:not(:has(small)){background:transparent;border:0;color:var(--muted)}
+ .gridMenuButton svg{width:18px;height:18px}
  .gridMenuButton:has(small){color:var(--active);background:var(--mint);border-color:currentColor}
  .gridMenuButton small{position:absolute;top:-5px;right:0;border-radius:50%;background:var(--active);color:white;font-size:12px;line-height:18px;width:18px}
  .gridSheet .gridMenu{gap:0;padding-block:0 10px;grid-template-columns:minmax(0,1fr)}
@@ -128,7 +130,7 @@ dialog.gridSheet{position:fixed;padding:0;inset:auto 0 0;margin:auto;width:100%;
 
 .adminGrid .sheet tr[data-pinned=true]:not(:has(input:checked)){background:#fbf1df}
 #app .adminGrid tr[data-pinned=true] .rowOpen{color:#84480e}
-@media(min-width:801px){
+@media(min-width:1121px){
  .adminGrid .gridTools:has([data-field="置頂"]) .grid-sort{display:inline-flex}
 }
 .adminGrid .responseRatio{display:none}
@@ -146,3 +148,52 @@ dialog.gridSheet{position:fixed;padding:0;inset:auto 0 0;margin:auto;width:100%;
  .adminGrid tr[data-participation] .scope{margin:0;padding:2px 8px;border-radius:999px;font-size:12px;white-space:normal;overflow-wrap:anywhere}
  .adminGrid .accountLight:is([data-state="已截止"],[data-state="未開放"]){width:9px;height:9px;border:2px solid var(--muted);border-radius:50%}
 }
+
+/* List chrome stays outside the scrolling grid and its animated ancestors. */
+#adminPage:empty{display:none}
+#adminPage h1{margin:0;padding-left:14px;border-left:1px solid var(--line);font-size:19px;line-height:1.35;letter-spacing:.04em;white-space:nowrap;color:var(--ink)}
+body:has(#adminPage h1) header .brand{margin-right:0}
+body:has(#adminPage h1) #app .adminGrid{margin-top:0}
+body:has(.adminFab) #app{padding-bottom:calc(86px + env(safe-area-inset-bottom));scroll-padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+.adminFab{--dock:max(18px,env(safe-area-inset-bottom));--edge:max(16px,env(safe-area-inset-right));position:fixed;bottom:var(--dock);right:var(--edge);z-index:4}
+body:has(:is(#memberActions,#bulkBar):not([hidden])) .adminFab{display:none}
+.adminFab .fabTrigger{
+ display:grid;place-items:center;width:50px;height:50px;padding:0;border-radius:50%;
+ background:var(--red);color:white;border:1px solid #ffffff66;box-shadow:0 4px 14px #58291235
+}
+.adminFab .fabTrigger:is(:hover,[aria-expanded=true]){background:#97331c}
+.adminFab .fabTrigger[aria-expanded=true] svg{transform:rotate(45deg)}
+.adminFab .fabMenu{
+ position:fixed;inset:auto var(--edge) calc(var(--dock) + 60px) auto;margin:0;
+ padding:6px;max-width:calc(100vw - 32px);max-height:calc(100dvh - var(--dock) - 76px);
+ min-width:176px;overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:16px;
+ background:var(--card);color:var(--ink);box-shadow:0 8px 28px #48372926;transform-origin:bottom right
+}
+.fabMenu button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 12px;text-align:left;border-radius:10px;font-size:15px}
+.fabMenu button svg{flex:none;color:var(--active)}
+.fabMenu button[data-action=remove],.fabMenu button[data-action=remove] svg{color:var(--red)}
+.fabMenu button:is(:hover,:focus-visible){background:var(--mint)}
+.fabMenu small{display:block;border-top:1px solid var(--line);padding:8px 12px 0;color:var(--muted);overflow-wrap:anywhere}
+@media(max-width:760px){
+ #adminPage h1{font-size:16px;border:0;padding-left:3px}
+ body:has(#adminPage h1) header .brand{font-size:0;gap:0}
+ body:has(#adminPage h1) header .brandNote{display:block}
+}
+@media(max-width:420px){
+ body:has(#adminPage h1) #profile{padding:4px;min-width:44px;justify-content:center}
+ body:has(#adminPage h1) #profile span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ body:has(#adminPage h1) #profile svg{display:none}
+ body:has(#adminPage h1) #profile b{margin:0}
+}
+@media(prefers-reduced-motion:no-preference){
+ .fabTrigger svg{transition:transform .18s var(--glide)}
+ .adminFab .fabTrigger:active{transform:scale(.95)}
+ .adminFab .fabMenu:popover-open{animation:fabOpen .16s var(--glide)}
+ .fabMenu:popover-open>div{animation:fabItem .15s var(--glide) backwards}
+ .fabMenu:popover-open>div:nth-last-child(2){animation-delay:25ms}
+ .fabMenu:popover-open>div:nth-last-child(3){animation-delay:50ms}
+ .fabMenu:popover-open>div:nth-last-child(4){animation-delay:75ms}
+ .fabMenu:popover-open>div:nth-last-child(5){animation-delay:100ms}
+}
+@keyframes fabOpen{from{opacity:0;transform:translateY(6px) scale(.96)}}
+@keyframes fabItem{from{opacity:0;transform:translateY(4px)}}

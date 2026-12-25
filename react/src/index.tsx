@@ -1,4 +1,5 @@
 import {AdminDataTable,sheetModel,gridActions,type Sheet} from './AdminDataTable'
+import {AdminPage} from './AdminPage'
 import {Notices,showNotice} from './Notice'
 import {LessonSections,type Section} from './LessonSections'
 import {showTeachers} from './Teachers'
@@ -13,6 +14,7 @@ import {Navigation,Profile,Page} from './Views'
 
 const main=document.getElementById('app')!
 const navigation=createRoot(document.getElementById('nav')!)
+const adminPage=createRoot(document.getElementById('adminPage')!)
 const play=createRoot(document.getElementById('playHost')!)
 const profile=createRoot(document.getElementById('profile')!)
 let content:Root|undefined
@@ -60,6 +62,7 @@ function paint(screen:Screen,retained:HTMLElement[]=[]){
   }
   flushSync(()=>{
     navigation.render(<Navigation {...screen}/>)
+    adminPage.render(view.kind==='admin'&&view.list?<AdminPage key={view.list.title} {...view.list}/>:null)
     play.render(screen.play&&<PlayControls {...screen.play}/>)
     profile.render(<Profile identity={screen.identity} admin={screen.admin}/>)
     content?.render(<Page view={view}/>)

@@ -22,7 +22,7 @@ function BottomSheet({title,close,children,back}:Props){
 export function ResponsivePopover(props:Props){
   const {anchor,title,close,children}=props
   const target=useMemo(()=>({current:anchor}),[anchor])
-  const narrow=useMemo(()=>matchMedia('(max-width:800px)'),[])
+  const narrow=useMemo(()=>matchMedia('(max-width:1120px)'),[])
   useLayoutEffect(()=>{
     narrow.addEventListener('change',close)
     return ()=>narrow.removeEventListener('change',close)

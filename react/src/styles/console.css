@@ -144,7 +144,7 @@ dialog.editor #desk :is(input,textarea,select,.addQ){scroll-margin-block:86px ca
 
 /* Group chips above the student table */
 .staffMode .groupTabs{margin:0 0 12px;gap:6px;align-items:center}
-.staffMode .groupTabs button:not(.moreBtn){min-height:36px;padding:4px 14px;font-size:14px}
+.staffMode .groupTabs button{min-height:36px;padding:4px 14px;font-size:14px}
 .groupTabs button small{margin-left:4px;color:inherit;opacity:.88;font-size:12px}
 .groupTabs .chipAdd{border-style:dashed}
 @media(max-width:620px){.barTop>.tools:has(>:nth-child(2)){width:100%}
@@ -153,19 +153,6 @@ dialog.editor #desk :is(input,textarea,select,.addQ){scroll-margin-block:86px ca
 #memberActions .moveGroup{min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px}
 .sheet :is(th,td):has(>.pickTarget){width:1%;padding-inline:8px 0}
 @media(max-width:800px){.sheet td:has(>.pickTarget){width:auto;padding-inline:0}}
-/* Row overflow menu: icon trigger with a small popup anchored beside it (top layer, never clipped by tables) */
-.moreMenu{display:inline-block;vertical-align:middle}
-.moreMenu .moreBtn{display:inline-grid;place-items:center;width:44px;height:44px;min-width:44px;padding:0;border-radius:10px;color:var(--muted)}
-.moreMenu .moreBtn:is(:hover,[aria-expanded=true]){background:#fae7d9;color:#963719;transform:none}
-.moreMenu :is(.moreBtn,.moreList button):focus-visible{outline:3px solid #25695d;outline-offset:2px}
-.moreMenu .moreList{inset:auto;margin:0;padding:6px;min-width:152px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);box-shadow:0 8px 28px #48372930}
-.moreMenu .moreList:popover-open{display:grid;gap:2px}
-.moreMenu .moreList button{display:block;width:100%;min-height:44px;padding:8px 14px;text-align:left;white-space:nowrap;color:var(--ink);font-size:15px;border-radius:8px}
-.moreMenu .moreList button:hover{background:#fae7d9;color:#963719;transform:none}
-@media(prefers-reduced-motion:no-preference){
- .moreMenu .moreList:popover-open{animation:moreIn .12s ease-out}
- @keyframes moreIn{from{opacity:0;transform:translateY(-4px) scale(.98)}}
-}
 /* Batch selection bar shared by the course and form tables */
 .bulkBar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:4;max-width:780px;margin:12px auto;padding:8px 14px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-panel);box-shadow:var(--selection-shadow);color:var(--ink)}
 .bulkBar[hidden]{display:none}
@@ -281,7 +268,7 @@ dialog .ballot>h3+p{font-size:14px;line-height:1.6;text-wrap:pretty;color:var(--
 }
 @media(max-width:760px){header #memberView{display:none}}
 @media(max-width:800px),(pointer:coarse){
- .staffMode .groupTabs button:not(.moreBtn){min-height:var(--tap)}
+ .staffMode .groupTabs button{min-height:var(--tap)}
 }
 @media(max-width:800px){.sheet td.primary{border-top:0}}
 /* Date fields stack label over input; checkboxes keep one row and span both columns. */
@@ -370,17 +357,4 @@ button[aria-busy=true]:before{content:"";display:inline-block;width:14px;height:
  .staffMode .metrics strong{font-size:23px;line-height:1.3}
  .staffMode .metrics small{grid-column:1/-1;overflow-wrap:anywhere}
  .upcomingCourses .barTop{margin-bottom:8px}
-}
-.adminHeading .desktopActions{display:contents}
-.adminHeading .phoneActions{display:none}
-@media(max-width:800px){
- .adminHeading .desktopActions{display:none}
- .adminHeading .phoneActions{display:flex;order:1}
- .barTop.adminHeading>.tools:has(>:nth-child(2)){width:auto;gap:6px}
- .barTop.adminHeading{margin-bottom:6px}
- .barTop.adminHeading>.tools>button.btn{display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;font-size:0;letter-spacing:0;line-height:0;gap:0;position:relative;background:transparent;color:var(--red);border:0;box-shadow:none}
- .barTop.adminHeading>.tools>button.btn:before{content:"";position:absolute;width:34px;height:34px;border-radius:10px;background:currentColor}
- .barTop.adminHeading>.tools>button.btn:after{content:"";position:absolute;width:16px;height:16px;background:linear-gradient(white,white) center/100% 2px no-repeat,linear-gradient(white,white) center/2px 100% no-repeat}
- .staffMode #app .adminHeading .moreBtn,.staffMode #app .gridTools .gridMenuButton:not(:has(small)){background:transparent;border:0;color:var(--muted)}
- .adminHeading .moreBtn svg,.gridMenuButton svg{width:18px;height:18px}
 }

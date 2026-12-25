@@ -1,8 +1,7 @@
 function activityAdmin(){
  const list=shows.flatMap((s,i)=>s[10]?[]:[i])
- const heading=adminHeading('活動管理',btn('＋ 建立活動','eventEdit()','btn'))
- if(!list.length)return heading+'<p class="flowEmpty" role="status">尚未建立活動。可從上方「建立活動」安排第一場活動。</p>'
- return heading+table([pickHead,'活動','日期','地點','對象','報名人數','狀態','操作'],list.map(i=>{
+ if(!list.length)return '<p class="flowEmpty" role="status">尚未建立活動。可從右下角「新增活動」安排第一場活動。</p>'
+ return table([pickHead,'活動','日期','地點','對象','報名人數','狀態','操作'],list.map(i=>{
   const event=shows[i],[date,title,scope]=event
   const phase=showPhase(event),state=['進行中','開放報名','已結束'][phase]
   const when='<span class="courseWhen" data-value="'+esc(date+' '+event[6])+'">'+scheduleDate(date,date.startsWith(taipeiDay().slice(0,4)))+'<small>'+esc(event[6]+'–'+event[7])+'</small></span>'
@@ -79,7 +78,7 @@ function signup(i){
  }})
 }
 function bulletins(){
- return adminHeading('公告管理',btn('＋ 發布公告','edit()','btn'))+table([pickHead,'日期','標題','分類','置頂','操作'],db.news.map(([d,k,t,b,p],i)=>[pickCell(t,i),esc(d),esc(t),esc(k),p?'置頂':'一般',gridAction('編輯','edit(false,'+i+')')]),db.news.map((_,i)=>openCall('news',i)))+
+ return table([pickHead,'日期','標題','分類','置頂','操作'],db.news.map(([d,k,t,b,p],i)=>[pickCell(t,i),esc(d),esc(t),esc(k),p?'置頂':'一般',gridAction('編輯','edit(false,'+i+')')]),db.news.map((_,i)=>openCall('news',i)))+
   bulkBar('news',[['置頂','pinNews'],['取消置頂','unpinNews'],['刪除所選','removeNews','removeSelected']])
 }
 function pinNews(list,on=true){
