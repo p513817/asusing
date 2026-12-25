@@ -126,8 +126,10 @@ dialog.editor #desk :is(input,textarea,select,.addQ){scroll-margin-block:86px ca
  #memberActions button{padding:4px;font-size:14px;white-space:nowrap}
  .selectionHead{width:100%}
  #memberActions .selectionTools{width:100%;min-width:0;display:flex;flex-wrap:wrap;gap:4px}
- #memberActions .selectionTools button{flex:1 0 var(--tap);min-width:var(--tap)}
+ #memberActions .selectionTools button{flex:1 0 auto;min-width:var(--tap)}
  #memberActions .selectionTools .moveGroup{flex:1.8 1 108px;width:108px;min-width:102px;max-width:100%;padding-inline:4px;font-size:16px}
+ #memberActions .selectionTools:has(#assignLeader:not([hidden])){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #memberActions .selectionTools:has(#assignLeader:not([hidden])) .moveGroup{grid-column:span 2;width:100%}
  .staffMode #app:has(:is(.bulkBar,#memberActions):not([hidden])){scroll-padding-bottom:calc(164px + env(safe-area-inset-bottom))}
  .staffMode #app :is(.bulkBar,#memberActions){bottom:calc(6px + env(safe-area-inset-bottom));max-height:48dvh;overflow-y:auto;overscroll-behavior:contain;scroll-padding:6px}
  .staffMode #app .selectionHead{flex-wrap:wrap;gap:4px}

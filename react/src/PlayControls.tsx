@@ -27,23 +27,24 @@ export function PlayControls({scene,scenes,current,members,switchUser,restart}:P
       Demo<span> · {scene.label}</span>
     </button>
     {opened&&createPortal(<Dialog close={()=>setOpened(false)} className="playPanel" title="Demo 體驗中心">
-      <fieldset>
-        <legend>示範情境</legend>
-        {[...new Set(scenes.map(s=>s.category))].map(category=><div key={category} role="group" aria-label={category}>
-          <div className="sceneCategory">{category}</div>
-          <div className="sceneChoices">
-            {scenes.filter(s=>s.category===category).map(s=><button key={s.id} aria-pressed={s.id===choice.id} onClick={()=>{
-              selectScene(s)
-              if(!members(s).some(m=>m.user===user))selectUser('')
-            }}>{s.label}</button>)}
-          </div>
-        </div>)}
-        <div className="sceneInfo" aria-live="polite">
-          <strong>台北時間 · {choice.date} 12:00</strong>
-          <p>{choice.hint}</p>
-          {choice.date.startsWith('2027')&&<small>時段與分班僅供示範。</small>}
-        </div>
-      </fieldset>
+      <label htmlFor="playScene">示範情境</label>
+      <select id="playScene" value={choice.id} onChange={e=>{
+        const next=scenes.find(s=>s.id===e.currentTarget.value)
+        if(!next)return
+        selectScene(next)
+        if(!members(next).some(m=>m.user===user))selectUser('')
+      }}>
+        {[...new Set(scenes.map(s=>s.category))].map(category=>
+          <optgroup key={category} label={category}>
+            {scenes.filter(s=>s.category===category).map(s=>
+              <option key={s.id} value={s.id}>{s.label}</option>)}
+          </optgroup>)}
+      </select>
+      <div className="sceneInfo" aria-live="polite">
+        <strong>台北時間 · {choice.date} 12:00</strong>
+        <p>{choice.hint}</p>
+        {choice.date.startsWith('2027')&&<small>時段與分班僅供示範。</small>}
+      </div>
       <label htmlFor="playUser">檢視身分</label>
       <Choice id="playUser" label="檢視身分" value={user} search change={selectUser}
         options={[{value:'',label:'管理員'},...members(choice).map(m=>({value:m.user,label:m.label}))]}/>

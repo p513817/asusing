@@ -330,13 +330,18 @@ function filterGroup(i){
  target?.focus({preventScroll:true})
 }
 function students(){
- let k=-1
- const rows=db.groups.flatMap((g,j)=>g.map(u=>{k++;return activeGroup>=0&&activeGroup!==j?null:['<label class="pickTarget"><input type="checkbox" class="pick" aria-label="選取 '+esc(u)+'" value="'+esc(u)+'" onchange="memberCount()"></label>',esc(memberName(u)),esc(u),badge(db.codes[j]),accountStatus(!db.off.includes(u)),g[0]===u?'班長':btn('設為班長','leader('+k+')')]})).filter(Boolean)
+ const rows=db.groups.flatMap((g,j)=>activeGroup>=0&&activeGroup!==j?[]:g.map(u=>{
+  const pick='<label class="pickTarget"><input type="checkbox" class="pick" aria-label="選取 '+esc(u)+'" value="'+esc(u)+'" onchange="memberCount()"></label>'
+  const role=g[0]===u?'<span class="leaderPill">班長</span>':'<span data-value="學員"></span>'
+  return [pick,esc(memberName(u)),esc(u),badge(db.codes[j]),accountStatus(!db.off.includes(u)),role]
+ }))
  return (activeGroup>=0&&!db.groups[activeGroup].length?btn('返回全部學員','filterGroup(-1)','groupPicker'):'')+
  table([pickHeadMembers,'學員','帳號','分組','狀態','角色'],rows)+
  '<section id="memberActions" hidden aria-label="已選學員操作"><div class="selectionHead"><strong id="selection" role="status"></strong>'+
  '<button type="button" id="dropHidden" hidden onclick="dropHiddenMembers()">排除未顯示</button>'+btn('取消選取','clearMembers()')+'</div><div class="selectionTools">'+
- btn('編輯','batchEdit()','btn')+'<select id="moveTo" class="moveGroup" aria-label="將所選學員移至群組" onchange="moveStudents(this)"><option value="">移至群組…</option>'+groupOpts(-1)+'</select>'+
+ '<button id="assignLeader" hidden onclick="leader()">設為班長</button>'+
+ '<select id="moveTo" class="moveGroup" aria-label="將所選學員移至群組" onchange="moveStudents(this)"><option value="">移至群組…</option>'+groupOpts(-1)+'</select>'+
+ btn('編輯','batchEdit()','btn')+
  '<button id="enableMembers" onclick="toggleStudents(true)">啟用</button>'+
  '<button id="disableMembers" onclick="toggleStudents(false)">停用</button>'+
  btn('移除','removeStudents()','removeSelected')+'</div></section>'
@@ -355,6 +360,7 @@ function memberCount(){
  }
  $('dropHidden').hidden=!hidden
  $('selection').textContent='已選 '+marked.length+' 人'+(hidden?'（含未顯示 '+hidden+' 人）':'')
+ $('assignLeader').hidden=marked.length!==1||!!hidden||db.groups.some(g=>g[0]===marked[0].value)
  $('enableMembers').hidden=!disabled
  $('disableMembers').hidden=disabled===marked.length
  const move=$('moveTo')
@@ -378,8 +384,9 @@ function selectMembers(box){
  for(const x of app.querySelectorAll('tr:not([hidden]) .pick'))x.checked=box.checked
  memberCount()
 }
-function leader(i){
- const u=db.groups.flat()[i]
+function leader(){
+ const [u,...others]=selected()
+ if(!auth||!u||others.length||!db.groups.some(g=>g.indexOf(u)>0))return
  ask('更換班長',memberName(u),()=>{
   const g=db.groups.find(a=>a.includes(u))
   g.splice(g.indexOf(u),1);g.unshift(u)

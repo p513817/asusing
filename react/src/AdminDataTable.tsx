@@ -1,4 +1,4 @@
-import {ArrowUpDown,ChevronDown,ChevronRight,CirclePlus,SlidersHorizontal} from 'lucide-react'
+import {ArrowUpDown,ChevronRight,CirclePlus,SlidersHorizontal} from 'lucide-react'
 import {ResponsivePopover} from './ResponsivePopover'
 import {useCallback,useLayoutEffect,useMemo,useRef,useState} from 'react'
 import {
@@ -82,7 +82,6 @@ export function sheetModel(spec:Sheet):Grid{
       if(!fixed(label))values[label]=cell.querySelector<HTMLElement>('[data-value]')?.dataset.value||
         cell.querySelector('time')?.dateTime||cell.textContent?.trim()||''
       if(kind==='leaves'&&label==='學員')values[label]+=' '+(cell.querySelector<HTMLElement>('[data-account]')?.dataset.account||'')
-      if(label==='角色'&&cell.querySelector('button'))values[label]='學員'
       return opens&&j===primary?'<button type="button" class="rowOpen" onclick="'+opens[i]+'">'+markup+'</button>':dateMarkup(label,markup)
     })
     if(kind==='leaves'||kind==='events')values['月份']=values['日期'].slice(0,7)
@@ -130,8 +129,6 @@ function FacetChoices({label,items,selected,change}:{label:string;items:Item[];s
 export function AdminDataTable({grid}:{grid:Grid}){
   const {labels,items,facets,kind,primary,preferences}=grid
   const member=kind==='members'
-  const [expanded,setExpanded]=useState<string|null>(null)
-  const details=member?['角色']:[]
   const input=kind?searches[kind]:undefined
   const root=useRef<HTMLDivElement>(null)
   const [panel,setPanel]=useState<OpenPanel|null>(null)
@@ -149,11 +146,13 @@ export function AdminDataTable({grid}:{grid:Grid}){
         return valuesFor(row.original,id).some(v=>value.includes(v))
       }
     }))),[labels,facets,primary,input])
+  const sameAccounts=member&&items.every(item=>item.values['帳號']===item.values[primary])
+  const defaultColumns:Record<string,boolean>=member&&matchMedia('(max-width:800px)').matches?{'帳號':false}:{}
   const table=useTable({
     features,columns,data:items,getRowId:item=>item.id,
     enableRowSelection:row=>row.original.pick!==undefined,
     globalFilterFn:(row,id,value)=>normalize(row.getValue<string>(id)).includes(normalize(String(value))),
-    initialState:{sorting:preferences?.sorting||[],columnVisibility:preferences?.columnVisibility||{},
+    initialState:{sorting:preferences?.sorting||[],columnVisibility:preferences?.columnVisibility||defaultColumns,
       pagination:{pageIndex:0,pageSize:preferences?.pageSize||50},globalFilter:preferences?.query||'',columnFilters:preferences?.filters||[]},
     autoResetPageIndex:false
   })
@@ -283,7 +282,7 @@ export function AdminDataTable({grid}:{grid:Grid}){
           }}><option value="">原始順序</option>{sortable.map(v=><option key={v}>{v}</option>)}</select></label>
           {key&&<button type="button" onClick={()=>{resetPage();table.setSorting([{id:key.id,desc:!key.desc}])}}>{key.desc?'降冪 ↓':'升冪 ↑'}</button>}
         </>}
-        {type==='columns'&&<fieldset aria-label="顯示欄位">{sortable.filter(v=>v!==primary&&v!=='置頂').map(v=>{
+        {type==='columns'&&<fieldset aria-label="顯示欄位">{sortable.filter(v=>v!==primary&&v!=='置頂'&&!(sameAccounts&&v==='帳號')).map(v=>{
           const col=table.getColumn(v)!
           return <label key={v}><input type="checkbox" checked={col.getIsVisible()} onChange={()=>col.toggleVisibility()}/>{v}</label>
         })}</fieldset>}
@@ -293,7 +292,7 @@ export function AdminDataTable({grid}:{grid:Grid}){
         <button className="gridReset" type="button" onClick={()=>{
           if(type==='facet'){resetPage();table.getColumn(facet)?.setFilterValue(undefined)}
           if(type==='sort'){resetPage();table.resetSorting(true)}
-          if(type==='columns')table.resetColumnVisibility(true)
+          if(type==='columns')table.setColumnVisibility(defaultColumns)
         }}>{type==='facet'?'清除條件':'恢復預設'}</button>}
         <button type="button" className="gridDone" onClick={finish}>顯示 {total} 筆結果</button>
       </footer>}
@@ -301,7 +300,7 @@ export function AdminDataTable({grid}:{grid:Grid}){
     <div className="sheet"><table aria-label={primary+'管理'}><thead><tr>{labels.map(label=>{
       const col=table.getColumn(label||'pick')!
       const dir=col.getIsSorted()
-      return label==='置頂'||!col.getIsVisible()?null:!label?<th key="pick"><label className="pickTarget"><input type="checkbox"
+      return label==='置頂'||(sameAccounts&&label==='帳號')||!col.getIsVisible()?null:!label?<th key="pick"><label className="pickTarget"><input type="checkbox"
         className={member?'pickAllMembers':'pickAllRows'} aria-label="全選本頁"
         onChange={e=>table.toggleAllPageRowsSelected(e.target.checked)}/></label></th>:
         <th key={label} aria-sort={dir?dir==='asc'?'ascending':'descending':undefined}>
@@ -310,27 +309,21 @@ export function AdminDataTable({grid}:{grid:Grid}){
     })}</tr></thead><tbody>{rows.map((row,i)=>{
       const item=row.original
       const month=(!key||key.id==='日期')&&item.month!==rows[i-1]?.original.month?item.month:undefined
-      const detail=(label:string)=>details.includes(label)
-      const more=labels.some(label=>columnVisibility[label]!==false&&detail(label))
-      const open=more&&expanded===row.id
       const form=primary==='表單'&&item.pick!==undefined
-      const formState=item.values['狀態']==='未開放'?'未開放':'進行中'
+      const formState=['未開放','已截止'].includes(item.values['狀態'])?item.values['狀態']:'進行中'
       const account=columnVisibility['狀態']===false?null:form?formState:
         (member||kind==='teachers'||kind==='events'||kind==='leaves'||primary==='投票')?item.values['狀態']:null
       const pin=item.values['置頂']
-      return <tr key={row.id} data-status-changed={item.statusChanged||undefined} data-pinned={pin?pin==='置頂':undefined} data-expanded={open} data-participation={form||primary==='投票'||undefined} data-list={kind||primary} hidden={!visible.has(row.id)} data-month={month||undefined} className={member?'':'openable'}
+      return <tr key={row.id} data-status-changed={item.statusChanged||undefined} data-pinned={pin?pin==='置頂':undefined} data-participation={form||primary==='投票'||undefined} data-list={kind||primary} hidden={!visible.has(row.id)} data-month={month||undefined} className={member?'':'openable'}
         onClick={e=>{if(!(e.target as Element).closest('button,a,input,select,textarea,label,summary'))e.currentTarget.querySelector<HTMLButtonElement>('.rowOpen')?.click()}}>
-        {labels.map((label,j)=>label==='置頂'||columnVisibility[label]===false?null:label===primary?
+        {labels.map((label,j)=>label==='置頂'||(sameAccounts&&label==='帳號')||columnVisibility[label]===false?null:label===primary?
           <td key={label} className="primary" data-label={label} aria-description={pin}>
             <span className="rowTitle">
               <span dangerouslySetInnerHTML={{__html:item.html[j]}}/>
               {account&&<span className="accountLight" role="img" aria-label={account} title={account} data-state={account}>{['停用','已撤回'].includes(account)?account:''}</span>}
             </span>
-            {more&&<button type="button" className="rowDetails" aria-expanded={open}
-              aria-label={(open?'收合':'展開')+item.values[primary]+'的詳細資料與操作'}
-              onClick={()=>setExpanded(open?null:row.id)}><ChevronDown size={18} aria-hidden="true"/></button>}
           </td>:
-          <td key={label} className={detail(label)?'extraCell':item.html[j]==='—'?'emptyValue':undefined} data-label={label} dangerouslySetInnerHTML={{__html:item.html[j]}}/>)}
+          <td key={label} className={item.html[j]==='—'?'emptyValue':undefined} data-label={label} dangerouslySetInnerHTML={{__html:member&&label==='帳號'&&item.values[label]===item.values[primary]?'':item.html[j]}}/>)}
       </tr>
     })}</tbody></table></div>
     {!total&&<p className="flowEmpty" role="status">沒有符合條件的資料。<button type="button" onClick={()=>{

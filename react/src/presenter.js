@@ -107,7 +107,7 @@ function playMembers(scene){
   if(live&&(db.off.includes(user)||db.retired.includes(user)))return []
   return [{user,label:labels[i]+' · '+(j===0?'班長':'學員')+' · '+(live?memberName(user):names.get(user))}]
  }))
- members.push({user:'#guest',label:'尚未分班 · 新學員'})
+ members.push({user:'#guest',label:'尚未分班 · Alex'})
  return members
 }
 function playModel(){

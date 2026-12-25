@@ -74,9 +74,9 @@ function splitLessonSurveys(state){
 function loadState(source,saved){return splitLessonSurveys(loadStateBase(source,saved))}
 const demoParams=typeof location!=='undefined'?new URLSearchParams(location.search):null
 const playMode=demoParams?.get('demo')==='play'
-const playNames=['沐晴','子謙','以安','思妤','庭宇','若彤','昀辰','予真','安禾','予恩','佳音','書維','珮瑜','昕妍','品言','允哲','樂晴','宇凡','千夏','悠真']
+const playNames=['Luna','Noah','Mia','Evan','Joy','Iris','Leo','Zoe','Owen','Ella','Grace','Ryan','Chloe','Max','Ava','Ian','Ruby','Jack','Lily','Kai']
 const playScenes=[
- {id:'full',category:'快速體驗',label:'完整體驗',annual:true,date:'2027-05-20',hint:'資料最完整。看 41 筆課程與 5 場活動，切到沐晴可報名、投票和填表。'},
+ {id:'full',full:true,category:'快速體驗',label:'完整體驗',annual:true,date:'2027-05-20',hint:'資料最完整。看 41 筆課程與 5 場活動，切到 Luna 可報名、投票和填表。'},
  {id:'term',category:'快速體驗',label:'年度課程',annual:true,date:'2027-03-12',hint:'選擇不同班級查看課表，或從歷史課程回顧體驗課。'},
  {id:'empty',category:'快速體驗',label:'全站空白',date:'2026-12-19',hint:'從學員管理新增群組，或建立第一堂全社課程。'},
  {id:'start',category:'課程與分班',label:'分班前',annual:true,date:'2027-01-08',hint:'切換到尚未分班的新學員，查看聲音鑑定與全社課程。'},
@@ -84,37 +84,48 @@ const playScenes=[
  {id:'yearEnd',category:'課程與分班',label:'年度回顧',annual:true,date:'2027-12-01',hint:'查看各月歷史課程。成果發表日期待定，尚未排入行事曆。'},
  {id:'open',category:'活動與投票',label:'報名開放',date:'2026-12-19',hint:'報名冬日小唱會、投票，或請假後切回管理員確認收到。'},
  {id:'summer',category:'活動與投票',label:'社團活動',annual:true,date:'2027-06-08',hint:'切換到學員報名交流活動、投票，再回到管理員查看名單。'},
- {id:'closed',category:'活動與投票',label:'投票結束',date:'2026-12-24',hint:'查看安可曲票選結果，或處理子謙的請假。'},
+ {id:'closed',category:'活動與投票',label:'投票結束',date:'2026-12-24',hint:'查看安可曲票選結果，或處理 Noah 的請假。'},
+ {id:'changes',category:'狀態變化',label:'課務異動',annual:true,full:true,date:'2027-05-20',hint:'在課程管理恢復 6 月 23 日的中文 A 課程。請假管理可比較待確認、已確認和 Luna 已撤回的紀錄。'},
+ {id:'deadline',category:'狀態變化',label:'截止當天',annual:true,full:true,date:'2027-05-28',hint:'切到 Luna，今天仍可投暖聲練習、填聲部調查。切到 Noah，對照已投票、已填表和已報名。'},
+ {id:'live',category:'狀態變化',label:'活動當天',annual:true,full:true,date:'2027-05-29',hint:'午間合唱正在進行。查看今天三場活動的狀態，並比較昨天截止的暖聲投票和聲部調查。'},
 ]
 const playScene=playMode&&(
  playScenes.find(scene=>scene.id===demoParams.get('scene'))||playScenes.find(scene=>scene.id==='term')
 )
 const clubNow=()=>playMode?Date.parse(playScene.date+'T12:00:00+08:00'):Date.now()
-function seedFullPlayground(state){
+function seedFullPlayground(state,scene){
  const [a,b]=state.groups
  const lesson=state.courses.findIndex(c=>c[0]==='2027-05-27'&&c[3]==='B')
  const leaveKey=b[1]+':'+lesson
  state.leave[leaveKey]=[b[1],lesson,'家庭活動']
  state.review[leaveKey]=true
- const warmup=state.polls.push(['想加強哪一種暖聲練習？',1,['氣息','共鳴','音準'],[0,0,0],'2027-05-24','all','暖聲練習',0])-1
+ const rehearsalDay=scene==='deadline'||scene==='live'
+ const [title,start,end]=rehearsalDay?['午間合唱排練','12:00','14:00']:['午後合唱排練','14:00','16:00']
+ const warmup=state.polls.push(['想加強哪一種暖聲練習？',1,['氣息','共鳴','音準'],[0,0,0],rehearsalDay?'2027-05-28':'2027-05-24','all','暖聲練習',0])-1
  const spring=state.polls.push(['最喜歡哪個春季單元？',1,['節奏','咬字','合唱'],[0,0,0],'2027-05-14','all','春季回顧',0])-1
  const voices=['高音','中音','低音']
  const form=state.courses.push(['2027-05-29','合唱排練聲部調查','大班課','all','',[
   {title:'想練習哪個聲部？',kind:'單選',opts:voices,must:true}
  ]])-1
  state.details[form]={standalone:true,links:[],start:'2027-05-18',until:'2027-05-28'}
- const rehearsal=state.events.push(['2027-05-29','午後合唱排練','all',warmup,2,'CHOIR','14:00','16:00','302 音樂教室','請先填寫聲部調查。',false,form])-1
+ const rehearsal=state.events.push(['2027-05-29',title,'all',warmup,2,'CHOIR',start,end,'302 音樂教室','請先填寫聲部調查。',false,form])-1
  state.events.push(
   ['2027-05-29','晨間暖聲','all',null,1,'WARM UP','10:00','11:00','302 音樂教室','一起練習呼吸與共鳴。'],
   ['2027-05-29','獨唱練習夜','all',null,0,'SOLO','19:00','20:30','多功能演藝廳','帶一首自選曲上台。'],
   ['2027-05-15','春季分享會','all',spring,1,'SPRING','14:00','16:00','多功能演藝廳','回顧春季練習。'])
+ if(scene==='changes'){
+  const lessonOn=date=>state.courses.findIndex(c=>c[0]===date&&c[3]==='A')
+  state.details[lessonOn('2027-06-23')].cancel=true
+  state.leaveLog=[[a[0],lessonOn('2027-05-26'),'原訂行程已改期']]
+  state.details[form].start='2027-05-22'
+ }
  const participants=[a[1],b[0],b[2]]
- state.rsvp[rehearsal]=participants
+ state.rsvp[rehearsal]=scene==='changes'?[]:participants
  state.rsvp[0]=[a[2],b[1]]
  participants.forEach((user,i)=>{
   state.votes[user+':'+spring]=[i===0?0:2]
   state.votes[user+':'+warmup]=[i]
-  state.answers.push({i:form,u:user,values:[[voices[i]]]})
+  if(scene!=='changes')state.answers.push({i:form,u:user,values:[[voices[i]]]})
  })
  state.news.unshift(
   ['2027-05-19','活動','合唱排練開放報名','5 月 29 日下午一起練唱，請先填寫聲部調查。',true,'event:'+rehearsal],
@@ -138,7 +149,7 @@ if(playMode){
  }else{
   db.nick=db.groups.flat().slice(0,playNames.length).map((user,i)=>[user,playNames[i]])
   if(playScene.annual){
-   const full=playScene.id==='full'
+   const full=playScene.full
    if(full||playScene.id==='summer'){
     db.polls.push(['交流日想聽哪個主題？',1,['節奏練習','舞台表現','英文咬字'],[0,0,0],'2027-06-16','all','交流日主題',0])
     db.events.push(['2027-06-19','夏季歌唱交流日（示範）','all',0,2,'SUMMER SESSION','14:00','16:00','','體驗用活動，日期與內容為模擬。'])
@@ -148,7 +159,7 @@ if(playMode){
     const user=db.groups[0][1]
     db.leave[user+':'+i]=[user,i,'出差']
    }
-   if(full)seedFullPlayground(db)
+   if(full)seedFullPlayground(db,playScene.id)
   }
   if(playScene.id==='closed'){
    const student=db.groups[db.codes.indexOf('A')]?.[1]
@@ -158,7 +169,7 @@ if(playMode){
    if(student&&concert>=0)db.rsvp[concert]=[student]
   }
  }
- db.nick.push(['#guest','新學員'])
+ db.nick.push(['#guest','Alex'])
 }
 initTeachers(db)
 const taipeiDay=()=>new Date(clubNow()+28800000).toISOString().slice(0,10)
