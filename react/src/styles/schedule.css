@@ -194,8 +194,6 @@ dialog.memberDetail button.teacherLink{margin:0 0 12px;padding-inline:14px;borde
  .scheduleRow small{font-size:13px}
 }
 
-.agendaToolbar{display:flex;justify-content:center;align-items:center;gap:10px}
-.agendaToolbar .monthBar{flex:0 1 420px;min-width:0}
 #app .filterIcon{display:grid;place-items:center;position:relative;flex:0 0 44px;width:44px;height:44px;padding:0;color:var(--tag-ink);border:1px solid var(--field-line);border-radius:12px;background:var(--card)}
 #app .filterIcon:has(span),#app .filterIcon:hover{background:var(--tag-soft);border-color:var(--active)}
 .filterIcon span{position:absolute;right:-5px;top:-5px;min-width:19px;border-radius:10px;background:var(--tag-ink);color:white;font-size:12px;line-height:19px}
@@ -222,10 +220,6 @@ body .choice__menu-portal{z-index:1100}
  select option{border-radius:10px;min-height:44px;padding:9px;cursor:pointer}
  select option:hover,select option:focus{background:var(--tag-soft)}
  select option:checked{background:var(--tag-ink);color:var(--card)}
-}
-@media(max-width:650px){
- .agendaToolbar{gap:6px}
- .agendaToolbar:has(.filterIcon) .monthChoice{font-size:clamp(16px,5vw,20px);padding:0 2px;gap:3px}
 }
 
 #app .existingSchedule,.dayEntries button{width:100%;text-align:left;min-height:48px;color:var(--tag-ink)}

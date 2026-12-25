@@ -1,7 +1,8 @@
+import {BookOpen,CalendarDays,CalendarClock,Music2} from 'lucide-react'
 import {Choice} from './Choice'
 import {ScheduleFilters} from './ScheduleFilters'
 import {Dialog} from './Dialog'
-import {CourseList,EventList} from './ScheduleList'
+import {CourseList,EventList,monthCode} from './ScheduleList'
 import {memo,useLayoutEffect,useState} from 'react'
 import type {Screen,View,Calendar,Tag} from './model'
 import {Dashboard,SignIn} from './Member'
@@ -64,22 +65,36 @@ function Month({plan,filters,months,index,today,offset,days,openNearest,choose,c
   useLayoutEffect(bind,[bind])
   return <>
     <div className="agendaToolbar">
+      <div id="agendaControls">
+        <button type="button" id="backToday" title="回到今天" aria-label="回到今天" disabled={!months[today]} onClick={()=>change(today)}>
+          <CalendarDays size={19} aria-hidden="true"/><span>回到今天</span>
+        </button>
+        <button type="button" title="最近課程" aria-label="最近課程" onClick={openNearest}>
+          <CalendarClock size={19} aria-hidden="true"/><span>最近課程</span>
+        </button>
+      </div>
       <div className="monthBar">
         <div className="monthNav">
           <button id="prevMonth" aria-label="上個月" disabled={!index} onClick={()=>change(index-1)}><Arrow direction="prev"/></button>
           <div className="monthChoice">
             <Choice id="chooseMonth" label="選擇月份" value={String(index)} change={v=>change(Number(v))}
+              renderValue={text=><>
+                <span className="monthFull">{text}</span>
+                <span className="monthLabel" aria-hidden="true" lang="en">
+                  <span>{days[0].date.slice(2,4)}</span><span className="monthSlash">/</span>
+                  <span>{monthCode(days[0].date.slice(0,7))}</span>
+                </span>
+              </>}
               options={months.map((label,i)=>({label,value:String(i)}))}/>
           </div>
           <button id="nextMonth" aria-label="下個月" disabled={index===months.length-1} onClick={()=>change(index+1)}><Arrow direction="next"/></button>
         </div>
       </div>
+      <div className="monthTotals" role="status" aria-atomic="true">
+        <span title="課程"><BookOpen aria-hidden="true" size={18}/><span className="sr-only">課程</span><b key={tags.length-events}>{tags.length-events}</b><span className="sr-only">堂</span></span>
+        <span title="活動"><Music2 aria-hidden="true" size={18}/><span className="sr-only">活動</span><b key={events}>{events}</b><span className="sr-only">場</span></span>
+      </div>
       {filters&&<ScheduleFilters {...filters}/>}
-    </div>
-    <div id="agendaControls">
-      <button type="button" id="backToday" disabled={!months[today]} onClick={()=>change(today)}>回到今天</button>
-      <button type="button" onClick={openNearest}>最近課程</button>
-      <small role="status">課程 {tags.length-events} 堂{events>0&&(' · 活動 '+events+' 場')}</small>
     </div>
     {planner&&<Dialog title={selected.replaceAll('-','/')} close={()=>setSelected('')}>
       <div className="scheduleChoices">

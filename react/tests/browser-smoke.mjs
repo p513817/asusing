@@ -368,7 +368,17 @@ try {
       const controls = page.locator('#agendaControls')
       await controls.waitFor()
       assert.equal(await controls.locator('select').count(), 0)
-      assert.ok(await controls.evaluate(el => el.offsetHeight <= 48), 'calendar controls fit one row')
+      const toolbar=page.locator('.agendaToolbar')
+      assert.equal(await toolbar.locator('.monthLabel').isVisible(),width===390)
+      assert.equal(await toolbar.locator('.monthLabel').textContent(),'26/DEC')
+      assert.ok(await toolbar.evaluate(el=>{
+        const month=el.querySelector('.monthNav').getBoundingClientRect()
+        const actions=el.querySelector('#agendaControls').getBoundingClientRect()
+        const counts=el.querySelector('.monthTotals').getBoundingClientRect()
+        return el.offsetHeight<=54&&actions.right<=month.left&&month.right<=counts.left&&
+          [...el.querySelectorAll('button')].every(b=>b.offsetWidth>=44&&b.offsetHeight>=44)
+      }),'month, actions and totals share one row')
+      assert.match(await toolbar.locator('.monthTotals').textContent(),/課程\d+堂活動\d+場/)
       const pill = page.locator('.calendar:not(.monthLeaving) .calPill:visible').first()
       await pill.waitFor()
       assert.ok(await pill.evaluate(el => {

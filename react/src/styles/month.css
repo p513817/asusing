@@ -1,18 +1,54 @@
 .monthBar,.monthNav,.monthChoice,.monthKey span{display:flex;align-items:center}
 .monthBar{justify-content:center;margin:0}
 .monthNav{width:min(100%,420px);justify-content:space-between;padding:3px 4px;border:1px solid var(--shell-line);border-radius:18px;background:var(--surface)}
-.monthBar button{display:grid;place-items:center;width:44px;height:44px;padding:0;color:#244e45;border-radius:13px;background:transparent;border:0}
+.monthBar button{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;color:#244e45;border-radius:13px;background:transparent;border:0}
 .monthBar button:disabled{opacity:.4;transform:none}
 .monthBar svg{width:20px;height:20px;flex:none}
 .monthNav .monthChoice{position:relative;justify-content:center;gap:8px;margin:0;padding:0 8px;min-height:44px;font-size:22px;font-weight:700;letter-spacing:.02em;color:#223f39;white-space:nowrap}
+.agendaToolbar{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 10px}
+.agendaToolbar .monthBar{flex:0 1 330px;min-width:0;container-type:inline-size}
+.monthLabel{display:none}
+.monthChoice .choice__value-container{min-width:0}
+.chooseMonthPortal .choice__menu{min-width:160px;left:50%;translate:-50%}
+#agendaControls,.monthTotals{display:flex;align-items:center;gap:8px}
+#agendaControls button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 10px;color:var(--tag-ink);background:transparent;border:0;border-radius:10px;font-size:14px;white-space:nowrap}
+#agendaControls button:disabled{opacity:.45}
+.monthTotals>span{position:relative;display:flex;align-items:center;gap:6px;color:var(--tag-ink);font-size:14px;white-space:nowrap}
+.monthTotals>span+span{color:#815419}
+.monthTotals b{font-variant-numeric:tabular-nums}
+@media(max-width:1000px){
+ .agendaToolbar{gap:4px}
+ #agendaControls{gap:0}
+ #agendaControls button{width:44px;padding:0}
+ #agendaControls button span{display:none}
+ .monthTotals{gap:0}
+ .monthTotals>span{width:38px;height:44px;padding:7px 0 0 4px}
+ .monthTotals .sr-only{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .monthTotals b{position:absolute;right:0;top:1px;background:var(--tag-ink);color:white;font:600 12px/17px system-ui;min-width:17px;text-align:center;padding-inline:3px;border-radius:12px}
+ .monthTotals>span+span b{background:#805519}
+ .agendaToolbar .monthNav{padding:1px 0;border-radius:14px}
+
+ .agendaToolbar .monthNav .monthChoice{padding:0;min-width:0;font-size:16px}
+ .monthFull{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .monthLabel{display:flex;align-items:center;justify-content:center;gap:5px;font:650 15px/1.2 system-ui;letter-spacing:.015em}
+ .monthSlash{color:var(--muted);font-weight:400}
+}
+@container (max-width:165px){
+ .monthLabel{flex-direction:column;gap:0;line-height:1.15;font-size:15px;letter-spacing:0}
+ .monthLabel span:first-child{font-size:12px;color:var(--muted)}
+ .monthLabel .monthSlash{display:none}
+}
+@media(max-width:460px){
+ .agendaToolbar{gap:0;margin-inline:-6px}
+ .agendaToolbar:has(.filterIcon) .monthTotals{flex-direction:column;gap:4px}
+ .agendaToolbar:has(.filterIcon) .monthTotals>span{height:20px;padding:0;width:36px}
+ .agendaToolbar:has(.filterIcon) .monthTotals svg{width:15px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .monthTotals b{animation:countIn .15s cubic-bezier(.23,1,.32,1)}
+ @keyframes countIn{from{opacity:0}}
+}
 .monthChoice .choice__dropdown-indicator{display:none}
-#agendaControls{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px 0 10px;flex-wrap:wrap;color:#636b63}
-#agendaControls :is(button,small){font-size:13px;letter-spacing:0;white-space:nowrap}
-#agendaControls button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 10px;color:#475e56;background:var(--surface);border:1px solid var(--shell-line);border-radius:10px;font-weight:400}
-#agendaControls button::before{content:"";width:8px;height:8px;box-sizing:border-box;border-radius:3px;border:2px solid #b43e22}
-#agendaControls #backToday::before{border-radius:50%;background:#b43e22}
-#agendaControls button:disabled{opacity:.5}
-#agendaControls small{margin-left:4px;color:inherit}
 @media(hover:hover){
  .monthNav button:enabled:hover,#agendaControls button:enabled:hover{background:#e9eee9}
  .monthNav .monthChoice:hover{color:#973a20}
@@ -56,9 +92,6 @@
  .monthNav .monthChoice{font-size:20px}
 }
 @media(max-width:375px){
- #agendaControls{gap:6px}
- #agendaControls button{padding:0 7px;gap:4px}
- #agendaControls small{font-size:12px;margin-left:0}
 }
 
 .daySlides{display:flex;flex-direction:column;flex:1;min-height:0;touch-action:pan-y pinch-zoom}

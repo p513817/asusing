@@ -106,7 +106,7 @@ function ScheduleTools({label,tab,counts,filter,months,month,select}:Pick<Schedu
 
 const monthCodes=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC']
 
-function monthCode(key:string){
+export function monthCode(key:string){
   return monthCodes[Number(key.slice(5))-1]
 }
 
