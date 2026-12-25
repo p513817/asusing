@@ -1176,7 +1176,7 @@ async function checkPlayground(browser,url){
         await menu.waitFor()
         const popup=await menu.boundingBox(),trigger=await actions.boundingBox()
         assert.ok(popup.x+popup.width<=trigger.x&&popup.y>trigger.y+trigger.height/2)
-        assert.equal(await menu.locator('button').count(),[3,4,9].includes(section)?3:2)
+        assert.equal(await menu.locator('button').count(),[3,4,9,12].includes(section)?3:2)
         assert.ok(await menu.locator('button span').evaluateAll(labels=>labels.every(label=>label.offsetWidth>20)))
         assert.ok(await menu.getByRole('button',{name:'編輯'}).isVisible())
         await page.keyboard.press('Escape')
