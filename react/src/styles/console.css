@@ -5,7 +5,6 @@
 .staffMode #side #nav button{height:45px;min-height:45px;font-size:15px}
 .staffMode #side #nav button.on:before{top:13px}
 .staffMode #side #nav button:is(:nth-child(3),:nth-child(6),:nth-child(9)){margin-top:10px;border-top:1px solid var(--line)}
-.staffMode #nav:before{content:"社務管理";color:var(--red);font-size:13px;letter-spacing:.18em;padding:9px 18px}
 .staffMode .btn,.barTop button,.tools button{border-radius:var(--radius)}
 .barTop,.tools,.filters,.pair{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .barTop{justify-content:space-between;margin:0 0 18px}
@@ -109,7 +108,7 @@ dialog.editor h2{margin:0;font-size:23px}
 #memberActions[hidden],.staffMode .sheet tr[hidden]{display:none!important}
 #memberActions,.selectionHead,.selectionTools{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #memberActions{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-panel);padding:8px 14px;color:var(--ink)}
-#memberActions{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:4;box-shadow:var(--selection-shadow);flex-wrap:wrap;margin:12px auto;max-width:880px}
+#memberActions{box-shadow:var(--selection-shadow);flex-wrap:wrap;max-width:880px}
 #memberActions button{padding:6px 12px;border-radius:10px;white-space:nowrap}
 #memberActions button:disabled{opacity:.45;cursor:default}
 #memberActions .removeSelected{color:#a43923}
@@ -130,7 +129,6 @@ dialog.editor #desk :is(input,textarea,select,.addQ){scroll-margin-block:86px ca
  #memberActions .selectionTools .moveGroup{flex:1.8 1 108px;width:108px;min-width:102px;max-width:100%;padding-inline:4px;font-size:16px}
  #memberActions .selectionTools:has(#assignLeader:not([hidden])){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
  #memberActions .selectionTools:has(#assignLeader:not([hidden])) .moveGroup{grid-column:span 2;width:100%}
- .staffMode #app:has(:is(.bulkBar,#memberActions):not([hidden])){scroll-padding-bottom:calc(164px + env(safe-area-inset-bottom))}
  .staffMode #app :is(.bulkBar,#memberActions){bottom:calc(6px + env(safe-area-inset-bottom));max-height:48dvh;overflow-y:auto;overscroll-behavior:contain;scroll-padding:6px}
  .staffMode #app .selectionHead{flex-wrap:wrap;gap:4px}
  .staffMode #app .selectionHead strong{margin-right:auto}
@@ -155,8 +153,13 @@ dialog.editor #desk :is(input,textarea,select,.addQ){scroll-margin-block:86px ca
 #memberActions .moveGroup{min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px}
 .sheet :is(th,td):has(>.pickTarget){width:1%;padding-inline:8px 0}
 @media(max-width:800px){.sheet td:has(>.pickTarget){width:auto;padding-inline:0}}
-/* Batch selection bar shared by the course and form tables */
-.bulkBar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:4;max-width:780px;margin:12px auto;padding:8px 14px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-panel);box-shadow:var(--selection-shadow);color:var(--ink)}
+/* Keep selection controls at the viewport edge even for short lists. */
+.staffMode #app :is(.bulkBar,#memberActions){position:fixed;inset-inline:8px;margin:0 auto;z-index:8}
+@media(min-width:761px){
+ .staffMode #app :is(.bulkBar,#memberActions){left:calc(var(--panel) + 8px);bottom:calc(10px + env(safe-area-inset-bottom))}
+}
+.staffMode #app:has(:is(.bulkBar,#memberActions):not([hidden])){padding-bottom:calc(180px + env(safe-area-inset-bottom));scroll-padding-bottom:calc(180px + env(safe-area-inset-bottom))}
+.bulkBar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;max-width:780px;padding:8px 14px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-panel);box-shadow:var(--selection-shadow);color:var(--ink)}
 .bulkBar[hidden]{display:none}
 .bulkBar>div{display:flex;flex-wrap:wrap;gap:6px}
 .bulkBar .selectionHead strong{margin-right:auto}

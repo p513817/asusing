@@ -1,4 +1,4 @@
-import {ArrowUpDown,ChevronRight,CirclePlus,SlidersHorizontal} from 'lucide-react'
+import {Ellipsis,ArrowUpDown,ChevronRight,CirclePlus,SlidersHorizontal} from 'lucide-react'
 import {ResponsivePopover} from './ResponsivePopover'
 import {useCallback,useLayoutEffect,useMemo,useRef,useState} from 'react'
 import {
@@ -18,6 +18,7 @@ type Attributes=Record<string,string[]>
 type Roster={groups:string[];active:number;change:(i:number)=>void}
 type Item={
   attributes?:Attributes
+  multipleActions:boolean
   statusChanged?:boolean
   id:string; values:Record<string,string>; html:string[]; month?:string
   pick?:string
@@ -69,6 +70,7 @@ export function sheetModel(spec:Sheet):Grid{
   let flashes=0
   const items=rows.map((row,i)=>{
     const values:Record<string,string>={}
+    let multipleActions=false
     let pick:string|undefined
     const html=row.map((value,j)=>{
       const markup=String(value)
@@ -79,6 +81,7 @@ export function sheetModel(spec:Sheet):Grid{
       }
       template.innerHTML=markup
       const cell=template.content
+      if(label==='操作')multipleActions=cell.querySelectorAll('.gridAction').length>1
       if(!label)pick=cell.querySelector('input')?.value
       if(!fixed(label))values[label]=cell.querySelector<HTMLElement>('[data-value]')?.dataset.value||
         cell.querySelector('time')?.dateTime||cell.textContent?.trim()||''
@@ -97,7 +100,7 @@ export function sheetModel(spec:Sheet):Grid{
         flashes++
       }
     }
-    return {statusChanged,attributes:spec.attributes[i],id:pick===undefined?'static:'+i:'row:'+pick,values,html,pick,month}
+    return {multipleActions,statusChanged,attributes:spec.attributes[i],id:pick===undefined?'static:'+i:'row:'+pick,values,html,pick,month}
   })
   if(preferences&&next.size)statusHistory.set(preferences,next)
   const facets=kind==='events'?['月份','對象','狀態']:kind==='courses'?['月份','群組','老師','狀態','類型']:kind==='leaves'?['月份','狀態']:['對象','狀態','角色','分類','置頂'].filter(k=>labels.includes(k))
@@ -136,6 +139,15 @@ export function AdminDataTable({grid}:{grid:Grid}){
   const input=kind?searches[kind]:undefined
   const root=useRef<HTMLDivElement>(null)
   const [reveal,setReveal]=useState<string>()
+  const [actions,setActions]=useState<{anchor:HTMLButtonElement;title:string;html:string}|null>(null)
+  const closeActions=useCallback(()=>setActions(null),[])
+  const compact=useMemo(()=>matchMedia('(max-width:800px)'),[])
+  const [cards,setCards]=useState(compact.matches)
+  useLayoutEffect(()=>{
+    const resize=()=>{closeActions();setCards(compact.matches)}
+    compact.addEventListener('change',resize)
+    return ()=>compact.removeEventListener('change',resize)
+  },[compact,closeActions])
   const [panel,setPanel]=useState<OpenPanel|null>(null)
   const close=useCallback(()=>setPanel(null),[])
   const columns=useMemo(()=>helper.columns([...new Set([...labels,...facets])].map(label=>
@@ -158,7 +170,7 @@ export function AdminDataTable({grid}:{grid:Grid}){
     enableRowSelection:row=>row.original.pick!==undefined,
     globalFilterFn:(row,id,value)=>normalize(row.getValue<string>(id)).includes(normalize(String(value))),
     initialState:{sorting:preferences?.sorting||[],columnVisibility:preferences?.columnVisibility||defaultColumns,
-      pagination:{pageIndex:0,pageSize:preferences?.pageSize||50},globalFilter:preferences?.query||'',columnFilters:preferences?.filters||[]},
+      pagination:{pageIndex:0,pageSize:preferences?.pageSize??10},globalFilter:preferences?.query||'',columnFilters:preferences?.filters||[]},
     autoResetPageIndex:false
   })
   const {pagination,sorting,columnFilters,columnVisibility,globalFilter,rowSelection}=table.state
@@ -238,6 +250,8 @@ export function AdminDataTable({grid}:{grid:Grid}){
   const page=(delta:number)=>{
     if(!member)table.resetRowSelection()
     table.setPageIndex(pagination.pageIndex+delta)
+    root.current?.focus({preventScroll:true})
+    root.current?.scrollIntoView({block:'start',behavior:'instant'})
   }
   const chosen=(name:string):string[]=>table.getColumn(name)?.getFilterValue() as string[]||[]
   const facet=panel?.label||''
@@ -295,7 +309,7 @@ export function AdminDataTable({grid}:{grid:Grid}){
   </div>
   const type=panel?.mode
   const finish=()=>{close();panel?.anchor.focus({preventScroll:true})}
-  return <div className="adminGrid" ref={root}>
+  return <div className="adminGrid" ref={root} tabIndex={-1}>
     {!grid.preview&&tools}
     {panel&&<ResponsivePopover key={panel.mobile?'mobile':facet} anchor={panel.anchor}
       back={panel.mobile&&!menu?()=>setPanel({...panel,mode:'menu',label:menuTitle}):undefined} title={type==='columns'?'顯示欄位':type==='sort'?'排序方式':facet} close={close}>
@@ -363,9 +377,25 @@ export function AdminDataTable({grid}:{grid:Grid}){
               {account&&<span className="accountLight" role="img" aria-label={account} title={account} data-state={account}>{['停用','已撤回'].includes(account)?account:''}</span>}
             </span>
           </td>:
+          cards&&item.multipleActions&&label==='操作'?
+          <td key={label} data-label={label}>
+            <button type="button" className="gridAction rowMore" aria-label={item.values[primary]+'的更多操作'} aria-haspopup="dialog"
+              aria-expanded={actions?.title===item.values[primary]&&actions.anchor.closest('tr')?.dataset.row===row.id}
+              onClick={e=>{
+                const anchor=e.currentTarget
+                anchor.focus({preventScroll:true})
+                setActions({anchor,title:item.values[primary],html:item.html[j]})
+              }}>
+              <Ellipsis aria-hidden="true"/>
+            </button>
+          </td>:
           <td key={label} className={item.html[j]==='—'?'emptyValue':undefined} data-label={label} dangerouslySetInnerHTML={{__html:member&&label==='帳號'&&item.values[label]===item.values[primary]?'':item.html[j]}}/>)}
       </tr>
     })}</tbody></table></div>
+    {actions&&<ResponsivePopover anchor={actions.anchor} title={actions.title} close={closeActions}>
+      <div className="rowActionList" onClick={e=>{if((e.target as Element).closest('button:enabled'))closeActions()}}
+        dangerouslySetInnerHTML={{__html:actions.html}}/>
+    </ResponsivePopover>}
     {!total&&<p className="flowEmpty" role="status">沒有符合條件的資料。<button type="button" onClick={()=>{
       clear()
     }}>清除搜尋與條件</button></p>}

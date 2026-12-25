@@ -97,9 +97,15 @@ dialog.gridSheet{position:fixed;padding:0;inset:auto 0 0;margin:auto;width:100%;
 }
 .leaderPill{display:inline-block;border-radius:999px;padding:3px 9px;font-size:13px;font-weight:600;background:var(--tag-soft);color:var(--tag-ink);white-space:nowrap}
 .gridAction svg,.accountLight{display:none}
+.gridSheet .rowActionList{display:grid;padding:4px 12px calc(12px + env(safe-area-inset-bottom));gap:4px}
+.rowActionList .activityRowActions{display:contents}
+.gridSheet .rowActionList .gridAction{display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 12px;border-radius:10px;color:var(--active);font-size:16px}
+.rowActionList .gridAction svg{display:block;flex:none}
+.rowActionList .gridAction:enabled:is(:hover,:focus-visible){background:var(--tag-soft)}
+.gridSheet .rowActionList .gridAction:disabled{opacity:1;color:var(--muted)}
+.rowActionList .gridAction:disabled::after{content:attr(title);font-size:13px;white-space:normal}
 @media(max-width:800px){
  .adminGrid .sheet tr[data-list]:has(.gridAction){padding-right:54px}
- .adminGrid .sheet tr[data-list]:has(.gridAction + .gridAction){min-height:106px}
  .adminGrid .sheet tr[data-list] td:has(.gridAction){position:absolute;right:6px;top:3px;flex-direction:column;gap:8px}
  .adminGrid .activityRowActions{display:contents}
  .staffMode #app .adminGrid .sheet td button.gridAction{display:grid;place-items:center;width:44px;height:44px;padding:0;background:transparent;color:var(--active);border:0}
@@ -120,8 +126,8 @@ dialog.gridSheet{position:fixed;padding:0;inset:auto 0 0;margin:auto;width:100%;
  .adminGrid .accountLight[data-state="待確認"]{width:9px;height:9px;border:2px solid #a05a0b;border-radius:50%}
  .adminGrid .dateCentury{display:none}
 
- .adminGrid .gridAction span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
- .adminGrid .gridAction[aria-label="查看回覆"]{order:1}
+ .adminGrid .sheet .gridAction span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .adminGrid .rowMore svg{width:21px;height:21px}
  .adminGrid .sheet tr[data-list] td:is([data-label="回覆"],[data-label="近期安排"]):before{display:inline;margin:0}
  .staffMode #app .adminGrid .sheet td[data-label="回覆"] button{padding:0 6px;background:transparent;border:0;text-decoration:underline;text-underline-offset:3px}
 }
@@ -135,7 +141,7 @@ dialog.gridSheet{position:fixed;padding:0;inset:auto 0 0;margin:auto;width:100%;
 }
 .adminGrid .responseRatio{display:none}
 @media(max-width:800px){
- .adminGrid .sheet tr[data-participation]{align-content:flex-start;gap:10px 12px;padding-bottom:14px}
+ .adminGrid .sheet tr[data-participation]{align-content:flex-start;gap:3px 12px;padding-bottom:10px}
  .adminGrid .sheet tr[data-participation] td:is([data-label="對象"],[data-label="截止日"],[data-label="期限"],[data-label="已投"],[data-label="狀態"]){
   font-size:13px;color:var(--muted);letter-spacing:0;font-variant-numeric:tabular-nums;white-space:nowrap
  }
