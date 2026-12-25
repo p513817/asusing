@@ -477,17 +477,30 @@ function leaveTable(){
  const selectable=entries.some(r=>pending.has(r.key))
  return table([...(selectable?[pickHead]:[]),'學員','日期','課程','原因','狀態','操作'],entries.map(({id,key,user,name,date,title,why,state})=>{
   const active=pending.has(key),label=name+' '+date+' '+title
-  const action=active?'<button class="leaveReview" aria-label="確認收到 '+esc(label)+'" data-entry="'+esc(key)+'" onclick="reviewLeave(this)">確認收到</button>':btn('查看','leaveDetail('+id+')')
-  const badge='<span class="statusPill'+(state==='已撤回'?' done':state==='待確認'?' pinned':'')+'">'+state+'</span>'
+  const action=state==='已撤回'?'':leaveCheck(active,label,key)
+  const badge=leaveBadge(state)
   const row=['<span data-account="'+esc(user)+'">'+esc(name)+'</span>',esc(date),esc(title),esc(why.length>24?why.slice(0,24)+'…':why),badge,action]
   return selectable?[active?pickCell(label,id):'',...row]:row
  }),entries.map(r=>'leaveDetail('+r.id+')'))
+}
+function leaveCheck(active,label,key){
+ const text=active?'確認收到':'已確認'
+ const attrs=active?'data-entry="'+esc(key)+'" onclick="reviewLeave(this)"':'disabled'
+ return '<button type="button" class="leaveCheck'+(active?' leaveReview':'')+'" title="'+text+'" aria-label="'+text+' '+esc(label)+'" '+attrs+'>'+
+  '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button>'
+}
+function leaveBadge(state){
+ return '<span class="statusPill'+(state==='已撤回'?' done':state==='待確認'?' pinned':'')+'">'+state+'</span>'
 }
 function leaveDetail(id){
  if(!auth)return
  const [key,[user,i,why]]=leaveRecords()[id]
  const [date,title]=db.courses[i]
- pop('請假詳情','<p>'+esc(memberName(user))+' · '+leaveStatusText(key)+'</p><p>'+esc(date+' '+title)+'</p><h3>請假原因</h3><p>'+esc(why)+'</p>')
+ pop('請假詳情','<section class="leaveDetail">'+
+  '<div class="leaveIdentity"><h3>'+esc(memberName(user))+'</h3>'+leaveBadge(leaveStatusText(key))+'</div>'+
+  '<p class="leaveCourse">'+esc(title)+'</p>'+
+  '<p class="leaveWhen">'+scheduleDate(date)+'<span>'+esc(lessonFrom(i)+'–'+lessonTo(i))+'</span></p>'+
+  '<div class="leaveReason"><h4>請假原因</h4><p>'+esc(why||'未填寫')+'</p></div></section>')
 }
 function reviewLeaves(ids){
  if(!auth)return

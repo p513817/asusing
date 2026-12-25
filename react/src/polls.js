@@ -12,7 +12,7 @@ function pollGroup(title,ids,desc){
 function pollAdmin(){
  const ids=db.polls.map((_,i)=>i).filter(canPoll),by=(a,b)=>{const x=deadlineFor(a),y=deadlineFor(b);return !x||!y?Number(!!y)-Number(!!x):x.localeCompare(y)}
  const open=ids.filter(i=>!ended(i)).sort(by),past=ids.filter(ended).sort((a,b)=>by(b,a))
- return adminHeading('投票管理',btn('＋ 新增投票','newPoll()','btn'))+table([pickHead,'投票','對象','截止日','狀態','已投','操作'],[...open,...past].map(i=>[pickCell(db.polls[i][0],i),esc(db.polls[i][0]),badge(db.polls[i][5]||'all'),deadlineFor(i)||'不限',ended(i)?'<span class="statusPill done">已截止</span>':'<span class="statusPill live">進行中</span>',pollTotal(i)+' 人',gridAction('編輯',pollEditable(i)?'newPoll('+i+')':null)+gridAction('查看結果','openPoll('+i+')')]),[...open,...past].map(i=>openCall('poll',i)))+bulkBar('polls',[['刪除所選','removePolls','removeSelected']])
+ return adminHeading('投票管理',btn('＋ 新增投票','newPoll()','btn'))+table([pickHead,'投票','對象','截止日','狀態','已投','操作'],[...open,...past].map(i=>[pickCell(db.polls[i][0],i),esc(db.polls[i][0]),badge(db.polls[i][5]||'all'),deadlineFor(i)||'不限',ended(i)?'<span class="statusPill done">已截止</span>':'<span class="statusPill live">進行中</span>',pollParticipation(i),gridAction('編輯',pollEditable(i)?'newPoll('+i+')':null)+gridAction('查看結果','openPoll('+i+')')]),[...open,...past].map(i=>openCall('poll',i)))+bulkBar('polls',[['刪除所選','removePolls','removeSelected']])
 }
 // Soft delete (flag in column 8): votes stay stored, the poll disappears everywhere canPoll() is checked.
 function removePolls(list){
@@ -29,6 +29,18 @@ function polls(){
  if(auth)return pollAdmin()
  const ids=db.polls.map((_,i)=>i).filter(canPoll),open=ids.filter(i=>!voted(i)&&!ended(i)),past=ids.filter(i=>!voted(i)&&ended(i))
  return heading('投票中心')+pollGroup('尚未投票',open,false)+pollGroup('已經投票',ids.filter(voted),true)+(past.length?pollGroup('已截止未投',past,true):'')
+}
+function pollParticipation(i){
+ const scopes=[db.polls[i][5],shows.find(s=>s[3]===i)?.[2]]
+ const excluded=new Set([...db.off,...db.retired])
+ const eligible=new Set()
+ db.groups.forEach((group,j)=>{
+  if(scopes.every(g=>!g||g==='all'||g===db.codes[j])){
+   for(const user of group)if(!excluded.has(user))eligible.add(user)
+  }
+ })
+ const votes=pollTotal(i),label='已投 '+votes+' 人，符合資格 '+eligible.size+' 人'
+ return '<span data-value="'+votes+'" title="'+label+'"><span class="responseRatio" role="img" aria-label="'+label+'">'+votes+'/'+eligible.size+'</span><span class="pollVotes">'+votes+' 人</span></span>'
 }
 function pollVoters(i){return [...new Set(db.groups.flat())].filter(u=>db.votes[u+':'+i])}
 function pollTotal(i){return (db.polls[i][7]||0)+pollVoters(i).length}

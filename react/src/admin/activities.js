@@ -79,7 +79,7 @@ function signup(i){
  }})
 }
 function bulletins(){
- return adminHeading('公告管理',btn('＋ 發布公告','edit()','btn'))+table([pickHead,'日期','標題','分類','置頂','操作'],db.news.map(([d,k,t,b,p],i)=>[pickCell(t,i),esc(d),esc(t),esc(k),p?'<span class="statusPill pinned">置頂</span>':'一般',gridAction('編輯','edit(false,'+i+')')]),db.news.map((_,i)=>openCall('news',i)))+
+ return adminHeading('公告管理',btn('＋ 發布公告','edit()','btn'))+table([pickHead,'日期','標題','分類','置頂','操作'],db.news.map(([d,k,t,b,p],i)=>[pickCell(t,i),esc(d),esc(t),esc(k),p?'置頂':'一般',gridAction('編輯','edit(false,'+i+')')]),db.news.map((_,i)=>openCall('news',i)))+
   bulkBar('news',[['置頂','pinNews'],['取消置頂','unpinNews'],['刪除所選','removeNews','removeSelected']])
 }
 function pinNews(list,on=true){

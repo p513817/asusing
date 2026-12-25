@@ -12,12 +12,18 @@ function readResources(f){
  const urls=f.getAll('resourceUrl')
  return f.getAll('resourceName').map((n,j)=>[n.trim(),urls[j].trim()])
 }
+function formGridProgress(i,closed){
+ const total=enrolled(i).length,remaining=missing(i).length,filled=total-remaining
+ const state=closed?'未開放':remaining?'待填寫':'已填齊'
+ const summary=closed?state:submissions(i).length+' 份 · 待填 '+remaining
+ const label='已填 '+filled+' 人，應填 '+total+' 人'
+ return '<span data-value="'+state+'" title="'+label+'"><span class="formCounts">'+summary+'</span><span class="responseRatio" role="img" aria-label="'+label+'">'+filled+'/'+total+'</span></span>'
+}
 function formsPage(){
  const list=ids().filter(i=>questions(i).length&&allowed(db.courses[i][3])&&!meta(i).cancel)
  return adminHeading(auth?'表單管理':'我的表單',auth?btn('＋ 獨立表單','build(-1,false,true)','btn'):'')+table(auth?[pickHead,'表單','對象','期限','狀態','操作']:['表單','對象','期限','狀態','操作'],list.map(i=>{
  const a=meta(i),t=db.courses[i][1],closed=formClosed(i)
- const remaining=auth&&!closed?missing(i).length:0
- const response=closed?'未開放':auth?'<span data-value="'+(remaining?'待填寫':'已填齊')+'"><span class="formCounts">'+submissions(i).length+' 份 · 待填 '+remaining+'</span><span class="formPending">'+(remaining?'待填 '+remaining:'已填齊')+'</span></span>':answerOf(i)?'已填寫':'待填寫'
+ const response=auth?formGridProgress(i,closed):closed?'未開放':answerOf(i)?'已填寫':'待填寫'
  const row=[esc(t),badge(db.courses[i][3]),a.until||'不限',response,auth?gridAction('查看回覆','survey('+i+')')+gridAction('編輯','build('+i+')'):formClosed(i)?'—':btn(answerOf(i)?'查看回答':'填寫','survey('+i+')','btn')]
  return auth?[pickCell(t,i),...row]:row
  }),auth?list.map(i=>openCall('form',i)):null)+(auth?bulkBar('forms',[['複製','copyForm','','one'],['匯出回覆','exportForm','','one'],['刪除所選','removeForms','removeSelected']]):'')

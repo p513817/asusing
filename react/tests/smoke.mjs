@@ -131,7 +131,7 @@ removeShows(liveShows.slice(0,2));check(modal.innerHTML.includes('刪除 2 場�
 submit({});check(liveShows.slice(0,2).every(i=>shows[i][10]),'bulk event delete applies')
 go(5);check(app.innerHTML.includes('pickAllRows')&&app.innerHTML.includes('data-fn="pinNews"')&&app.innerHTML.includes('previewItem(\'news\','),'announcement table has selection, preview and bulk actions')
 const newsCount=db.news.length,pinnedBefore=db.news.filter(n=>n[4]).length
-pinNews([0,1,2]);check(db.news.filter(n=>n[4]).length>=Math.min(3,newsCount)&&app.innerHTML.includes('statusPill pinned'),'bulk pin marks announcements')
+pinNews([0,1,2]);check(db.news.filter(n=>n[4]).length>=Math.min(3,newsCount)&&db.news.slice(0,3).every(n=>n[4]),'bulk pin marks announcements')
 unpinNews(db.news.flatMap((n,i)=>n[4]?[i]:[]));check(!db.news.some(n=>n[4]),'bulk unpin clears pins')
 removeNews([0,1]);check(modal.innerHTML.includes('刪除 2 則公告'),'bulk announcement delete asks first')
 submit({});check(db.news.length===newsCount-2,'bulk announcement delete applies')

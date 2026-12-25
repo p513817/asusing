@@ -47,6 +47,12 @@ const helper=createColumnHelper<typeof features,Item>()
 const compare=new Intl.Collator('zh-Hant',{numeric:true,sensitivity:'base'})
 const fixed=(label:string)=>!label||label==='操作'
 
+// Keep the full date for filtering, sorting and desktop display.
+function dateMarkup(label:string,html:string){
+  if(!['日期','期限','截止日'].includes(label))return html
+  return html.replace(/(^|<time\b[^>]*>)(\d{2})(?=\d{2}[-/]\d{2}[-/]\d{2})/,'$1<span class="dateCentury">$2</span>')
+}
+
 // Only the existing admin renderers supply markup. Use text values for table operations.
 export function sheetModel(spec:Sheet):Grid{
   const {head,rows,opens,months,primary,kind,sync,preferences}=spec
@@ -61,7 +67,7 @@ export function sheetModel(spec:Sheet):Grid{
       const label=labels[j]
       if(!/[<&]/.test(markup)&&(!opens||j!==primary)){
         if(!fixed(label))values[label]=markup
-        return markup
+        return dateMarkup(label,markup)
       }
       template.innerHTML=markup
       const cell=template.content
@@ -70,7 +76,7 @@ export function sheetModel(spec:Sheet):Grid{
         cell.querySelector('time')?.dateTime||cell.textContent?.trim()||''
       if(kind==='leaves'&&label==='學員')values[label]+=' '+(cell.querySelector<HTMLElement>('[data-account]')?.dataset.account||'')
       if(label==='角色'&&cell.querySelector('button'))values[label]='學員'
-      return opens&&j===primary?'<button type="button" class="rowOpen" onclick="'+opens[i]+'">'+markup+'</button>':markup
+      return opens&&j===primary?'<button type="button" class="rowOpen" onclick="'+opens[i]+'">'+markup+'</button>':dateMarkup(label,markup)
     })
     if(kind==='leaves'||kind==='events')values['月份']=values['日期'].slice(0,7)
     if(months[i])month=months[i]
@@ -107,7 +113,7 @@ export function AdminDataTable({grid}:{grid:Grid}){
   const {labels,items,facets,kind,primary,preferences}=grid
   const member=kind==='members'
   const [expanded,setExpanded]=useState<string|null>(null)
-  const details=kind==='leaves'?['原因','操作']:member?['角色']:[]
+  const details=member?['角色']:[]
   const input=kind?searches[kind]:undefined
   const root=useRef<HTMLDivElement>(null)
   const [panel,setPanel]=useState<OpenPanel|null>(null)
@@ -259,7 +265,7 @@ export function AdminDataTable({grid}:{grid:Grid}){
           }}><option value="">原始順序</option>{sortable.map(v=><option key={v}>{v}</option>)}</select></label>
           {key&&<button type="button" onClick={()=>{resetPage();table.setSorting([{id:key.id,desc:!key.desc}])}}>{key.desc?'降冪 ↓':'升冪 ↑'}</button>}
         </>}
-        {type==='columns'&&<fieldset aria-label="顯示欄位">{sortable.filter(v=>v!==primary).map(v=>{
+        {type==='columns'&&<fieldset aria-label="顯示欄位">{sortable.filter(v=>v!==primary&&v!=='置頂').map(v=>{
           const col=table.getColumn(v)!
           return <label key={v}><input type="checkbox" checked={col.getIsVisible()} onChange={()=>col.toggleVisibility()}/>{v}</label>
         })}</fieldset>}
@@ -277,7 +283,7 @@ export function AdminDataTable({grid}:{grid:Grid}){
     <div className="sheet"><table aria-label={primary+'管理'}><thead><tr>{labels.map(label=>{
       const col=table.getColumn(label||'pick')!
       const dir=col.getIsSorted()
-      return !col.getIsVisible()?null:!label?<th key="pick"><label className="pickTarget"><input type="checkbox"
+      return label==='置頂'||!col.getIsVisible()?null:!label?<th key="pick"><label className="pickTarget"><input type="checkbox"
         className={member?'pickAllMembers':'pickAllRows'} aria-label="全選本頁"
         onChange={e=>table.toggleAllPageRowsSelected(e.target.checked)}/></label></th>:
         <th key={label} aria-sort={dir?dir==='asc'?'ascending':'descending':undefined}>
@@ -289,14 +295,18 @@ export function AdminDataTable({grid}:{grid:Grid}){
       const detail=(label:string)=>details.includes(label)
       const more=labels.some(label=>columnVisibility[label]!==false&&detail(label))
       const open=more&&expanded===row.id
-      const account=(member||kind==='teachers')&&columnVisibility['狀態']!==false?item.values['狀態']:null
-      return <tr key={row.id} data-expanded={open} data-list={kind||primary} hidden={!visible.has(row.id)} data-month={month||undefined} className={member?'':'openable'}
+      const form=primary==='表單'&&item.pick!==undefined
+      const formState=item.values['狀態']==='未開放'?'未開放':'進行中'
+      const account=columnVisibility['狀態']===false?null:form?formState:
+        (member||kind==='teachers'||kind==='leaves'||primary==='投票')?item.values['狀態']:null
+      const pin=item.values['置頂']
+      return <tr key={row.id} data-pinned={pin?pin==='置頂':undefined} data-expanded={open} data-participation={form||primary==='投票'||undefined} data-list={kind||primary} hidden={!visible.has(row.id)} data-month={month||undefined} className={member?'':'openable'}
         onClick={e=>{if(!(e.target as Element).closest('button,a,input,select,textarea,label,summary'))e.currentTarget.querySelector<HTMLButtonElement>('.rowOpen')?.click()}}>
-        {labels.map((label,j)=>columnVisibility[label]===false?null:label===primary?
-          <td key={label} className="primary" data-label={label}>
+        {labels.map((label,j)=>label==='置頂'||columnVisibility[label]===false?null:label===primary?
+          <td key={label} className="primary" data-label={label} aria-description={pin}>
             <span className="rowTitle">
               <span dangerouslySetInnerHTML={{__html:item.html[j]}}/>
-              {account&&<span className="accountLight" role="img" aria-label={account} title={account} data-enabled={account==='啟用'}>{account==='啟用'?'':account}</span>}
+              {account&&<span className="accountLight" role="img" aria-label={account} title={account} data-state={account}>{['停用','已撤回'].includes(account)?account:''}</span>}
             </span>
             {more&&<button type="button" className="rowDetails" aria-expanded={open}
               aria-label={(open?'收合':'展開')+item.values[primary]+'的詳細資料與操作'}
