@@ -323,9 +323,8 @@ function bulkAdd(){
  activeGroup=+f.get('group');db.groups[activeGroup].push(...list.map(x=>x[0]));db.nick.push(...list);commit('已新增 '+list.length+' 位學員。',{saved:{label:'學員',keys:list.map(([u])=>u)}})
  },'新增學員')
 }
-function batchEdit(){
+function batchEdit(users=selected()){
  if(!auth)return
- const users=selected()
  if(!users.length)return pop('請先勾選學員','')
  panel('編輯 '+users.length+' 位學員','<label>統一轉組<select name="dest"><option value="">維持原群組</option>'+groupOpts(-1)+'</select></label><p>可修改顯示名稱，登入帳號保持不變。</p>'+users.map((u,j)=>'<label>'+esc(u)+'<input name="n'+j+'" required maxlength="40" value="'+esc(memberName(u))+'"></label>').join(''),f=>{
  const values=users.map((u,j)=>[u,f.get('n'+j).trim()])

@@ -8,8 +8,8 @@ const gridIcons={
  '查看結果':'M3 3v18h18M8 16v-5M13 16V5M18 16V9',
  '查看回覆':'M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 4V6a2 2 0 0 1 2-2ZM8 9h8M8 13h5'
 }
-function gridAction(label,click,name=label){
- const attrs=click?'onclick="'+click+'" title="'+esc(name)+'"':'disabled title="已有人投票或已截止，無法編輯"'
+function gridAction(label,click,name=label,reason=''){
+ const attrs='onclick="'+click+'" title="'+esc(reason||name)+'"'+(reason?' aria-disabled="true"':'')
  return '<button type="button" class="gridAction" aria-label="'+esc(name)+'" '+attrs+'><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+gridIcons[label]+'"/></svg><span>'+label+'</span></button>'
 }
 function adminHeading(title,tools=''){
@@ -22,19 +22,14 @@ function adminList(page){
   case 3: actions=[action('新增活動',()=>eventEdit())];break
   case 4: actions=[action('新增投票',()=>newPoll())];break
   case 5: actions=[action('發布公告',()=>edit())];break
-  case 7: actions=[action('新增課程',()=>build()),action('最近課程',openNearest,'calendar')];break
-  case 8:{
-   const group=activeGroup
-   actions=[action('批次新增',bulkAdd,'users'),action('新增群組',()=>manageGroup(),'group'),action('匯出 CSV',exportMembers,'export')]
-   if(group>=0)actions.push(action('重新命名',()=>manageGroup(group),'rename'),action('刪除並移轉學員',()=>manageGroup(group,true),'remove'))
-   break
-  }
+  case 7: actions=[action('新增課程',()=>build())];break
+  case 8: actions=[action('批次新增學員',bulkAdd,'users'),action('新增群組',()=>manageGroup(),'group')];break
   case 9: actions=[action('新增獨立表單',()=>build(-1,false,true))];break
   case 10: actions=[];break
   case 12: actions=[action('新增老師',()=>editTeacher())];break
   default:return
  }
- return {title:adminNames[page],actions,group:page===8&&activeGroup>=0?db.labels[activeGroup]:undefined}
+ return {title:adminNames[page],actions}
 }
 // Read-only student preview of one item. opens[r] is the click expression of row r (see openCall).
 const openCall=(kind,i)=>"previewItem('"+kind+"',"+i+")"
@@ -52,7 +47,7 @@ function mountAdminSheet(){
 function table(head,rows,opens=null,months=[],attributes=[],preview=false){
  if(!rows.length){
   const hints={
-   學員:db.groups.length?'此群組尚無學員。可使用「批次新增」加入學員。':'請先新增群組，再加入學員。',
+   學員:db.groups.length?'此群組尚無學員。可使用「批次新增學員」加入學員。':'請先新增群組，再加入學員。',
    投票:'尚未建立投票。可從右下角「新增投票」設定題目及選項。',
    表單:auth?'尚未建立表單。可從右下角「新增獨立表單」新增問卷。':'目前沒有可填寫的表單。',
    標題:'尚未發布公告。可從右下角「發布公告」撰寫第一則公告。'
@@ -68,8 +63,11 @@ function table(head,rows,opens=null,months=[],attributes=[],preview=false){
   const member=page===8
   const kind=({3:'events',7:'courses',8:'members',10:'leaves',12:'teachers'})[page]
   const preferences=adminFilters.tables[page]??={}
-  const roster=member?{groups:db.labels,active:activeGroup,change:filterGroup}:undefined
-  pendingSheet={preview,roster,attributes,head,rows,opens,months,primary,kind,preferences,sync:preview?()=>{}:member?memberCount:bulkChange}
+  const roster=member?{groups:db.labels,active:activeGroup,change:filterGroup,manage:manageGroup}:undefined
+  const remove=({3:removeShows,4:removePolls,5:removeNews,7:removeCourses,9:removeForms})[page]
+  const extraActions=preview?undefined:member?studentActions:page===12?teacherActions:
+   remove?id=>[{label:'刪除',icon:'remove',run:()=>remove([Number(id)])}]:undefined
+  pendingSheet={preview,nearest:kind==='courses'?openNearest:undefined,extraActions,roster,attributes,head,rows,opens,months,primary,kind,preferences,sync:preview?()=>{}:member?memberCount:bulkChange}
   return '<div id="adminTable"></div>'
  }
  return '<div class="sheet"><table><thead><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map((cols,r)=>'<tr'+(months[r]?' data-month="'+esc(months[r])+'"':'')+(opens?' class="openable" onclick="rowClick(event,this)"':'')+'>'+cols.map((v,j)=>'<td '+(j===primary?'class="primary" ':'')+'data-label="'+label(head[j])+'">'+(opens&&j===primary?'<button type="button" class="rowOpen" onclick="'+opens[r]+'">'+v+'</button>':v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
@@ -92,7 +90,7 @@ function bulkRun(button){
  const list=bulkIds()
  if(!auth||!list.length)return
  // Resolved at click time so every page's handler can live in its own file.
- ;({enableTeachers,disableTeachers,removeCourses,copyCourse,cancelCourses,restoreCourses,removeForms,copyForm,exportForm,removePolls,removeShows,pinNews,unpinNews,removeNews,reviewLeaves})[button.dataset.fn](list)
+ ;({enableTeachers,disableTeachers,removeTeachers,removeCourses,copyCourse,cancelCourses,restoreCourses,removeForms,copyForm,exportForm,removePolls,removeShows,pinNews,unpinNews,removeNews,reviewLeaves})[button.dataset.fn](list)
 }
 function bulkIds(){return [...app.querySelectorAll('.pickRow:checked')].map(x=>+x.value)}
 // Header controls reflect visible rows only. Hidden checks stay in the batch.
@@ -294,11 +292,11 @@ function accountStatus(enabled){
 }
 function teacherAdmin(){
  return '<div id="teacherManager">'+teacherTable()+'</div>'+
-  bulkBar('teachers',[['啟用','enableTeachers'],['停用','disableTeachers']])
+  bulkBar('teachers',[['啟用','enableTeachers'],['停用','disableTeachers'],['刪除所選','removeTeachers','removeSelected']])
 }
 function teacherTable(){
- const indices=db.teachers.map((_,i)=>i)
- if(!db.teachers.length)return '<p class="flowEmpty">新增第一位老師後，即可在課程與活動中指派。</p>'
+ const indices=db.teachers.flatMap((t,i)=>t.removed?[]:[i])
+ if(!indices.length)return '<p class="flowEmpty">新增第一位老師後，即可在課程與活動中指派。</p>'
  return table([pickHead,'老師','專長','近期安排','狀態','操作'],indices.map(i=>{
   const t=db.teachers[i]
   return [pickCell(t.name,i),esc(t.name),esc(t.specialty)||'—',teacherAgenda(t.id).length+' 場',accountStatus(t.active),
@@ -331,21 +329,49 @@ function filterGroup(i){
  const target=picker?.getClientRects().length?picker:app.querySelector?.('.gridMenuButton')
  target?.focus({preventScroll:true})
 }
+function removeTeachers(list){
+ if(!auth)return
+ const targets=list.map(i=>db.teachers[i]).filter(t=>t&&!t.removed)
+ if(!targets.length)return
+ const names=nameList(targets,t=>t.name)
+ window.studio.confirmAction({title:'刪除 '+targets.length+' 位老師',body:names+'。刪除後無法再指派，既有課程與活動仍保留老師資料。',label:'確認刪除'},()=>{
+  undoable('已刪除 '+targets.length+' 位老師',()=>{
+   for(const teacher of targets){
+    teacher.active=false
+    teacher.removed=true
+   }
+  })
+ })
+}
+function teacherActions(id){
+ const active=db.teachers[Number(id)].active
+ return [{label:active?'停用':'啟用',icon:active?'disable':'enable',run:()=>setTeachersActive([Number(id)],!active)},
+  {label:'刪除',icon:'remove',run:()=>removeTeachers([Number(id)])}]
+}
+function studentActions(user){
+ const enable=db.off.includes(user)
+ const actions=[{label:'編輯',icon:'edit',run:()=>batchEdit([user])}]
+ if(db.groups.some(group=>group.indexOf(user)>0))actions.push({label:'設為班長',icon:'leader',run:()=>leader([user])})
+ actions.push({label:enable?'啟用':'停用',icon:enable?'enable':'disable',run:()=>toggleStudents(enable,[user])},
+  {label:'移除',icon:'remove',run:()=>removeStudents([user])})
+ return actions
+}
 function students(){
  const rows=db.groups.flatMap((g,j)=>activeGroup>=0&&activeGroup!==j?[]:g.map(u=>{
   const pick='<label class="pickTarget"><input type="checkbox" class="pick" aria-label="選取 '+esc(u)+'" value="'+esc(u)+'" onchange="memberCount()"></label>'
   const role=g[0]===u?'<span class="leaderPill">班長</span>':'<span data-value="學員"></span>'
   return [pick,esc(memberName(u)),esc(u),badge(db.codes[j]),accountStatus(!db.off.includes(u)),role]
  }))
- return (activeGroup>=0&&!db.groups[activeGroup].length?btn('返回全部學員','filterGroup(-1)','groupPicker'):'')+
+ return (activeGroup>=0&&!db.groups[activeGroup].length?btn('返回全部學員','filterGroup(-1)','groupPicker')+btn('重新命名群組','manageGroup(activeGroup)')+btn('刪除並移轉學員','manageGroup(activeGroup,true)'):'')+
  table([pickHeadMembers,'學員','帳號','分組','狀態','角色'],rows)+
  '<section id="memberActions" hidden aria-label="已選學員操作"><div class="selectionHead"><strong id="selection" role="status"></strong>'+
- '<button type="button" id="dropHidden" hidden onclick="dropHiddenMembers()">排除未顯示</button>'+btn('取消選取','clearMembers()')+'</div><div class="selectionTools">'+
+ '<button type="button" id="selectFiltered" onclick="studio.gridActions.selectFiltered()">全選</button><button type="button" id="dropHidden" hidden onclick="dropHiddenMembers()">排除未顯示</button>'+btn('取消選取','clearMembers()')+'</div><div class="selectionTools">'+
  '<button id="assignLeader" hidden onclick="leader()">設為班長</button>'+
  '<select id="moveTo" class="moveGroup" aria-label="將所選學員移至群組" onchange="moveStudents(this)"><option value="">移至群組…</option>'+groupOpts(-1)+'</select>'+
  btn('編輯','batchEdit()','btn')+
  '<button id="enableMembers" onclick="toggleStudents(true)">啟用</button>'+
  '<button id="disableMembers" onclick="toggleStudents(false)">停用</button>'+
+ btn('匯出 CSV','exportMembers()')+
  btn('移除','removeStudents()','removeSelected')+'</div></section>'
 }
 function selected(){return [...document.querySelectorAll('.pick:checked')].map(x=>x.value)}
@@ -386,17 +412,16 @@ function selectMembers(box){
  for(const x of app.querySelectorAll('tr:not([hidden]) .pick'))x.checked=box.checked
  memberCount()
 }
-function leader(){
- const [u,...others]=selected()
+function leader(users=selected()){
+ const [u,...others]=users
  if(!auth||!u||others.length||!db.groups.some(g=>g.indexOf(u)>0))return
  ask('更換班長',memberName(u),()=>{
   const g=db.groups.find(a=>a.includes(u))
   g.splice(g.indexOf(u),1);g.unshift(u)
  })
 }
-function toggleStudents(enable){
+function toggleStudents(enable,users=selected()){
  if(!auth)return
- const users=selected()
  if(!users.length)return
  const targets=users.filter(u=>db.off.includes(u)===enable)
  if(!targets.length)return
@@ -418,16 +443,19 @@ function moveStudents(select){
   db.groups[dest].push(...targets)
  })
 }
-function removeStudents(){
+function removeStudents(a=selected()){
  if(!auth)return
- const a=selected()
  if(!a.length)return
  ask('移除 '+a.length+' 位學員','將保留歷史紀錄。移除後無法重新使用原帳號。'+a.join('、'),()=>{
   db.retired.push(...a)
   db.groups=db.groups.map(g=>g.filter(u=>!a.includes(u)))
  },'確認移除')
 }
-function exportMembers(){csv('社員名單',[['帳號','姓名','群組','狀態'],...db.groups.flatMap((g,i)=>g.map(u=>[u,memberName(u),db.labels[i],db.off.includes(u)?'停用':'啟用']))])}
+function exportMembers(){
+ const users=new Set(selected())
+ if(!auth||!users.size)return
+ csv('社員名單',[['帳號','姓名','群組','狀態'],...db.groups.flatMap((g,i)=>g.filter(u=>users.has(u)).map(u=>[u,memberName(u),db.labels[i],db.off.includes(u)?'停用':'啟用']))])
+}
 function leaveAdmin(){
  return '<section id="leaveQueue" tabindex="-1">'+
   '<p id="reviewStatus" role="alert"></p><div id="leaveTable">'+leaveTable()+'</div></section>'+
@@ -452,9 +480,10 @@ function leaveTable(){
 }
 function leaveCheck(active,label,key){
  const text=active?'確認收到':'已確認'
+ const icon=active?'<path d="m5 12 4 4L19 6"/>':'<circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/>'
  const attrs=active?'data-entry="'+esc(key)+'" onclick="reviewLeave(this)"':'disabled'
  return '<button type="button" class="leaveCheck'+(active?' leaveReview':'')+'" title="'+text+'" aria-label="'+text+' '+esc(label)+'" '+attrs+'>'+
-  '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button>'
+  '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icon+'</svg></button>'
 }
 function leaveBadge(state){
  return '<span class="statusPill'+(state==='已撤回'?' done':state==='待確認'?' pinned':'')+'">'+state+'</span>'

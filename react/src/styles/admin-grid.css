@@ -90,26 +90,46 @@ dialog.gridSheet{position:fixed;padding:0;inset:auto 0 0;margin:auto;width:100%;
  .adminGrid .sheet tr[data-list] td.primary{order:-1;flex:1 0 100%;flex-wrap:nowrap;min-height:44px;justify-content:space-between;font-size:16px;color:var(--ink)}
  .adminGrid .sheet td.primary>span{min-width:0;overflow-wrap:anywhere}
  .adminGrid .sheet tr[data-list] td[data-label="日期"]:has(.courseWhen){flex-basis:100%;justify-content:flex-start}
- .adminGrid .courseWhen{gap:0 8px}
+ .adminGrid .courseWhen{gap:0 8px;color:var(--ink);font-size:14px;font-weight:500;letter-spacing:normal}
+ .adminGrid .courseWhen small{font:inherit;color:inherit;letter-spacing:inherit}
+ .adminGrid .sheet tr:is([data-list="events"],[data-list="courses"]) td:is([data-label="地點"],[data-label="報名人數"],[data-label="請假"]){font-size:13px;color:var(--muted)}
+ .adminGrid .sheet tr[data-list="events"] td[data-label="報名人數"]:before{content:"報名";font:inherit;color:inherit}
  .adminGrid .sheet tr[data-list] td:is([data-label="請假"],[data-label="已投"],[data-label="報名人數"],[data-label="截止日"],[data-label="期限"]):before{display:inline;margin:0}
  .adminGrid .sheet tr[data-list] td[data-label="操作"]{margin-left:auto;gap:8px}
  .adminGrid .sheet tr[data-list] td:is(:empty,.emptyValue){display:none}
 }
-.leaderPill{display:inline-block;border-radius:999px;padding:3px 9px;font-size:13px;font-weight:600;background:var(--tag-soft);color:var(--tag-ink);white-space:nowrap}
-.gridAction svg,.accountLight{display:none}
-.gridSheet .rowActionList{display:grid;padding:4px 12px calc(12px + env(safe-area-inset-bottom));gap:4px}
-.rowActionList .activityRowActions{display:contents}
-.gridSheet .rowActionList .gridAction{display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 12px;border-radius:10px;color:var(--active);font-size:16px}
-.rowActionList .gridAction svg{display:block;flex:none}
-.rowActionList .gridAction:enabled:is(:hover,:focus-visible){background:var(--tag-soft)}
-.gridSheet .rowActionList .gridAction:disabled{opacity:1;color:var(--muted)}
-.rowActionList .gridAction:disabled::after{content:attr(title);font-size:13px;white-space:normal}
+/* Admin labels share geometry while retaining their status colors. */
+.staffMode{--admin-tag-radius:6px}
+.staffMode :is(.relationChip,.primaryTag,.statusPill){border-radius:var(--admin-tag-radius)}
+.leaderPill{display:inline-block;background:var(--tag-soft);color:var(--tag-ink);white-space:nowrap}
+.staffMode .adminGrid .sheet :is(.scope,.pill,.tag,.tentativeTag,.leaderPill,.statusPill,.responseRatio){
+ border-radius:var(--admin-tag-radius);padding:2px 8px;font-size:13px;line-height:20px;font-weight:500;letter-spacing:0
+}
 @media(max-width:800px){
- .adminGrid .sheet tr[data-list]:has(.gridAction){padding-right:54px}
- .adminGrid .sheet tr[data-list] td:has(.gridAction){position:absolute;right:6px;top:3px;flex-direction:column;gap:8px}
+ .staffMode .adminGrid .sheet :is(.scope,.pill,.tag,.tentativeTag,.leaderPill,.statusPill,.responseRatio, tr[data-participation] td[data-label="期限"],tr[data-participation] td[data-label="截止日"]){
+  border-radius:var(--admin-tag-radius);padding:2px 7px;font-size:12px;line-height:18px;font-weight:500;letter-spacing:0
+ }
+}
+.gridAction svg,.accountLight{display:none}
+.rowPopup{
+ z-index:12;width:min(204px,calc(100vw - 76px));max-height:var(--radix-popover-content-available-height);
+ overflow:auto;overscroll-behavior:contain;padding:6px;border:1px solid var(--line);border-radius:16px;
+ background:var(--card);color:var(--ink);box-shadow:0 8px 28px #48372926;transform-origin:var(--radix-popover-content-transform-origin)
+}
+.rowActionList{display:grid;gap:2px}
+.rowActionList :is(.activityRowActions,.rowOriginal){display:contents}
+.rowPopup .rowActionList [data-action=remove]{color:var(--red);border-top:1px solid var(--line);border-radius:0 0 10px 10px}
+.rowPopup .rowActionList [data-action=remove]:is(:hover,:focus-visible){background:var(--red);color:white}
+.rowPopup .gridAction{display:grid;grid-template-columns:20px 1fr;align-items:center;gap:2px 10px;min-height:46px;padding:8px 12px;border:0;background:transparent;text-align:left;border-radius:10px;color:var(--active);font-size:15px}
+.rowActionList .gridAction svg{display:block;flex:none}
+.rowActionList .gridAction:not([aria-disabled=true]):is(:hover,:focus-visible){background:var(--tag-soft)}
+.staffMode .gridAction[aria-disabled=true]{opacity:.5;cursor:not-allowed}
+@media(max-width:800px){
+ .adminGrid .sheet tr[data-list]:has(.gridAction){padding-right:50px}
+ .adminGrid .sheet tr[data-list] td:has(.gridAction){position:absolute;inset:50% 0 auto auto;transform:translateY(-50%);width:45px;border-left:1px solid var(--line)}
  .adminGrid .activityRowActions{display:contents}
- .staffMode #app .adminGrid .sheet td button.gridAction{display:grid;place-items:center;width:44px;height:44px;padding:0;background:transparent;color:var(--active);border:0}
- .adminGrid .gridAction svg{display:block;width:16px;height:16px}
+ .staffMode #app .adminGrid .sheet td button.gridAction{display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:0;background:transparent;color:var(--active);border:0;border-radius:9px;outline-offset:-3px}
+ .adminGrid .gridAction svg{display:block;width:18px;height:18px}
  #app .adminGrid .rowTitle .rowOpen{min-width:44px}
  .adminGrid .sheet tr[data-list="members"]{padding-block:4px;padding-right:12px;gap:2px 8px}
  .adminGrid .sheet tr[data-list="members"] td.primary{flex:0 1 auto}
@@ -122,12 +142,14 @@ dialog.gridSheet{position:fixed;padding:0;inset:auto 0 0;margin:auto;width:100%;
  .adminGrid .accountLight{display:inline-flex;flex:none;font-size:12px;color:var(--muted)}
  .adminGrid .accountLight:is([data-state="進行中"],[data-state="開放報名"],[data-state="啟用"],[data-state="已確認"]){width:8px;height:8px;background:#218456;border-radius:50%}
  .adminGrid .sheet tr:is([data-list="teachers"],[data-list="members"],[data-list="events"]) td[data-label="狀態"],.adminGrid .formCounts{display:none}
- .adminGrid [data-list="events"] .accountLight[data-state="進行中"]{box-shadow:0 0 0 3px #21845626}
  .adminGrid .accountLight[data-state="待確認"]{width:9px;height:9px;border:2px solid #a05a0b;border-radius:50%}
  .adminGrid .dateCentury{display:none}
 
  .adminGrid .sheet .gridAction span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
- .adminGrid .rowMore svg{width:21px;height:21px}
+ .adminGrid .sheet tr[data-list] td:has(.rowMore){border-left:0}
+ .adminGrid .sheet .rowMore svg{width:17px;height:17px;color:var(--muted)}
+ .adminGrid .sheet .rowMore .lucide-chevron-right{width:15px;height:15px}
+ .adminGrid .rowMore[aria-expanded=true] .lucide-chevron-right{transform:rotate(90deg)}
  .adminGrid .sheet tr[data-list] td:is([data-label="回覆"],[data-label="近期安排"]):before{display:inline;margin:0}
  .staffMode #app .adminGrid .sheet td[data-label="回覆"] button{padding:0 6px;background:transparent;border:0;text-decoration:underline;text-underline-offset:3px}
 }
@@ -141,18 +163,23 @@ dialog.gridSheet{position:fixed;padding:0;inset:auto 0 0;margin:auto;width:100%;
 }
 .adminGrid .responseRatio{display:none}
 @media(max-width:800px){
- .adminGrid .sheet tr[data-participation]{align-content:flex-start;gap:3px 12px;padding-bottom:10px}
+ .adminGrid .sheet tr[data-participation]{align-content:flex-start;gap:5px;padding-bottom:10px}
  .adminGrid .sheet tr[data-participation] td:is([data-label="對象"],[data-label="截止日"],[data-label="期限"],[data-label="已投"],[data-label="狀態"]){
   font-size:13px;color:var(--muted);letter-spacing:0;font-variant-numeric:tabular-nums;white-space:nowrap
  }
  .adminGrid .sheet tr[data-list="投票"] td[data-label="狀態"],
  .adminGrid .sheet tr[data-participation] td[data-label="已投"]:before,
  .adminGrid .pollVotes{display:none}
- .adminGrid .responseRatio{display:inline;font-weight:600;color:var(--active)}
- .adminGrid .sheet tr[data-participation] td:is([data-label="截止日"],[data-label="期限"]):before{content:"~"}
- .adminGrid .sheet tr[data-participation] td:is([data-label="截止日"],[data-label="期限"]):not(:has(.dateCentury)):before{display:none}
- .adminGrid tr[data-participation] .scope{margin:0;padding:2px 8px;border-radius:999px;font-size:12px;white-space:normal;overflow-wrap:anywhere}
+ .adminGrid .sheet tr[data-participation] :is(.scope,.responseRatio,td[data-label="期限"],td[data-label="截止日"]){
+  display:inline-flex;align-items:center;gap:4px;margin:0;
+  background:var(--tag-soft);color:var(--tag-ink);white-space:nowrap
+ }
+ .adminGrid .sheet tr[data-participation] .scope{white-space:normal;overflow-wrap:anywhere}
+ .adminGrid .sheet tr[data-participation] td:is([data-label="截止日"],[data-label="期限"]):has(.dateCentury)::before{content:"截止";display:inline;color:inherit;font:inherit}
  .adminGrid .accountLight:is([data-state="已結束"],[data-state="已截止"],[data-state="未開放"]){width:9px;height:9px;border:2px solid var(--muted);border-radius:50%}
+ .adminGrid [data-list="events"] .rowTitle{flex-wrap:wrap;gap:2px 8px}
+ .adminGrid [data-list="events"] .accountLight[data-state]{width:auto;height:auto;background:transparent;border:0;color:var(--tag-ink);font-size:12px;font-weight:500;white-space:nowrap}
+ .adminGrid [data-list="events"] .accountLight[data-state="已結束"]{color:var(--muted)}
 }
 
 /* List chrome stays outside the scrolling grid and its animated ancestors. */
@@ -176,9 +203,7 @@ body:has(:is(#memberActions,#bulkBar):not([hidden])) .adminFab{display:none}
 }
 .fabMenu button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 12px;text-align:left;border-radius:10px;font-size:15px}
 .fabMenu button svg{flex:none;color:var(--active)}
-.fabMenu button[data-action=remove],.fabMenu button[data-action=remove] svg{color:var(--red)}
 .fabMenu button:is(:hover,:focus-visible){background:var(--mint)}
-.fabMenu small{display:block;border-top:1px solid var(--line);padding:8px 12px 0;color:var(--muted);overflow-wrap:anywhere}
 @media(max-width:760px){
  #adminPage h1{font-size:16px;border:0;padding-left:3px}
  body:has(#adminPage h1) header .brand{font-size:0;gap:0}
@@ -192,7 +217,7 @@ body:has(:is(#memberActions,#bulkBar):not([hidden])) .adminFab{display:none}
 }
 @media(prefers-reduced-motion:no-preference){
  .adminFab .fabTrigger:active{transform:scale(.95)}
- .adminFab .fabMenu:popover-open{animation:fabOpen .16s var(--glide)}
+ .rowPopup,.adminFab .fabMenu:popover-open{animation:fabOpen .16s var(--glide)}
  .fabMenu:popover-open>div{animation:fabItem .15s var(--glide) backwards}
  .fabMenu:popover-open>div:nth-last-child(2){animation-delay:15ms}
  .fabMenu:popover-open>div:nth-last-child(3){animation-delay:30ms}

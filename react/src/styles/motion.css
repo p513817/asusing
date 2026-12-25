@@ -61,7 +61,7 @@ button,.option,.lesson{transition:background-color .16s,color .16s,border-color 
  @media(hover:hover) and (pointer:fine){
   .wordmark:hover i,.brand:hover .brandNote{animation:noteTilt .35s ease-out}
   .playEntry:hover span{transform:translateX(4px)}
-  .gridAction:enabled:hover svg{transform:translateY(-2px)}
+  .gridAction:not(.rowMore):enabled:hover svg{transform:translateY(-2px)}
   dialog>.flex button[aria-label="關閉"]:hover svg{transform:rotate(12deg)}
  }
 }

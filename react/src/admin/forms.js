@@ -17,7 +17,7 @@ function formGridProgress(i,closed){
  const state=closed||(remaining?'待填寫':'已填齊')
  const summary=closed?state:submissions(i).length+' 份 · 待填 '+remaining
  const label='已填 '+filled+' 人，應填 '+total+' 人'
- return '<span data-value="'+state+'" title="'+label+'"><span class="formCounts">'+summary+'</span><span class="responseRatio" role="img" aria-label="'+label+'">'+filled+'/'+total+'</span></span>'
+ return '<span data-value="'+state+'" title="'+label+'"><span class="formCounts">'+summary+'</span><span class="responseRatio" role="img" aria-label="'+label+'">已填 '+filled+'/'+total+' 人</span></span>'
 }
 function formsPage(){
  const list=ids().filter(i=>questions(i).length&&allowed(db.courses[i][3])&&!meta(i).cancel)

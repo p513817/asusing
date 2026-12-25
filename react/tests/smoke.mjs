@@ -122,7 +122,7 @@ check(!canPoll(eventPoll)&&!peers(db.relations,'course:0').has('event:0')&&enrol
 check(!db.news[0][5]&&!peers(intrinsicRelations(),'event:0').size,'deleted event has no active links')
 const editablePoll=db.polls.length
 db.polls.push(['改前問題',2,['甲','乙','丙'],[0,0,0],'2099-01-01','all'])
-go(4);check(pollEditable(editablePoll)&&!pollEditable(0)&&app.innerHTML.includes('newPoll('+editablePoll+')')&&app.innerHTML.includes('disabled title="已有人投票'),'only untouched open polls are editable')
+go(4);check(pollEditable(editablePoll)&&!pollEditable(0)&&app.innerHTML.includes('newPoll('+editablePoll+')')&&app.innerHTML.includes('aria-disabled="true"'),'only untouched open polls are editable')
 newPoll(editablePoll);check(editor&&app.innerHTML.includes('編輯投票')&&app.innerHTML.includes('改前問題')&&app.innerHTML.includes('丙'),'poll editor prefilled')
 submit({q:'改後問題',scope:'jp',opts:'一\n二',max:1,end:'2099-02-02'})
 check(db.polls[editablePoll][0]==='改後問題'&&db.polls[editablePoll][2].length===2&&db.polls[editablePoll][5]==='jp'&&db.polls[editablePoll][3].length===2&&!editor,'save edited poll in place')

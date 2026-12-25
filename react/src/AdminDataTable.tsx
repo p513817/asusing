@@ -1,4 +1,4 @@
-import {Ellipsis,ArrowUpDown,ChevronRight,CirclePlus,SlidersHorizontal} from 'lucide-react'
+import {Trash2,Pencil,UserCheck,UserMinus,Crown,ArrowUpDown,ChevronRight,CirclePlus,SlidersHorizontal} from 'lucide-react'
 import {ResponsivePopover} from './ResponsivePopover'
 import {useCallback,useLayoutEffect,useMemo,useRef,useState} from 'react'
 import {
@@ -15,7 +15,7 @@ const features=tableFeatures({
   sortedRowModel:createSortedRowModel(),paginatedRowModel:createPaginatedRowModel()
 })
 type Attributes=Record<string,string[]>
-type Roster={groups:string[];active:number;change:(i:number)=>void}
+type Roster={groups:string[];active:number;change:(i:number)=>void;manage:(i:number,remove?:boolean)=>void}
 type Item={
   attributes?:Attributes
   multipleActions:boolean
@@ -33,7 +33,11 @@ const searches={
 }
 const normalize=(s:string)=>s.normalize('NFKC').replace(/\s+/g,'').toLowerCase()
 type Preferences={query?:string;filters?:{id:string;value:unknown}[];sorting?:{id:string;desc:boolean}[];columnVisibility?:Record<string,boolean>;pageSize?:number}
+const rowIcons={edit:Pencil,remove:Trash2,enable:UserCheck,disable:UserMinus,leader:Crown}
+type RowAction={label:string;icon:keyof typeof rowIcons;run:()=>void}
 type Grid={
+  nearest?:()=>void
+  extraActions?:(id:string)=>RowAction[]
   preview?:boolean
   roster?:Roster
   preferences?:Preferences
@@ -41,6 +45,8 @@ type Grid={
   kind?:ListKind; sync:()=>void
 }
 export type Sheet={
+  nearest?:()=>void
+  extraActions?:Grid['extraActions']
   preview?:boolean
   roster?:Roster;attributes:Attributes[]
   preferences:Preferences; head:string[]; rows:(string|number)[][]; opens:string[]|null; months:string[]
@@ -104,11 +110,12 @@ export function sheetModel(spec:Sheet):Grid{
   })
   if(preferences&&next.size)statusHistory.set(preferences,next)
   const facets=kind==='events'?['月份','對象','狀態']:kind==='courses'?['月份','群組','老師','狀態','類型']:kind==='leaves'?['月份','狀態']:['對象','狀態','角色','分類','置頂'].filter(k=>labels.includes(k))
-  return {preview:spec.preview,roster:spec.roster,items,labels,primary:labels[primary],kind,sync,facets,preferences}
+  return {nearest:spec.nearest,extraActions:spec.extraActions,preview:spec.preview,roster:spec.roster,items,labels,primary:labels[primary],kind,sync,facets,preferences}
 }
 
 // Bridge the existing batch actions to the mounted table.
 export const gridActions:{
+  selectFiltered?:()=>void
   capture?:()=>void
   saved?:(label:string,keys:(string|number)[])=>boolean
 }={}
@@ -139,7 +146,7 @@ export function AdminDataTable({grid}:{grid:Grid}){
   const input=kind?searches[kind]:undefined
   const root=useRef<HTMLDivElement>(null)
   const [reveal,setReveal]=useState<string>()
-  const [actions,setActions]=useState<{anchor:HTMLButtonElement;title:string;html:string}|null>(null)
+  const [actions,setActions]=useState<{anchor:HTMLButtonElement;title:string;html:string;extra:RowAction[]}|null>(null)
   const closeActions=useCallback(()=>setActions(null),[])
   const compact=useMemo(()=>matchMedia('(max-width:800px)'),[])
   const [cards,setCards]=useState(compact.matches)
@@ -198,6 +205,19 @@ export function AdminDataTable({grid}:{grid:Grid}){
     const boxes=()=>host.querySelectorAll<HTMLInputElement>('.pick,.pickRow')
     const id=(box:HTMLInputElement)=>'row:'+box.value
     for(const box of boxes())box.checked=!!rowSelection[id(box)]
+    if(member){
+      const matches=table.getFilteredRowModel().rows
+      const all=document.getElementById('selectFiltered')
+      if(all){
+        all.hidden=matches.every(row=>rowSelection[row.id])
+        all.textContent=globalFilter||columnFilters.length?'全選篩選結果':'全選'
+      }
+      gridActions.selectFiltered=()=>{
+        const next={...rowSelection}
+        for(const row of matches)next[row.id]=true
+        table.setRowSelection(next)
+      }
+    }
     gridActions.capture=()=>{
       const selected:Record<string,true>={}
       for(const box of boxes())if(box.checked)selected[id(box)]=true
@@ -225,7 +245,7 @@ export function AdminDataTable({grid}:{grid:Grid}){
       return true
     }
     grid.sync()
-    return ()=>{delete gridActions.capture;delete gridActions.saved}
+    return ()=>{delete gridActions.selectFiltered;delete gridActions.capture;delete gridActions.saved}
   })
   useLayoutEffect(()=>{
     if(!reveal)return
@@ -319,11 +339,17 @@ export function AdminDataTable({grid}:{grid:Grid}){
           {['全部',...group.groups].map((name,i)=>
             <button key={i} aria-pressed={group.active===i-1} onClick={()=>{close();group.change(i-1)}}>{name}</button>)}
         </div>}
+        {type==='group'&&group&&group.active>=0&&<div className="gridChoices">
+          <strong>{group.groups[group.active]}</strong>
+          <button type="button" onClick={()=>{finish();group.manage(group.active)}}>重新命名群組</button>
+          <button type="button" onClick={()=>{finish();group.manage(group.active,true)}}>刪除並移轉學員</button>
+        </div>}
         {type==='facet'&&<FacetChoices label={facet} items={items} selected={chosen(facet)} change={values=>{
           resetPage()
           if(facet==='月份'&&range)table.getColumn('日期')?.setFilterValue(undefined)
           table.getColumn(facet)?.setFilterValue(values.length?values:undefined)
         }}/>}
+        {type==='range'&&grid.nearest&&<button type="button" onClick={()=>{finish();grid.nearest?.()}}>最近課程</button>}
         {type==='range'&&<DateRange initial={range||{}} apply={value=>{
           resetPage()
           table.getColumn('月份')?.setFilterValue(undefined)
@@ -370,31 +396,40 @@ export function AdminDataTable({grid}:{grid:Grid}){
       const pin=item.values['置頂']
       return <tr key={row.id} data-row={row.id} data-status-changed={item.statusChanged||undefined} data-pinned={pin?pin==='置頂':undefined} data-participation={form||primary==='投票'||undefined} data-list={kind||primary} hidden={!visible.has(row.id)} data-month={month||undefined} className={member?'':'openable'}
         onClick={e=>{if(!(e.target as Element).closest('button,a,input,select,textarea,label,summary'))e.currentTarget.querySelector<HTMLButtonElement>('.rowOpen')?.click()}}>
-        {labels.map((label,j)=>label==='置頂'||(sameAccounts&&label==='帳號')||columnVisibility[label]===false?null:label===primary?
+        {(cards&&member?[...labels,'操作']:labels).map((label,j)=>label==='置頂'||(sameAccounts&&label==='帳號')||columnVisibility[label]===false?null:label===primary?
           <td key={label} className="primary" data-label={label} aria-description={pin}>
             <span className="rowTitle">
               <span dangerouslySetInnerHTML={{__html:item.html[j]}}/>
-              {account&&<span className="accountLight" role="img" aria-label={account} title={account} data-state={account}>{['停用','已撤回'].includes(account)?account:''}</span>}
+              {account&&<span className="accountLight" role="img" aria-label={account} title={account} data-state={account}>{kind==='events'||['停用','已撤回'].includes(account)?account:''}</span>}
             </span>
           </td>:
-          cards&&item.multipleActions&&label==='操作'?
+          cards&&label==='操作'&&(item.multipleActions||grid.extraActions&&item.pick!==undefined)?
           <td key={label} data-label={label}>
             <button type="button" className="gridAction rowMore" aria-label={item.values[primary]+'的更多操作'} aria-haspopup="dialog"
               aria-expanded={actions?.title===item.values[primary]&&actions.anchor.closest('tr')?.dataset.row===row.id}
               onClick={e=>{
                 const anchor=e.currentTarget
+                if(actions?.anchor===anchor){closeActions();return}
                 anchor.focus({preventScroll:true})
-                setActions({anchor,title:item.values[primary],html:item.html[j]})
+                setActions({anchor,title:item.values[primary],html:item.html[j]||'',extra:grid.extraActions?.(item.pick!)||[]})
               }}>
-              <Ellipsis aria-hidden="true"/>
+              <ChevronRight aria-hidden="true"/>
             </button>
           </td>:
           <td key={label} className={item.html[j]==='—'?'emptyValue':undefined} data-label={label} dangerouslySetInnerHTML={{__html:member&&label==='帳號'&&item.values[label]===item.values[primary]?'':item.html[j]}}/>)}
       </tr>
     })}</tbody></table></div>
-    {actions&&<ResponsivePopover anchor={actions.anchor} title={actions.title} close={closeActions}>
+    {actions&&<ResponsivePopover rowAction key={actions.anchor.closest('tr')?.dataset.row} anchor={actions.anchor} title={actions.title} close={closeActions}>
       <div className="rowActionList" onClick={e=>{if((e.target as Element).closest('button:enabled'))closeActions()}}
-        dangerouslySetInnerHTML={{__html:actions.html}}/>
+      >
+        {actions.html&&<div className="rowOriginal" dangerouslySetInnerHTML={{__html:actions.html}}/>}
+        {actions.extra.map(action=>{
+          const Icon=rowIcons[action.icon]
+          return <button type="button" key={action.icon} className="gridAction" data-action={action.icon} onClick={action.run}>
+            <Icon size={18} aria-hidden="true"/><span>{action.label}</span>
+          </button>
+        })}
+      </div>
     </ResponsivePopover>}
     {!total&&<p className="flowEmpty" role="status">沒有符合條件的資料。<button type="button" onClick={()=>{
       clear()

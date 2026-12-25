@@ -18,9 +18,10 @@
 .leaveReason p{margin-top:4px;font-size:16px;white-space:pre-wrap}
 @media(max-width:800px){
  #leaveTable .adminGrid .sheet tr[data-list="leaves"]{padding-right:12px;gap:0 8px}
- #leaveTable .adminGrid .sheet tr[data-list="leaves"]:has(.leaveCheck){padding-right:60px}
+ #leaveTable .adminGrid .sheet tr[data-list="leaves"]:has(.leaveCheck){padding-right:50px}
  #leaveTable tr[data-list] td:is([data-label="原因"],[data-label="狀態"],[data-label="操作"]:not(:has(.leaveCheck))){display:none}
  #leaveTable tr[data-list] td[data-label="日期"]{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
  #leaveTable tr[data-list] td[data-label="課程"]{display:block;flex:1 1 0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;color:var(--muted)}
- #leaveTable tr[data-list] td[data-label="操作"]{position:absolute;right:6px;top:50%;transform:translateY(-50%)}
+ #leaveTable .sheet tr td button.leaveCheck{width:44px;height:44px;background:transparent;outline-offset:-3px}
+ #leaveTable tr[data-list] td[data-label="操作"]{position:absolute;inset:50% 0 auto auto;transform:translateY(-50%);width:45px;border-left:1px solid var(--line)}
 }

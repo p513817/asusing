@@ -46,7 +46,7 @@ function updateTeacher({id,name,specialty,active,biography='',experience='',avat
  if(!auth||staffPreview!==null)return '請先切換至管理員。'
  name=name.trim()
  if(!name)return '請輸入老師姓名。'
- if(db.teachers.some(t=>t.id!==id&&scheduleKey(t.name)===scheduleKey(name)))return '已有同名老師，請檢查名單或加上識別字。'
+ if(db.teachers.some(t=>!t.removed&&t.id!==id&&scheduleKey(t.name)===scheduleKey(name)))return '已有同名老師，請檢查名單或加上識別字。'
  const teacher={id:id||'t'+(db.teachers.length+1),name,specialty:specialty.trim(),active,biography:biography.trim(),experience:experience.trim(),avatarPath}
  db.teachers=id?db.teachers.map(t=>t.id===id?teacher:t):[...db.teachers,teacher]
  return {teachers:db.teachers,id:teacher.id}
@@ -124,7 +124,7 @@ function calendarEvents(){
 }
 function scheduleFilters(view){
  const groups=[{id:'all',name:'全社'},...db.codes.map((id,i)=>({id,name:db.labels[i]}))]
- const teachers=db.teachers.map(({id,name})=>({id,name}))
+ const teachers=db.teachers.filter(t=>!t.removed).map(({id,name})=>({id,name}))
  const initial=adminFilters[view]
  if(!groups.some(g=>g.id===initial.group))delete initial.group
  return {groups,teachers,initial,change:value=>{adminFilters[view]=value;render()}}

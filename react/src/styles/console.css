@@ -40,7 +40,7 @@
 .sheet td:first-child{white-space:nowrap}
 .sheet button{color:#974124;padding:5px 8px;font-size:14px;text-align:left}
 .sheet .btn{color:white}
-.sheet tr:hover{background:#faf6ec}
+@media(hover:hover) and (pointer:fine){.sheet tr:hover:not(:has(.rowMore:hover)){background:#faf6ec}}
 .sheet input[type=checkbox]{width:18px;height:18px;accent-color:var(--red)}
 .filters>*{flex:1;min-width:120px;margin:0}
 .filters input{flex:2}
@@ -127,9 +127,10 @@ dialog.editor #desk :is(input,textarea,select,.addQ){scroll-margin-block:86px ca
  #memberActions .selectionTools{width:100%;min-width:0;display:flex;flex-wrap:wrap;gap:4px}
  #memberActions .selectionTools button{flex:1 0 auto;min-width:var(--tap)}
  #memberActions .selectionTools .moveGroup{flex:1.8 1 108px;width:108px;min-width:102px;max-width:100%;padding-inline:4px;font-size:16px}
- #memberActions .selectionTools:has(#assignLeader:not([hidden])){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
- #memberActions .selectionTools:has(#assignLeader:not([hidden])) .moveGroup{grid-column:span 2;width:100%}
+ #memberActions .selectionTools:has(#assignLeader:not([hidden])){display:grid;grid-template-columns:1fr 1fr 1.15fr 1fr}
+ #memberActions .selectionTools:has(#assignLeader:not([hidden])) .moveGroup{grid-column:span 3;width:100%}
  .staffMode #app :is(.bulkBar,#memberActions){bottom:calc(6px + env(safe-area-inset-bottom));max-height:48dvh;overflow-y:auto;overscroll-behavior:contain;scroll-padding:6px}
+ .staffMode #app:has(#memberActions:not([hidden]) #dropHidden:not([hidden])){padding-bottom:calc(232px + env(safe-area-inset-bottom));scroll-padding-bottom:calc(232px + env(safe-area-inset-bottom))}
  .staffMode #app .selectionHead{flex-wrap:wrap;gap:4px}
  .staffMode #app .selectionHead strong{margin-right:auto}
  .staffMode #app .selectionHead button{min-width:var(--tap)}
@@ -305,8 +306,8 @@ dialog.wide .sheet{max-height:52vh;overflow:auto}
 #app .rowOpen:focus-visible{outline:3px solid #25695d;outline-offset:2px;text-decoration-color:currentColor}
 @media(hover:hover){
  .sheet tr.openable{transition:background-color .16s ease,box-shadow .16s ease}
- .sheet tr.openable:hover{background:#fbf1e4;box-shadow:inset 3px 0 0 var(--active)}
- .sheet tr.openable:hover .rowOpen{color:var(--active);text-decoration-color:currentColor}
+ .sheet tr.openable:hover:not(:has(.rowMore:hover)){background:#fbf1e4;box-shadow:inset 3px 0 0 var(--active)}
+ .sheet tr.openable:hover:not(:has(.rowMore:hover)) .rowOpen{color:var(--active);text-decoration-color:currentColor}
 }
 .statusPill.pinned{background:#f6e3c8;color:#7a4a12}
 /* Read-only student preview dialog. */

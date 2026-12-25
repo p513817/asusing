@@ -1,11 +1,10 @@
-import {ActionMenuIcon} from './ActionMenuIcon'
 import {useId,useRef,useState,type KeyboardEvent} from 'react'
 import {createPortal} from 'react-dom'
-import {CalendarClock,Download,FolderPlus,Pencil,Plus,Trash2,UserPlus} from 'lucide-react'
+import {FolderPlus,Plus,UserPlus,X} from 'lucide-react'
 
-const icons={add:Plus,calendar:CalendarClock,export:Download,group:FolderPlus,users:UserPlus,rename:Pencil,remove:Trash2}
+const icons={add:Plus,group:FolderPlus,users:UserPlus}
 type Action={label:string;run:()=>void;icon:keyof typeof icons}
-export type AdminList={title:string;actions:Action[];group?:string}
+export type AdminList={title:string;actions:Action[]}
 
 export function AdminPage(props:AdminList){
   return <>
@@ -14,14 +13,14 @@ export function AdminPage(props:AdminList){
   </>
 }
 
-function AdminFab({title,actions,group}:AdminList){
+function AdminFab({actions}:AdminList){
   const menu=useRef<HTMLDivElement>(null)
   const trigger=useRef<HTMLButtonElement>(null)
   const last=useRef(false)
   const [open,setOpen]=useState(false)
   const id=useId()
   const multiple=actions.length>1
-  const label=multiple?title+'的更多操作':actions[0].label
+  const label=multiple?'新增學員或群組':actions[0].label
   function close(){
     menu.current?.hidePopover()
     trigger.current?.focus({preventScroll:true})
@@ -50,7 +49,7 @@ function AdminFab({title,actions,group}:AdminList){
         last.current=e.key==='ArrowUp'
         menu.current?.showPopover()
       }}>
-      {multiple?<ActionMenuIcon/>:<Plus size={25} aria-hidden="true"/>}
+      {open?<X size={25} aria-hidden="true"/>:<Plus size={25} aria-hidden="true"/>}
     </button>
     {multiple&&<div id={id} ref={menu} className="fabMenu" popover="auto" role="menu" aria-label={label}
       onKeyDown={navigate} onBlur={e=>{
@@ -68,7 +67,6 @@ function AdminFab({title,actions,group}:AdminList){
       {actions.map(({label,icon,run})=>{
         const Icon=icons[icon]
         return <div key={icon} role="none">
-          {icon==='rename'&&group&&<small>{group}</small>}
           <button type="button" role="menuitem" tabIndex={-1} data-action={icon}
             onClick={()=>{close();run()}}>
             <Icon size={18} aria-hidden="true"/>{label}

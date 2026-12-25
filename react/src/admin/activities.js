@@ -122,9 +122,17 @@ function edit(c=false,i=-1){
 }
 
 // A poll can change only before anyone has voted and before it closes, because stored counts follow the option order.
-function pollEditable(i){return !!db.polls[i]&&!db.polls[i][8]&&!ended(i)&&pollTotal(i)===0&&!db.polls[i][3].some(Boolean)}
+function pollLockReason(i){
+ const poll=db.polls[i]
+ if(!poll||poll[8])return '找不到這份投票。'
+ if(pollTotal(i)>0||poll[3].some(Boolean))return '已有人投票，無法編輯。'
+ return ended(i)?'投票已截止，無法編輯。':''
+}
+function pollEditable(i){return !pollLockReason(i)}
 function newPoll(i=-1){
- if(!auth||i>=0&&!pollEditable(i))return
+ if(!auth)return
+ const reason=i>=0?pollLockReason(i):''
+ if(reason)return window.studio?.showNotice?.(reason,'warning')
  const x=i<0?null:db.polls[i]
  editorPage(x?'編輯投票':'新增投票','<section class="editorSection wide"><h3>投票內容</h3>'+field('問題','q',x?x[0]:'','text','required')+'<label>選項，每行一個<textarea required name="opts" rows="5">'+(x?esc(x[2].join('\n')):'')+'</textarea></label><div class="lessonPair">'+picker(x?x[5]||'all':'all')+field('可選項數','max',x?x[1]:1,'number','required min="1"')+'</div>'+field('截止日','end',x?x[4]||taipeiDay():taipeiDay(),'date','required min="'+taipeiDay()+'"')+'</section>',f=>{
  if(i>=0&&!pollEditable(i))return fail('投票已有人參與或已截止，無法編輯。')
