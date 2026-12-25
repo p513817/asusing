@@ -38,6 +38,8 @@ function Message({text,kind,action}:{text:string;kind:Kind;action?:Action}){
 }
 
 // Only the latest edit can be undone, so replace the previous notice.
-export function showNotice(text:string,kind:Kind='info',action?:Action){
-  toast.custom(()=><Message key={++sequence} text={text} kind={kind} action={action}/>,{id,duration:Infinity})
+export function showNotice(text:string,kind:Kind='info',action?:Action,position:'top-right'|'bottom-center'='top-right'){
+  const current=++sequence
+  toast.custom(()=><Message key={current} text={text} kind={kind} action={action}/>,{id,duration:Infinity,position})
+  return ()=>{if(sequence===current)toast.dismiss(id)}
 }
