@@ -139,11 +139,8 @@ const studioMotion=(()=>{
     if(parts.length)opening.from(parts,{opacity:0,y:10,duration:.22,stagger:.05,ease:'power2.out',clearProps:'opacity,transform'},.08)
     return
    }
-   const editor=modal.classList.contains('editor')
    opening=window.gsap.timeline()
-   opening.from(modal,editor
-    ?{xPercent:100,duration:.22,ease}
-    :{opacity:.55,scale:.99,duration:.12,ease})
+   opening.from(modal,{opacity:.55,scale:.99,duration:.12,ease})
    const bars=modal.querySelectorAll('.bar div')
    if(bars.length)opening.from(bars,{scaleX:0,transformOrigin:'left',duration:.45,ease},.11)
   }catch{resetDialog()}
@@ -157,7 +154,7 @@ const studioMotion=(()=>{
   try{
    opening?.pause()
    const {opacity,transform}=getComputedStyle(modal)
-   const target=modal.classList.contains('editor')?'translateX(40px)':'scale(.985)'
+   const target='scale(.985)'
    const exit=modal.animate([{opacity,transform},{opacity:0,transform:target}],{
     duration:motionTime("quick")*1000,easing:'cubic-bezier(.33,.17,.67,.5)',fill:'forwards'
    })

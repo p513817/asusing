@@ -53,14 +53,13 @@
 @media(max-width:760px){
  .resource{grid-template-columns:minmax(0,1fr)}
 }
-dialog.editor{width:min(560px,100%);max-width:100%;height:100dvh;max-height:100dvh;margin:0 0 0 auto;border-radius:var(--radius-panel) 0 0 16px;padding:0 26px}
+dialog.editor{width:min(500px,94vw);max-width:100%;height:fit-content;max-height:90dvh;margin:auto;inset:0;border-radius:var(--radius-panel);padding:0 26px}
 dialog.editor>.flex{position:sticky;top:0;z-index:3;background:var(--paper);border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:16px}
 dialog.editor h2{margin:0;font-size:23px}
 #desk [hidden]{display:none}
 #desk summary{padding:14px 0;color:var(--red);cursor:pointer}
 #desk>.btn{width:100%;margin-top:12px}
 #desk input,#desk select,#desk textarea{background:var(--card)}
-@media(prefers-reduced-motion:no-preference){dialog.editor[open]{animation:enterRight .22s ease-out}@keyframes enterRight{from{transform:translateX(100%)}}}
 @media(max-width:1050px){.pair{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}.sheet td,.sheet th{padding:9px 6px}}
 @media(max-width:800px){.sheet{background:transparent;border:none}.sheet thead{display:none}.sheet table,.sheet tbody,.sheet tr{display:block}.sheet tr{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:10px 0;padding:8px 14px}.sheet td{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;min-height:0;padding:6px 0;gap:4px}.sheet td:first-child{border:0}.sheet td:before{content:attr(data-label);font-size:12px;color:var(--muted);margin-right:auto}.metrics{gap:9px}.metrics button{padding:11px}.metrics strong{font-size:27px}.tools button{font-size:14px}.staffMode #app{padding-top:12px}}
 
@@ -256,6 +255,14 @@ dialog.editor #desk :is(input,textarea,select,.addQ){scroll-margin-block:86px ca
 .pendingRelation{color:var(--active);font-size:14px}
 .relationDialogFooter button{min-height:46px;padding:6px 22px;border-radius:12px}
 .relationPicker [data-relation-option]>label{display:flex;align-items:center;gap:8px;min-height:44px}
+dialog .relationPicker fieldset{
+ margin:14px 0 0;padding:4px 12px 10px;border:1px solid var(--line);border-radius:14px;background:var(--card)
+}
+dialog .relationPicker legend{font-weight:600;font-size:14px;padding:0 6px;color:var(--active)}
+dialog .relationPicker [data-relation-option]>label{margin:0;padding-block:6px;line-height:1.55;font-size:15px}
+dialog .relationPicker input[type=checkbox]{flex:none;margin:0}
+dialog .relationPicker [data-relation-option]+[data-relation-option]{border-top:1px dashed var(--line)}
+dialog .ballot>h3+p{font-size:14px;line-height:1.6;text-wrap:pretty;color:var(--muted);margin:6px 0 14px}
 
 /* Phone layout for admin tables: one card per row with a title, a corner checkbox and real buttons */
 .barTop>.tools:empty{display:none}

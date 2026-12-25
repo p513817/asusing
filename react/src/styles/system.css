@@ -97,13 +97,19 @@ button:not(:disabled),input,textarea,select{
 #app .flowSummary button:focus-visible{outline:3px solid var(--ring)}
 #app .day:focus-visible{outline-offset:-3px}
 dialog{box-shadow:0 24px 72px #0b211d47,0 4px 16px #0b211d1f}
-dialog::backdrop{background:rgb(0 0 0 / 45%)}
+dialog::backdrop{background:rgb(24 42 38 / 46%)}
+dialog{overflow-wrap:anywhere;overscroll-behavior:contain}
+dialog :is(h2,h3,legend){text-wrap:pretty;line-height:1.45}
+dialog :is(fieldset,.flex>h2,.actions>button){min-width:0}
+dialog :is(input:not([type=checkbox],[type=radio]),textarea,select){max-width:100%}
+dialog>.flex:first-child>h2{margin:0;font-size:clamp(18px,2vw,21px);letter-spacing:.035em}
+dialog>.flex:first-child{gap:10px;flex-wrap:nowrap}
 @media(prefers-reduced-transparency:reduce){
  dialog::backdrop{background:rgb(0 0 0 / 65%)}
 }
 dialog>.flex:first-child button[aria-label="關閉"]{
  display:grid;place-items:center;min-width:44px;min-height:44px;
- border-radius:50%;background:radial-gradient(circle,#274f460e 52%,transparent 54%)
+ border-radius:50%;background:radial-gradient(circle,#274f460e 52%,transparent 54%);outline-offset:-2px
 }
 @media(max-width:760px){
  body:not(.staffMode):not(.signedOut) #side{
@@ -248,18 +254,40 @@ dialog .calendarEvent .joinedRow>.btn{width:100%;min-height:46px}
 dialog .calendarEvent .joinedRow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0}
 dialog .calendarEvent .joinedRow strong{font-size:15px;color:var(--active)}
 dialog.memberDetail[open]{
- display:flex;flex-direction:column;width:min(510px, 100% - 32px);height:min(640px,88dvh);max-height:88dvh;overflow:hidden;padding:0;background:#fffdf6;border-radius:18px
+ display:flex;flex-direction:column;width:min(510px, 100% - 32px);height:fit-content;max-height:88dvh;overflow:hidden;padding:0;background:#fffdf6;border-radius:20px
 }
+/* Keep the swipe target still as pages of different lengths change. */
+dialog.memberDetail[open]:has(.dayPager){height:min(640px,88dvh)}
+dialog.memberDetail[open] :is(.dayContent,.daySlides,#desk){flex:1 1 auto;min-height:0}
+dialog.memberDetail[open] :is(.dayContent,.daySlides,.previewBody){min-width:0}
+dialog.memberDetail[open] .dayContent>:last-child{margin-bottom:0}
 dialog.memberDetail.studentPreview{border-top:0}
 dialog.memberDetail.studentPreview>.previewNote{flex:none;margin:0;padding:8px 22px;border-radius:0}
 dialog.memberDetail.studentPreview>.previewBody{display:flex;flex-direction:column;flex:auto;min-height:0;overflow:hidden;opacity:1}
 dialog.memberDetail[open]>.flex:first-child{
  display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:4px 8px;flex:none;position:static;
- padding:12px 14px 16px 22px;margin:0;background:var(--green,#305953);color:#fffdf6;border:none
+ padding:12px 14px 16px 22px;margin:0;background:var(--green,#305953);color:#fffdf6;border:none;
+ max-height:36dvh;overflow:auto;overscroll-behavior:contain
 }
 dialog.memberDetail[open]>.flex:first-child:has(.profileBack){grid-template-columns:44px minmax(0,1fr) 44px;padding-inline:14px}
 dialog.memberDetail[open]>.flex .profileBack{margin:0}
 dialog.memberDetail #dialogTitle{margin:0;color:inherit}
+dialog.memberDetail .dayTags{font-size:14px;line-height:1.55}
+@media(max-width:480px),(max-height:620px){
+ dialog.memberDetail[open]>.flex:first-child{padding:7px 8px 10px 16px;gap:2px 6px}
+ dialog.memberDetail[open]>.flex:first-child h2{font-size:18px}
+ dialog.memberDetail[open] .dayContent{--detail-x:16px;--detail-y:16px;padding:14px var(--detail-x) var(--detail-y)}
+ dialog.memberDetail[open] #desk .editorFooter{padding:10px 16px}
+ dialog.editor{padding-inline:16px;scroll-padding-block:64px 78px}
+ dialog.editor>.flex{padding-block:max(6px,env(safe-area-inset-top)) 6px;margin-bottom:12px}
+ dialog.editor>.flex h2{font-size:19px}
+ dialog.wide .sheet{max-height:55dvh}
+}
+@media(max-height:480px){
+ dialog.memberDetail[open]{overflow:auto}
+ dialog.memberDetail[open] :is(.dayContent,.daySlides,#desk,.previewBody){flex:none;overflow:visible}
+ dialog.memberDetail[open]>.flex:first-child{max-height:none}
+}
 dialog.memberDetail>.flex:first-child button[aria-label]{color:inherit;background:radial-gradient(circle,#ffffff20 52%,transparent 54%)}
 dialog.memberDetail>.flex :focus-visible{outline-color:white}
 .fieldError{color:var(--brand,#a53d25);font-size:14px;margin:8px 0 0;grid-column:1/-1}
@@ -339,7 +367,8 @@ dialog.memberDetail .courseDetails,
 dialog.memberDetail .calendarEvent{display:flex;flex-direction:column;gap:12px}
 dialog.memberDetail .dayContent>:is(.calendarEvent,.courseDetails){min-height:100%}
 dialog.memberDetail :is(.lessonLeave,.joinedRow).detailActions{
- position:sticky;bottom:-18px;flex:none;margin:auto -22px -18px;padding:12px 22px;
+ position:sticky;bottom:calc(-1 * var(--detail-y,18px));flex:none;
+ margin:auto calc(-1 * var(--detail-x,22px)) calc(-1 * var(--detail-y,18px));padding:12px var(--detail-x,22px);
  border-top:1px solid var(--hairline);background:#fffdf6
 }
 dialog.memberDetail .courseDetails>*{flex-shrink:0}

@@ -27,7 +27,8 @@
 .gridPanel .gridDone{flex:2;background:var(--active);color:white}
 dialog.gridSheet{position:fixed;padding:0;inset:auto 0 0;margin:auto;width:100%;max-width:none;max-height:85dvh;border-radius:22px 22px 0 0}
 .gridSheet>header{position:sticky;top:0;z-index:1;padding-block:8px}
-.gridSheet>header button{font-size:24px;border:0}
+.gridSheet>header button{font-size:24px;border:0;flex:0 0 44px;min-height:44px}
+.gridSheet>header strong{min-width:0;line-height:1.45;color:var(--active)}
 .gridSheet footer{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
 @media(prefers-reduced-motion:no-preference){
  dialog.gridSheet[open]:not(.editor){animation:showGridSheet .18s ease-out}

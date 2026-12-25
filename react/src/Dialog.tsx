@@ -1,5 +1,6 @@
 import {useId,useLayoutEffect,useRef,type ReactNode} from 'react'
 import {createRoot} from 'react-dom/client'
+import {X} from 'lucide-react'
 
 // Pair native modal focus management with React mount and unmount.
 export function useModal(){
@@ -19,7 +20,7 @@ export function Dialog({title,className='scheduleDialog',close,children}:Props){
   return <dialog ref={ref} className={className} aria-labelledby={id} onClose={close}>
     <div className="flex">
       <h2 id={id}>{title}</h2>
-      <button type="button" aria-label="關閉" onClick={()=>ref.current?.close()}>×</button>
+      <button type="button" aria-label="關閉" onClick={()=>ref.current?.close()}><X size={18} aria-hidden="true"/></button>
     </div>
     {children}
   </dialog>

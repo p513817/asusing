@@ -240,6 +240,17 @@ body .choice__menu-portal{z-index:1100}
 
 dialog.scheduleConfirm{max-height:88dvh;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink)}
 .scheduleConfirm .confirmBody{margin:16px 0;max-height:45dvh;overflow:auto;white-space:pre-line;overflow-wrap:anywhere;line-height:1.7}
+dialog.scheduleConfirm h2,dialog.scheduleDialog h2{color:var(--active);text-wrap:balance}
+dialog.scheduleConfirm h2::before,dialog.scheduleDialog h2::before,dialog.playPanel h2::before{
+ content:"";display:inline-block;width:.42em;height:.62em;border-radius:80% 15% 80% 15%;
+ margin-right:.45em;background:#da8065;transform:rotate(16deg)
+}
+@media(max-width:480px),(max-height:620px){
+ dialog.scheduleConfirm,#app dialog.scheduleDialog{padding:16px}
+ dialog.scheduleConfirm h2,#app dialog.scheduleDialog h2{font-size:18px}
+ .scheduleConfirm .confirmBody{margin:12px 0;line-height:1.6}
+ #app .scheduleDialog>.flex:first-child{margin-bottom:10px}
+}
 /* Only paired decisions use unequal widths. Peer choices keep equal space. */
 dialog .dialogActions{
  display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:10px;margin:16px 0 0

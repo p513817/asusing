@@ -27,6 +27,7 @@ try {
   const engine = process.env.BROWSER === 'webkit' ? webkit : chromium
   browser = await engine.launch()
   const url = 'http://127.0.0.1:' + server.address().port + '/club/'
+  await checkCompactScreens(browser,url)
   await checkScheduleCards(browser,url)
   await checkKeyboardAccess(browser,url)
   await checkSessionSafety(browser,url)
@@ -855,6 +856,46 @@ async function checkLeaveTable(browser,url){
    assert.equal(await p.locator('#leaveTable tbody tr').count(),1)
   }
  }finally{await p.close()}
+}
+
+async function checkCompactScreens(browser,url){
+  const page=await browser.newPage({viewport:{width:320,height:568},hasTouch:true,reducedMotion:'reduce'})
+  try{
+    await page.goto(url)
+    await page.locator('.wordmark').waitFor()
+    for(const [width,height] of [[320,568],[360,640],[390,844],[740,360],[1280,600]]){
+      await page.setViewportSize({width,height})
+      await page.locator('#app').evaluate(el=>el.scrollTop=0)
+      const logo=await page.locator('.wordmark').boundingBox()
+      assert.ok(logo.y>=0 && logo.x>=0 && logo.x+logo.width<=width)
+      assert.ok(await page.locator('#app').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+      await page.locator('.playEntry').scrollIntoViewIfNeeded()
+      const entry=await page.locator('.playEntry').boundingBox()
+      assert.ok(entry.y+entry.height<=height+1)
+    }
+    assert.equal(await page.locator('.blossom').evaluate(el=>getComputedStyle(el).animationName),'none')
+    await page.setViewportSize({width:320,height:568})
+    await page.goto(url+'?demo=play&scene=full')
+    await page.evaluate(()=>{switchPlayUser('');termEdit()})
+    const editor=page.locator('dialog.editor[open]')
+    await editor.waitFor()
+    assert.ok(await editor.evaluate(el=>el.clientHeight<innerHeight*.75 && el.scrollWidth<=el.clientWidth))
+    await page.keyboard.press('Escape')
+    await editor.waitFor({state:'hidden'})
+    await page.evaluate(()=>notice(0))
+    const dialog=page.locator('dialog.memberDetail[open]')
+    await dialog.locator('.noticeDetail').waitFor()
+    assert.ok(await dialog.evaluate(el=>el.clientHeight<innerHeight*.8 && el.scrollWidth<=el.clientWidth))
+    await page.keyboard.press('Escape')
+    await dialog.waitFor({state:'hidden'})
+    await page.evaluate(()=>openPoll(0))
+    await dialog.locator('.ballot').waitFor()
+    assert.ok(await dialog.locator('.dayContent').evaluate(el=>{
+      el.scrollTop=el.scrollHeight
+      return el.clientHeight>0 && el.scrollWidth<=el.clientWidth+1 &&
+        el.scrollHeight-el.scrollTop<=el.clientHeight+1
+    }))
+  }finally{await page.close()}
 }
 
 async function checkPlayground(browser,url){

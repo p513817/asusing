@@ -1,4 +1,5 @@
 import {useState,type ReactNode} from 'react'
+import {Music} from 'lucide-react'
 import type {Scope,Login,Home,Lesson,MemberActivity} from './model'
 
 export function Badge({scope}:{scope:Scope}){
@@ -6,17 +7,24 @@ export function Badge({scope}:{scope:Scope}){
 }
 const short=(date:string)=>date.slice(5).replace('-','/')
 
+function Blossom(){
+  return <svg className="blossom" aria-hidden="true" viewBox="-12 -12 24 24">
+    {[0,72,144,216,288].map(angle=><path key={angle} transform={`rotate(${angle})`} fill="currentColor" d="M0 1C-9-4-4-12-1.5-10L0-8.5 1.5-10C4-12 9-4 0 1"/>)}
+    <circle r="2.5" fill="#fff7df"/>
+  </svg>
+}
+
 export function SignIn({art,login}:Login){
   const [visible,reveal]=useState(false)
   const [error,report]=useState('')
   return <section className="boarding" aria-labelledby="clubTitle">
     <div className="vista">
-      <div className="mast"><div className="wordmark"><i aria-hidden="true">♫</i> ASUSING</div>
+      <div className="mast"><div className="wordmark"><i aria-hidden="true"><Music size="65%"/></i> ASUSING</div>
         <h1 id="clubTitle">華碩歌唱社</h1></div>
       <Scene art={art}/>
     </div>
     <div className="access"><div className="accessInner">
-      <h2>歡迎回來</h2><p>登入後查看你的課程與社團活動。</p>
+      <h2>歡迎回來<Blossom/></h2><p>登入後查看你的課程與社團活動。</p>
       <form id="sign" method="post" onInput={()=>report('')} onSubmit={e=>{
         e.preventDefault()
         const data=new FormData(e.currentTarget)
@@ -62,9 +70,19 @@ function taskDate(date:string,today:string){
 }
 export function Dashboard({next,today,name,reminder,tasks,news,all}:Home){
   return <>
-    <h1 className="homeGreeting">嗨，{name}！</h1>
+    <h1 className="homeGreeting">嗨，{name}！<Blossom/></h1>
     <section className="flowSummary" aria-label="最近課程">
       {next?<button className="nextLesson" type="button" onClick={next.open}>
+        <svg aria-hidden="true" className="waves" width="150" height="66">
+          <defs>
+            <pattern id="clubWaves" width="36" height="18" patternUnits="userSpaceOnUse">
+              {[0,18,36].map(x=><g key={x} transform={`translate(${x} ${x===18?18:9})`} fill="none" stroke="currentColor">
+                {[5,9,13,17].map(r=><path key={r} d={`M${-r} 0a${r} ${r} 0 0 1 ${r*2} 0`}/>)}
+              </g>)}
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#clubWaves)"/>
+        </svg>
         <span>最近課程 · {short(next.date)} · {reminder}</span>
         <strong>{next.title}</strong><span>{next.detail}</span>
       </button>:<span>最近課程<strong>尚未排課</strong></span>}
