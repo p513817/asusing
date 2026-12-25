@@ -316,7 +316,7 @@ export function AdminDataTable({grid}:{grid:Grid}){
       const form=primary==='表單'&&item.pick!==undefined
       const formState=item.values['狀態']==='未開放'?'未開放':'進行中'
       const account=columnVisibility['狀態']===false?null:form?formState:
-        (member||kind==='teachers'||kind==='leaves'||primary==='投票')?item.values['狀態']:null
+        (member||kind==='teachers'||kind==='events'||kind==='leaves'||primary==='投票')?item.values['狀態']:null
       const pin=item.values['置頂']
       return <tr key={row.id} data-status-changed={item.statusChanged||undefined} data-pinned={pin?pin==='置頂':undefined} data-expanded={open} data-participation={form||primary==='投票'||undefined} data-list={kind||primary} hidden={!visible.has(row.id)} data-month={month||undefined} className={member?'':'openable'}
         onClick={e=>{if(!(e.target as Element).closest('button,a,input,select,textarea,label,summary'))e.currentTarget.querySelector<HTMLButtonElement>('.rowOpen')?.click()}}>

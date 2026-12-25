@@ -77,7 +77,7 @@ button.teacherLink{color:var(--tag-ink);background:var(--tag-soft);min-height:44
 .scheduleAnchor:has(:popover-open) .toolDots{opacity:0;transform:rotate(45deg) scale(.72)}
 .scheduleAnchor:has(:popover-open) .toolClose{opacity:1;transform:none}
 @media(max-width:760px){
- .scheduleAnchor{--dock:calc(82px + env(safe-area-inset-bottom))}
+ .scheduleAnchor{--dock:calc(64px + env(safe-area-inset-bottom))}
 }
 @media(prefers-reduced-motion:no-preference){
  .scheduleFab :is(.toolDots,.toolClose){transition:opacity .14s ease-out,transform .2s var(--settle)}

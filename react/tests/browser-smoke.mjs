@@ -174,12 +174,16 @@ try {
       await main.evaluate(el => { el.scrollTop = 0 })
       if (width === 390 && !admin) {
         assert.equal(initialShell[2][1], 844)
+        assert.ok(initialShell[1][1]-initialShell[1][0]<=54)
+        assert.ok(initialShell[2][1]-initialShell[2][0]<=52)
+        assert.equal(await page.locator('#nav button span:visible,#profile svg:visible').count(),0)
+        assert.ok(await page.locator('#nav button,#profile').evaluateAll(nodes=>nodes.every(n=>n.offsetHeight>=44&&n.offsetWidth>=44)))
         assert.equal(await main.evaluate(el => el.getBoundingClientRect().bottom), initialShell[2][0])
       }
       const savedScroll = new Map()
       let currentSection
       async function navigate(label) {
-        const link = page.locator('#nav,nav').getByText(label, { exact: true }).first()
+        const link = page.locator('#nav').getByRole('button', { name: label, exact: true }).first()
         const menu = page.locator('#mobile:visible')
         if (admin && await menu.count() && await menu.getAttribute('aria-expanded') !== 'true')
           await menu.click()
@@ -474,6 +478,11 @@ try {
         await row.locator('.rowOpen').waitFor()
         assert.match(await row.locator('[data-label="日期"]').innerText(),/\d{2}:\d{2}/)
         assert.ok(await row.locator('[data-label="地點"]').innerText())
+        const state=row.locator('[data-label="狀態"]')
+        const light=row.locator('.accountLight')
+        assert.equal(await light.isVisible(),width<=800)
+        assert.equal(await state.isVisible(),width>800)
+        assert.equal(await light.getAttribute('aria-label'),await state.textContent())
         assert.match(await row.locator('[data-label="報名人數"]').innerText(),/\d+ 人/)
         await row.locator('.pickRow').check()
         assert.equal(await page.locator('#bulkCount').innerText(), '已選 1 項')
@@ -1503,12 +1512,12 @@ async function checkAnnualProgram(browser,url){
       const start=performance.now()
       do{
         const {right,bottom}=button.getBoundingClientRect()
-        positions.add([Math.round(innerWidth-right),Math.round(innerHeight-bottom)].join(','))
+        positions.add([Math.round(innerWidth-right),Math.round(document.querySelector('#side').getBoundingClientRect().top-bottom)].join(','))
         await new Promise(requestAnimationFrame)
       }while(performance.now()-start<450)
       return [...positions]
     },route)
-    assert.deepEqual(offsets,['16,82'],'schedule tools stay docked throughout navigation')
+    assert.deepEqual(offsets,['16,13'],'schedule tools stay docked throughout navigation')
   }
   await page.emulateMedia({reducedMotion:'reduce'})
   await page.locator('.cardOpen').filter({hasText:''}).first().waitFor()

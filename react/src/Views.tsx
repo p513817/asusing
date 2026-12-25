@@ -11,7 +11,7 @@ export function Navigation({links}:Screen){
   return <>{links.map(link=><NavButton key={link.id} {...link}/>)}</>
 }
 const NavButton=memo(function NavButton(link:Screen['links'][number]){
-  return <button title={link.label} onClick={link.open}
+  return <button aria-label={link.label} title={link.label} onClick={link.open}
     className={link.active?'on':''} aria-current={link.active?'page':undefined}>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
       <path d={link.icon}/>
@@ -19,7 +19,7 @@ const NavButton=memo(function NavButton(link:Screen['links'][number]){
   </button>
 })
 export const Profile=memo(function Profile({identity,admin}:Pick<Screen,'identity'|'admin'>){
-  return identity?<><b>{admin?'A':identity[0]}</b><span>{identity}</span><Arrow direction="down"/></>:null
+  return identity?<><b aria-hidden="true">{admin?'A':identity[0]}</b><span>{identity}</span><Arrow direction="down"/></>:null
 })
 function Arrow({direction}:{direction:'prev'|'next'|'down'}){
   return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">

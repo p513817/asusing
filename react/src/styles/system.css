@@ -114,10 +114,15 @@ dialog>.flex:first-child button[aria-label="關閉"]{
 @media(max-width:760px){
  body:not(.staffMode):not(.signedOut) #side{
   background:var(--surface);box-shadow:0 -4px 12px var(--shell-shadow);
-  border-top:1px solid var(--shell-line);padding:6px 10px calc(6px + env(safe-area-inset-bottom))
+  border-top:1px solid var(--shell-line);padding:3px 10px calc(3px + env(safe-area-inset-bottom))
  }
+ body:not(.staffMode) > header .wrap{min-height:52px;padding-block:4px}
+ body:not(.staffMode) #profile{width:44px;height:44px;padding:0;justify-content:center;border:0;background:transparent}
+ body:not(.staffMode) #profile b{width:32px;height:32px}
+ body:not(.staffMode) #profile span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ body:not(.staffMode) #profile svg,body:not(.staffMode) #side #nav button span{display:none}
  body:not(.staffMode) #side #nav{position:relative;gap:4px}
- body:not(.staffMode) #side #nav button{border-radius:19px;letter-spacing:.02em}
+ body:not(.staffMode) #side #nav button{min-height:44px;height:44px;border-radius:19px;letter-spacing:.02em}
  body:not(.staffMode) #side #nav button svg{transform-origin:center;transform-box:fill-box}
  body:not(.staffMode) #side #nav button.on svg{stroke-width:2.1}
  @supports selector(:has(*)){
