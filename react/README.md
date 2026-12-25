@@ -164,7 +164,9 @@ gcloud.cmd iam service-accounts add-iam-policy-binding $account --project=$proje
 
 ## 瀏覽器驗證
 
-Playwright 版本由鎖檔固定。GitHub Actions 會在推送和提出合併請求時，以 Node.js 22 執行模擬測試、兩種建置及 Chromium、WebKit 檢查。工作流程只做驗證，沒有發布步驟。
+Playwright 版本由鎖檔固定。推送和提出合併請求時，GitHub Actions 會以 Node.js 22 執行 `npm test`（含 TypeScript 檢查與功能測試），並建置正式版和展示版。推送到原儲存庫的 `master` 通過驗證後會自動部署展示站。
+
+要在 Ubuntu 執行完整測試，請到 GitHub 的 **Actions → 專案驗證 → Run workflow**，選擇分支後執行。手動流程會在上述檢查和建置後安裝瀏覽器，執行行事曆互動、Chromium 和 WebKit 測試，即使選擇 `master` 也不會部署。
 
 在 `react` 目錄執行以下命令。測試使用獨立的 Chromium 瀏覽器環境與示範資料，不會寫入日常瀏覽器的帳號或紀錄。
 
