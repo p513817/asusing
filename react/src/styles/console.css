@@ -279,11 +279,9 @@ dialog .ballot>h3+p{font-size:14px;line-height:1.6;text-wrap:pretty;color:var(--
 @media(max-width:560px){.formSettings{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.staffMode #mobile{min-width:44px;padding-inline:8px 14px}}
 
-/* Question cards: only the active card shows options and tools */
+/* Keep touch targets stationary when another question loses focus during a tap. */
 .qbox .optSummary{margin:0;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
-.qbox .optSummary[hidden]{display:none}
-.qbox:not(:focus-within) :is(.opts,.qTools){display:none}
-.qbox:focus-within .optSummary{display:none}
+.qbox .optSummary[hidden],.qbox:focus-within .optSummary{display:none}
 
 .qTools{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:12px}
 .qTools .qMust{display:flex;align-items:center;gap:8px;min-height:44px;margin:0}
@@ -291,6 +289,15 @@ dialog .ballot>h3+p{font-size:14px;line-height:1.6;text-wrap:pretty;color:var(--
 .qIcon{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:10px;background:transparent;color:var(--muted);cursor:pointer}
 .qIcon:hover{background:#eef2e8;color:var(--active)}
 .qIcon:last-child:hover{background:#fae7d9;color:#a43923}
+@media(min-width:761px) and (pointer:fine){
+ .qbox:not(:focus-within) :is(.opts,.qTools){display:none}
+}
+@media(max-width:760px),(pointer:coarse){
+ .qbox .optSummary{display:none}
+ .questionFields .qTools{grid-row:2;flex-wrap:wrap;border-top:0;padding-top:0;scroll-margin-bottom:calc(86px + env(safe-area-inset-bottom))}
+ .qActions{margin-left:auto}
+ .qIcon:last-child{color:#a43923}
+}
 /* Related items */
 .primaryTag{margin-left:2px;padding:1px 8px;border-radius:999px;background:var(--active);color:#fff;font-size:12px;font-style:normal;white-space:nowrap}
 dialog.wide{width:min(980px,96vw);max-width:none}

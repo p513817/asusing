@@ -34,6 +34,7 @@ try {
   await checkSessionSafety(browser,url)
   await checkAnnualProgram(browser,url)
   await checkScheduling(browser,url)
+  await checkMobileQuestionRemoval(browser,url)
   await checkPlayground(browser,url)
   await checkLeaveTable(browser,url)
   await checkAdminGrid(browser,url)
@@ -716,6 +717,39 @@ async function openGridMenu(page){
   assert.ok(await tools.evaluate(el=>el.clientHeight<=46&&el.scrollWidth<=el.clientWidth))
   await tools.locator('.gridMenuButton').click()
   await page.locator('dialog[open] .gridMenu').waitFor()
+}
+
+async function checkMobileQuestionRemoval(browser,url){
+  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'})
+  page.setDefaultTimeout(6000)
+  try{
+    await page.goto(url+'?demo=play')
+    await page.evaluate(()=>go(9))
+    await page.getByRole('button',{name:'新增獨立表單'}).tap()
+    const add=page.getByRole('button',{name:/新增問題/})
+    const cards=page.locator('#questions .qbox')
+    const remove=cards.last().getByRole('button',{name:'移除題目'})
+    await add.tap()
+    await remove.waitFor()
+    assert.ok(await remove.evaluate(button=>{
+      const {left,top,width,height}=button.getBoundingClientRect()
+      return button.contains(document.elementFromPoint(left+width/2,top+height/2))
+    }))
+    await cards.first().locator('.qt').fill('選擇時段')
+    await cards.first().locator('textarea').fill('上午\n下午')
+    await add.tap()
+    // A tap must still land when the preceding question loses focus.
+    await cards.first().locator('.qt').tap()
+    await remove.tap()
+    await cards.nth(1).waitFor({state:'detached'})
+    assert.equal(await cards.count(),1)
+    assert.equal(await cards.first().locator('.qt').inputValue(),'選擇時段')
+    assert.equal(await cards.first().locator('textarea').inputValue(),'上午\n下午')
+    await cards.first().locator('legend').tap()
+    await remove.tap()
+    await cards.first().waitFor({state:'detached'})
+    assert.equal(await page.locator('#questionCount').innerText(),'0 題')
+  }finally{await page.close()}
 }
 
 async function checkAdminGrid(browser,url){

@@ -22,7 +22,7 @@ function changeQuestion(button,action){
   button.focus()
  }
 }
-// Question cards work like Google Forms: only the active card shows options and tools; the others fold to a summary.
+// Desktop cards summarize inactive options. Touch layouts keep the fields and controls in place.
 const questionIcons={
  up:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
  down:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>',
@@ -96,8 +96,8 @@ function addQ(){
  const list=$('questions')
  list.insertAdjacentHTML('beforeend',qBox())
  const question=list.lastElementChild
+ question.querySelector('.qt').focus({preventScroll:true})
  question.scrollIntoView({block:'center',behavior:'instant'})
- question.querySelector('.qt').focus()
 }
 function surveyFields(i,answers=[]){
  const {anon,once}=meta(i)
