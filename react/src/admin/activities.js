@@ -28,19 +28,19 @@ function removeShows(list){
  for(const i of list){
   const event=shows[i],key='event:'+i,label=list.length>1?'「'+event[1]+'」的':''
   if(Number.isInteger(event[3]))lines.push(label+'主要投票「'+db.polls[event[3]][0]+'」也將隱藏。')
-  if(Number.isInteger(event[11])){
+  if(Number.isInteger(event[11])&&items.has('form:'+event[11])){
    const other=shows.some((row,j)=>!list.includes(j)&&!row[10]&&row[11]===event[11])
    lines.push(label+'獨立表單「'+db.courses[event[11]][1]+'」'+(other?'仍可由其他已連結活動進入。':'將不再對學員顯示，已收回覆保留。'))
   }
   const extra=[...peers(db.relations||[],key)].map(target=>items.get(target)).filter(Boolean)
-  if(extra.length)lines.push('僅解除'+(list.length>1?'「'+event[1]+'」':'與此活動')+'的關聯：'+extra.map(item=>relationKinds[item.kind]+'「'+item.title+'」').join('、')+'。')
+  const names=extra.map(item=>relationKinds[item.kind]+'「'+item.title+'」')
+  for(const notice of db.news)if(notice[5]===key)names.push('公告「'+notice[2]+'」')
+  if(names.length)lines.push('僅解除'+(list.length>1?'「'+event[1]+'」':'與此活動')+'的關聯：'+names.join('、')+'。')
  }
  window.studio.confirmAction({title:list.length===1?'刪除活動':'刪除 '+list.length+' 場活動',body:lines.join('\n'),label:'刪除活動'},()=>runAdminEdit(()=>{
   if(!auth)return
-  for(const i of list){
-   shows[i][10]=true
-   db.relations=(db.relations||[]).filter(pair=>!pair.includes('event:'+i))
-  }
+  for(const i of list)shows[i][10]=true
+  pruneDeletedLinks(db)
   commit(list.length===1?'活動已刪除':'已刪除 '+list.length+' 場活動')
  }))
 }
@@ -59,7 +59,7 @@ function eventEdit(i=-1,date=shows[i]?.[0]||taipeiDay(),copy=false){
  const linked=ofKind('form').find(k=>meta(k).standalone)??null
  shows[eventIndex]=[d,name,f.get('scope'),primary,s[4],s[5],a,b,f.get('where').trim(),f.get('desc'),false,linked,f.getAll('teacherIds')]
  replaceRelations('event:'+eventIndex,picked)
- commit()
+ commit('活動已儲存',{saved:{label:'活動',keys:[eventIndex]}})
  },i<0||copy?'發布活動':'儲存活動')
  bindSchedule('event',i,copy)
 }
@@ -117,7 +117,7 @@ function edit(c=false,i=-1){
  if(link&&!noticeTarget(link))return fail('連結已失效，請重新選擇。')
  const row=[taipeiDay().slice(5).replace('-','/'),f.get('category')||n[1],t,b,n[4],link]
  if(i<0)db.news.unshift(row);else db.news[i]=row
- orderNews();commit()
+ orderNews();commit('公告已儲存',{saved:{label:'標題',keys:[db.news.indexOf(row)]}})
  },i<0?'發布公告':'儲存公告')
 }
 
@@ -132,7 +132,7 @@ function newPoll(i=-1){
  if(!t||opts.length<2||new Set(opts).size!==opts.length||n>opts.length)return fail('請至少提供兩個不同選項，並確認可選數量。')
  const row=[t,n,opts,opts.map(()=>0),f.get('end'),f.get('scope')]
  if(x)db.polls[i]=[...row,...x.slice(6)];else db.polls.push(row)
- commit()
+ commit('投票已儲存',{saved:{label:'投票',keys:[x?i:db.polls.length-1]}})
  },x?'儲存投票':'建立投票')
 }
 

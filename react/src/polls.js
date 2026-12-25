@@ -16,13 +16,9 @@ function pollAdmin(){
 }
 // Soft delete (flag in column 8): votes stay stored, the poll disappears everywhere canPoll() is checked.
 function removePolls(list){
- const linked=list.flatMap(i=>shows.filter(s=>s[3]===i&&!s[10]).map(s=>s[1]))
- ask('刪除 '+list.length+' 份投票',nameList(list,i=>db.polls[i][0])+'。將從學員端與相關項目隱藏，已投的票會保留。'+(linked.length?'「'+linked.join('、')+'」的主要投票也會解除。':''),()=>{
-  for(const i of list){
-   db.polls[i][8]=true
-   db.relations=(db.relations||[]).filter(pair=>!pair.includes('poll:'+i))
-   for(const s of shows)if(s[3]===i)s[3]=null
-  }
+ ask('刪除 '+list.length+' 份投票',nameList(list,i=>db.polls[i][0])+'。將從學員端與相關項目隱藏，已投的票會保留。'+deletionImpact('poll',list),()=>{
+  for(const i of list)db.polls[i][8]=true
+  pruneDeletedLinks(db)
  },'確認刪除')
 }
 function polls(){

@@ -195,3 +195,5 @@ body:has(:is(#memberActions,#bulkBar):not([hidden])) .adminFab{display:none}
 }
 @keyframes fabOpen{from{opacity:0;transform:translateY(6px) scale(.94)}70%{transform:scale(1.012)}}
 @keyframes fabItem{from{opacity:0;transform:translateY(4px)}}
+
+.adminGrid .sheet tbody tr.savedRow{outline:2px solid var(--active);outline-offset:-3px;background:var(--tag-soft)}

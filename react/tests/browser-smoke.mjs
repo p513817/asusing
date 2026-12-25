@@ -35,6 +35,7 @@ try {
   await checkAnnualProgram(browser,url)
   await checkScheduling(browser,url)
   await checkMobileQuestionRemoval(browser,url)
+  await checkSavedRow(browser,url)
   await checkPlayground(browser,url)
   await checkLeaveTable(browser,url)
   await checkAdminGrid(browser,url)
@@ -717,6 +718,37 @@ async function openGridMenu(page){
   assert.ok(await tools.evaluate(el=>el.clientHeight<=46&&el.scrollWidth<=el.clientWidth))
   await tools.locator('.gridMenuButton').click()
   await page.locator('dialog[open] .gridMenu').waitFor()
+}
+
+async function checkSavedRow(browser,url){
+  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'})
+  page.setDefaultTimeout(6500)
+  try{
+    await page.goto(url+'?demo=play&scene=empty')
+    await page.evaluate(()=>{
+      for(let i=1;i<=12;i++)shows.push(['2027-05-'+String(i).padStart(2,'0'),'場次'+i,'all',null,2,'','18:00','19:00'])
+      adminFilters.tables[3]={pageSize:10,filters:[{id:'月份',value:['2027-05']},{id:'對象',value:['全社']}]}
+      go(3)
+    })
+    const query=page.locator('#eventQuery')
+    await query.fill('場次12')
+    await page.getByRole('button',{name:'編輯',exact:true}).tap()
+    await page.locator('#desk [name=name]').fill('改名後的場次')
+    await page.locator('#desk [name=d]').fill('2027-06-01')
+    await page.locator('#desk [type=submit]').tap()
+    const view=page.locator('#flowNotice').getByRole('button',{name:'查看'})
+    await view.waitFor()
+    assert.equal(await query.inputValue(),'場次12')
+    assert.equal(await page.locator('.adminGrid tbody tr').count(),0)
+    assert.match(await page.locator('#flowNotice').innerText(),/改名後的場次/)
+    await view.tap()
+    const target=page.locator('tr.savedRow .rowOpen')
+    await target.waitFor()
+    assert.equal(await target.innerText(),'改名後的場次')
+    assert.equal(await query.inputValue(),'')
+    assert.deepEqual(await page.evaluate(()=>adminFilters.tables[3].filters.map(f=>f.id)),['對象'])
+    assert.match(await page.locator('.gridPager').innerText(),/2 \/ 2/)
+  }finally{await page.close()}
 }
 
 async function checkMobileQuestionRemoval(browser,url){

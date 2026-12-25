@@ -20,7 +20,8 @@ function flowAnimate(node,{fadeOnly=false}={}){
   return tween
  }catch{clear()}
 }
-function flowNotice(text,error=false,success=false,action=null){
+function flowNotice(text,error=false,success=false,action=null,saved=null){
+ if(saved&&window.studio?.gridActions?.saved?.(saved.label,saved.keys))return
  window.studio?.showNotice?.(text,error?'error':success?'success':'info',action)
 }
 function fieldError(field,message){
@@ -70,7 +71,7 @@ function runAdminEdit(change){
  pendingAdminEdit=original
  try{change()}finally{pendingAdminEdit=null}
 }
-function commit(msg,undo=null){
+function commit(msg,{undo=null,saved=null}={}){
  if(!save()){
   if(pendingAdminEdit){
    restoreClubState(pendingAdminEdit.data)
@@ -82,21 +83,21 @@ function commit(msg,undo=null){
   resetEditors();modal.close();render()
   return pop('儲存提醒','目前瀏覽器不支援儲存，重新整理將會遺失變更。')
  }
- finishCommit(msg,undo)
+ finishCommit(msg,undo,saved)
 }
-function finishCommit(msg,undo=null){
+function finishCommit(msg,undo=null,saved=null){
  const back=editor?.scroll,nested=editorStack.length>0
  editor=null;modal.close()
  if(nested)resumeEditor()
  else{render();if(back!=null)app.scrollTop=back}
  const after=JSON.stringify(db)
- flowNotice(msg||'變更已儲存',false,true,undo&&{label:'復原',run:()=>undoEdit({...undo,after})})
+ flowNotice(msg||'變更已儲存',false,true,undo&&{label:'復原',run:()=>undoEdit({...undo,after})},nested?null:saved)
 }
 // Apply a reversible admin edit at once and offer an undo in the toast.
 function undoable(msg,change){
  if(!auth)return
  const before=JSON.stringify(db),group=activeGroup
- runAdminEdit(()=>{change();commit(msg,{before,group})})
+ runAdminEdit(()=>{change();commit(msg,{undo:{before,group}})})
 }
 // Undo only while nothing else changed since the edit, so later work is never rolled back by accident.
 function undoEdit(snap){
@@ -321,7 +322,7 @@ function bulkAdd(){
   if(error)input?.setSelectionRange(start,end)
   return
  }
- activeGroup=+f.get('group');db.groups[activeGroup].push(...list.map(x=>x[0]));db.nick.push(...list);commit('已新增 '+list.length+' 位學員。')
+ activeGroup=+f.get('group');db.groups[activeGroup].push(...list.map(x=>x[0]));db.nick.push(...list);commit('已新增 '+list.length+' 位學員。',{saved:{label:'學員',keys:list.map(([u])=>u)}})
  },'新增學員')
 }
 function batchEdit(){
@@ -337,7 +338,8 @@ function batchEdit(){
  db.groups=db.groups.map((g,i)=>i===+dest?g:g.filter(u=>!users.includes(u)))
  for(const u of users)if(!db.groups[+dest].includes(u))db.groups[+dest].push(u)
  }
- activeGroup=-1;commit()
+ if(dest!==''&&activeGroup!==+dest)activeGroup=-1
+ commit('學員資料已儲存',{saved:{label:'學員',keys:users}})
  })
 }
 

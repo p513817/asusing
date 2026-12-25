@@ -7,6 +7,7 @@ import {
   createFilteredRowModel,createSortedRowModel,createPaginatedRowModel
 } from '@tanstack/react-table'
 import {DateRange,type DateInterval} from './ScheduleFilters'
+import {showNotice} from './Notice'
 
 const features=tableFeatures({
   columnFilteringFeature,globalFilteringFeature,columnVisibilityFeature,rowSelectionFeature,
@@ -104,7 +105,10 @@ export function sheetModel(spec:Sheet):Grid{
 }
 
 // Bridge the existing batch actions to the mounted table.
-export const gridActions:{capture?:()=>void}={}
+export const gridActions:{
+  capture?:()=>void
+  saved?:(label:string,keys:(string|number)[])=>boolean
+}={}
 
 type Panel='facet'|'columns'|'sort'|'group'|'range'
 type OpenPanel={mode:Panel|'menu';mobile?:boolean;label:string;anchor:HTMLButtonElement}
@@ -131,6 +135,7 @@ export function AdminDataTable({grid}:{grid:Grid}){
   const member=kind==='members'
   const input=kind?searches[kind]:undefined
   const root=useRef<HTMLDivElement>(null)
+  const [reveal,setReveal]=useState<string>()
   const [panel,setPanel]=useState<OpenPanel|null>(null)
   const close=useCallback(()=>setPanel(null),[])
   const columns=useMemo(()=>helper.columns([...new Set([...labels,...facets])].map(label=>
@@ -187,9 +192,44 @@ export function AdminDataTable({grid}:{grid:Grid}){
       if(Object.keys(selected).length!==Object.keys(rowSelection).length||Object.keys(selected).some(k=>!rowSelection[k]))
         table.setRowSelection(selected)
     }
+    gridActions.saved=(label,keys)=>{
+      if(grid.preview||label!==primary)return false
+      const saved=new Set(keys.map(String))
+      const filtered=table.getFilteredRowModel().rowsById
+      const hidden=table.getCoreRowModel().rows.filter(r=>r.original.pick!==undefined&&saved.has(r.original.pick)&&!filtered[r.id])
+      if(!hidden.length)return false
+      const target=hidden[0]
+      const summary=hidden.length===1?'「'+target.original.values[primary]+'」':hidden.length+' 筆資料'
+      showNotice('已儲存。'+summary+'不符合目前的搜尋或篩選條件。','success',{
+        label:'查看',run:()=>{
+          if(!host.isConnected)return
+          // Keep the filters that still match, even if the search changed after saving.
+          const flags=target.columnFilters
+          if(flags.__global__===false)table.setGlobalFilter('')
+          table.setColumnFilters(current=>current.filter(f=>flags[f.id]!==false))
+          setReveal(target.id)
+        }
+      })
+      return true
+    }
     grid.sync()
-    return ()=>{delete gridActions.capture}
+    return ()=>{delete gridActions.capture;delete gridActions.saved}
   })
+  useLayoutEffect(()=>{
+    if(!reveal)return
+    const index=table.getPrePaginatedRowModel().rows.findIndex(r=>r.id===reveal)
+    if(index<0){setReveal(undefined);return}
+    const targetPage=Math.floor(index/pagination.pageSize)
+    if(targetPage!==pagination.pageIndex){table.setPageIndex(targetPage);return}
+    const row=Array.from(root.current!.querySelectorAll<HTMLTableRowElement>('tbody tr')).find(el=>el.dataset.row===reveal)
+    if(row){
+      row.querySelector<HTMLElement>('.rowOpen,.pick')?.focus({preventScroll:true})
+      row.scrollIntoView({block:'center',behavior:'instant'})
+      row.classList.add('savedRow')
+      setTimeout(()=>row.classList.remove('savedRow'),1800)
+    }
+    setReveal(undefined)
+  },[reveal,table,pagination.pageIndex,pagination.pageSize])
   const toggleSort=(label:string)=>{
     if(!member)table.resetRowSelection()
     table.setPageIndex(0)
@@ -314,7 +354,7 @@ export function AdminDataTable({grid}:{grid:Grid}){
       const account=columnVisibility['狀態']===false?null:form?formState:
         (member||kind==='teachers'||kind==='events'||kind==='leaves'||primary==='投票')?item.values['狀態']:null
       const pin=item.values['置頂']
-      return <tr key={row.id} data-status-changed={item.statusChanged||undefined} data-pinned={pin?pin==='置頂':undefined} data-participation={form||primary==='投票'||undefined} data-list={kind||primary} hidden={!visible.has(row.id)} data-month={month||undefined} className={member?'':'openable'}
+      return <tr key={row.id} data-row={row.id} data-status-changed={item.statusChanged||undefined} data-pinned={pin?pin==='置頂':undefined} data-participation={form||primary==='投票'||undefined} data-list={kind||primary} hidden={!visible.has(row.id)} data-month={month||undefined} className={member?'':'openable'}
         onClick={e=>{if(!(e.target as Element).closest('button,a,input,select,textarea,label,summary'))e.currentTarget.querySelector<HTMLButtonElement>('.rowOpen')?.click()}}>
         {labels.map((label,j)=>label==='置頂'||(sameAccounts&&label==='帳號')||columnVisibility[label]===false?null:label===primary?
           <td key={label} className="primary" data-label={label} aria-description={pin}>

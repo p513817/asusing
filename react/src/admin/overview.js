@@ -262,7 +262,10 @@ function cancelCourses(list,restore=false){
 }
 function restoreCourses(list){cancelCourses(list,true)}
 function removeCourses(list){
- ask('刪除 '+list.length+' 堂課程',nameList(list,i=>db.courses[i][1])+'。歷史資料會保留。',()=>{for(const i of list)meta(i).removed=true},'確認刪除')
+ ask('刪除 '+list.length+' 堂課程',nameList(list,i=>db.courses[i][1])+'。歷史資料會保留。'+deletionImpact('course',list),()=>{
+  for(const i of list)meta(i).removed=true
+  pruneDeletedLinks(db)
+ },'確認刪除')
 }
 
 
@@ -283,8 +286,7 @@ function editTeacher(index=-1){
   const result=updateTeacher({...teacher,name:data.get('teacherName'),specialty:data.get('specialty'),
    biography:data.get('biography'),experience:data.get('experience'),active:!!data.get('active')})
   if(typeof result==='string')return fail(result)
-  if(index<0)delete adminFilters.tables[12]
-  commit(index<0?'已新增老師':'已更新老師資料')
+  commit(index<0?'已新增老師':'已更新老師資料',{saved:{label:'老師',keys:[index<0?db.teachers.length-1:index]}})
  },'儲存老師')
 }
 function accountStatus(enabled){

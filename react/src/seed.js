@@ -71,7 +71,11 @@ function splitLessonSurveys(state){
  state.surveySplit=1
  return state
 }
-function loadState(source,saved){return splitLessonSurveys(loadStateBase(source,saved))}
+function loadState(source,saved){
+ const state=splitLessonSurveys(loadStateBase(source,saved))
+ pruneDeletedLinks(state)
+ return state
+}
 const demoParams=typeof location!=='undefined'?new URLSearchParams(location.search):null
 const playMode=demoParams?.get('demo')==='play'
 const playNames=['Luna','Noah','Mia','Evan','Joy','Iris','Leo','Zoe','Owen','Ella','Grace','Ryan','Chloe','Max','Ava','Ian','Ruby','Jack','Lily','Kai']

@@ -31,10 +31,18 @@ function formsPage(){
 }
 function copyForm(list){build(list[0],true)}
 function exportForm(list){exportAnswers(list[0])}
-function dropForm(i){db.answers=db.answers.filter(x=>x.i!==i);db.courses[i][5]=[];db.relations=(db.relations||[]).filter(pair=>!pair.includes('form:'+i));if(meta(i).standalone)meta(i).removed=true}
 function removeForms(list){
  const replies=list.reduce((n,i)=>n+submissions(i).length,0),kept=list.some(i=>!meta(i).standalone)
- ask('移除 '+list.length+' 份表單',nameList(list,i=>db.courses[i][1])+'。將移除題目與 '+replies+' 份回覆。'+(kept?'課程問卷的原課程會保留。':''),()=>{for(const i of list)dropForm(i)},'確認移除')
+ const body=nameList(list,i=>db.courses[i][1])+'。將移除題目與 '+replies+' 份回覆。'+(kept?'課程問卷的原課程會保留。':'')+deletionImpact('form',list)+'\n此操作無法復原。'
+ ask('移除 '+list.length+' 份表單',body,()=>{
+  const selected=new Set(list)
+  db.answers=db.answers.filter(x=>!selected.has(x.i))
+  for(const i of list){
+   db.courses[i][5]=[]
+   if(meta(i).standalone)meta(i).removed=true
+  }
+  pruneDeletedLinks(db)
+ },'確認移除')
 }
 function exportAnswers(i){csv('課程回覆',[['填寫人',...questions(i).map(q=>q.title)],...submissions(i).map(r=>[meta(i).anon?'匿名':memberName(r.u),...r.values.map(v=>v.join('、'))])])}
 function formSettings(x){
@@ -79,7 +87,8 @@ function schedule(i,row,f,copy,standalone,locked){
  if(!nested&&page!==1)page=standalone?9:7
  editor=null;modal.close()
  if(nested)resumeEditor();else render()
- flowNotice(standalone?'表單已儲存':i>=0&&!copy?'課程已更新':'課程已發布',false,true)
+ flowNotice(standalone?'表單已儲存':i>=0&&!copy?'課程已更新':'課程已發布',false,true,null,
+  nested?null:{label:standalone?'表單':'課程',keys:[idx]})
 }
 function answerInput(q,j,a){
  const id='a'+j,attr=' aria-labelledby="question-'+j+'" name="'+id+'"'+(q.must?' aria-required="true"':'')

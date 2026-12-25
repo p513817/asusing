@@ -1,5 +1,37 @@
 const relationKinds = {course:'課程', event:'活動', poll:'投票', form:'表單'}
 
+// Only prune deleted targets, never items hidden by role, group, or deadline.
+function pruneDeletedLinks(state){
+ const removed=new Set()
+ state.courses.forEach((course,i)=>{
+  if(state.details[i]?.removed)removed.add('course:'+i)
+  if(state.details[i]?.removed||!course[5]?.length)removed.add('form:'+i)
+ })
+ state.polls.forEach((poll,i)=>{if(poll[8])removed.add('poll:'+i)})
+ state.events.forEach((event,i)=>{
+  if(Number.isInteger(event[11])&&removed.has('form:'+event[11]))event[11]=null
+  if(Number.isInteger(event[3])&&state.polls[event[3]]?.[8])event[3]=null
+  if(!event[10])return
+  removed.add('event:'+i)
+  // Retain the archived event's scope so its poll and form don't become public.
+  if(Number.isInteger(event[3]))removed.add('poll:'+event[3])
+ })
+ state.relations=(state.relations||[]).filter(pair=>!pair.some(key=>removed.has(key)))
+ for(const notice of state.news)if(removed.has(notice[5]))notice[5]=''
+}
+
+function deletionImpact(kind,list){
+ const keys=new Set(list.map(i=>kind+':'+i))
+ const items=relationItems(),affected=new Set()
+ for(const [a,b] of [...intrinsicRelations(),...db.relations]){
+  const other=keys.has(a)?b:keys.has(b)?a:null
+  const item=items.get(other)
+  if(item&&!keys.has(other))affected.add(relationKinds[item.kind]+'「'+item.title+'」')
+ }
+ for(const notice of db.news)if(keys.has(notice[5]))affected.add('公告「'+notice[2]+'」')
+ return affected.size?'\n將解除與下列項目的連結：'+[...affected].join('、')+'。':''
+}
+
 function relationItems() {
  const items = new Map()
  function add(kind, index, title, date, group) {
@@ -19,6 +51,7 @@ function relationItems() {
 function intrinsicRelations() {
  const pairs = []
  shows.forEach((row, i) => {
+  if(row[10])return
   if (Number.isInteger(row[3])) pairs.push(['event:'+i, 'poll:'+row[3]])
   if (Number.isInteger(row[11])) pairs.push(['event:'+i, 'form:'+row[11]])
  })
