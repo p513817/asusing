@@ -55,10 +55,13 @@ function eventModel(){
   cards:groups[tab].map(row=>row.show?liveCard(row.show):onlineCard(row.item))}
 }
 function versionInfo(){
- const {tag,revision,highlights}=demoConfig.release
- const build=revision==='local'?'本機建置':'建置 '+revision.slice(0,8)
- return '<details class="versionInfo"><summary>ASUSING '+esc(tag)+' · 更新重點</summary><ul>'+
-  highlights.map(item=>'<li>'+esc(item)+'</li>').join('')+'</ul><small>'+esc(build)+'</small></details>'
+ const {tag,highlights}=demoConfig.release
+ const entries=highlights.map(item=>{
+  const match=item.match(/^\*\*(.+?)\*\*\s+(.+)$/)
+  return '<li>'+(match?'<strong>'+esc(match[1])+'</strong>'+esc(match[2]):esc(item))+'</li>'
+ })
+ return '<details class="versionInfo"><summary><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v5l3 2"/></svg>'+
+  '版本更新<span>'+esc(tag)+'</span></summary><ul>'+entries.join('')+'</ul></details>'
 }
 function currentView(){
  if(db.signedOut)return {kind:'login',art:$('art').innerHTML,login:authenticate,versionHtml:versionInfo()}

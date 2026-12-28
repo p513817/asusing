@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {tag,revision,version} from '../scripts/version.mjs'
+import {tag,version} from '../scripts/version.mjs'
 
 export async function checkHeaders(browser,url){
   const page=await browser.newPage({viewport:{width:329,height:771},hasTouch:true,reducedMotion:'reduce'})
@@ -12,7 +12,7 @@ export async function checkHeaders(browser,url){
     assert.ok((await summary.innerText()).includes(tag))
     await summary.tap()
     assert.ok(await info.locator('li').count()>0)
-    assert.ok((await info.locator('small').innerText()).includes(revision==='local'?'本機建置':revision.slice(0,8)))
+    assert.doesNotMatch(await info.innerText(),/建置|\*\*|\b[a-f0-9]{8,40}\b/)
     assert.ok(await info.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
     await summary.tap()
   }

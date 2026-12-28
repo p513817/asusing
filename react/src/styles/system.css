@@ -400,13 +400,20 @@ dialog.memberDetail .courseDetails>button{align-self:flex-start}
 }
 
 /* Temporary demo workspace */
-.versionInfo{color:var(--muted);font-size:13px;line-height:1.65;text-align:left;overflow-wrap:anywhere}
-.versionInfo summary{min-height:44px;align-content:center;cursor:pointer;text-align:center;padding:10px 0}
+.versionInfo{margin-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:14px;line-height:1.6;letter-spacing:normal;text-align:left;overflow-wrap:anywhere}
+.versionInfo summary{display:flex;align-items:center;min-height:48px;gap:8px;cursor:pointer;list-style:none;font-weight:500}
+.versionInfo summary::-webkit-details-marker{display:none}
+.versionInfo summary svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.versionInfo summary span{margin-left:auto;padding:2px 8px;border-radius:6px;background:var(--tag-soft);color:var(--active);font:600 12px/1.6 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.versionInfo summary::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:-3px 5px 0 4px}
+.versionInfo[open] summary::after{transform:rotate(225deg);margin-top:4px}
 .versionInfo summary:focus-visible{outline:2px solid var(--active);border-radius:8px}
-.versionInfo ul{padding-left:20px;margin:0 0 6px;font-size:14px;color:var(--ink)}
-.versionInfo li+li{margin-top:6px}
-.versionInfo small{display:block;font-size:13px;text-align:center;font-variant-numeric:tabular-nums}
-@media(hover:hover) and (pointer:fine){.versionInfo summary:hover{color:var(--active);text-decoration:underline}}
+.versionInfo ul{list-style:none;margin:2px 0 6px;padding:0;max-width:64ch}
+.versionInfo li{position:relative;padding-left:24px}
+.versionInfo li::before{content:"";position:absolute;left:5px;top:9px;width:7px;height:7px;border-radius:50%;background:#498173}
+.versionInfo li+li{margin-top:14px}
+.versionInfo li strong{display:block;color:var(--ink);font-size:15px;font-weight:600;margin-bottom:2px}
+@media(hover:hover) and (pointer:fine){.versionInfo summary:hover{color:var(--active)}}
 .playEntry{
  display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;margin-top:12px;
  background:#e2eee7;color:#244e45;font-weight:600;border-radius:12px;text-decoration:none
