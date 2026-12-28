@@ -161,6 +161,7 @@ export async function checkCourseFiles(browser,url){
   assert.match(await dialog.innerText(),/第 4 列.*群組/)
   assert.equal(await state(),snapshot)
   await p.keyboard.press('Escape')
+  await dialog.waitFor({state:'detached'})
   await p.evaluate(()=>{switchPlayUser('#guest');openCourseFiles()})
   assert.equal(await dialog.count(),0)
   await p.goto(url+'?demo=play')
