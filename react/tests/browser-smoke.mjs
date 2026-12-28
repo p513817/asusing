@@ -209,8 +209,10 @@ try {
       async function navigate(label) {
         const link = page.locator('#nav').getByRole('button', { name: label, exact: true }).first()
         const menu = page.locator('#mobile:visible')
-        if (admin && await menu.count() && await menu.getAttribute('aria-expanded') !== 'true')
+        if (admin && await menu.count() && await menu.getAttribute('aria-expanded') !== 'true'){
           await menu.click()
+          await page.locator('#mobile[aria-expanded=true]').waitFor()
+        }
         if (currentSection) savedScroll.set(currentSection, await main.evaluate(el => el.scrollTop))
         await link.click()
         currentSection = label
@@ -432,6 +434,10 @@ try {
         await page.clock.fastForward(7100)
         assert.ok(await undoNotice.isVisible())
         await undoAction.press('Enter')
+        // Let the replacement toast finish before tapping the mobile header.
+        await undoNotice.getByText('已復原',{exact:true}).waitFor()
+        await undoNotice.getByRole('button',{name:'關閉提示'}).click()
+        await undoNotice.waitFor({state:'hidden'})
         await navigate('課程管理')
         const selectedRows=page.locator('#courseTable .pickRow')
         await selectedRows.first().check()
