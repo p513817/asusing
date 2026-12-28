@@ -16,11 +16,11 @@ jobs:
       publish: ${{ steps.plan.outputs.publish }}
       tag: ${{ steps.plan.outputs.tag }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm
@@ -33,14 +33,16 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run build:demo
-      - name: 完整瀏覽器驗證
+      - name: 安裝測試瀏覽器
         if: github.event_name == 'workflow_dispatch' || steps.plan.outputs.publish == 'true'
-        run: |
-          npx playwright install --with-deps chromium webkit
-          npm run test:calendar
-          npm run test:chromium
-          npm run test:webkit
-      - uses: actions/upload-artifact@v4
+        run: npx playwright install --with-deps chromium webkit
+      - run: npm run test:calendar
+        if: github.event_name == 'workflow_dispatch' || steps.plan.outputs.publish == 'true'
+      - run: npm run test:chromium
+        if: github.event_name == 'workflow_dispatch' || steps.plan.outputs.publish == 'true'
+      - run: npm run test:webkit
+        if: github.event_name == 'workflow_dispatch' || steps.plan.outputs.publish == 'true'
+      - uses: actions/upload-artifact@v6
         if: steps.plan.outputs.publish == 'true'
         with:
           name: demo-${{ steps.plan.outputs.tag }}-${{ github.sha }}
@@ -50,7 +52,7 @@ jobs:
           overwrite: true
 
   tag:
-    name: 建立或核對 ${{ needs.verify.outputs.tag }}
+    name: 建立或核對版本標籤
     needs: verify
     if: needs.verify.outputs.publish == 'true' && github.repository == 'p513817/asusing' && github.event_name == 'push' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
@@ -59,23 +61,32 @@ jobs:
       contents: write
     env:
       TAG: ${{ needs.verify.outputs.tag }}
+    outputs:
+      current: ${{ steps.tag.outputs.current }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           fetch-depth: 0
       - name: 僅為通過驗證的 master 最新提交建立標籤
+        id: tag
         run: |
-          test "$(git ls-remote --exit-code origin refs/heads/master | cut -f1)" = "$GITHUB_SHA"
+          latest=$(git ls-remote --exit-code origin refs/heads/master | cut -f1)
+          if [ "$latest" != "$GITHUB_SHA" ]; then
+            echo "master 已更新，略過舊提交的標籤與部署。" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           if git show-ref --verify --quiet "refs/tags/$TAG"; then
             test "$(git rev-parse "refs/tags/$TAG^{commit}")" = "$GITHUB_SHA"
           else
             git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' tag -a "$TAG" "$GITHUB_SHA" -m "ASUSING $TAG"
             git push origin "refs/tags/$TAG"
           fi
+          echo "current=true" >> "$GITHUB_OUTPUT"
 
   deploy-demo:
-    name: 部署展示站 ${{ needs.verify.outputs.tag }}
+    name: 部署展示站
     needs: [verify, tag]
+    if: needs.tag.outputs.current == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     permissions:
@@ -84,12 +95,12 @@ jobs:
     env:
       TAG: ${{ needs.verify.outputs.tag }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
         with:
           name: demo-${{ needs.verify.outputs.tag }}-${{ github.sha }}
           path: react/dist-demo
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
       - run: npm install --global firebase-tools@16.0.1
@@ -110,14 +121,14 @@ jobs:
           echo "已驗證 [展示站](https://asusing-demo.web.app/?demo=play) · $TAG · $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
 
   release:
-    name: 發布 GitHub Release ${{ needs.verify.outputs.tag }}
+    name: 發布 GitHub Release
     needs: [verify, deploy-demo]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - name: 使用已部署版本的發行說明
