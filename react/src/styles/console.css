@@ -32,6 +32,26 @@
 .pair{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:20px}
 .pair .row{font-size:14px;gap:10px;padding:14px 0}
 .pair .row b{white-space:nowrap;color:var(--red)}
+.pair.dashboardCards{align-items:stretch;gap:14px}
+.dashboardCards .card{min-width:0;margin:0;padding:14px 18px;background:var(--card);border-radius:var(--radius-panel)}
+.dashboardCards .card h3{margin:0;line-height:44px;font-size:18px}
+.dashboardCards .card>small,.loginPeople time{color:var(--muted);font-size:13px}
+.loginTitle,.loginPeople li{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.loginTitle strong,.loginTitle button{color:var(--active)}
+.loginTitle button{font-size:14px;min-height:44px;padding:0 0 0 8px}
+.loginPeople,.loginBars{list-style:none;margin:0;padding:0;font-variant-numeric:tabular-nums}
+.loginPeople li{min-height:46px;font-size:15px}
+.loginPeople li+li{border-top:1px solid var(--line)}
+.loginPeople time{flex:none}
+.loginBars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:end;height:146px;margin:4px 0 8px}
+.loginBars li{display:grid;justify-items:center;font-size:14px;color:var(--active)}
+.loginBars i{width:min(55%,36px);background:#77a59b;border-radius:5px 5px 0 0;margin-top:3px}
+.loginBars li:last-child i{background:var(--active)}
+.loginBars time{width:100%;border-top:1px solid var(--line);padding-top:4px;color:var(--muted);font-size:13px;text-align:center;letter-spacing:0}
+@media(max-width:380px){
+ .dashboardCards .card{padding:10px 12px}
+ .loginBars time{font-size:12px}
+}
 .sheet{overflow:auto;margin:16px 0;border:1px solid var(--line);background:var(--card);border-radius:13px}
 .sheet table{width:100%;border-collapse:collapse;text-align:left;font-size:14px}
 .sheet th,.sheet td{padding:11px 13px;overflow-wrap:anywhere}
@@ -358,5 +378,4 @@ button[aria-busy=true]:before{content:"";display:inline-block;width:14px;height:
  .staffMode .metrics button{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px;padding:10px;font-size:14px;letter-spacing:0}
  .staffMode .metrics strong{font-size:23px;line-height:1.3}
  .staffMode .metrics small{grid-column:1/-1;overflow-wrap:anywhere}
- .upcomingCourses .barTop{margin-bottom:8px}
 }

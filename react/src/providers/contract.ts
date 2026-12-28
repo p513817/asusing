@@ -21,11 +21,14 @@ export type Activity = readonly [
   form?: number | null, teacherIds?: string[] | null
 ]
 export type BrowserStore = Pick<Storage,'getItem'|'setItem'|'removeItem'>
+export type LoginStats = {last: Map<string,number>; daily: Map<string,number>}
 
 // Synchronous contract for the local demo. Remote operations need async UI handling.
 export interface ClubProvider {
   signIn(accounts: Accounts, user: string, password: string): Identity | null
   reservedUser: string
+  loginStats(): LoginStats
+  recordLogin(user: string, timestamp: number): boolean
   load(): unknown
   isStale(): boolean
   save(state: unknown): boolean

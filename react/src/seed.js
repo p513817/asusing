@@ -163,7 +163,16 @@ if(playMode){
     const user=db.groups[0][1]
     db.leave[user+':'+i]=[user,i,'出差']
    }
-   if(full)seedFullPlayground(db,playScene.id)
+   if(full){
+    seedFullPlayground(db,playScene.id)
+    const members=db.groups.flat()
+    let index=0
+    for(const [day,count] of [3,6,4,8,2,5,3].entries()){
+     for(let i=0;i<count&&members.length;i++){
+      services.state.recordLogin(members[index++%members.length],clubNow()-(6-day)*86400000-(count-i)*1920000)
+     }
+    }
+   }
   }
   if(playScene.id==='closed'){
    const student=db.groups[db.codes.indexOf('A')]?.[1]

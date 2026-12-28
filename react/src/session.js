@@ -83,7 +83,10 @@ function applyIdentity(identity){
  clearAdminFilters()
  const initialLogin=db.signedOut
  auth=identity.role==='admin';activeGroup=-1;eventTab=null;resetEditors();db.signedOut=false
- if(!auth)db.user=identity.user
+ if(!auth){
+  db.user=identity.user
+  if(!playMode)services.state.recordLogin(db.user,clubNow())
+ }
  go(auth?6:0)
  if(initialLogin)loginNotes.play()
 }

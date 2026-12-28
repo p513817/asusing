@@ -250,40 +250,6 @@ function manageGroup(i=-1,remove=false){
  commit()
  })
 }
-async function readRoster(input){
- const file=input.files[0];if(!auth||!file)return
- const form=input.form,submit=form.querySelector('[type=submit]'),names=form.elements.names
- const label=submit.textContent
- submit.disabled=input.disabled=names.readOnly=true
- const preview=form.querySelector('#rosterPreview')
- preview.setAttribute('aria-busy','true')
- preview.textContent='正在讀取學員名單…'
- submit.setAttribute('aria-busy','true')
- submit.textContent='讀取中…'
- try{
-  const rows=(await file.text()).replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim()).map(x=>x.split(',').map(v=>v.trim().replace(/^"|"$/g,'').replaceAll('""','"')))
-  if(!input.isConnected||!auth)return
-  if(rows[0]?.[0]==='帳號')rows.shift()
-  if(!rows.length){
-   preview.textContent='檔案中沒有學員資料。原有輸入已保留。'
-   return window.studio.showNotice('檔案中沒有學員資料，請確認內容。','warning')
-  }
-  names.value=rows.map(parts=>parts.join(',')).join('\n')
-  names.dispatchEvent(new Event('input',{bubbles:true}))
-  if(!preview.classList.contains('invalidRoster'))flowNotice('已讀取 '+rows.length+' 筆資料，請確認後再新增。',false,true)
- }catch{
-  if(input.isConnected){
-   preview.textContent='讀取失敗。原有輸入已保留，請重新選擇 CSV。'
-   flowNotice(preview.textContent,true)
-  }
- }finally{
-  submit.disabled=input.disabled=names.readOnly=false
-  preview.removeAttribute('aria-busy')
-  submit.removeAttribute('aria-busy')
-  submit.textContent=label
-  input.value=''
- }
-}
 function parseRoster(text){
  const reserved=[services.auth.reservedUser,...db.retired,...db.groups.flat()]
  const seen=new Set(reserved.map(u=>u.toLowerCase())),list=[]
@@ -312,7 +278,7 @@ function previewRoster(input){
 function bulkAdd(){
  if(!db.groups.length)return manageGroup()
  if(!auth)return
- editorPage('批次新增學員','<section class="editorSection wide"><h3>學員資料</h3><label>加入群組<select name="group">'+groupOpts(activeGroup)+'</select></label><label>匯入 CSV（帳號、顯示名稱）<input type="file" accept=".csv,text/csv" onchange="readRoster(this)"></label><label>每行一位，填入帳號或「帳號,顯示名稱」<textarea rows="6" name="names" aria-describedby="rosterPreview" oninput="previewRoster(this)" required placeholder="Luna,小月&#10;Kei,小圭"></textarea></label><small>示範帳密相同，請使用虛構帳號。</small><p id="rosterPreview" role="status"></p></section>',f=>{
+ editorPage('批次新增學員','<section class="editorSection wide"><h3>學員資料</h3><label>加入群組<select name="group">'+groupOpts(activeGroup)+'</select></label><label>每行一位，可直接貼上帳號與顯示名稱兩欄<textarea rows="6" name="names" aria-describedby="rosterPreview" oninput="previewRoster(this)" required placeholder="Luna,小月&#10;Kei,小圭"></textarea></label><small>示範帳密相同，請使用虛構帳號。</small><p id="rosterPreview" role="status"></p></section>',f=>{
  const {list,error,start,end}=parseRoster(f.get('names'))
  const input=$('desk').elements?.names
  if(error||!list.length){

@@ -38,7 +38,6 @@ type RowAction={label:string;icon:keyof typeof rowIcons;run:()=>void}
 type Grid={
   nearest?:()=>void
   extraActions?:(id:string)=>RowAction[]
-  preview?:boolean
   roster?:Roster
   preferences?:Preferences
   labels:string[]; primary:string; items:Item[]; facets:string[]
@@ -47,7 +46,6 @@ type Grid={
 export type Sheet={
   nearest?:()=>void
   extraActions?:Grid['extraActions']
-  preview?:boolean
   roster?:Roster;attributes:Attributes[]
   preferences:Preferences; head:string[]; rows:(string|number)[][]; opens:string[]|null; months:string[]
   primary:number; kind?:ListKind; sync:()=>void
@@ -110,7 +108,7 @@ export function sheetModel(spec:Sheet):Grid{
   })
   if(preferences&&next.size)statusHistory.set(preferences,next)
   const facets=kind==='events'?['月份','對象','狀態']:kind==='courses'?['月份','群組','老師','狀態','類型']:kind==='leaves'?['月份','狀態']:['對象','狀態','角色','分類','置頂'].filter(k=>labels.includes(k))
-  return {nearest:spec.nearest,extraActions:spec.extraActions,preview:spec.preview,roster:spec.roster,items,labels,primary:labels[primary],kind,sync,facets,preferences}
+  return {nearest:spec.nearest,extraActions:spec.extraActions,roster:spec.roster,items,labels,primary:labels[primary],kind,sync,facets,preferences}
 }
 
 // Bridge the existing batch actions to the mounted table.
@@ -225,7 +223,7 @@ export function AdminDataTable({grid}:{grid:Grid}){
         table.setRowSelection(selected)
     }
     gridActions.saved=(label,keys)=>{
-      if(grid.preview||label!==primary)return false
+      if(label!==primary)return false
       const saved=new Set(keys.map(String))
       const filtered=table.getFilteredRowModel().rowsById
       const hidden=table.getCoreRowModel().rows.filter(r=>r.original.pick!==undefined&&saved.has(r.original.pick)&&!filtered[r.id])
@@ -330,7 +328,7 @@ export function AdminDataTable({grid}:{grid:Grid}){
   const type=panel?.mode
   const finish=()=>{close();panel?.anchor.focus({preventScroll:true})}
   return <div className="adminGrid" ref={root} tabIndex={-1}>
-    {!grid.preview&&tools}
+    {tools}
     {panel&&<ResponsivePopover key={panel.mobile?'mobile':facet} anchor={panel.anchor}
       back={panel.mobile&&!menu?()=>setPanel({...panel,mode:'menu',label:menuTitle}):undefined} title={type==='columns'?'顯示欄位':type==='sort'?'排序方式':facet} close={close}>
       <div className={menu?'gridFields gridMenu':'gridFields'}>
@@ -384,7 +382,7 @@ export function AdminDataTable({grid}:{grid:Grid}){
         className={member?'pickAllMembers':'pickAllRows'} aria-label="全選本頁"
         onChange={e=>table.toggleAllPageRowsSelected(e.target.checked)}/></label></th>:
         <th key={label} aria-sort={dir?dir==='asc'?'ascending':'descending':undefined}>
-          {grid.preview||fixed(label)?label:<button type="button" className="gridSort" onClick={()=>toggleSort(label)}>{label}<span aria-hidden="true">{dir?dir==='asc'?'↑':'↓':'↕'}</span></button>}
+          {fixed(label)?label:<button type="button" className="gridSort" onClick={()=>toggleSort(label)}>{label}<span aria-hidden="true">{dir?dir==='asc'?'↑':'↓':'↕'}</span></button>}
         </th>
     })}</tr></thead><tbody>{rows.map((row,i)=>{
       const item=row.original
@@ -434,15 +432,15 @@ export function AdminDataTable({grid}:{grid:Grid}){
     {!total&&<p className="flowEmpty" role="status">沒有符合條件的資料。<button type="button" onClick={()=>{
       clear()
     }}>清除搜尋與條件</button></p>}
-    {!grid.preview&&<div className="gridPager" role="group" aria-label="表格分頁">
+    <div className="gridPager" role="group" aria-label="表格分頁">
       <span role="status">{total} 筆</span>
       <label>每頁<select aria-label="每頁" value={pagination.pageSize} onChange={e=>{resetPage();table.setPageSize(+e.target.value)}}>
         {[10,20,50,100].map(n=><option key={n}>{n}</option>)}</select></label>
-      {count>1&&<>
+      {count>1&&<div className="gridPageSteps">
       <button disabled={!table.getCanPreviousPage()} onClick={()=>page(-1)}>上一頁</button>
       <span>{pagination.pageIndex+1} / {count}</span>
       <button disabled={!table.getCanNextPage()} onClick={()=>page(1)}>下一頁</button>
-      </>}
-    </div>}
+      </div>}
+    </div>
   </div>
 }

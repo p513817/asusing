@@ -1,4 +1,4 @@
-import type {Admin, BrowserStore, ClubProvider} from './contract'
+import type {Admin, BrowserStore, ClubProvider, LoginStats} from './contract'
 
 export function mockProvider(key: string, admin: Admin,
   persistent: () => BrowserStore, session: () => BrowserStore): ClubProvider {
@@ -8,6 +8,22 @@ export function mockProvider(key: string, admin: Admin,
   }
   // Compare the original bytes so legacy records need no revision field.
   let snapshot: string | null = null
+  // Keep logins independent of the editable club snapshot in other tabs.
+  const loginKey = key + ':logins'
+  function loginStats(): LoginStats {
+    try {
+      const data = JSON.parse(persistent().getItem(loginKey) ?? '{}')
+      const last = new Map<string,number>(data.last)
+      const daily = new Map<string,number>(data.daily)
+      for (const [user, t] of last) {
+        if (typeof user !== 'string' || !Number.isSafeInteger(t) || t < 0 || t > 8e15) last.delete(user)
+      }
+      for (const [day, n] of daily) {
+        if (!Number.isSafeInteger(n) || n < 1) daily.delete(day)
+      }
+      return {last, daily}
+    } catch { return {last:new Map(), daily:new Map()} }
+  }
   function isStale() {
     try { return (persistent().getItem(key) ?? null) !== snapshot }
     catch { return false }
@@ -21,6 +37,18 @@ export function mockProvider(key: string, admin: Admin,
   }
   return {
     isStale,
+    loginStats,
+    recordLogin(user, timestamp) {
+      return attempt(() => {
+        const {last, daily} = loginStats()
+        const day = (offset: number) => new Date(timestamp + 28800000 - offset*86400000).toISOString().slice(0,10)
+        last.set(user, timestamp)
+        daily.set(day(0), (daily.get(day(0)) ?? 0) + 1)
+        const start = day(6)
+        for (const date of daily.keys()) if (date < start) daily.delete(date)
+        persistent().setItem(loginKey, JSON.stringify({last:[...last], daily:[...daily]}))
+      })
+    },
     reservedUser: admin.user,
     signIn(accounts, user, password) {
       if (!user || !password) return null
@@ -37,7 +65,7 @@ export function mockProvider(key: string, admin: Admin,
       } catch { return null }
     },
     save: state => attempt(() => write(JSON.stringify(state))),
-    reset: () => attempt(() => write(null)),
+    reset: () => attempt(() => { write(null); persistent().removeItem(loginKey) }),
     drafts: {
       read(name) {
         try { return session().getItem(name) } catch { return null }
