@@ -1,7 +1,9 @@
 ﻿import {useLayoutEffect,useRef,useState} from 'react'
 import {flushSync} from 'react-dom'
 import {ChevronLeft,ChevronRight,ChevronsLeft,ChevronsRight,X} from 'lucide-react'
-import {mountDialog,useModal} from './Dialog'
+import {dismissBackdrop,mountDialog,useModal} from './Dialog'
+
+import {dismissDialog} from './dialogMotion'
 
 declare const taipeiDay:()=>string
 const iso=(day:Date)=>day.toISOString().slice(0,10)
@@ -41,7 +43,7 @@ function CalendarPicker({input,dispose,restoreFocus}:{input:HTMLInputElement;dis
   }
   useLayoutEffect(focusDay,[])
   function choose(value:string){
-    dialog.current?.close()
+    dismissDialog(dialog.current)
     commit(input,value)
   }
   const navigation=(n:number,name:string,Icon:typeof ChevronLeft)=>
@@ -49,9 +51,9 @@ function CalendarPicker({input,dispose,restoreFocus}:{input:HTMLInputElement;dis
   return <dialog className="datePicker" ref={dialog} aria-label={label} onClose={()=>{
     dispose()
     if(restoreFocus&&input.isConnected)input.focus({preventScroll:true})
-  }} onClick={e=>{if(e.target===e.currentTarget)dialog.current?.close()}}>
+  }} onClick={dismissBackdrop}>
     <div className="dateCard">
-      <div className="dateTitle"><span>{label}</span><button type="button" aria-label="關閉日期選擇器" onClick={()=>dialog.current?.close()}><X size={19}/></button></div>
+      <div className="dateTitle"><span>{label}</span><button type="button" aria-label="關閉日期選擇器" onClick={()=>dismissDialog(dialog.current)}><X size={19}/></button></div>
       <div className="dateNav">
         {navigation(-12,'上一年',ChevronsLeft)}{navigation(-1,'上個月',ChevronLeft)}
         <strong aria-live="polite">{year} 年 {month+1} 月</strong>
@@ -102,12 +104,12 @@ function TimePicker({input,dispose,restoreFocus}:{input:HTMLInputElement;dispose
   return <dialog className="datePicker" ref={dialog} aria-label={title} onClose={()=>{
     dispose()
     if(restoreFocus&&input.isConnected)input.focus({preventScroll:true})
-  }} onClick={e=>{if(e.target===e.currentTarget)dialog.current?.close()}}>
+  }} onClick={dismissBackdrop}>
     <div className="dateCard">
-      <div className="dateTitle">{title}<button type="button" aria-label="關閉時間選擇器" onClick={()=>dialog.current?.close()}><X size={19}/></button></div>
+      <div className="dateTitle">{title}<button type="button" aria-label="關閉時間選擇器" onClick={()=>dismissDialog(dialog.current)}><X size={19}/></button></div>
       <div className="timeColumns">{column('時',24,hour,setHour)}{column('分',60,minute,setMinute)}</div>
-      <div className="dateFoot"><button type="button" onClick={()=>dialog.current?.close()}>取消</button>
-        <button type="button" onClick={()=>{dialog.current?.close();commit(input,value)}}>套用 {value}</button></div>
+      <div className="dateFoot"><button type="button" onClick={()=>dismissDialog(dialog.current)}>取消</button>
+        <button type="button" onClick={()=>{dismissDialog(dialog.current);commit(input,value)}}>套用 {value}</button></div>
     </div>
   </dialog>
 }

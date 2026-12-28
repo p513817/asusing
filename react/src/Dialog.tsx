@@ -1,5 +1,6 @@
 import {useId,useLayoutEffect,useRef,type ReactNode} from 'react'
 import {createRoot} from 'react-dom/client'
+import {enterDialog,resetDialogMotion,dismissDialog} from './dialogMotion'
 import {X} from 'lucide-react'
 
 // Pair native modal focus management with React mount and unmount.
@@ -7,20 +8,35 @@ export function useModal(){
   const ref=useRef<HTMLDialogElement>(null)
   useLayoutEffect(()=>{
     const node=ref.current!
+    const cancel=(event:Event)=>{event.preventDefault();dismissDialog(node)}
+    node.addEventListener('cancel',cancel)
     node.showModal()
-    return ()=>node.close()
+    enterDialog(node)
+    return ()=>{
+      node.removeEventListener('cancel',cancel)
+      resetDialogMotion(node)
+      node.close()
+    }
   },[])
   return ref
 }
 
-type Props={title:string;className?:string;close:()=>void;children:ReactNode}
-export function Dialog({title,className='scheduleDialog',close,children}:Props){
+export function dismissBackdrop(event:React.MouseEvent<HTMLDialogElement>){
+  const dialog=event.currentTarget
+  if(event.target!==dialog)return
+  const {top,bottom,left,right}=dialog.getBoundingClientRect()
+  const {clientX:x,clientY:y}=event
+  if(x<left||x>right||y<top||y>bottom)dismissDialog(dialog)
+}
+
+type Props={title:string;dismissOnBackdrop?:boolean;className?:string;close:()=>void;children:ReactNode}
+export function Dialog({title,dismissOnBackdrop,className='scheduleDialog',close,children}:Props){
   const ref=useModal()
   const id=useId()
-  return <dialog ref={ref} className={className} aria-labelledby={id} onClose={close}>
+  return <dialog ref={ref} className={className} onClick={dismissOnBackdrop?dismissBackdrop:undefined} aria-labelledby={id} onClose={close}>
     <div className="flex">
       <h2 id={id}>{title}</h2>
-      <button type="button" aria-label="關閉" onClick={()=>ref.current?.close()}><X size={18} aria-hidden="true"/></button>
+      <button type="button" aria-label="關閉" onClick={()=>dismissDialog(ref.current)}><X size={18} aria-hidden="true"/></button>
     </div>
     {children}
   </dialog>

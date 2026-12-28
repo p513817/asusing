@@ -28,34 +28,34 @@ export function FilterChip({name,label,remove}:{name:string;label:string;remove:
   }}>{label}<span aria-hidden="true">×</span></button>
 }
 
-export function ScheduleFilters({groups,teachers,initial,change,beforeOpen}:ScheduleFiltersProps & {beforeOpen:()=>void}){
-  const [open,setOpen]=useState(false)
-  const [draft,setDraft]=useState<Criteria>({})
+const filterTitle='篩選行事曆'
+export function ScheduleFilterButton({initial,open}:{initial:Criteria;open:()=>void}){
   const count=filterKeys.filter(key=>initial[key]).length
-  const label='篩選行事曆'
+  return <button type="button" className="periodSwitch filterIcon" aria-haspopup="dialog"
+    aria-label={filterTitle+(count?'，已套用 '+count+' 項':'')} onClick={open}>
+    <FilterIcon/>{filterTitle}
+    {!!count&&<span key={count}>{count}</span>}
+  </button>
+}
+
+export function ScheduleFilters({groups,teachers,initial,change,close}:ScheduleFiltersProps & {close:()=>void}){
+  const [draft,setDraft]=useState(initial)
   const fields:[keyof typeof filterLabels,(Option|string)[]][]=[['group',groups],['teacher',teachers]]
-  return <>
-    <button type="button" className="periodSwitch filterIcon" aria-haspopup="dialog" aria-label={label+(count?'，已套用 '+count+' 項':'')}
-      onClick={()=>{beforeOpen();setDraft(initial);setOpen(true)}}>
-      <FilterIcon/>{label}
-      {!!count&&<span key={count}>{count}</span>}
-    </button>
-    {open&&createPortal(<Dialog title={label} close={()=>setOpen(false)}>
-      <div className="filterFields">
-        {fields.map(([key,items])=>
-          <div key={key}>{filterLabels[key]}<Choice label={'篩選'+filterLabels[key]} value={draft[key]||''} search={key==='teacher'||items.length>8}
-            change={v=>setDraft({...draft,[key]:v})} options={[{value:'',label:'所有'+filterLabels[key]},
-              ...items.map(item=>typeof item==='string'?{label:item,value:item}:{value:item.id,label:item.name})]}/></div>)}
-      </div>
-      <div className="scheduleChoices dialogActions">
-        <button type="button" onClick={()=>setDraft({})}>重設條件</button>
-        <button type="button" className="btn" onClick={()=>{
-          setOpen(false)
-          change(draft)
-        }}>套用篩選</button>
-      </div>
-    </Dialog>,document.body)}
-  </>
+  return createPortal(<Dialog dismissOnBackdrop title={filterTitle} close={close}>
+    <div className="filterFields">
+      {fields.map(([key,items])=>
+        <div key={key}>{filterLabels[key]}<Choice label={'篩選'+filterLabels[key]} value={draft[key]||''} search={key==='teacher'||items.length>8}
+          change={v=>setDraft({...draft,[key]:v})} options={[{value:'',label:'所有'+filterLabels[key]},
+            ...items.map(item=>typeof item==='string'?{label:item,value:item}:{value:item.id,label:item.name})]}/></div>)}
+    </div>
+    <div className="scheduleChoices dialogActions">
+      <button type="button" onClick={()=>setDraft({})}>重設條件</button>
+      <button type="button" className="btn" onClick={()=>{
+        close()
+        change(draft)
+      }}>套用篩選</button>
+    </div>
+  </Dialog>,document.body)
 }
 
 export type DateInterval={start?:string;end?:string}

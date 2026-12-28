@@ -58,7 +58,7 @@ function currentView(){
  if(db.signedOut)return {kind:'login',art:$('art').innerHTML,login:authenticate}
  if(auth&&editor)return {kind:'admin',html:editorHtml()}
  if(page===1)return calendarModel()
- if(auth)return {kind:'admin',html:(adminPages[page]||polls)(),list:adminList(page)}
+ if(auth)return {kind:'admin',html:(adminPages[page]||polls)()}
  if(page===3)return eventModel()
  if(page===7)return {kind:'courses',
   lessons:db.courses.map((_,i)=>i).filter(canCourse).map(lessonInfo).sort((a,b)=>lessonStart(a.i)-lessonStart(b.i))}
@@ -69,6 +69,7 @@ const routeActions=new Map(adminRoutes.map(i=>[i,()=>go(i)]))
 function present(){
  const routes=db.signedOut?[]:auth?adminRoutes:memberRoutes
  return {play:playMode?playModel():null,view:currentView(),identity:db.signedOut?'':auth?'管理員':memberName(db.user),admin:auth,
+  header:auth&&!db.signedOut?adminHeader(page,editor):undefined,
   links:routes.map(i=>({id:i,label:auth?adminNames[i]:i===7?'課程':names[i],
    icon:i===7?'M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20':paths[i]||extraIcons[i],
    active:page===i||page===6&&i===0,open:routeActions.get(i)}))}

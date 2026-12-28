@@ -34,10 +34,6 @@ dialog.scheduleConfirm{inset:0;margin:auto;width:min(510px,92vw);padding:22px}
 dialog.teacherDialog{margin:auto;overflow-wrap:anywhere}
 dialog.teacherDialog .dayContent{overflow:auto;overscroll-behavior:contain;padding:0 22px 20px}
 dialog.teacherDialog h2{color:inherit}
-@media(prefers-reduced-motion:no-preference){
- .teacherDialog[open]{animation:profileEnter .18s var(--settle)}
-}
-@keyframes profileEnter{from{opacity:0;translate:0 6px}to{opacity:1;translate:0 0}}
 .teacherDialog h2,.teacherBio h3{margin:0}
 .teacherBio{padding:16px 0;border-bottom:1px solid var(--line)}
 .teacherBio strong{display:block;color:var(--tag-ink);margin-top:10px}
@@ -48,18 +44,17 @@ button.teacherLink{color:var(--tag-ink);background:var(--tag-soft);min-height:44
 #app section.flowSummary button.nextLesson strong{font-size:clamp(19px,3vw,23px);line-height:1.4}
 .nextLesson span{font-size:14px;line-height:1.6;letter-spacing:normal}
 .scheduleList{width:min(100%,820px);margin:0 auto 32px}
-.scheduleAnchor{--dock:20px}
+.scheduleAnchor{--dock:max(20px,env(safe-area-inset-bottom));--edge:max(16px,env(safe-area-inset-right));--menu-width:198px}
 .historyCaption{margin:4px 0;color:var(--muted);font-size:14px}
 .scheduleList .timelineMonth:first-child{margin-top:0}
 .scheduleList{padding-bottom:54px}
-#app .scheduleFab{position:fixed;bottom:var(--dock);right:max(16px,env(safe-area-inset-right));z-index:4;display:grid;place-items:center;width:50px;height:50px;border-radius:50%;color:var(--card);background:var(--tag-ink);box-shadow:0 4px 14px #102f2940;border:1px solid #ffffff66}
+#app .scheduleFab{position:fixed;bottom:var(--dock);right:var(--edge);z-index:4;display:grid;place-items:center;width:50px;height:50px;border-radius:50%;color:var(--card);background:var(--tag-ink);box-shadow:0 4px 14px #102f2940;border:1px solid #ffffff66}
 #app .scheduleFab svg{width:23px;height:23px}
-.schedulePanel[popover]{position:fixed;inset:auto max(16px,env(safe-area-inset-right)) calc(var(--dock) + 62px) auto;margin:0;width:min(198px,100vw - 32px);max-height:calc(100dvh - var(--dock) - 76px);padding:6px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:var(--selection-shadow);transform-origin:bottom right}
 .scheduleFab[data-filtered=true]:after{content:"";position:absolute;top:1px;right:1px;background:var(--red);width:10px;height:10px;border:2px solid var(--card);border-radius:50%}
 .schedulePanel :is(.periodSwitch,.timelineFilter){position:relative;display:flex;width:100%;min-height:48px;align-items:center;gap:11px;margin:0;padding:8px 12px;border-radius:12px;color:var(--tag-ink);letter-spacing:0;font-size:15px;cursor:pointer}
 .periodSwitch span{margin-left:auto;font-size:13px;min-width:23px;line-height:23px;background:var(--tag-soft);border-radius:12px}
 .timelineFilter span:last-child{margin-left:auto}
-.schedulePanel:has(.monthChoices){width:min(264px,100vw - 32px);overflow:auto;overscroll-behavior:contain}
+.schedulePanel:has(.monthChoices){--menu-width:264px}
 .monthChoices [role=group]{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
 .monthChoices strong{grid-column:1/-1;padding:12px 10px 4px;color:var(--muted);font-size:14px}
 .schedulePanel .monthChoices button{min-height:44px;width:100%;font-size:15px;color:var(--tag-ink);border-radius:12px}
@@ -70,19 +65,18 @@ button.teacherLink{color:var(--tag-ink);background:var(--tag-soft);min-height:44
 .timelineFilter[data-active=true]{background:var(--tag-soft)}
 @media(hover:hover) and (pointer:fine){.schedulePanel :is(.periodSwitch,.timelineFilter):hover{background:var(--tag-soft)}}
 .schedulePanel :is(.periodSwitch:focus-visible,.timelineFilter:focus-visible,.monthChoices button:focus-visible){outline:2px solid var(--ring);outline-offset:-2px}
-:is(.scheduleFab,.fabTrigger) :is(.toolDots,.toolClose){transform-origin:12px 12px}
-:is(.scheduleFab,.fabTrigger) .toolClose{opacity:0;transform:rotate(-45deg) scale(.72)}
-:is(.scheduleAnchor,.adminFab):has(:popover-open) .toolDots{opacity:0;transform:rotate(45deg) scale(.72)}
-:is(.scheduleAnchor,.adminFab):has(:popover-open) .toolClose{opacity:1;transform:none}
+.scheduleFab :is(.toolDots,.toolClose){transform-origin:12px 12px}
+.scheduleFab .toolClose{opacity:0;transform:rotate(-45deg) scale(.72)}
+.scheduleAnchor:has(:popover-open) .toolDots{opacity:0;transform:rotate(45deg) scale(.72)}
+.scheduleAnchor:has(:popover-open) .toolClose{opacity:1;transform:none}
 @media(max-width:760px){
- .scheduleAnchor{--dock:calc(var(--member-nav-height,44px) + 20px + env(safe-area-inset-bottom))}
+ body:not(.staffMode) .scheduleAnchor{--dock:calc(var(--member-nav-height,44px) + 20px + env(safe-area-inset-bottom))}
  @media(prefers-reduced-motion:no-preference){
   body:not(.staffMode) #app .scheduleFab,body:not(.staffMode) .schedulePanel[popover]{transition:bottom .18s ease-out}
  }
 }
 @media(prefers-reduced-motion:no-preference){
- :is(.scheduleFab,.fabTrigger) :is(.toolDots,.toolClose){transition:opacity .14s ease-out,transform .2s var(--settle)}
- .schedulePanel:popover-open{animation:showTools .2s cubic-bezier(.2,.75,.3,1)}
+ .scheduleFab :is(.toolDots,.toolClose){transition:opacity .14s ease-out,transform .2s var(--settle)}
 }
 @keyframes showTools{from{opacity:0;transform:translateY(6px) scale(.94)}}
 .timelineMonth h3{position:sticky;top:-14px;z-index:1;background:#f3f4ee}
@@ -136,8 +130,8 @@ dialog.memberDetail button.teacherLink{margin:0 0 12px;padding-inline:14px;borde
 @media(hover:hover) and (pointer:fine){
  .scheduleChoices button:not(.btn):enabled:hover{background:var(--field-line)}
 }
-#app dialog.scheduleDialog{position:fixed;inset:0;margin:auto;width:min(460px,calc(100% - 32px));height:fit-content;max-height:88dvh;border-radius:20px;padding:22px;color:var(--ink);text-align:left}
-#app .scheduleDialog>.flex:first-child{position:static;margin:0 0 16px;padding:0;border:none}
+dialog.scheduleDialog{position:fixed;inset:0;margin:auto;width:min(460px,calc(100% - 32px));height:fit-content;max-height:88dvh;border-radius:20px;padding:22px;color:var(--ink);text-align:left}
+.scheduleDialog>.flex:first-child{position:static;margin:0 0 16px;padding:0;border:none}
 .scheduleDialog h2{margin:0;font-size:20px}
 .scheduleDialog p{font-size:14px;color:var(--muted);line-height:1.6;margin:0 0 16px}
 .scheduleDialog p[role=alert]{color:var(--red);margin:10px 0 0}
@@ -186,7 +180,7 @@ dialog.memberDetail button.teacherLink{margin:0 0 12px;padding-inline:14px;borde
 .history .scheduleRow{background:var(--surface)}
 .scheduleRow small span:first-child{font-variant-numeric:tabular-nums;color:var(--tag-ink)}
 .scheduleRow small span{overflow-wrap:anywhere}
-.scheduleRow strong{text-wrap:balance}
+.scheduleRow strong,.nextLesson strong,.featuredCard .cardTitle,#dialogTitle .cardTitle{text-wrap:balance}
 @media(max-width:480px){
  .timelineMonth{--axis:43px}
  .dayStamp{padding-right:9px}
@@ -263,8 +257,8 @@ dialog.scheduleConfirm h2::before,dialog.scheduleDialog h2::before,dialog.playPa
  margin-right:.45em;background:#da8065;transform:rotate(16deg)
 }
 @media(max-width:480px),(max-height:620px){
- dialog.scheduleConfirm,#app dialog.scheduleDialog{padding:16px}
- dialog.scheduleConfirm h2,#app dialog.scheduleDialog h2{font-size:18px}
+ dialog.scheduleConfirm,dialog.scheduleDialog{padding:16px}
+ dialog.scheduleConfirm h2,dialog.scheduleDialog h2{font-size:18px}
  .scheduleConfirm .confirmBody{margin:12px 0;line-height:1.6}
  #app .scheduleDialog>.flex:first-child{margin-bottom:10px}
 }
@@ -298,7 +292,6 @@ dialog.memberDetail .calendarEvent .joinedRow strong:before{content:'✓'}
 }
 .scheduleConfirm .actions button{border-radius:12px}
 
-@media(prefers-reduced-motion:no-preference){dialog.scheduleConfirm[open]{animation:showTools .16s ease-out}}
 
 /* Shared date fields and calendar */
 body input:is([data-date],[data-time]),#desk input:is([data-date],[data-time]){
@@ -308,8 +301,7 @@ body input[data-date],#desk input[data-date],#desk .lessonPair input[data-date]{
  appearance:none;cursor:pointer;min-width:0;padding-inline:10px 34px;
  background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23315953' stroke-width='1.7' stroke-linecap='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='3'/%3E%3Cpath d='M7 3v4m10-4v4M3 10h18'/%3E%3C/svg%3E") no-repeat right 10px center/18px;
 }
-dialog.datePicker{inset:0;height:fit-content;width:min(368px,calc(100vw - 16px));max-width:100%;max-height:94dvh;margin:auto;padding:0;border:1px solid var(--line);border-radius:22px;background:var(--card);color:var(--ink);overflow:auto}
-.datePicker::backdrop{background:rgb(23 43 38 / .32)}
+dialog.datePicker{inset:0;height:fit-content;max-width:100%;max-height:94dvh;margin:auto;padding:0;border:1px solid var(--line);border-radius:22px;background:var(--card);color:var(--ink);overflow:auto}
 .dateCard{padding:8px clamp(5px,3vw,16px);font-size:16px;font-variant-numeric:tabular-nums}
 .dateCard :is(.dateTitle,.dateNav,.dateFoot){display:flex;align-items:center;justify-content:space-between}
 .dateTitle{color:var(--muted);font-size:14px;padding-left:10px;border-bottom:1px solid var(--line)}

@@ -103,14 +103,15 @@ function conflictIds(prefix=''){
  const slots=activeSlots().filter(s=>s.date.startsWith(prefix))
  return new Set(ClubServices.conflicts(slots,[]).flatMap(({slot,other})=>[slot.id,other.id]))
 }
-function scheduleWarnings(candidates){
+function scheduleWarnings(candidates,addedTeachers=[]){
  const slots=activeSlots()
+ const names=new Map([...db.teachers,...addedTeachers].map(t=>[t.id,t.name]))
  const group=code=>code==='all'?'全社':db.labels[db.codes.indexOf(code)]||code
  return ClubServices.conflicts(candidates,slots).map(({slot,other,teachers,room,group:shared,duplicate})=>{
   const reasons=[]
   if(shared)reasons.push('班級重疊（'+group(other.scope)+'）')
   if(room)reasons.push('同一地點（'+other.place+'）')
-  if(teachers.length)reasons.push('同一老師（'+teacherNames(teachers)+'）')
+  if(teachers.length)reasons.push('同一老師（'+teachers.map(id=>names.get(id)).join('、')+'）')
   if(duplicate)reasons.push('同名同時段')
   const prefix=candidates.length>1?'「'+slot.title+'」與':''
   return prefix+(other.id.startsWith('event:')?'活動':'課程')+'「'+other.title+'」 '+other.date+' '+other.from+'–'+other.to+' · '+reasons.join('、')

@@ -4,7 +4,7 @@ function motionTime(name){
 }
 const studioMotion=(()=>{
  const reduce=matchMedia('(prefers-reduced-motion: reduce)')
- let route='',timeline=null,closing=null,opening=null
+ let route='',timeline=null,opening=null
  const ease='power3.out'
  // Leave the actual value in place for layout and assistive technology.
  function countUp(t,nodes,duration,at){
@@ -96,6 +96,7 @@ const studioMotion=(()=>{
   }
   opening?.revert()
   opening=null
+  window.studio?.resetDialogMotion?.(modal)
   modal.classList?.remove?.('motionDialog')
  }
  let dayPager=null
@@ -138,10 +139,7 @@ const studioMotion=(()=>{
   dayPager?.destroy()
   dayPager=null
   clearDay()
-  if(!closing)return
-  const pending=closing
-  closing=null
-  pending.cancel()
+  window.studio?.resetDialogMotion?.(modal)
  }
  function shiftDetail(node,direction){
   clearDay()
@@ -151,19 +149,11 @@ const studioMotion=(()=>{
  }
  function reveal(){
   if(!modal.open){cancelExit();resetDialog();return}
-  if(reduce.matches||!window.gsap?.timeline||closing||opening)return
+  if(reduce.matches||!window.gsap?.timeline||opening)return
   try{
    modal.classList.add('motionDialog')
-   if(modal.classList.contains('studentPreview')&&!modal.classList.contains('memberDetail')){
-    // Preview pop-up: rise and settle, then let the note and content follow one after another.
-    opening=window.gsap.timeline()
-    opening.from(modal,{opacity:0,y:18,scale:.96,duration:.26,ease:'power3.out'})
-    const parts=modal.querySelectorAll('.previewBody>*')
-    if(parts.length)opening.from(parts,{opacity:0,y:10,duration:.22,stagger:.05,ease:'power2.out',clearProps:'opacity,transform'},.08)
-    return
-   }
+   window.studio?.enterDialog?.(modal)
    opening=window.gsap.timeline()
-   opening.from(modal,{opacity:.55,scale:.99,duration:.12,ease})
    pollResults(modal)
    const bars=modal.querySelectorAll('.bar:not(.ballot .bar) div')
    if(bars.length)opening.from(bars,{scaleX:0,transformOrigin:'left',duration:.45,ease},.11)
@@ -173,34 +163,15 @@ const studioMotion=(()=>{
   new MutationObserver(reveal).observe(modal,{attributes:true,attributeFilter:['open']})
  }
  function dismiss(){
-  if(closing)return
-  if(reduce.matches||!modal.animate){modal.close();return}
-  try{
-   opening?.pause()
-   const {opacity,transform}=getComputedStyle(modal)
-   const target=modal.classList.contains('studentPreview')&&!modal.classList.contains('memberDetail')?'translateY(12px) scale(.96)':'scale(.99)'
-   const exit=modal.animate([{opacity,transform},{opacity:0,transform:target}],{
-    duration:motionTime("quick")*1000,easing:'cubic-bezier(.33,.17,.67,.5)',fill:'forwards'
-   })
-   const pending=closing={cancel:()=>{exit.cancel();opening?.play()}}
-   exit.onfinish=()=>{
-    if(closing!==pending)return
-    modal.close()
-    cancelExit()
-    resetDialog()
-   }
-  }catch{
-   modal.close()
-   cancelExit()
-   resetDialog()
-  }
+  if(window.studio?.dismissDialog)window.studio.dismissDialog(modal)
+  else modal.close()
  }
  modal.addEventListener?.('cancel',e=>{e.preventDefault();dismiss()})
  reduce.addEventListener('change',()=>{
   if(!reduce.matches)return
   clearDay()
   stop()
-  if(closing){cancelExit();modal.close()}
+  if(modal.hasAttribute?.('data-dismissing'))modal.close()
   resetDialog()
  })
  return {pollResults,shiftDetail,takePager,restorePager:pager=>{dayPager=pager},beforePaint,enter,dismiss,cancelExit,resetDialog,reveal,dayShift,mountDayPager}

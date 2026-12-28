@@ -223,7 +223,7 @@ function openRelationDialog(button,kind){
  const rows=list.map(item=>['<label class="pickTarget"><input type="checkbox" class="pickRel" aria-label="選取 '+esc(item.title)+'" value="'+item.key+'" '+(chosen.has(item.key)?'checked':'')+' onchange="relationChange()"></label>',
   esc(item.title)+(courseEditor?relationPreview(item):''),esc(item.date||'—'),esc(item.group||'—')])
  pop('選擇'+relationKinds[kind],searchableItems(relationKinds[kind],head,rows)+
-  '<div class="relationDialogFooter"><button id="createRelated" type="button" onclick="newRelated(&quot;'+kind+'&quot;)">＋ 新增'+relationKinds[kind]+'</button><span id="relationTotal" role="status"></span><button type="button" onclick="modal.close()">取消</button><button type="button" class="btn" onclick="applyRelationPick()">完成</button></div>')
+  '<div class="relationDialogFooter"><button id="createRelated" type="button" onclick="newRelated(&quot;'+kind+'&quot;)">＋ 新增'+relationKinds[kind]+'</button><span id="relationTotal" role="status"></span><button type="button" onclick="studioMotion.dismiss()">取消</button><button type="button" class="btn" onclick="applyRelationPick()">完成</button></div>')
  modal.className='wide'
  relationChange()
 }

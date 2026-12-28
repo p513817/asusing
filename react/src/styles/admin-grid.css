@@ -13,7 +13,7 @@
 .gridTools .grid-sort,.gridTools .gridMenuButton{display:none}
 .gridPanel{border:1px solid var(--line);color:var(--ink);background:var(--card);padding:0;overflow:auto;overscroll-behavior:contain;font-size:15px}
 .gridPopover{max-height:var(--radix-popover-content-available-height);width:min(280px,calc(100vw - 20px));z-index:100;border-radius:16px;box-shadow:0 10px 36px #14312c29}
-.gridPopover>h2,.gridSheet>header,.gridPanel footer{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:var(--card)}
+.gridPopover>h2,.gridDialog>header,.gridPanel footer{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:var(--card)}
 .gridPopover>h2{padding-bottom:0;margin:0;font-size:15px}
 .gridFields{display:grid;gap:12px;padding:16px 18px}
 .gridPanel label,.gridPager label{display:flex;align-items:center;gap:10px;margin:0;font-size:14px;min-width:0}
@@ -26,15 +26,10 @@
 .gridPanel .gridReset{flex:1}
 .gridPopover .gridDone{display:none}
 .gridPanel .gridDone{flex:2;background:var(--active);color:white}
-dialog.gridSheet{position:fixed;padding:0;inset:auto 0 0;margin:auto;width:100%;max-width:none;max-height:85dvh;border-radius:22px 22px 0 0}
-.gridSheet>header{position:sticky;top:0;z-index:1;padding-block:8px}
-.gridSheet>header button{font-size:24px;border:0;flex:0 0 44px;min-height:44px}
-.gridSheet>header strong{min-width:0;line-height:1.45;color:var(--active)}
-.gridSheet footer{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
-@media(prefers-reduced-motion:no-preference){
- dialog.gridSheet[open]:not(.editor){animation:showGridSheet .18s ease-out}
- @keyframes showGridSheet{from{transform:translateY(32px);opacity:0}}
-}
+dialog.gridDialog[open]{width:min(420px,100% - 28px);max-height:88dvh;padding:0;border-radius:20px;scroll-padding-block:64px 80px}
+.gridDialog>header{position:sticky;top:0;z-index:1;padding-block:8px}
+.gridDialog>header button{font-size:24px;border:0;flex:0 0 44px;min-height:44px}
+.gridDialog>header strong{min-width:0;overflow-wrap:anywhere;line-height:1.45;color:var(--active)}
 .staffMode .gridPanel select,.staffMode #app .gridPager select{
  color:var(--active);padding-inline:10px 28px;
  background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23315953' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 9px center
@@ -48,6 +43,11 @@ dialog.gridSheet{position:fixed;padding:0;inset:auto 0 0;margin:auto;width:100%;
 .gridPanel input[type=checkbox]{width:17px;height:18px;margin:0;accent-color:var(--red)}
 .adminGrid .sheet th .gridSort{display:inline-flex;gap:5px;align-items:center;padding:0;border:0;background:none;color:inherit;font:inherit;min-height:36px}
 .gridSort span{color:var(--muted)}
+@media(min-width:801px) and (max-width:950px){
+ .adminGrid .sheet th{padding-inline:3px}
+ .adminGrid .sheet th .gridSort{gap:2px}
+ #courseTable .tagPair .pill{white-space:nowrap}
+}
 .adminGrid th[aria-sort] .gridSort{color:var(--red)}
 .gridPager{justify-content:flex-end;margin-block:14px;font-size:14px}
 .gridPager label{margin-right:auto}
@@ -67,14 +67,14 @@ dialog.gridSheet{position:fixed;padding:0;inset:auto 0 0;margin:auto;width:100%;
  .gridMenuButton svg{width:18px;height:18px}
  .gridMenuButton:has(small){color:var(--active);background:var(--mint);border-color:currentColor}
  .gridMenuButton small{position:absolute;top:-5px;right:0;border-radius:50%;background:var(--active);color:white;font-size:12px;line-height:18px;width:18px}
- .gridSheet .gridMenu{gap:0;padding-block:0 10px;grid-template-columns:minmax(0,1fr)}
+ .gridDialog .gridMenu{gap:0;padding-block:0 10px;grid-template-columns:minmax(0,1fr)}
  .gridMenu .gridViews{display:contents}
  .gridMenu .gridOptions{display:flex;gap:10px;align-items:center;text-align:left;border:none;border-radius:0;border-bottom:1px solid var(--line);padding:8px 0;min-width:0}
  .gridMenu .gridOptions svg{flex:none}
  .gridMenu .gridOptions svg:last-child{margin-left:auto}
  .gridMenu .gridOptions small{margin-left:auto;max-width:55%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--active)}
  .gridMenu .gridOptions small+svg{margin-left:0}
- .gridSheet>header button{display:grid;place-items:center;width:44px}
+ .gridDialog>header button{display:grid;place-items:center;width:44px}
  .gridPanel fieldset{grid-template-columns:repeat(2,minmax(0,1fr))}
  .gridTools .gridOptions,.gridPanel button,.gridPager button,.gridPanel select,.gridPanel .gridChoices :is(button,label),.gridPanel fieldset label{min-height:44px}
  .gridPager{gap:8px;color:var(--muted)}
@@ -119,11 +119,11 @@ dialog.gridSheet{position:fixed;padding:0;inset:auto 0 0;margin:auto;width:100%;
 }
 .gridAction svg,.accountLight{display:none}
 .rowPopup{
- z-index:12;width:min(204px,calc(100vw - 76px));max-height:var(--radix-popover-content-available-height);
+ z-index:12;width:min(176px,calc(100vw - 88px));max-height:var(--radix-popover-content-available-height);
  overflow:auto;overscroll-behavior:contain;padding:6px;border:1px solid var(--line);border-radius:16px;
- background:var(--card);color:var(--ink);box-shadow:0 8px 28px #48372926;transform-origin:var(--radix-popover-content-transform-origin)
+ background:var(--card);color:var(--ink);box-shadow:var(--selection-shadow);transform-origin:var(--radix-popover-content-transform-origin)
 }
-.rowActionList{display:grid;gap:2px}
+.rowActionList{display:grid;gap:6px}
 .rowActionList :is(.activityRowActions,.rowOriginal){display:contents}
 .rowPopup .rowActionList [data-action=remove]{color:var(--red);border-top:1px solid var(--line);border-radius:0 0 10px 10px}
 .rowPopup .rowActionList [data-action=remove]:focus-visible{background:var(--red);color:white}
@@ -164,8 +164,6 @@ dialog.gridSheet{position:fixed;padding:0;inset:auto 0 0;margin:auto;width:100%;
  .adminGrid .sheet tr[data-list] td:is([data-label="回覆"],[data-label="近期安排"]):before{display:inline;margin:0}
  .staffMode #app .adminGrid .sheet td[data-label="回覆"] button{padding:0 6px;background:transparent;border:0;text-decoration:underline;text-underline-offset:3px}
 }
-@media(max-width:800px) and (prefers-reduced-motion:no-preference){
-}
 
 .adminGrid .sheet tr[data-pinned=true]:not(:has(input:checked)){background:#fbf1df}
 #app .adminGrid tr[data-pinned=true] .rowOpen{color:#84480e}
@@ -193,12 +191,17 @@ dialog.gridSheet{position:fixed;padding:0;inset:auto 0 0;margin:auto;width:100%;
  .adminGrid [data-list="events"] .accountLight[data-state="已結束"]{color:var(--muted)}
 }
 
-/* List chrome stays outside the scrolling grid and its animated ancestors. */
+/* All admin pages share the same title outside the scrolling content. */
 #adminPage:empty{display:none}
 #adminPage h1{margin:0;padding-left:14px;border-left:1px solid var(--line);font-size:19px;line-height:1.35;letter-spacing:.04em;white-space:nowrap;color:var(--ink)}
-body:has(#adminPage h1) header .brand{margin-right:0}
+.staffMode header .brand{margin-right:0}
 body:has(#adminPage h1) #app .adminGrid{margin-top:0}
 body:has(.adminFab) #app{padding-bottom:calc(86px + env(safe-area-inset-bottom));scroll-padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+/* Keep the floating button clear of tablet and desktop row actions. */
+@media(min-width:600px){
+ body:has(.adminFab) #app{padding-inline-end:max(var(--page-inset),76px)}
+}
+#courseTable .rowOpen{text-wrap:balance}
 .adminFab{--dock:max(18px,env(safe-area-inset-bottom));--edge:max(16px,env(safe-area-inset-right));position:fixed;bottom:var(--dock);right:var(--edge);z-index:4}
 body:has(:is(#memberActions,#bulkBar):not([hidden])) .adminFab{display:none}
 .adminFab .fabTrigger{
@@ -207,37 +210,23 @@ body:has(:is(#memberActions,#bulkBar):not([hidden])) .adminFab{display:none}
 }
 .adminFab .fabTrigger[aria-expanded=true]{background:#97331c}
 @media(hover:hover) and (pointer:fine){.adminFab .fabTrigger:hover{background:#97331c}}
-.adminFab .fabMenu{
- position:fixed;inset:auto var(--edge) calc(var(--dock) + 60px) auto;margin:0;
- padding:6px;max-width:calc(100vw - 32px);max-height:calc(100dvh - var(--dock) - 76px);
- min-width:176px;overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:16px;
- background:var(--card);color:var(--ink);box-shadow:0 8px 28px #48372926;transform-origin:bottom right
-}
+.fabMenu>div+div{margin-top:6px}
 .fabMenu button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 12px;text-align:left;border-radius:10px;font-size:15px}
 .fabMenu button svg{flex:none;color:var(--active)}
 .fabMenu button:focus-visible{background:var(--mint)}
 @media(hover:hover) and (pointer:fine){.fabMenu button:hover{background:var(--mint)}}
 @media(max-width:760px){
  #adminPage h1{font-size:16px;border:0;padding-left:3px}
- body:has(#adminPage h1) header .brand{font-size:0;gap:0}
- body:has(#adminPage h1) header .brandNote{display:block}
+ .staffMode header .brand{font-size:0;gap:0}
+ .staffMode header .brandNote{display:block}
+ .staffMode #profile{width:44px;height:44px;padding:4px;flex:none;justify-content:center;margin-left:auto}
+ .staffMode #playHost:not(:empty)~#profile{margin-left:0}
 }
-@media(max-width:420px){
- body:has(#adminPage h1) #profile{padding:4px;min-width:44px;justify-content:center}
- body:has(#adminPage h1) #profile span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
- body:has(#adminPage h1) #profile svg{display:none}
- body:has(#adminPage h1) #profile b{margin:0}
+@media(max-width:355px){
+ #adminPage h1{font-size:15px;letter-spacing:0}
 }
 @media(prefers-reduced-motion:no-preference){
  .adminFab .fabTrigger:active{transform:scale(.95)}
- .rowPopup,.adminFab .fabMenu:popover-open{animation:fabOpen .16s var(--glide)}
- .fabMenu:popover-open>div{animation:fabItem .15s var(--glide) backwards}
- .fabMenu:popover-open>div:nth-last-child(2){animation-delay:15ms}
- .fabMenu:popover-open>div:nth-last-child(3){animation-delay:30ms}
- .fabMenu:popover-open>div:nth-last-child(4){animation-delay:45ms}
- .fabMenu:popover-open>div:nth-last-child(5){animation-delay:60ms}
 }
-@keyframes fabOpen{from{opacity:0;transform:translateY(6px) scale(.94)}70%{transform:scale(1.012)}}
-@keyframes fabItem{from{opacity:0;transform:translateY(4px)}}
 
 .adminGrid .sheet tbody tr.savedRow{outline:2px solid var(--active);outline-offset:-3px;background:var(--tag-soft)}

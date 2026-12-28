@@ -1,0 +1,21 @@
+dialog{inset:0;margin:auto;transform-origin:center;overscroll-behavior:contain}
+dialog[data-dismissing]{pointer-events:none}
+dialog.datePicker[open]{width:min(368px,100% - 28px)}
+dialog.scheduleDialog>.flex:first-child{position:static;margin:0 0 12px;padding:0;border:none}
+
+/* Keep short action menus next to the trigger and clear of the bottom navigation. */
+.adminFab .fabMenu[popover],.schedulePanel[popover]{
+ position:fixed;inset:auto var(--edge) calc(var(--dock) + 60px) auto;margin:0;
+ width:min(var(--menu-width,176px),100vw - var(--edge) - 12px);
+ max-height:calc(100dvh - var(--dock) - 76px - env(safe-area-inset-top));
+ padding:6px;overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);
+ border-radius:16px;background:var(--card);color:var(--ink);box-shadow:var(--selection-shadow);transform-origin:bottom right
+}
+@media(prefers-reduced-motion:no-preference){
+ .rowPopup,.fabMenu:popover-open,.schedulePanel:popover-open{animation:actionPopup .16s var(--glide)}
+ dialog[open]::backdrop{animation:surfaceVeil .4s cubic-bezier(.215,.61,.355,1)}
+ dialog[data-dismissing]::backdrop{animation:surfaceFade .2s cubic-bezier(.33,.17,.67,.5) forwards}
+}
+@keyframes actionPopup{from{opacity:0;transform:scale(.94)}}
+@keyframes surfaceVeil{from{background-color:transparent}}
+@keyframes surfaceFade{to{background-color:transparent}}

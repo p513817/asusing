@@ -26,6 +26,7 @@ const formData=class{constructor(t){this.get=k=>t[k]??'';this.getAll=k=>t[k]??[]
 window.studio={
  ...ui,
  paint(screen){
+  document.getElementById('adminPage').textContent=screen.header?.title??''
   document.getElementById('app').innerHTML=ui.page(screen.view)
   document.getElementById('nav').innerHTML=ui.nav(screen)
  }
@@ -123,7 +124,7 @@ check(!db.news[0][5]&&!peers(intrinsicRelations(),'event:0').size,'deleted event
 const editablePoll=db.polls.length
 db.polls.push(['改前問題',2,['甲','乙','丙'],[0,0,0],'2099-01-01','all'])
 go(4);check(pollEditable(editablePoll)&&!pollEditable(0)&&app.innerHTML.includes('newPoll('+editablePoll+')')&&app.innerHTML.includes('aria-disabled="true"'),'only untouched open polls are editable')
-newPoll(editablePoll);check(editor&&app.innerHTML.includes('編輯投票')&&app.innerHTML.includes('改前問題')&&app.innerHTML.includes('丙'),'poll editor prefilled')
+newPoll(editablePoll);check(editor&&$('adminPage').textContent==='編輯投票'&&app.innerHTML.includes('改前問題')&&app.innerHTML.includes('丙'),'poll editor prefilled')
 submit({q:'改後問題',scope:'jp',opts:'一\n二',max:1,end:'2099-02-02'})
 check(db.polls[editablePoll][0]==='改後問題'&&db.polls[editablePoll][2].length===2&&db.polls[editablePoll][5]==='jp'&&db.polls[editablePoll][3].length===2&&!editor,'save edited poll in place')
 db.votes[db.groups[0][0]+':'+editablePoll]=[0];check(!pollEditable(editablePoll),'poll with votes is locked')
@@ -151,8 +152,8 @@ modal.close()
 cancelCourses([previewCourse]);check(modal.innerHTML.includes('取消 1 堂課程'),'bulk cancel asks first')
 submit({});check(meta(previewCourse).cancel,'bulk cancel applies')
 restoreCourses([previewCourse]);check(meta(previewCourse).cancel&&modal.innerHTML.includes('確認排程衝突'),'conflicting restore waits for confirmation');submit({});check(!meta(previewCourse).cancel,'bulk restore applies')
-copyCourse([previewCourse]);check(editor&&app.innerHTML.includes('複製課程'),'bulk copy opens the copy editor');closeEditor()
-copyForm([previewForm]);check(editor&&app.innerHTML.includes('表單設計'),'bulk copy opens the form editor');closeEditor()
+copyCourse([previewCourse]);check(editor&&$('adminPage').textContent==='複製課程','bulk copy opens the copy editor');closeEditor()
+copyForm([previewForm]);check(editor&&$('adminPage').textContent==='複製表單','bulk copy opens the form editor');closeEditor()
 go(9);check(app.innerHTML.includes('data-fn="copyForm"')&&app.innerHTML.includes('data-fn="exportForm"')&&!app.innerHTML.includes('moreBtn')&&!app.innerHTML.includes('學員預覽'),'form rows keep reply and edit only')
 const liveShows=shows.flatMap((x,i)=>x[10]?[]:[i])
 go(3);check(app.innerHTML.includes('pickAllRows')&&app.innerHTML.includes('data-fn="removeShows"')&&app.innerHTML.includes('previewItem(\'event\','),'event table has selection, preview and bulk delete')
@@ -259,7 +260,7 @@ moveStudents({value:'3'});const stale=toast
 moveStudents({value:'2'});stale.run()
 check(db.groups[2].includes('Ada')&&!db.groups[3].includes('Ada'),'stale undo is refused')
 flowNotice=realNotice
-activeGroup=2;check(students().includes('Ada')&&!students().includes('Demo01')&&adminList(8).actions.some(a=>a.label==='新增群組'),'group chips filter the roster')
+activeGroup=2;check(students().includes('Ada')&&!students().includes('Demo01')&&adminHeader(8).actions.some(a=>a.label==='新增群組'),'group chips filter the roster')
 activeGroup=-1;check(!(2 in adminPages)&&!adminNames[2],'group page merged into students')
 const priorTerm=db.term,priorPage=page
 previewMember()

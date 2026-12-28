@@ -1,4 +1,5 @@
 import {Trash2,Pencil,UserCheck,UserMinus,Crown,ArrowUpDown,ChevronRight,CirclePlus,SlidersHorizontal} from 'lucide-react'
+import {dismissDialog} from './dialogMotion'
 import {ResponsivePopover} from './ResponsivePopover'
 import {useCallback,useLayoutEffect,useMemo,useRef,useState} from 'react'
 import {
@@ -372,7 +373,11 @@ export function AdminDataTable({grid}:{grid:Grid}){
           if(type==='sort'){resetPage();table.resetSorting(true)}
           if(type==='columns')table.setColumnVisibility(defaultColumns)
         }}>{type==='facet'?'清除條件':'恢復預設'}</button>}
-        <button type="button" className="gridDone" onClick={finish}>顯示 {total} 筆結果</button>
+        <button type="button" className="gridDone" onClick={e=>{
+          const dialog=e.currentTarget.closest('dialog')
+          if(dialog)dismissDialog(dialog)
+          else finish()
+        }}>顯示 {total} 筆結果</button>
       </footer>}
     </ResponsivePopover>}
     <div className="sheet"><table aria-label={primary+'管理'}><thead><tr>{labels.map(label=>{

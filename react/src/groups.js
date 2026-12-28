@@ -148,8 +148,7 @@ function markEditorChips(){
  for(const box of app.querySelectorAll?.('.relationBox')||[])markPrimary(box)
 }
 function editorHtml(){
- return adminHeading(esc(editor.title))+
-  '<form id="desk" class="editorPage">'+editor.body+
+ return '<form id="desk" class="editorPage">'+editor.body+
   '<div class="editorFooter"><p id="err" role="alert" class="feedback"></p><button type="button" onclick="closeEditor()">取消</button><button class="btn" type="submit">'+esc(editor.button)+'</button></div></form>'
 }
 // Ask before dropping typed-in work; returns true when the editor page may be left.

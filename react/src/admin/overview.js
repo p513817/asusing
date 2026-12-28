@@ -15,21 +15,27 @@ function gridAction(label,click,name=label,reason=''){
 function adminHeading(title,tools=''){
  return '<div class="barTop adminHeading"><div>'+heading(title)+'</div><div class="tools">'+tools+'</div></div>'
 }
-function adminList(page){
+function adminHeader(page,editor){
+ if(editor)return {title:editor.title,actions:[]}
+ if(page===6)return {title:'管理總覽',actions:[]}
+ if(page===11)return {title:'系統設定',actions:[]}
  const action=(label,run,icon='add')=>({label,run,icon})
- let actions
+ let actions,menuLabel
  switch(page){
   case 3: actions=[action('新增活動',()=>eventEdit())];break
   case 4: actions=[action('新增投票',()=>newPoll())];break
   case 5: actions=[action('發布公告',()=>edit())];break
   case 7: actions=[action('新增課程',()=>build())];break
-  case 8: actions=[action('批次新增學員',bulkAdd,'users'),action('新增群組',()=>manageGroup(),'group')];break
+  case 8:
+   menuLabel='新增學員或群組'
+   actions=[action('批次新增學員',bulkAdd,'users'),action('新增群組',()=>manageGroup(),'group')]
+   break
   case 9: actions=[action('新增獨立表單',()=>build(-1,false,true))];break
-  case 10: actions=[];break
+  case 1:case 10: actions=[];break
   case 12: actions=[action('新增老師',()=>editTeacher())];break
   default:return
  }
- return {title:adminNames[page],actions}
+ return {title:adminNames[page],actions,menuLabel}
 }
 // Read-only student preview of one item. opens[r] is the click expression of row r (see openCall).
 const openCall=(kind,i)=>"previewItem('"+kind+"',"+i+")"
@@ -253,7 +259,7 @@ function dashboard(){
  const forms=ids().filter(i=>questions(i).length&&!formClosed(i)&&!meta(i).cancel)
  const todo=forms.reduce((n,i)=>n+missing(i).length,0)
  const metrics=[['在籍學員',db.groups.flat().filter(u=>!db.off.includes(u)).length,8,'共 '+db.groups.length+' 組'],['近期課程',coming.length,7,coming.length?'下一堂 '+scheduleDate(db.courses[coming[0]][0],true):'目前沒有課程'],['待確認請假',pendingLeaves().length,10,'查看紀錄'],['未填人次',todo,9,'共 '+forms.length+' 份進行中']]
- return adminHeading('管理總覽')+'<div class="metrics">'+metrics.map(([t,n,p,h])=>btn(t+'<strong>'+n+'</strong><small>'+h+'</small>',p===7?'openUpcomingCourses()':'go('+p+')')).join('')+'</div>'+
+ return '<div class="metrics">'+metrics.map(([t,n,p,h])=>btn(t+'<strong>'+n+'</strong><small>'+h+'</small>',p===7?'openUpcomingCourses()':'go('+p+')')).join('')+'</div>'+
  '<div class="pair dashboardCards">'+loginOverview()+'<section class="card"><h3>表單追蹤</h3>'+forms.slice(0,4).map(formProgress).join('')+'</section><section class="card"><h3>最近公告</h3>'+rows(3)+'</section></div>'
 }
 function courseTable(list){
@@ -358,7 +364,7 @@ function setTeachersActive(list,active){
  })
 }
 function settings(){
- return adminHeading('系統設定')+'<section class="card"><h3>'+esc(db.term)+'</h3><div class="settingList">'+btn('修改學期名稱','termEdit()')+(playMode?btn('切換體驗身分','openPlayControls()'):btn('以學員視角查看','previewMember()')+btn('切換帳號','account()'))+btn('重設示範','resetDemo()')+'</div><p>'+(playMode?'體驗資料只保留至重新整理或關閉分頁。':'本機示範資料只存於此瀏覽器。')+'請勿填寫真實個資。</p></section>'
+ return '<section class="card"><h3>'+esc(db.term)+'</h3><div class="settingList">'+btn('修改學期名稱','termEdit()')+(playMode?btn('切換體驗身分','openPlayControls()'):btn('以學員視角查看','previewMember()')+btn('切換帳號','account()'))+btn('重設示範','resetDemo()')+'</div><p>'+(playMode?'體驗資料只保留至重新整理或關閉分頁。':'本機示範資料只存於此瀏覽器。')+'請勿填寫真實個資。</p></section>'
 }
 function termEdit(){if(auth)panel('學期名稱',field('名稱','term',db.term,'text','required maxlength="30"'),f=>{db.term=f.get('term').trim()||db.term;commit()})}
 function filterGroup(i){

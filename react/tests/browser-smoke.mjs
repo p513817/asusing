@@ -1,4 +1,5 @@
 import {demoFiles} from '../scripts/demo.mjs'
+import {checkHeaders} from './headers.mjs'
 import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { once } from 'node:events'
@@ -27,12 +28,13 @@ try {
   const engine = (process.argv[2] ?? process.env.BROWSER) === 'webkit' ? webkit : chromium
   browser = await engine.launch()
   const url = 'http://127.0.0.1:' + server.address().port + '/club/'
+  await checkHeaders(browser,url)
+  await checkLoginStats(browser,url)
   await checkMotionFeedback(browser,url)
   await checkCompactScreens(browser,url)
   await checkScheduleCards(browser,url)
   await checkKeyboardAccess(browser,url)
   await checkSessionSafety(browser,url)
-  await checkLoginStats(browser,url)
   await checkAnnualProgram(browser,url)
   await checkScheduling(browser,url)
   await checkMobileQuestionRemoval(browser,url)
@@ -94,10 +96,10 @@ try {
           assert.ok(await lessonSummary.evaluate(opener => {
             const dialog = document.querySelector('dialog[open]')
             dialog.querySelector('button[aria-label="關閉"]').click()
-            const exit = dialog.getAnimations().find(animation => animation.effect?.getTiming().fill === 'forwards')
-            if (!exit) return false
+            const exit = gsap.getTweensOf(dialog).at(-1)
+            if (!exit || !dialog.hasAttribute('data-dismissing')) return false
             opener.click()
-            return exit.playState === 'idle' && dialog.open && dialog.contains(document.activeElement)
+            return !gsap.getTweensOf(dialog).includes(exit) && !dialog.hasAttribute('data-dismissing') && dialog.open && dialog.contains(document.activeElement)
           }))
           await page.waitForFunction(() => getComputedStyle(document.querySelector('dialog[open]')).opacity === '1')
         }
@@ -891,12 +893,12 @@ async function checkAdminGrid(browser,url){
     assert.equal(await fab.locator('.lucide-plus').count(),1)
     await fab.click()
     await fab.locator('.lucide-x').waitFor()
-    const add=p.getByRole('menuitem',{name:'批次新增'})
+    const add=p.locator('.fabMenu').getByRole('menuitem',{name:'批次新增'})
     await add.click()
     await p.getByText('批次新增學員',{exact:true}).first().waitFor()
     await p.locator('#desk .editorFooter').getByRole('button',{name:'取消'}).click()
     await p.getByRole('button',{name:'新增學員或群組'}).click()
-    await p.getByRole('menuitem',{name:'新增群組'}).waitFor()
+    await p.locator('.fabMenu').getByRole('menuitem',{name:'新增群組'}).waitFor()
     await p.keyboard.press('Escape')
     assert.equal(await p.getByLabel('每頁',{exact:true}).inputValue(),'10')
     await p.locator('.pick').first().check()
@@ -946,7 +948,7 @@ async function checkAdminGrid(browser,url){
      await p.evaluate(i=>go(i),i)
      await openGridMenu(p)
      await p.locator('.grid-sort').click()
-     assert.ok(await p.locator('dialog.gridSheet[open]').isVisible())
+     assert.ok(await p.locator('dialog.gridDialog[open]').isVisible())
      await p.click('.gridDone')
      assert.ok(await p.evaluate(()=>document.getElementById('app').scrollWidth<=document.getElementById('app').clientWidth+1))
     }
@@ -992,7 +994,7 @@ async function checkAdminGrid(browser,url){
     await p.locator('.gridPopover').waitFor({state:'hidden'})
     await openGridMenu(p)
     await p.click('[data-field=月份]')
-    assert.equal(await p.locator('.gridSheet input:checked').count(),2)
+    assert.equal(await p.locator('.gridDialog input:checked').count(),2)
     assert.equal(await p.locator('tbody tr').count(),filtered)
     assert.equal(await p.evaluate(()=>app.scrollWidth-app.clientWidth),0)
     assert.deepEqual(errors,[])
@@ -1236,8 +1238,11 @@ async function checkPlayground(browser,url){
         await actions.click()
         const menu=page.locator('.rowActionList')
         await menu.waitFor()
-        const popup=await menu.boundingBox(),trigger=await actions.boundingBox()
-        assert.ok(popup.x+popup.width<=trigger.x&&popup.y>trigger.y+trigger.height/2)
+        const popup=await page.locator('.rowPopup').boundingBox()
+        const trigger=await actions.boundingBox()
+        assert.ok(popup.x>=0&&popup.x+popup.width<=trigger.x)
+        assert.ok(popup.y>=0&&popup.y+popup.height<=page.viewportSize().height)
+        assert.ok(await menu.locator('button').evaluateAll(items=>items.every(el=>el.offsetHeight>=44)))
         assert.equal(await menu.locator('button').count(),[3,4,9,12].includes(section)?3:2)
         assert.ok(await menu.locator('button span').evaluateAll(labels=>labels.every(label=>label.offsetWidth>20)))
         assert.ok(await menu.getByRole('button',{name:'編輯'}).isVisible())
@@ -1650,6 +1655,8 @@ async function checkAnnualProgram(browser,url){
   await startDate.click()
   const picker=page.locator('.datePicker')
   await picker.waitFor()
+  const pickerBox=await picker.boundingBox()
+  assert.ok(Math.abs(pickerBox.y*2+pickerBox.height-page.viewportSize().height)<=1)
   await page.keyboard.press('ArrowRight')
   await page.keyboard.press('Enter')
   await picker.waitFor({state:'detached'})
@@ -1740,7 +1747,7 @@ async function checkAnnualProgram(browser,url){
   assert.ok(await tools.evaluate(el=>el.getBoundingClientRect().bottom<document.querySelector('#side').getBoundingClientRect().top))
   await tools.click()
   await panel.waitFor()
-  assert.ok(await panel.evaluate(el=>el.querySelector('.periodSwitch').offsetWidth>el.clientWidth-32))
+  assert.ok(await panel.evaluate(el=>el.querySelector('.periodSwitch').offsetWidth>=el.clientWidth-32))
   await page.keyboard.press('Escape')
   await panel.waitFor({state:'hidden'})
   await tools.click()

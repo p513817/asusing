@@ -64,50 +64,60 @@ function ScheduleList({label,tab,counts,filter,entries,featured}:ScheduleProps){
   </div>
 }
 
-export function ScheduleTrigger({trigger,id,label,filtered,hint}:{
-  trigger:React.Ref<HTMLButtonElement>;id:string;label:string;filtered:boolean;hint:string
+export function ScheduleActions({label,filtered,hint,title,onClose,children}:{
+  label:string;filtered:boolean;hint:string;title:string;onClose?:()=>void;children:(close:()=>void)=>ReactNode
 }){
-  return (
+  const trigger=useRef<HTMLButtonElement>(null)
+  const panel=useRef<HTMLDivElement>(null)
+  const id=useId()
+  const [open,setOpen]=useState(false)
+  function close(){
+    panel.current?.hidePopover()
+    onClose?.()
+    trigger.current?.focus({preventScroll:true})
+  }
+  return <>
     <button ref={trigger} type="button" className="scheduleFab" popoverTarget={id}
-      aria-label={label} data-filtered={filtered}>
+      aria-label={label} data-filtered={filtered} aria-controls={id} aria-expanded={open}>
       <ActionMenuIcon/><Tooltip text={hint}/>
     </button>
-  )
+    <div ref={panel} id={id} className="schedulePanel" popover="auto"
+      onToggle={e=>{setOpen(e.newState==='open');if(e.newState==='closed')onClose?.()}} role="group" aria-label={title}>
+      {children(close)}
+    </div>
+  </>
 }
 
 function ScheduleTools({label,tab,counts,filter,months,month,select}:Pick<ScheduleProps,'label'|'tab'|'counts'|'filter'> & {
   months:string[];month:string;select:(key:string)=>void
 }){
-  const trigger=useRef<HTMLButtonElement>(null)
-  const panel=useRef<HTMLDivElement>(null)
-  const id=useId()
   const [choosing,choose]=useState(false)
   const target=tab===0?1:0
   const current=(tab?'歷史':'近期')+label
   const destination=(target?'歷史':'近期')+label
-  function finish(){
-    panel.current?.hidePopover()
-    const root=trigger.current?.closest('#app')
-    if(root)root.scrollTop=0
-    trigger.current?.focus({preventScroll:true})
-  }
   return <div className="scheduleAnchor">
-    <ScheduleTrigger trigger={trigger} id={id} label={current+'，共 '+counts[tab]+' 項，更多選項'}
-      filtered={month!=='*'} hint="切換近期、歷史或篩選月份"/>
-    <div ref={panel} id={id} className="schedulePanel" popover="auto" onToggle={e=>{if(e.newState==="closed")choose(false)}} role="group" aria-label={label+'工具列'}>
-      {choosing?<MonthPicker months={months} value={month} back={()=>choose(false)} select={key=>{finish();select(key)}}/>:<>
-      <button type="button" className="periodSwitch" onClick={()=>{finish();filter(target)}}>
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M12 7v5l3 2"/>
-          <path d={target?'M3 5v5h5M3.3 10a9 9 0 1 1 .6 6':'M21 5v5h-5m4.7 0a9 9 0 1 0-.6 6'}/>
-        </svg>
-        {destination}<span>{counts[target]}</span>
-      </button>
-      {months.length>0&&<button type="button" className="timelineFilter" data-active={month!=='*'} onClick={()=>choose(true)}>
-        <FilterIcon/><span>{month==='*'?'篩選月份':caption(month)}</span><span aria-hidden="true">›</span>
-      </button>}
-      </>}
-    </div>
+    <ScheduleActions label={current+'，共 '+counts[tab]+' 項，更多選項'} title={label+'工具列'}
+      onClose={()=>choose(false)} filtered={month!=='*'} hint="切換近期、歷史或篩選月份">
+      {close=>{
+        function finish(){
+          close()
+          const root=document.getElementById('app')
+          if(root)root.scrollTop=0
+        }
+        return choosing?<MonthPicker months={months} value={month} back={()=>choose(false)} select={key=>{finish();select(key)}}/>:<>
+            <button type="button" className="periodSwitch" onClick={()=>{finish();filter(target)}}>
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 7v5l3 2"/>
+                <path d={target?'M3 5v5h5M3.3 10a9 9 0 1 1 .6 6':'M21 5v5h-5m4.7 0a9 9 0 1 0-.6 6'}/>
+              </svg>
+              {destination}<span>{counts[target]}</span>
+            </button>
+            {months.length>0&&<button type="button" className="timelineFilter" data-active={month!=='*'} onClick={()=>choose(true)}>
+              <FilterIcon/><span>{month==='*'?'篩選月份':caption(month)}</span><span aria-hidden="true">›</span>
+            </button>}
+          </>
+      }}
+    </ScheduleActions>
   </div>
 }
 

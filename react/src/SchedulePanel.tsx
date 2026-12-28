@@ -1,3 +1,4 @@
+import {dismissDialog} from './dialogMotion'
 import {mountDialog,useModal} from './Dialog'
 import {useId,useLayoutEffect,useRef,useState} from 'react'
 import {flushSync} from 'react-dom'
@@ -137,8 +138,8 @@ export function confirmAction({title,body,label,cancel='取消',check=false}:Con
       <div id={bodyId} className="confirmBody">{body}</div>
       {check&&<label className="teacherChoice"><input type="checkbox" checked={checked} onChange={e=>setChecked(e.target.checked)}/>我已確認以上衝突，仍要繼續</label>}
       <div className="actions dialogActions">
-        <button type="button" onClick={()=>dialog.current!.close()}>{cancel}</button>
-        <button type="button" className="btn" disabled={check&&!checked} onClick={()=>dialog.current!.close('confirm')}>{label}</button>
+        <button type="button" onClick={()=>dismissDialog(dialog.current)}>{cancel}</button>
+        <button type="button" className="btn" disabled={check&&!checked} onClick={()=>dismissDialog(dialog.current,'confirm')}>{label}</button>
       </div>
     </dialog>
   }

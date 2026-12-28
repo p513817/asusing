@@ -68,7 +68,8 @@ function build(i=-1,copy=false,standalone=false,date=db.courses[i]?.[0]||taipeiD
  const related=standalone?'':editorSection('相關項目','<p>連結既有的活動、表單或投票，取消連結只會移除關聯。連結既有表單會共用同一份回覆。</p>'+relationBox('course:'+(copy?-1:i),'courseRelation')+'<p id="relationSummary" aria-live="polite"></p>',{id:'courseRelations',count:'<span id="relationCount" class="count">'+(i<0||copy?0:peers(db.relations||[],'course:'+i).size)+' 項</span>'})
  const assessment=!standalone?'':editorSection('表單題目',formSettings({...x,lock:locked})+
   (locked?'<p>已有回覆，保留原始題目。可在課程頁查看統計。</p>':'<div id="questions">'+items.map(qBox).join('')+'</div><button type="button" class="addQ" onclick="addQ()">＋ 新增問題</button>'),{cls:'wide',count:'<span id="questionCount" class="count">'+items.length+' 題</span>'})
- editorPage(standalone?'表單設計':copy?'複製課程':i<0?'新增課程':'編輯課程',basics+content+resources+related+assessment,f=>{
+ const title=(copy?'複製':i<0?'新增':'編輯')+(standalone?'表單':'課程')
+ editorPage(title,basics+content+resources+related+assessment,f=>{
  // Courses no longer own questions; linked forms carry them. Keep any legacy rows untouched.
  const qs=locked||!standalone?(copy?[]:questions(i)):[]
  if(!locked&&standalone)for(const el of $('questions').children){

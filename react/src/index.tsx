@@ -1,4 +1,5 @@
 import './DatePicker'
+import {enterDialog,dismissDialog,resetDialogMotion} from './dialogMotion'
 // Native dialogs may mark automatic focus and restored focus as keyboard focus on iOS.
 document.addEventListener('pointerdown',event=>{
   document.documentElement.toggleAttribute('data-touch',event.pointerType==='touch')
@@ -51,9 +52,9 @@ function paint(screen:Screen,retained:HTMLElement[]=[]){
     root.unmount()
     panels.delete(host)
   }
-  const {view}=screen
+  const {view,header}=screen
   const section=screen.links.find(link=>link.active)?.label
-  const title=view.kind==='login'?'登入':section||'社團管理'
+  const title=view.kind==='login'?'登入':header?.title||section||'社團管理'
   if(main.getAttribute('aria-label')!==title){
     main.setAttribute('aria-label',title)
     document.title=title+' · ASUSING 華碩歌唱社'
@@ -68,12 +69,12 @@ function paint(screen:Screen,retained:HTMLElement[]=[]){
   }
   flushSync(()=>{
     navigation.render(<Navigation {...screen}/>)
-    adminPage.render(view.kind==='admin'&&view.list?<AdminPage key={view.list.title} {...view.list}/>:null)
+    adminPage.render(header?<AdminPage key={header.title} {...header}/>:null)
     play.render(screen.play&&<PlayControls {...screen.play}/>)
     profile.render(<Profile identity={screen.identity} admin={screen.admin}/>)
     content?.render(<Page view={view}/>)
   })
 }
 createRoot(document.body.appendChild(document.createElement("div"))).render(<Notices/>)
-Object.assign(window,{gsap,studio:{mountGrid,gridActions,confirmAction,showNotice,paint,mountPaginationDots,mountSchedule,mountSections,showTeachers,confirmConflicts}})
+Object.assign(window,{gsap,studio:{enterDialog,dismissDialog,resetDialogMotion,mountGrid,gridActions,confirmAction,showNotice,paint,mountPaginationDots,mountSchedule,mountSections,showTeachers,confirmConflicts}})
 

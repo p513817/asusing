@@ -228,7 +228,7 @@ dialog.editor #desk :is(input,textarea,select,.addQ){scroll-margin-block:86px ca
 }
 
 /* Standalone editor pages: create and edit flows are admin pages, every section stays visible */
-.editorPage{display:flex;flex-direction:column;gap:16px;margin-top:8px}
+.editorPage{display:flex;flex-direction:column;gap:16px}
 .editorSection{min-width:0;padding:var(--space-panel);background:var(--card);border:1px solid var(--line);border-radius:var(--radius-panel)}
 .editorSection[hidden]{display:none}
 .editorSection>h3{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:17px}
