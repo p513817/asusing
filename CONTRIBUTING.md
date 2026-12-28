@@ -6,12 +6,13 @@
 
 | 想知道什麼 | 先讀哪份文件 |
 | --- | --- |
+| 如何選版本、發布或回復展示站 | [版本與發行指南](RELEASING.md) |
 | Agent 進入專案後該做什麼 | [AGENTS.md](AGENTS.md) |
 | 目前已實作什麼、哪些還在規劃 | [ARCHITECTURE.md](ARCHITECTURE.md) |
 | 安裝、建置、瀏覽器測試 | [react/README.md](react/README.md) |
 | 學員與後台的操作規格 | [react/SPEC.md](react/SPEC.md) |
 
-應用程式位於 `react/`。目前使用 Mock，Firebase 尚在規劃。公開版使用虛構帳號，學員可用 `Demo01`，管理員可用 `DemoStaff`。重現問題時請說明使用的是本機版、GitHub 哪個分支或哪個部署網址，各環境的示範帳號與儲存資料可能不同。
+應用程式位於 `react/`。目前使用 Mock，展示站已使用 Firebase Hosting，資料服務仍在規劃。公開版使用虛構帳號，學員可用 `Demo01`，管理員可用 `DemoStaff`。重現問題時請說明使用的是本機版、GitHub 哪個分支或哪個部署網址，各環境的示範帳號與儲存資料可能不同。
 
 ## 任務範本
 

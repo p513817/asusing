@@ -2,75 +2,130 @@ name: 專案驗證
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' && 'firebase-hosting-demo' || github.run_id }}
+  cancel-in-progress: false
 defaults:
   run:
     working-directory: react
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
+    outputs:
+      publish: ${{ steps.plan.outputs.publish }}
+      tag: ${{ steps.plan.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: react/package-lock.json
+      - name: 判斷是否有新版本
+        id: plan
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master' && github.repository == 'p513817/asusing'
+        run: node scripts/release.mjs plan
       - run: npm ci
       - run: npm test
       - run: npm run build
       - run: npm run build:demo
-      - run: npx playwright install --with-deps chromium webkit
-        if: github.event_name == 'workflow_dispatch'
-      - name: 行事曆手勢與鍵盤
-        if: github.event_name == 'workflow_dispatch'
-        run: npm run test:calendar
-      - run: npm run test:chromium
-        if: github.event_name == 'workflow_dispatch'
-      - run: npm run test:webkit
-        if: github.event_name == 'workflow_dispatch'
+      - name: 完整瀏覽器驗證
+        if: github.event_name == 'workflow_dispatch' || steps.plan.outputs.publish == 'true'
+        run: |
+          npx playwright install --with-deps chromium webkit
+          npm run test:calendar
+          npm run test:chromium
+          npm run test:webkit
       - uses: actions/upload-artifact@v4
-        if: github.event_name == 'push' && github.ref == 'refs/heads/master' && github.repository == 'p513817/asusing'
+        if: steps.plan.outputs.publish == 'true'
         with:
-          name: demo
+          name: demo-${{ steps.plan.outputs.tag }}-${{ github.sha }}
           path: react/dist-demo/
           if-no-files-found: error
-          retention-days: 1
+          retention-days: 14
+          overwrite: true
+
+  tag:
+    name: 建立或核對 ${{ needs.verify.outputs.tag }}
+    needs: verify
+    if: needs.verify.outputs.publish == 'true' && github.repository == 'p513817/asusing' && github.event_name == 'push' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ needs.verify.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: 僅為通過驗證的 master 最新提交建立標籤
+        run: |
+          test "$(git ls-remote --exit-code origin refs/heads/master | cut -f1)" = "$GITHUB_SHA"
+          if git show-ref --verify --quiet "refs/tags/$TAG"; then
+            test "$(git rev-parse "refs/tags/$TAG^{commit}")" = "$GITHUB_SHA"
+          else
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' tag -a "$TAG" "$GITHUB_SHA" -m "ASUSING $TAG"
+            git push origin "refs/tags/$TAG"
+          fi
 
   deploy-demo:
-    needs: verify
-    if: github.event_name == 'push' && github.ref == 'refs/heads/master' && github.repository == 'p513817/asusing'
+    name: 部署展示站 ${{ needs.verify.outputs.tag }}
+    needs: [verify, tag]
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
     permissions:
       contents: read
       id-token: write
-    concurrency:
-      group: firebase-hosting-demo
-      cancel-in-progress: false
+    env:
+      TAG: ${{ needs.verify.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: demo
+          name: demo-${{ needs.verify.outputs.tag }}-${{ github.sha }}
           path: react/dist-demo
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: npm install --global firebase-tools@16.0.1
-      - name: 確認仍為 master 最新提交
-        id: head
+      - name: 核對標籤、分支與建置版本
         run: |
-          latest=$(git ls-remote --exit-code origin refs/heads/master | cut -f1)
-          test -n "$latest"
-          if [ "$latest" = "$GITHUB_SHA" ]; then
-            echo "current=true" >> "$GITHUB_OUTPUT"
-          fi
+          git fetch origin "refs/tags/$TAG"
+          test "$(git rev-parse 'FETCH_HEAD^{commit}')" = "$GITHUB_SHA"
+          test "$(git ls-remote --exit-code origin refs/heads/master | cut -f1)" = "$GITHUB_SHA"
+          node --input-type=module -e "import {metadata,tag} from './scripts/version.mjs';import {readFileSync} from 'node:fs';if(tag!==process.env.TAG||!readFileSync('dist-demo/index.html').includes(metadata))process.exit(1)"
       - uses: google-github-actions/auth@v3
-        if: steps.head.outputs.current == 'true'
         with:
           workload_identity_provider: projects/271272094641/locations/global/workloadIdentityPools/github-repo/providers/asusing
           service_account: hosting-demo@asusing-9af9d.iam.gserviceaccount.com
-      - name: 發布展示站
-        if: steps.head.outputs.current == 'true'
-        run: firebase deploy --only hosting --project asusing-9af9d --non-interactive
+      - name: 發布展示站並比對線上檔案
+        run: |
+          firebase deploy --only hosting --project asusing-9af9d --non-interactive --message "ASUSING $TAG $GITHUB_SHA"
+          node scripts/release.mjs live
+          echo "已驗證 [展示站](https://asusing-demo.web.app/?demo=play) · $TAG · $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+
+  release:
+    name: 發布 GitHub Release ${{ needs.verify.outputs.tag }}
+    needs: [verify, deploy-demo]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: 使用已部署版本的發行說明
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.verify.outputs.tag }}
+        run: |
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --verify-tag --title "ASUSING $TAG" --notes-file "releases/$TAG.md"
+          fi
+          echo "[ASUSING $TAG](https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG) · $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"

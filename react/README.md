@@ -46,11 +46,11 @@ npm.cmd run dev
 
 在 `react/` 執行。先安裝 Firebase CLI（`npm.cmd install -g firebase-tools`）並以 `firebase.cmd login` 登入。用 `firebase.cmd hosting:sites:list --project demo` 確認專案 `asusing-9af9d` 包含展示站 `asusing-demo`。
 
-確認工作區只含可公開的虛構資料後，執行 `npm.cmd run deploy:demo` 會重新建置並公開發布 `dist-demo/`，包含尚未提交的程式變更。發布後可從 https://asusing-demo.web.app/?demo=play 免登入體驗。資料仍保存在各自的瀏覽器中。
+優先使用 [GitHub 發行流程](../RELEASING.md)。以下指令僅供已授權的緊急手動部署，不會同步建立標籤與 Release。確認工作區只含可公開的虛構資料後，執行 `npm.cmd run deploy:demo` 會重新建置並公開發布 `dist-demo/`，包含尚未提交的程式變更。發布後可從 https://asusing-demo.web.app/?demo=play 免登入體驗。資料仍保存在各自的瀏覽器中。
 
 ### GitHub Actions 展示站授權
 
-推送至 `p513817/asusing` 的 `master` 後，`verify` 通過才會執行 `deploy-demo`。部署依序執行，跳過已落後的提交。其他分支與 PR 只驗證。未完成授權時部署會失敗，仍可使用本機指令發布。
+在 `p513817/asusing` 的 `master` 推送未發行的新版本時，`verify` 執行完整驗證，`tag` 建立版本標籤，`deploy-demo` 部署並比對展示站檔案，最後 `release` 發布 GitHub Release。一般同版提交、其他分支與 PR 只驗證。
 
 由展示專案管理員在 PowerShell 使用 Google Cloud CLI 登入，首次建立以下專用資源。每步確認成功再繼續。GitHub 透過 OIDC 取得短效憑證，無需儲存服務帳戶金鑰。
 
@@ -170,7 +170,7 @@ gcloud.cmd iam service-accounts add-iam-policy-binding $account --project=$proje
 
 ## 瀏覽器驗證
 
-Playwright 版本由鎖檔固定。推送和提出合併請求時，GitHub Actions 會以 Node.js 22 執行 `npm test`（含 TypeScript 檢查與功能測試），並建置正式版和展示版。推送到原儲存庫的 `master` 通過驗證後會自動部署展示站。
+Playwright 版本由鎖檔固定。推送和提出合併請求時，GitHub Actions 會以 Node.js 22 執行 `npm test`（含 TypeScript 檢查與功能測試），並建置正式版和展示版。新版本推送到原儲存庫的 `master` 還會執行完整瀏覽器測試，再自動部署展示站。
 
 要在 Ubuntu 執行完整測試，請到 GitHub 的 **Actions → 專案驗證 → Run workflow**，選擇分支後執行。手動流程會在上述檢查和建置後安裝瀏覽器，執行行事曆互動、Chromium 和 WebKit 測試，即使選擇 `master` 也不會部署。
 
