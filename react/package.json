@@ -1,12 +1,16 @@
 {
   "name": "asusing",
-  "version": "1.0.0",
+  "version": "0.0.1",
   "private": true,
   "type": "module",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
+    "release:prepare": "node scripts/release.mjs prepare",
+    "release:check": "node scripts/release.mjs check",
+    "release:plan": "node scripts/release.mjs plan",
+    "release:live": "node scripts/release.mjs live",
     "dev": "node --watch-path=src --watch-path=data --watch-path=scripts scripts/serve.mjs --dev",
     "check": "tsc --noEmit",
     "build": "npm run check && node scripts/build.mjs",
@@ -18,7 +22,7 @@
     "test:chromium": "node tests/browser-smoke.mjs chromium",
     "test:webkit": "node tests/browser-smoke.mjs webkit",
     "verify": "npm test && npm run build && npm run build:demo && playwright install chromium webkit && npm run test:calendar && npm run test:chromium && npm run test:webkit",
-    "test": "npm run check && node tests/production.mjs && node tests/services.mjs && node tests/smoke.mjs && node tests/leave-poll-flow.mjs && node tests/workflow-upgrades.mjs"
+    "test": "npm run check && npm run release:check && node tests/release.mjs && node tests/production.mjs && node tests/services.mjs && node tests/smoke.mjs && node tests/leave-poll-flow.mjs && node tests/workflow-upgrades.mjs"
   },
   "dependencies": {
     "@radix-ui/react-popover": "^1.4.1",

@@ -54,8 +54,14 @@ function eventModel(){
  return {kind:'events',tab,counts:groups.map(g=>g.length),filter:filterEvents,
   cards:groups[tab].map(row=>row.show?liveCard(row.show):onlineCard(row.item))}
 }
+function versionInfo(){
+ const {tag,revision,highlights}=demoConfig.release
+ const build=revision==='local'?'本機建置':'建置 '+revision.slice(0,8)
+ return '<details class="versionInfo"><summary>ASUSING '+esc(tag)+' · 更新重點</summary><ul>'+
+  highlights.map(item=>'<li>'+esc(item)+'</li>').join('')+'</ul><small>'+esc(build)+'</small></details>'
+}
 function currentView(){
- if(db.signedOut)return {kind:'login',art:$('art').innerHTML,login:authenticate}
+ if(db.signedOut)return {kind:'login',art:$('art').innerHTML,login:authenticate,versionHtml:versionInfo()}
  if(auth&&editor)return {kind:'admin',html:editorHtml()}
  if(page===1)return calendarModel()
  if(auth)return {kind:'admin',html:(adminPages[page]||polls)()}
@@ -112,5 +118,5 @@ function playMembers(scene){
  return members
 }
 function playModel(){
- return {scene:playScene,scenes:playScenes,members:playMembers,current:auth?'':db.user,switchUser:switchPlayUser,restart:restartPlay}
+ return {scene:playScene,scenes:playScenes,members:playMembers,current:auth?'':db.user,switchUser:switchPlayUser,restart:restartPlay,versionHtml:versionInfo()}
 }

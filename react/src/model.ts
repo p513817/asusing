@@ -5,7 +5,7 @@ export type Lesson = Tag & {
   i:number; date:string; hours:string; title:string; form:string; scheduleRows:string
   absent:boolean; past:boolean; live:boolean; open:Action
 }
-export type Login = {kind:'login'; art:string; login:(user:string,pass:string)=>string}
+export type Login = {kind:'login'; art:string; versionHtml:string; login:(user:string,pass:string)=>string}
 export type Home = {
   next?:{title:string;detail:string;date:string;open:Action};kind:'home'; today:string; name:string; reminder:string; all?:Action
   tasks:{title:string; label:string; due:string; action:Action}[]
@@ -27,6 +27,7 @@ export type Events = {
 export type View = Login | Home | Courses | Calendar | Events | {kind:'admin';html:string}
 type Scene = {id:string;category:string;label:string;date:string;hint:string}
 export type Playground = {
+  versionHtml:string
   scene:Scene; scenes:Scene[]; current:string
   members:(scene:Scene)=>{user:string;label:string}[]
   switchUser:(user:string)=>void

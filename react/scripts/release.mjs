@@ -1,0 +1,67 @@
+import {execFileSync} from 'node:child_process'
+import {appendFileSync,existsSync,readFileSync,writeFileSync} from 'node:fs'
+import {setTimeout as delay} from 'node:timers/promises'
+import {releaseInfo,version,tag,revision,metadata,validVersion} from './version.mjs'
+
+const git=(...args)=>execFileSync('git',args,{encoding:'utf8'}).trim()
+const notes='releases/'+tag+'.md'
+const command=process.argv[2]
+
+function prepare(kind){
+  const index=['major','minor','patch'].indexOf(kind)
+  if(index<0||process.argv.length!==4)throw Error('Use npm run release:prepare -- patch|minor|major')
+  releaseInfo()
+  const next=version.split('.').map((v,i)=>i<index?v:i===index?Number(v)+1:0).join('.')
+  const path='releases/v'+next+'.md'
+  if(!validVersion(next)||existsSync(path))throw Error('Cannot prepare '+path)
+  execFileSync(process.execPath,[process.env.npm_execpath,'version',next,'--no-git-tag-version','--ignore-scripts'],{stdio:'inherit'})
+  writeFileSync(path,'# ASUSING v'+next+'\n\n## 本版重點\n\n- TODO 請填寫使用者可以感受到的變更。\n\n## 使用注意事項\n\nTODO 請說明影響、限制或移除本節。\n',{flag:'wx'})
+  console.log('請編輯 '+path+'，再執行 npm run release:check。')
+}
+
+function plan(){
+  releaseInfo()
+  const tags=git('tag','--list','v*','--sort=-version:refname').split('\n').filter(t=>validVersion(t.slice(1)))
+  const latest=tags[0]
+  let mode='create'
+  if(latest===tag){
+    const target=git('rev-parse','refs/tags/'+tag+'^{commit}')
+    git('diff','--exit-code',target,'HEAD','--',notes)
+    mode=target===git('rev-parse','HEAD')?'retry':'skip'
+  }else if(latest&&version.localeCompare(latest.slice(1),'en',{numeric:true})<0){
+    throw Error('Cannot publish '+tag+' after '+latest)
+  }
+  console.log(tag+' · '+mode+' · '+(latest||'first release'))
+  if(process.env.GITHUB_OUTPUT)appendFileSync(process.env.GITHUB_OUTPUT,
+    'tag='+tag+'\nmode='+mode+'\npublish='+(mode!=='skip')+'\n')
+}
+
+async function checkSite(){
+  const site='https://asusing-demo.web.app/'
+  if(revision==='local')throw Error('Set GITHUB_SHA to the deployed commit')
+  const files=['index.html','club.js','ui.js'].map(file=>[file,readFileSync('dist-demo/'+file)])
+  if(!files[0][1].includes(metadata))throw Error('Artifact version or revision mismatch')
+  for(let attempt=1;attempt<=8;attempt++){
+    try{
+      for(const [file,content] of files){
+        const url=site+(file==='index.html'?'':file)+'?build='+tag+'-'+revision
+        const response=await fetch(url,{signal:AbortSignal.timeout(15000),cache:'no-store'})
+        if(!response.ok||!content.equals(Buffer.from(await response.arrayBuffer())))throw Error('Unexpected live file: '+file)
+      }
+      console.log('Verified '+site+' '+tag+' '+revision)
+      return
+    }catch(error){
+      if(attempt===8)throw error
+      console.warn(error.message)
+      await delay(5000)
+    }
+  }
+}
+
+switch(command){
+  case 'prepare':prepare(process.argv[3]);break
+  case 'plan':plan();break
+  case 'check':releaseInfo();console.log('Release notes and package versions match '+tag);break
+  case 'live':await checkSite();break
+  default:throw Error('Expected prepare, plan, check or live')
+}

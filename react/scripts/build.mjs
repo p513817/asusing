@@ -1,5 +1,6 @@
 ﻿import {mkdirSync, readdirSync, unlinkSync, writeFileSync} from 'node:fs'
 import {productionPage} from './production.mjs'
+import {tag,revision} from './version.mjs'
 
 const args=process.argv.slice(2)
 if(args.length && (args.length!==1 || args[0]!=='--demo'))throw Error('Expected no arguments or --demo')
@@ -18,4 +19,4 @@ for(const file of previous){
   if(!Object.hasOwn(files,file.name))unlinkSync(directory+'/'+file.name)
 }
 for(const [name,contents] of Object.entries(files))writeFileSync(directory+'/'+name,contents)
-console.log(directory+' / '+Object.keys(files).join(', '))
+console.log(tag+' · '+revision+' · '+directory+' / '+Object.keys(files).join(', '))

@@ -5,7 +5,7 @@ import {Dialog} from './Dialog'
 import {createPortal} from 'react-dom'
 import type {Playground} from './model'
 
-export function PlayControls({scene,scenes,current,members,switchUser,restart}:Playground){
+export function PlayControls({scene,scenes,current,members,switchUser,restart,versionHtml}:Playground){
   const [opened,setOpened]=useState(false)
   const [user,selectUser]=useState(current)
   const [choice,selectScene]=useState(scene)
@@ -56,6 +56,7 @@ export function PlayControls({scene,scenes,current,members,switchUser,restart}:P
         <button onClick={()=>restart(scene.id)}>重設體驗</button>
         <button onClick={()=>restart(null)}>結束體驗</button>
       </div>
+      <div dangerouslySetInnerHTML={{__html:versionHtml}}/>
     </Dialog>,document.body)}
   </>
 }

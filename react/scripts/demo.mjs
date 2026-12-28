@@ -1,6 +1,7 @@
 import {annualProgram} from './annual.mjs'
 import {build,transform} from 'esbuild'
 import {serviceBundle} from './services.mjs'
+import {metadata,releaseInfo,revision,tag} from './version.mjs'
 import {readFileSync} from 'node:fs'
 const read = name => readFileSync(name,'utf8').trim()
 const scripts = [
@@ -29,6 +30,7 @@ const scripts = [
   "src/boot.js"
 ]
 const settings=JSON.parse(read('data/settings.json'))
+settings.release=releaseInfo()
 // Public demo only. No real accounts or credentials are required.
 settings.admin ??= {user:'DemoStaff',password:'DemoStaff'}
 const data=JSON.parse(read('data/demo.json'))
@@ -57,6 +59,8 @@ for(const event of data.events)if(event.start>=event.end)throw Error('Invalid ev
 const literal=value=>JSON.stringify(value).replaceAll('<','\\u003c')
 export const app = serviceBundle+'\nconst demoConfig='+literal(settings)+',demoData='+literal(data)+',annualData='+literal(annual)+'\n'+scripts.map(read).join('\n\n')
 export const html = read('src/shell.html')
+ .replace('<title>',metadata+'<title>')
+ .replaceAll(/src="\.\/(ui|club)\.js"/g,'src="./$1.js?build='+tag+'-'+revision+'"')
  .replace('/* STYLES */',()=>['src/styles/dottags.css','src/styles/console.css','src/styles/motion.css','src/styles/member.css','src/styles/login.css','src/styles/events.css','src/styles/month.css','src/styles/system.css','src/styles/pagination-dots.css','src/styles/scrollbars.css','src/styles/schedule.css','src/styles/leave.css','src/styles/admin-grid.css','src/styles/dialog.css'].map(read).join('\n'))
 
 export async function demoFiles(){

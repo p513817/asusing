@@ -1,16 +1,37 @@
 import assert from 'node:assert/strict'
+import {tag,revision,version} from '../scripts/version.mjs'
 
 export async function checkHeaders(browser,url){
   const page=await browser.newPage({viewport:{width:329,height:771},hasTouch:true,reducedMotion:'reduce'})
   const errors=[]
   page.setDefaultTimeout(7000)
   page.on('pageerror',e=>errors.push(e.message))
+  async function checkVersion(){
+    const info=page.locator('.versionInfo:visible')
+    const summary=info.locator('summary')
+    assert.ok((await summary.innerText()).includes(tag))
+    await summary.tap()
+    assert.ok(await info.locator('li').count()>0)
+    assert.ok((await info.locator('small').innerText()).includes(revision==='local'?'本機建置':revision.slice(0,8)))
+    assert.ok(await info.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+    await summary.tap()
+  }
   try{
+    await page.goto(url)
+    assert.equal(await page.locator('meta[name=app-version]').getAttribute('content'),version)
+    await checkVersion()
+    await page.evaluate(()=>authenticate('Demo01','Demo01'))
+    await page.locator('#profile').tap()
+    await checkVersion()
+    await page.keyboard.press('Escape')
+    await page.evaluate(()=>{authenticate('DemoStaff','DemoStaff');go(11)})
+    await checkVersion()
     await page.goto(url+'?demo=play&scene=full')
     const demo=page.getByRole('button',{name:/Demo 體驗中心.*完整體驗/})
     assert.equal((await demo.innerText()).trim(),'Demo')
     await demo.tap()
     await page.locator('dialog.playPanel').waitFor()
+    await checkVersion()
     assert.equal(await page.locator('#playScene').inputValue(),'full')
     await page.keyboard.press('Escape')
     await page.locator('dialog.playPanel').waitFor({state:'hidden'})

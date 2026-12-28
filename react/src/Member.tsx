@@ -14,7 +14,7 @@ function Blossom(){
   </svg>
 }
 
-export function SignIn({art,login}:Login){
+export function SignIn({art,login,versionHtml}:Login){
   const [visible,reveal]=useState(false)
   const [error,report]=useState('')
   return <section className="boarding" aria-labelledby="clubTitle">
@@ -57,6 +57,7 @@ export function SignIn({art,login}:Login){
       </form>
       <a className="playEntry" href="?demo=play">免登入體驗 Demo <span aria-hidden="true">→</span></a>
       <p className="playNote">可切換管理員與學員，重新整理即重設。</p>
+      <div dangerouslySetInnerHTML={{__html:versionHtml}}/>
     </div></div>
   </section>
 }

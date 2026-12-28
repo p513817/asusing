@@ -3,6 +3,7 @@ import {execFileSync} from 'node:child_process'
 import {copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join, resolve} from 'node:path'
+import {metadata,tag} from '../scripts/version.mjs'
 
 const cwd=mkdtempSync(join(tmpdir(),'asusing-build-'))
 try {
@@ -14,6 +15,7 @@ try {
   execFileSync(process.execPath,[resolve('scripts/build.mjs')],{cwd})
   assert.deepEqual(readdirSync(join(cwd,'dist')),['index.html'])
   const page=readFileSync(join(cwd,'dist/index.html'),'utf8')
+  assert.ok(page.includes(metadata)&&page.includes('<small>'+tag+'</small>'))
   assert.match(page,/<h1>服務準備中<\/h1>/)
   assert.match(page,/<svg\b/)
   assert.doesNotMatch(page,/DemoStaff|Demo\d+|示範|localStorage|sessionStorage|<script|<form|<input|club\.js|ui\.js/i)
