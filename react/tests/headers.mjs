@@ -1,17 +1,19 @@
 import assert from 'node:assert/strict'
-import {tag,version} from '../scripts/version.mjs'
+import {tag,version,releaseInfo} from '../scripts/version.mjs'
 
 export async function checkHeaders(browser,url){
   const page=await browser.newPage({viewport:{width:329,height:771},hasTouch:true,reducedMotion:'reduce'})
   const errors=[]
   page.setDefaultTimeout(7000)
   page.on('pageerror',e=>errors.push(e.message))
-  async function checkVersion(){
+  async function checkVersion(admin=false){
     const info=page.locator('.versionInfo:visible')
     const summary=info.locator('summary')
     assert.ok((await summary.innerText()).includes(tag))
     await summary.tap()
-    assert.ok(await info.locator('li').count()>0)
+    const notes=releaseInfo()
+    const expected=admin&&notes.admin.length?notes.admin:notes.highlights
+    assert.deepEqual(await info.locator('li').allTextContents(),expected.map(line=>line.replace(/^\*\*(.+?)\*\*\s+/,'$1')))
     assert.doesNotMatch(await info.innerText(),/建置|\*\*|\b[a-f0-9]{8,40}\b/)
     assert.ok(await info.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
     await summary.tap()
@@ -25,13 +27,13 @@ export async function checkHeaders(browser,url){
     await checkVersion()
     await page.keyboard.press('Escape')
     await page.evaluate(()=>{authenticate('DemoStaff','DemoStaff');go(11)})
-    await checkVersion()
+    await checkVersion(true)
     await page.goto(url+'?demo=play&scene=full')
     const demo=page.getByRole('button',{name:/Demo 體驗中心.*完整體驗/})
     assert.equal((await demo.innerText()).trim(),'Demo')
     await demo.tap()
     await page.locator('dialog.playPanel').waitFor()
-    await checkVersion()
+    await checkVersion(true)
     assert.equal(await page.locator('#playScene').inputValue(),'full')
     await page.keyboard.press('Escape')
     await page.locator('dialog.playPanel').waitFor({state:'hidden'})

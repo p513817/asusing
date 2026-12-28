@@ -55,8 +55,8 @@ function eventModel(){
   cards:groups[tab].map(row=>row.show?liveCard(row.show):onlineCard(row.item))}
 }
 function versionInfo(){
- const {tag,highlights}=demoConfig.release
- const entries=highlights.map(item=>{
+ const {tag,highlights,admin}=demoConfig.release
+ const entries=(auth&&!db.signedOut&&admin.length?admin:highlights).map(item=>{
   const match=item.match(/^\*\*(.+?)\*\*\s+(.+)$/)
   return '<li>'+(match?'<strong>'+esc(match[1])+'</strong>'+esc(match[2]):esc(item))+'</li>'
  })

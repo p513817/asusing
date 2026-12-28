@@ -13,9 +13,11 @@ export function releaseInfo(){
   const lock=read('package-lock.json')
   if(lock.version!==version||lock.packages[''].version!==version)throw Error('Version mismatch in package-lock.json')
   const note=readFileSync(new URL('../releases/'+tag+'.md',import.meta.url),'utf8').replaceAll('\r','')
-  const highlights=note.split('\n## 本版重點\n')[1]?.split('\n## ')[0].trim().split('\n')
-  if(!note.startsWith('# ASUSING '+tag+'\n')||!highlights?.every(line=>/^- \S/.test(line))||note.includes('TODO')){
+  const section=heading=>note.split('\n## '+heading+'\n')[1]?.split('\n## ')[0].trim().split('\n')
+  const highlights=section('本版重點')
+  const admin=section('管理員更新')??[]
+  if(!note.startsWith('# ASUSING '+tag+'\n')||!highlights||![...highlights,...admin].every(line=>/^- \S/.test(line))||note.includes('TODO')){
     throw Error('Complete the release title and highlights for '+tag)
   }
-  return {tag,revision,highlights:highlights.map(line=>line.slice(2))}
+  return {tag,highlights:highlights.map(line=>line.slice(2)),admin:admin.map(line=>line.slice(2))}
 }
