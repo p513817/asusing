@@ -54,14 +54,37 @@ function eventModel(){
  return {kind:'events',tab,counts:groups.map(g=>g.length),filter:filterEvents,
   cards:groups[tab].map(row=>row.show?liveCard(row.show):onlineCard(row.item))}
 }
-function versionInfo(){
+function versionUser(){
+ if(db.signedOut||staffPreview)return null
+ return auth?services.state.reservedUser:db.user
+}
+function versionLabel(){
+ const user=versionUser(),{tag}=demoConfig.release
+ const unread=user&&services.state.seenVersion(user)!==tag
+ return profileIcon('info')+'版本資訊'+(unread?'<i class="versionUnread" role="img" aria-label="未讀"></i>':'')+
+  '<span>'+esc(tag)+'</span>'+profileIcon('next')
+}
+function versionInfo(profile=false){
+ return btn(versionLabel(),'openVersion('+profile+')','versionInfo '+(profile?'profileLink':'versionEntry'))
+}
+function readVersion(){
  const {tag,highlights,admin}=demoConfig.release
+ const user=versionUser()
+ if(user){
+  services.state.markVersionSeen(user,tag)
+  app.querySelector('.versionUnread')?.remove()
+ }
  const entries=(auth&&!db.signedOut&&admin.length?admin:highlights).map(item=>{
   const match=item.match(/^\*\*(.+?)\*\*\s+(.+)$/)
   return '<li>'+(match?'<strong>'+esc(match[1])+'</strong>'+esc(match[2]):esc(item))+'</li>'
  })
- return '<details class="versionInfo"><summary><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v5l3 2"/></svg>'+
-  '版本更新<span>'+esc(tag)+'</span></summary><ul>'+entries.join('')+'</ul></details>'
+ return '<ul class="versionNotes">'+entries.join('')+'</ul>'
+}
+function openVersion(profile){
+ const title='版本資訊<span class="versionTag">'+esc(demoConfig.release.tag)+'</span>'
+ const notes=readVersion()
+ if(profile)profileDetail(title,notes,auth?'返回管理員選單':'返回個人資訊',()=>profileMenu('versionInfo'))
+ else pop(title,notes)
 }
 function currentView(){
  if(db.signedOut)return {kind:'login',art:$('art').innerHTML,login:authenticate,versionHtml:versionInfo()}
@@ -121,5 +144,6 @@ function playMembers(scene){
  return members
 }
 function playModel(){
- return {scene:playScene,scenes:playScenes,members:playMembers,current:auth?'':db.user,switchUser:switchPlayUser,restart:restartPlay,versionHtml:versionInfo()}
+ return {scene:playScene,scenes:playScenes,members:playMembers,current:auth?'':db.user,switchUser:switchPlayUser,restart:restartPlay,
+  version:{tag:demoConfig.release.tag,label:versionLabel,read:readVersion}}
 }

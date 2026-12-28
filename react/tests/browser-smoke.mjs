@@ -148,7 +148,7 @@ try {
         const panel = page.locator('.profilePanel')
         assert.doesNotMatch(await panel.innerText(), /切換帳號/)
         assert.ok(await panel.evaluate(el => el.scrollWidth <= el.clientWidth))
-        for (const label of ['我的班級','請假紀錄']) {
+        for (const label of ['我的班級','請假紀錄','版本資訊']) {
           const link = panel.getByRole('button', {name:new RegExp(label)})
           await link.click()
           await checkCenteredDialog()

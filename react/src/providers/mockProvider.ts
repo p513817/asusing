@@ -10,6 +10,8 @@ export function mockProvider(key: string, admin: Admin,
   let snapshot: string | null = null
   // Keep logins independent of the editable club snapshot in other tabs.
   const loginKey = key + ':logins'
+  const versionKey = (user: string) => key + ':version:' + user
+  const unsavedVersions = new Map<string,string>()
   function loginStats(): LoginStats {
     try {
       const data = JSON.parse(persistent().getItem(loginKey) ?? '{}')
@@ -37,6 +39,16 @@ export function mockProvider(key: string, admin: Admin,
   }
   return {
     isStale,
+    seenVersion(user) {
+      const pending = unsavedVersions.get(user)
+      if (pending) return pending
+      try { return persistent().getItem(versionKey(user)) }
+      catch { return null }
+    },
+    markVersionSeen(user, tag) {
+      if (attempt(() => persistent().setItem(versionKey(user), tag))) unsavedVersions.delete(user)
+      else unsavedVersions.set(user, tag)
+    },
     loginStats,
     recordLogin(user, timestamp) {
       return attempt(() => {

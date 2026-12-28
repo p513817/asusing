@@ -29,6 +29,8 @@ export interface ClubProvider {
   reservedUser: string
   loginStats(): LoginStats
   recordLogin(user: string, timestamp: number): boolean
+  seenVersion(user: string): string | null
+  markVersionSeen(user: string, tag: string): void
   load(): unknown
   isStale(): boolean
   save(state: unknown): boolean

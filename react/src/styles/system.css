@@ -399,21 +399,27 @@ dialog.memberDetail .courseDetails>button{align-self:flex-start}
  dialog.memberDetail .lessonLeave>button{flex:1 0 100%}
 }
 
+/* Version entry and shared dialog detail */
+.versionEntry{display:flex;align-items:center;min-height:48px;gap:8px;width:100%;margin-top:14px;border-top:1px solid var(--line);border-radius:0;color:var(--muted);font-size:14px;letter-spacing:normal;text-align:left}
+.versionEntry svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.versionInfo svg:last-child{width:16px}
+.versionEntry span{margin-left:auto}
+.versionEntry span,.versionTag{padding:2px 8px;border-radius:6px;background:var(--tag-soft);color:var(--active);font:600 12px/1.6 system-ui,sans-serif;letter-spacing:0;font-variant-numeric:tabular-nums}
+.versionUnread{flex:none;width:7px;height:7px;border-radius:50%;background:#be4025;margin-left:-3px}
+@media(hover:hover) and (pointer:fine){.versionEntry:hover{color:var(--active)}}
+dialog[open]:has(.versionNotes){position:fixed;inset:0;margin:auto;width:min(450px,100% - 32px);max-height:90dvh;padding:0;border-radius:20px;background:var(--card);color:var(--ink)}
+dialog[open]:has(.versionNotes)>.flex:first-child{position:sticky;top:0;z-index:1;display:flex;align-items:center;margin:0;gap:8px;padding:10px 12px 10px 20px;background:var(--card);border-bottom:1px solid var(--line)}
+dialog[open]:has(.versionNotes)>.flex:first-child h2{flex:1;display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0;color:var(--active);font-size:19px}
+dialog[open]:has(.versionNotes) h2::before{display:none}
+.versionNotes{list-style:none;padding:0 22px;margin:0;text-align:left;overflow-wrap:anywhere}
+.versionNotes li{position:relative;padding:20px 0 20px 44px;color:var(--muted);font-size:15px;line-height:1.65;letter-spacing:normal}
+.versionNotes li+li{border-top:1px solid var(--line)}
+.versionNotes li::before,.versionNotes li::after{content:"";position:absolute}
+.versionNotes li::before{left:0;top:20px;width:32px;height:32px;border-radius:10px;background:var(--tag-soft)}
+.versionNotes li::after{left:10px;top:31px;width:12px;height:7px;border:solid var(--active);border-width:0 0 2px 2px;transform:rotate(-45deg)}
+.versionNotes strong{display:block;color:var(--ink);font-size:16px;font-weight:600;margin-bottom:4px}
+
 /* Temporary demo workspace */
-.versionInfo{margin-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:14px;line-height:1.6;letter-spacing:normal;text-align:left;overflow-wrap:anywhere}
-.versionInfo summary{display:flex;align-items:center;min-height:48px;gap:8px;cursor:pointer;list-style:none;font-weight:500}
-.versionInfo summary::-webkit-details-marker{display:none}
-.versionInfo summary svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.versionInfo summary span{margin-left:auto;padding:2px 8px;border-radius:6px;background:var(--tag-soft);color:var(--active);font:600 12px/1.6 system-ui,sans-serif;font-variant-numeric:tabular-nums}
-.versionInfo summary::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:-3px 5px 0 4px}
-.versionInfo[open] summary::after{transform:rotate(225deg);margin-top:4px}
-.versionInfo summary:focus-visible{outline:2px solid var(--active);border-radius:8px}
-.versionInfo ul{list-style:none;margin:2px 0 6px;padding:0;max-width:64ch}
-.versionInfo li{position:relative;padding-left:24px}
-.versionInfo li::before{content:"";position:absolute;left:5px;top:9px;width:7px;height:7px;border-radius:50%;background:#498173}
-.versionInfo li+li{margin-top:14px}
-.versionInfo li strong{display:block;color:var(--ink);font-size:15px;font-weight:600;margin-bottom:2px}
-@media(hover:hover) and (pointer:fine){.versionInfo summary:hover{color:var(--active)}}
 .playEntry{
  display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;margin-top:12px;
  background:#e2eee7;color:#244e45;font-weight:600;border-radius:12px;text-decoration:none

@@ -95,6 +95,10 @@ function profileIcon(key){
  const paths={
   group:'M15 21v-2a6 5 0 0 0-12 0v2M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M17 4a4 4 0 0 1 0 7M18 15q4 1 4 5',
   history:'M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2',
+  info:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 11v5M12 8h.01',
+  preview:'M2 12Q12-3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  settings:extraIcons[11],
+  switchUser:'M4 7h16l-4-4M20 17H4l4 4',
   exit:'M10 4H4v16h6M10 12h11m-5-5 5 5-5 5',
   next:'M9 6l6 6-6 6',back:'M19 12H5m6-6-6 6 6 6'
  }
@@ -103,16 +107,21 @@ function profileIcon(key){
 function profileMenu(restore){
  if(playMode&&auth)return openPlayControls()
  if(db.signedOut)return account()
- if(auth)return openProfileDialog('管理員',btn('學員視角','previewMember()','row')+btn('系統設定','go(11)','row')+btn('切換帳號','account()','row')+btn('登出','signOut()','row')+versionInfo())
- const g=myClass(),name=memberName(db.user)
- const role=db.groups.some(a=>a[0]===db.user)?'班長':'學員'
- const count=personalLeaves().length
  const link=(icon,title,value,action)=>btn(profileIcon(icon)+title+'<span>'+esc(value)+'</span>'+profileIcon('next'),action,'profileLink '+icon)
- openProfileDialog('個人資訊','<section class="profilePanel"><div class="profileIdentity"><span aria-hidden="true">'+esc(Array.from(name)[0])+'</span>'+
-  '<div><strong>'+esc(name)+'</strong>'+(playMode||name===db.user?'':'<small>帳號 '+esc(db.user)+'</small>')+'</div><b>'+role+'</b></div>'+
-  link('group','我的班級',g?groupLabel(g):'尚未分班','ownClass()')+
-  link('history','請假紀錄',count+' 筆','leaveHistory()')+
-  btn(profileIcon('exit')+(playMode?'結束體驗':'登出'),'signOut()','profileExit')+'</section>'+versionInfo())
+ const exit=btn(profileIcon('exit')+(playMode?'結束體驗':'登出'),'signOut()','profileExit')
+ if(auth){
+  openProfileDialog('管理員','<section class="profilePanel">'+
+   link('preview','學員視角','','previewMember()')+link('settings','系統設定','','go(11)')+
+   link('switchUser','切換帳號','','account()')+versionInfo(true)+exit+'</section>')
+ }else{
+  const g=myClass(),name=memberName(db.user)
+  const role=db.groups.some(a=>a[0]===db.user)?'班長':'學員'
+  const count=personalLeaves().length
+  openProfileDialog('個人資訊','<section class="profilePanel"><div class="profileIdentity"><span aria-hidden="true">'+esc(Array.from(name)[0])+'</span>'+
+   '<div><strong>'+esc(name)+'</strong>'+(playMode||name===db.user?'':'<small>帳號 '+esc(db.user)+'</small>')+'</div><b>'+role+'</b></div>'+
+   link('group','我的班級',g?groupLabel(g):'尚未分班','ownClass()')+
+   link('history','請假紀錄',count+' 筆','leaveHistory()')+versionInfo(true)+exit+'</section>')
+ }
  if(restore)modal.querySelector('.profileLink.'+restore).focus()
 }
 function profileDetail(title,body,backLabel,onBack){
