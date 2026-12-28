@@ -67,24 +67,50 @@ function versionLabel(){
 function versionInfo(profile=false){
  return btn(versionLabel(),'openVersion('+profile+')','versionInfo '+(profile?'profileLink':'versionEntry'))
 }
-function readVersion(){
- const {tag,highlights,admin}=demoConfig.release
+function openVersion(profile){
+ const {tag,highlights}=demoConfig.release
+ if(db.signedOut){
+  const entries=highlights.map(({title,text})=>'<li>'+(title?'<strong>'+esc(title)+'</strong>':'')+esc(text)+'</li>')
+  return pop('版本資訊<span class="versionTag">'+esc(tag)+'</span>','<ul class="versionNotes">'+entries.join('')+'</ul>')
+ }
+ if(profile)modal.close()
+ showVersionHistory(profile?()=>profileMenu('versionInfo'):()=>app.querySelector('.versionInfo')?.focus())
+}
+
+let closeVersionPage
+function showVersionHistory(restore){
+ if(db.signedOut||closeVersionPage)return
+ if(location.hash!=='#versions')history.pushState({versions:true},'','#versions')
  const user=versionUser()
  if(user){
-  services.state.markVersionSeen(user,tag)
+  services.state.markVersionSeen(user,demoConfig.release.tag)
   app.querySelector('.versionUnread')?.remove()
  }
- const entries=(auth&&!db.signedOut&&admin.length?admin:highlights).map(item=>{
-  const match=item.match(/^\*\*(.+?)\*\*\s+(.+)$/)
-  return '<li>'+(match?'<strong>'+esc(match[1])+'</strong>'+esc(match[2]):esc(item))+'</li>'
+ const releases=demoConfig.release.history.map(({tag,date,members,staff})=>({tag,date,items:auth?staff:members}))
+ const unmount=window.studio.showVersions(releases,()=>{
+  if(history.state?.versions)history.back()
+  else{
+   history.replaceState(null,'',location.pathname+location.search)
+   closeVersionPage()
+  }
  })
- return '<ul class="versionNotes">'+entries.join('')+'</ul>'
+ closeVersionPage=()=>{
+  closeVersionPage=null
+  unmount()
+  restore()
+ }
 }
-function openVersion(profile){
- const title='版本資訊<span class="versionTag">'+esc(demoConfig.release.tag)+'</span>'
- const notes=readVersion()
- if(profile)profileDetail(title,notes,auth?'返回管理員選單':'返回個人資訊',()=>profileMenu('versionInfo'))
- else pop(title,notes)
+function syncVersionRoute(){
+ if(location.hash!=='#versions')return closeVersionPage?.()
+ if(db.signedOut){
+  history.replaceState(null,'',location.pathname+location.search)
+  return
+ }
+ if(closeVersionPage)return
+ const entry=document.querySelector('dialog[open] .versionInfo')
+ if(entry)return entry.click()
+ if(document.querySelector('dialog[open]'))return
+ showVersionHistory(()=>(app.querySelector('.versionInfo')||$('profile')).focus())
 }
 function currentView(){
  if(db.signedOut)return {kind:'login',art:$('art').innerHTML,login:authenticate,versionHtml:versionInfo()}
@@ -145,5 +171,5 @@ function playMembers(scene){
 }
 function playModel(){
  return {scene:playScene,scenes:playScenes,members:playMembers,current:auth?'':db.user,switchUser:switchPlayUser,restart:restartPlay,
-  version:{tag:demoConfig.release.tag,label:versionLabel,read:readVersion}}
+  version:{label:versionLabel,open:showVersionHistory}}
 }

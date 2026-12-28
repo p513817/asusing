@@ -11,7 +11,7 @@
     "release:check": "node scripts/release.mjs check",
     "release:plan": "node scripts/release.mjs plan",
     "release:live": "node scripts/release.mjs live",
-    "dev": "node --watch-path=src --watch-path=data --watch-path=scripts scripts/serve.mjs --dev",
+    "dev": "node --watch-path=src --watch-path=data --watch-path=releases --watch-path=scripts scripts/serve.mjs --dev",
     "check": "tsc --noEmit",
     "build": "npm run check && node scripts/build.mjs",
     "build:demo": "npm run check && node scripts/build.mjs --demo",

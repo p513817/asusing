@@ -27,7 +27,7 @@ export type Events = {
 export type View = Login | Home | Courses | Calendar | Events | {kind:'admin';html:string}
 type Scene = {id:string;category:string;label:string;date:string;hint:string}
 export type Playground = {
-  version:{tag:string;label:()=>string;read:()=>string}
+  version:{label:()=>string;open:(restore:Action)=>void}
   scene:Scene; scenes:Scene[]; current:string
   members:(scene:Scene)=>{user:string;label:string}[]
   switchUser:(user:string)=>void

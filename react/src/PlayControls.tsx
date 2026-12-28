@@ -7,18 +7,19 @@ import type {Playground} from './model'
 
 export function PlayControls({scene,scenes,current,members,switchUser,restart,version}:Playground){
   const [opened,setOpened]=useState(false)
-  const [notes,setNotes]=useState('')
   const versionButton=useRef<HTMLButtonElement>(null)
-  function returnToDemo(){
-    flushSync(()=>setNotes(''))
-    versionButton.current?.focus()
+  function showVersions(){
+    flushSync(()=>setOpened(false))
+    version.open(()=>{
+      flushSync(()=>setOpened(true))
+      versionButton.current?.focus()
+    })
   }
   const [user,selectUser]=useState(current)
   const [choice,selectScene]=useState(scene)
   const changing=choice.id!==scene.id
   const triggerLabel='Demo 體驗中心，目前情境為'+scene.label
   function open(){
-    setNotes('')
     selectUser(current)
     selectScene(scene)
     setOpened(true)
@@ -35,10 +36,7 @@ export function PlayControls({scene,scenes,current,members,switchUser,restart,ve
       </svg>
       Demo
     </button>
-    {opened&&createPortal(<Dialog close={()=>setOpened(false)} className="playPanel"
-      title={notes?<>版本資訊<span className="versionTag">{version.tag}</span></>:'Demo 體驗中心'}
-      back={notes?{label:'返回 Demo 體驗中心',action:returnToDemo}:undefined}>
-      {notes?<div dangerouslySetInnerHTML={{__html:notes}}/>:<>
+    {opened&&createPortal(<Dialog close={()=>setOpened(false)} className="playPanel" title="Demo 體驗中心">
       <label htmlFor="playScene">示範情境</label>
       <select id="playScene" value={choice.id} onChange={e=>{
         const next=scenes.find(s=>s.id===e.currentTarget.value)
@@ -67,8 +65,7 @@ export function PlayControls({scene,scenes,current,members,switchUser,restart,ve
         <button onClick={()=>restart(null)}>結束體驗</button>
       </div>
       <button type="button" className="versionInfo versionEntry" ref={versionButton}
-        onClick={()=>setNotes(version.read())} dangerouslySetInnerHTML={{__html:version.label()}}/>
-      </>}
+        onClick={showVersions} dangerouslySetInnerHTML={{__html:version.label()}}/>
     </Dialog>,document.body)}
   </>
 }

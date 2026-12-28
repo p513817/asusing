@@ -17,6 +17,7 @@ import {flushSync} from 'react-dom'
 import {gsap} from 'gsap'
 import type {Screen} from './model'
 import {PlayControls} from './PlayControls'
+import {showVersions} from './VersionPage'
 import {SchedulePanel,confirmAction,confirmConflicts,type ScheduleProps} from './SchedulePanel'
 import {Navigation,Profile,Page} from './Views'
 
@@ -77,5 +78,5 @@ function paint(screen:Screen,retained:HTMLElement[]=[]){
   })
 }
 createRoot(document.body.appendChild(document.createElement("div"))).render(<Notices/>)
-Object.assign(window,{gsap,studio:{enterDialog,dismissDialog,resetDialogMotion,mountGrid,gridActions,confirmAction,showNotice,paint,mountPaginationDots,mountSchedule,mountSections,showTeachers,confirmConflicts,showCourseFiles,downloadCourses}})
+Object.assign(window,{gsap,studio:{showVersions,enterDialog,dismissDialog,resetDialogMotion,mountGrid,gridActions,confirmAction,showNotice,paint,mountPaginationDots,mountSchedule,mountSections,showTeachers,confirmConflicts,showCourseFiles,downloadCourses}})
 

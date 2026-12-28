@@ -148,7 +148,7 @@ try {
         const panel = page.locator('.profilePanel')
         assert.doesNotMatch(await panel.innerText(), /切換帳號/)
         assert.ok(await panel.evaluate(el => el.scrollWidth <= el.clientWidth))
-        for (const label of ['我的班級','請假紀錄','版本資訊']) {
+        for (const label of ['我的班級','請假紀錄']) {
           const link = panel.getByRole('button', {name:new RegExp(label)})
           await link.click()
           await checkCenteredDialog()
@@ -158,6 +158,14 @@ try {
           await checkCenteredDialog()
           assert.ok(await link.evaluate(el => el === document.activeElement))
         }
+        const version=panel.locator('.versionInfo')
+        await version.click()
+        const history=page.locator('#versionPage')
+        await history.waitFor()
+        assert.ok(await history.evaluate(el=>el.clientWidth>=innerWidth-20&&el.scrollWidth<=el.clientWidth+1))
+        await page.goBack()
+        await version.waitFor()
+        assert.ok(await version.evaluate(el=>el===document.activeElement))
         await page.keyboard.press('Escape')
         await page.locator('dialog[open]').waitFor({state:'hidden'})
       }

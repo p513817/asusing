@@ -10,10 +10,12 @@ if(playMode){
  auth=!requested||!playMembers(playScene).some(m=>m.user===requested)
  if(!auth)db.user=requested
  page=auth?6:0
- if(requested)history.replaceState(null,'','?demo=play&scene='+playScene.id)
+ if(requested)history.replaceState(null,'','?demo=play&scene='+playScene.id+location.hash)
  window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()})
 }
 render()
+window.addEventListener?.('popstate',syncVersionRoute)
+if(typeof location!=='undefined'&&location.hash==='#versions')syncVersionRoute()
 function activityClock(){
  const now=clubNow()
  const lessons=ids().map(i=>now<lessonStart(i)?0:now<lessonEnd(i)?1:2)
@@ -21,7 +23,7 @@ function activityClock(){
 }
 let lastSlot=Math.floor(clubNow()/3600000),lastActivity=activityClock()
 function refreshSchedule(){
- if(db.signedOut||modal.open||editor)return
+ if(db.signedOut||modal.open||editor||closeVersionPage)return
  const slot=Math.floor(clubNow()/3600000),stamp=activityClock()
  const activityChange=stamp!==lastActivity
  const refresh=page===3?activityChange:[0,1,7,6,9].includes(page)&&(lastSlot!==slot||activityChange)

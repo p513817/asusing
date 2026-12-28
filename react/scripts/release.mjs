@@ -15,7 +15,8 @@ function prepare(kind){
   const path='releases/v'+next+'.md'
   if(!validVersion(next)||existsSync(path))throw Error('Cannot prepare '+path)
   execFileSync(process.execPath,[process.env.npm_execpath,'version',next,'--no-git-tag-version','--ignore-scripts'],{stdio:'inherit'})
-  writeFileSync(path,'# ASUSING v'+next+'\n\n## 本版重點\n\n- **TODO 功能名稱** 請填寫使用者可以感受到的變更。\n\n## 使用注意事項\n\nTODO 請說明影響、限制或移除本節。\n',{flag:'wx'})
+  const date=new Date(Date.now()+8*3600000).toISOString().slice(0,10)
+  writeFileSync(path,'# ASUSING v'+next+'\n\n發布日期：'+date+'\n\n## 本版重點\n\n- [新增功能] **TODO 功能名稱** 請填寫使用者可以感受到的變更。\n\n## 使用注意事項\n\nTODO 請說明影響、限制或移除本節。\n',{flag:'wx'})
   console.log('請編輯 '+path+'，再執行 npm run release:check。')
 }
 
