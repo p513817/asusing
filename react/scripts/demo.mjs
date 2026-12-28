@@ -20,6 +20,7 @@ const scripts = [
   "src/polls.js",
   "src/session.js",
   "src/admin/overview.js",
+  "src/admin/courseFiles.js",
   "src/admin/forms.js",
   "src/admin/activities.js",
   "src/motion.js",

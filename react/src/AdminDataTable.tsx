@@ -1,4 +1,4 @@
-import {Trash2,Pencil,UserCheck,UserMinus,Crown,ArrowUpDown,ChevronRight,CirclePlus,SlidersHorizontal} from 'lucide-react'
+import {Trash2,Pencil,UserCheck,UserMinus,Crown,ArrowUpDown,ChevronRight,CirclePlus,SlidersHorizontal,Download} from 'lucide-react'
 import {dismissDialog} from './dialogMotion'
 import {ResponsivePopover} from './ResponsivePopover'
 import {useCallback,useLayoutEffect,useMemo,useRef,useState} from 'react'
@@ -37,6 +37,7 @@ type Preferences={query?:string;filters?:{id:string;value:unknown}[];sorting?:{i
 const rowIcons={edit:Pencil,remove:Trash2,enable:UserCheck,disable:UserMinus,leader:Crown}
 type RowAction={label:string;icon:keyof typeof rowIcons;run:()=>void}
 type Grid={
+  exportRows?:(indices:number[])=>void
   nearest?:()=>void
   extraActions?:(id:string)=>RowAction[]
   roster?:Roster
@@ -45,6 +46,7 @@ type Grid={
   kind?:ListKind; sync:()=>void
 }
 export type Sheet={
+  exportRows?:Grid['exportRows']
   nearest?:()=>void
   extraActions?:Grid['extraActions']
   roster?:Roster;attributes:Attributes[]
@@ -109,7 +111,7 @@ export function sheetModel(spec:Sheet):Grid{
   })
   if(preferences&&next.size)statusHistory.set(preferences,next)
   const facets=kind==='events'?['月份','對象','狀態']:kind==='courses'?['月份','群組','老師','狀態','類型']:kind==='leaves'?['月份','狀態']:['對象','狀態','角色','分類','置頂'].filter(k=>labels.includes(k))
-  return {nearest:spec.nearest,extraActions:spec.extraActions,roster:spec.roster,items,labels,primary:labels[primary],kind,sync,facets,preferences}
+  return {nearest:spec.nearest,exportRows:spec.exportRows,extraActions:spec.extraActions,roster:spec.roster,items,labels,primary:labels[primary],kind,sync,facets,preferences}
 }
 
 // Bridge the existing batch actions to the mounted table.
@@ -325,6 +327,11 @@ export function AdminDataTable({grid}:{grid:Grid}){
       onClick={e=>setPanel({mode:'menu',label:menuTitle,anchor:e.currentTarget,mobile:true})}>
       <SlidersHorizontal size={19} aria-hidden="true"/>{filterCount>0&&<small aria-hidden="true">{filterCount}</small>}
     </button>
+    {grid.exportRows&&!current.some(row=>rowSelection[row.id])&&<button type="button" className="exportRows" disabled={!total}
+      aria-label="匯出全部篩選結果為 Excel" title="匯出全部篩選結果為 Excel（略過已取消課程）"
+      onClick={()=>grid.exportRows?.(table.getSortedRowModel().rows.map(row=>Number(row.original.pick)))}>
+      <Download size={17} aria-hidden="true"/>匯出
+    </button>}
   </div>
   const type=panel?.mode
   const finish=()=>{close();panel?.anchor.focus({preventScroll:true})}

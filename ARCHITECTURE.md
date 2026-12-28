@@ -1,12 +1,12 @@
 # ASUSING 歌唱社系統架構
 
-更新日期 2026-12-24 · 年度排課版本 · 專案根目錄下的 `react/` 是唯一維護版本。除特別註明外，下列程式路徑皆相對於 `react/`。
+更新日期 2026-12-28 · 年度排課版本 · 專案根目錄下的 `react/` 是唯一維護版本。除特別註明外，下列程式路徑皆相對於 `react/`。
 
 ## 1. 快速判斷目前狀態
 
 課程與活動沿用既有陣列儲存格式。`providers/contract.ts` 以具名元組標示欄位位置，課綱、題目及活動排程由 `courseService`、`activityService` 讀取，排程保留原活動索引。
 
-一般展示版載入時保留 localStorage 原始字串，寫入或重設前比對快照。跨分頁變更會通知使用者，空白登入頁會重新載入。登入、登出不寫回整份資料。舊分頁需重新整理後再編輯。比對與寫入並非原子操作，無法保證同時寫入的交易隔離。體驗模式只使用分頁記憶體。
+一般展示版載入時保留 localStorage 原始字串，寫入或重設前比對快照。跨分頁變更會通知使用者，空白登入頁會重新載入。登入、登出不寫回整份資料。`mockProvider` 的 `recordLogin` 和 `loginStats` 使用獨立的 `:logins` 鍵，儲存各學員最近成功登入的時間戳與台北日期的登入次數。每次登入清理七天範圍外的每日統計，重設示範時一併清除。登入統計寫入失敗不影響登入。舊分頁需重新整理後再編輯。比對與寫入並非原子操作，無法保證同時寫入的交易隔離。體驗模式只使用分頁記憶體。
 
 請假沿用 `db.leave[帳號:課程索引]`，新紀錄只存申請人、課程索引和原因。管理員確認使用 `db.review`，撤回紀錄保留於 `db.leaveLog`。舊版附有邀請資料的申請載入時移至 `db.legacyLeaves`，不計入請假或影響課表。
 
@@ -44,18 +44,20 @@ flowchart TD
 | 要處理的任務 | 優先閱讀 |
 | --- | --- |
 | 啟動、資料遷移、登入狀態 | `src/seed.js`、`src/boot.js`、`src/session.js` |
-| 管理清單 | `src/AdminDataTable.tsx`、`src/styles/admin-grid.css`、`src/admin/overview.js`。TanStack Table v9 負責篩選、排序、欄位、分頁與勾選。八個管理頁共用表格及手機精簡清單，海報卡片保留於學員端。總覽的近期課程共用同一元件的精簡模式，關聯選擇彈窗保留輕量表格。 |
+| 管理清單 | `src/AdminDataTable.tsx`、`src/styles/admin-grid.css`、`src/admin/overview.js`。TanStack Table v9 負責篩選、排序、欄位、分頁與勾選。八個管理頁共用表格及手機精簡清單，海報卡片保留於學員端。總覽提供管理清單入口、七天登入圖表與最近登入學員。關聯選擇彈窗保留輕量表格。 |
 | 畫面與導覽 | `src/index.tsx`、`src/Member.tsx`、`src/Views.tsx`、`src/model.ts`、`src/presenter.js` |
 | 權限與儲存 | `src/providers/contract.ts`、`src/providers/mockProvider.ts`、`src/services/index.ts` |
 | 登入、課程與活動邏輯 | `src/services/authService.ts`、`courseService.ts`、`activityService.ts` |
 | 課程、請假、分組 | `src/course.js`、`src/leave.js`、`src/calendar.js`、`src/groups.js`、`src/admin/overview.js` |
+| 課程 Excel | `src/CourseFiles.tsx`、`src/courseWorkbook.ts`、`src/admin/courseFiles.js`、[匯入與匯出規格](react/COURSE_IMPORT_SPEC.md) |
 | 報名、問卷、投票 | `src/events.js`、`src/questionnaire.js`、`src/polls.js`、`src/admin/` |
+| 共用視窗 | `src/Dialog.tsx` 提供 React 置中視窗，`src/styles/dialog.css` 統一快捷選單的樣式和動效。浮動按鈕使用原生 Popover，單列操作由 `src/ResponsivePopover.tsx` 使用 Radix Popover 定位。React 與 `src/motion.js` 的原生視窗共用 `src/dialogMotion.ts` 的 GSAP 動畫和減少動態效果設定。 |
 | 動效與樣式 | `src/motion.js`、`src/month-motion.js`、`src/login-notes.js`、`src/styles/` |
 | 建置與示範資料 | `scripts/demo.mjs`、`scripts/services.mjs`、`data/demo.json`、`data/settings.json` |
 
 ### 模組邊界
 
-- `src/index.tsx` 掛載 React，透過 `window.studio.paint` 接收畫面模型。後台仍會插入 HTML 字串。保留插畫模板、事件函式與腳本順序，動態文字須適當轉義。
+- `src/index.tsx` 掛載 React，透過 `window.studio.paint` 接收畫面模型。後台的頁面標題和新增選單由 `src/presenter.js` 透過 `Screen.header` 傳給 `src/AdminPage.tsx`，編輯時採用目前編輯器的標題。後台內容仍會插入 HTML 字串。保留插畫模板、事件函式與腳本順序，動態文字須適當轉義。
 - `ClubServices.create(provider)` 組合登入、課程、活動、狀態與草稿服務。登入與儲存委派給 provider。課程篩選和活動排序仍在本機執行。
 - `ClubProvider` 目前是同步介面，包含 `signIn`、`reservedUser`、`load`、`save`、`reset` 和 `drafts`。多個管理表單仍先修改 `db`，再保存整份狀態。
 - 展示版使用 `asusing_public_demo_v1`。本機原始示範資料和鍵值可能不同，以所在版本的 `seed.js` 為準。重新載入要再次登入，資料不會跨裝置同步。草稿只保留在目前分頁的工作階段。
@@ -70,6 +72,8 @@ Mock 公告的第六欄儲存選填連結，格式為 `course:索引`、`event:�
 課程沿用 `details[i]` 的 practice 和 place，包含 from、to、teacherIds、tentative 和 sections（依序排列的標題、內容字串對）。空字串地點表示待定，只有舊資料缺少地點欄位時才沿用群組預設。舊課程缺時間時採台北 19:00–21:00。活動保留原有索引，在 `events[i][12]` 存 teacherIds。草稿 v3 另存 teacherIds、practice、tentative 與 sections，還原舊草稿時移除週數並轉換老師欄位，無法對應的姓名會提醒重新指定。
 
 `src/services/scheduleConflictService.ts` 比對當日有效課程和活動，略過自身、獨立表單、取消及已刪除項目。時間區間含開始、不含結束。班級含全社、地點、任一老師重疊或同名同時段都會警告。恢復多堂課時也比對批次內部。現行人工確認只作用於當次操作，沒有對外通知或跨裝置鎖定。
+
+展示版課程管理使用 `read-excel-file` 和 `write-excel-file` 的瀏覽器版本處理 Excel。只讀取第一張工作表的排課欄位。解析時保留群組欄是否存在，只有缺少整欄才預設全社。預覽時依姓名對應老師，未知姓名由管理員指定既有老師、新增或略過。每次調整群組或老師都從原始列重新比對重複課程與排程衝突。送出前再次核對管理員身分與預覽時的資料快照。新課程只追加，和新老師組合為一份狀態，透過既有 `services.state.save` 一次儲存，成功才更新記憶體。檔案不會上傳，原儲存鍵、資料格式與正式頁不變。匯出只包括有效排課欄位，可依勾選項目或跨頁篩選結果下載。
 
 ## 3. Firebase 目標架構（尚未實作）
 

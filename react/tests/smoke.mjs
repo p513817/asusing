@@ -403,7 +403,53 @@ signOut()
 window.innerWidth=1300
 login('DemoStaff');check(auth&&$('nav').innerHTML.includes('表單管理'),'admin re-login')
 check(nodes.length===18,'desktop admin notes')
+go(7)
+{
+ const before=JSON.stringify(db)
+ const record=(line,title,group,teacher,from='19:00',to='21:00')=>({
+  line,values:['2028-02-29',title,group,teacher,from,to,'','','','','']
+ })
+ const a=record(2,'春季合唱','A','林晴')
+ const b=record(3,'和聲練習','B','林 晴')
+ const pendingTeachers=previewCourseFile([a,b,{...a,line:4}])
+ check(!pendingTeachers.publish&&pendingTeachers.teacherChoices.length===1&&pendingTeachers.teacherChoices[0].lines.join()==='2,3','unmatched names require a decision, once per normalized name')
+ check(!pendingTeachers.changeTeacher('林晴','missing').publish,'reject unknown teacher IDs')
+ const batch=pendingTeachers.changeTeacher('林晴','new')
+ const unknown=previewCourseFile([a,record(3,'春季合唱','中文甲','林晴'),record(4,'和聲練習','中文 甲','林晴')])
+ check(!unknown.publish&&unknown.corrections.length===1&&unknown.corrections[0].lines.join()==='3,4','collect unresolved group rows without guessing the audience')
+ const groupKey=unknown.corrections[0].key
+ check(!unknown.changeGroup(groupKey,'missing').publish,'invalid group IDs cannot be used for import')
+ const fixed=unknown.changeGroup(groupKey,'A').changeTeacher('林晴','new')
+ check(fixed.lessons.length===2&&fixed.skipped.length===1&&fixed.warnings.length===1,'group correction rechecks duplicates and collisions')
+ const remapped=fixed.changeGroup(groupKey,'B')
+ check(remapped.lessons.length===3&&remapped.lessons[1].slot.scope==='B'&&!remapped.skipped.length,'changing the correction restores previously skipped rows')
+ const blank=previewCourseFile([{...record(2,'空白班級','',''),hasGroupColumn:true}])
+ check(!blank.publish&&blank.changeGroup('','A').lessons[0].slot.scope==='A','empty cells in the group column must be confirmed')
+ check(batch.lessons.length===2&&batch.skipped.length===1&&batch.added.length===1,'deduplicate workbook rows and teacher names')
+ check(batch.warnings.length===1&&batch.warnings[0].includes('同一老師（林晴）'),'new teachers participate in batch conflict detection')
+ check(batch.publish(false)&&before===JSON.stringify(db),'require conflict approval before saving')
+ const invalid=previewCourseFile([a,record(3,'時段測試','A','','21:00','19:00')])
+ check(invalid.errors[0].includes('第 3 列')&&!invalid.publish&&before===JSON.stringify(db),'reject the whole batch on one bad time')
+ const teacher=db.teachers.find(t=>t.active)
+ const reassigned=batch.changeTeacher('林晴',teacher.id)
+ check(!reassigned.added.length&&reassigned.lessons.every(l=>l.slot.teacherIds[0]===teacher.id),'replace all occurrences without creating a new teacher')
+ const omitted=reassigned.changeTeacher('林晴','skip')
+ check(!omitted.warnings.length&&!omitted.added.length&&omitted.lessons.every(l=>!l.slot.teacherIds.length),'unassign teacher and recheck conflicts')
+ const lesson=previewCourseFile([record(2,'小班測試',db.labels[0],teacher.name)])
+ check(!lesson.added.length&&lesson.lessons[0].slot.teacherIds[0]===teacher.id,'reuse existing teacher and group')
+ teacher.active=false
+ check(lesson.publish(true)&&db.courses.length===JSON.parse(before).courses.length,'changed state invalidates preview')
+ teacher.active=true
+ const event=shows.find(s=>!s[10])
+ const eventOverlap=record(2,'活動同時段','全社','',event[6],event[7])
+ eventOverlap.values[0]=event[0]
+ check(previewCourseFile([eventOverlap]).warnings.some(w=>w.includes('活動「'+event[1]+'」')),'check workbook against scheduled events')
+ check(courseFileRows(ids()).length===ids().filter(i=>canCourse(i)&&!meta(i).cancel).length,'exclude forms and cancelled classes from exports')
+ check(!lesson.publish(false)&&db.courses.at(-1)[3]===db.codes[0],'append a single group lesson')
+ check(previewCourseFile([record(2,'小班測試','A','')]).skipped.length===1,'reimport preserves the existing assignment')
+}
 signOut()
+check(!courseFileRows([0]).length&&!canManageCourseFiles(),'no workbook access after sign-out')
 check(!nodes.length&&layer.hidden,'logout cleanup')
 delete window.gsap
 login('Demo01')

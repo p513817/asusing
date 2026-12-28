@@ -7,6 +7,7 @@ document.addEventListener('pointerdown',event=>{
 document.addEventListener('keydown',()=>document.documentElement.removeAttribute('data-touch'),true)
 import {AdminDataTable,sheetModel,gridActions,type Sheet} from './AdminDataTable'
 import {AdminPage} from './AdminPage'
+import {showCourseFiles,downloadCourses} from './CourseFiles'
 import {Notices,showNotice} from './Notice'
 import {LessonSections,type Section} from './LessonSections'
 import {showTeachers} from './Teachers'
@@ -76,5 +77,5 @@ function paint(screen:Screen,retained:HTMLElement[]=[]){
   })
 }
 createRoot(document.body.appendChild(document.createElement("div"))).render(<Notices/>)
-Object.assign(window,{gsap,studio:{enterDialog,dismissDialog,resetDialogMotion,mountGrid,gridActions,confirmAction,showNotice,paint,mountPaginationDots,mountSchedule,mountSections,showTeachers,confirmConflicts}})
+Object.assign(window,{gsap,studio:{enterDialog,dismissDialog,resetDialogMotion,mountGrid,gridActions,confirmAction,showNotice,paint,mountPaginationDots,mountSchedule,mountSections,showTeachers,confirmConflicts,showCourseFiles,downloadCourses}})
 

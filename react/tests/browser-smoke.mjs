@@ -1,5 +1,7 @@
 import {demoFiles} from '../scripts/demo.mjs'
+import {checkDialogs} from './dialogs.mjs'
 import {checkHeaders} from './headers.mjs'
+import {checkCourseFiles} from './course-files.mjs'
 import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { once } from 'node:events'
@@ -28,8 +30,10 @@ try {
   const engine = (process.argv[2] ?? process.env.BROWSER) === 'webkit' ? webkit : chromium
   browser = await engine.launch()
   const url = 'http://127.0.0.1:' + server.address().port + '/club/'
+  await checkDialogs(browser,url)
   await checkHeaders(browser,url)
   await checkLoginStats(browser,url)
+  await checkCourseFiles(browser,url)
   await checkMotionFeedback(browser,url)
   await checkCompactScreens(browser,url)
   await checkScheduleCards(browser,url)
@@ -328,7 +332,8 @@ try {
         else await page.keyboard.press('Escape')
         await coursePreview.waitFor({state:'hidden'})
         if(width===390)assert.equal(await page.locator('.adminGrid').first().evaluate(el=>getComputedStyle(el).outlineStyle),'none')
-        await page.getByRole('button',{name:'新增課程',exact:true}).click()
+        await page.getByRole('button',{name:'新增或匯入課程',exact:true}).click()
+        await page.locator('.fabMenu').getByText('新增課程',{exact:true}).click()
         const lessonDate=page.locator('#desk [name=day]')
         await lessonDate.fill('2026-12-23')
         assert.equal(await page.locator('#desk input:is([type=date],[type=time])').count(),0)
@@ -780,7 +785,7 @@ async function checkSessionSafety(browser,url){
 
 async function openGridMenu(page){
   const tools=page.locator('.gridTools')
-  assert.equal(await tools.locator('button:visible').count(),1)
+  assert.equal(await tools.locator('button:visible').count(),await page.locator('#courseTable').count()?2:1)
   assert.ok(await tools.evaluate(el=>el.clientHeight<=46&&el.scrollWidth<=el.clientWidth))
   await tools.locator('.gridMenuButton').click()
   await page.locator('dialog[open] .gridMenu').waitFor()

@@ -25,7 +25,10 @@ function adminHeader(page,editor){
   case 3: actions=[action('新增活動',()=>eventEdit())];break
   case 4: actions=[action('新增投票',()=>newPoll())];break
   case 5: actions=[action('發布公告',()=>edit())];break
-  case 7: actions=[action('新增課程',()=>build())];break
+  case 7:
+   menuLabel='新增或匯入課程'
+   actions=[action('新增課程',()=>build()),action('匯入 Excel',openCourseFiles,'import')]
+   break
   case 8:
    menuLabel='新增學員或群組'
    actions=[action('批次新增學員',bulkAdd,'users'),action('新增群組',()=>manageGroup(),'group')]
@@ -73,7 +76,7 @@ function table(head,rows,opens=null,months=[],attributes=[]){
   const remove=({3:removeShows,4:removePolls,5:removeNews,7:removeCourses,9:removeForms})[page]
   const extraActions=member?studentActions:page===12?teacherActions:
    remove?id=>[{label:'刪除',icon:'remove',run:()=>remove([Number(id)])}]:undefined
-  pendingSheet={nearest:kind==='courses'?openNearest:undefined,
+  pendingSheet={nearest:kind==='courses'?openNearest:undefined,exportRows:kind==='courses'?exportCourses:undefined,
    extraActions,roster,attributes,head,rows,opens,months,primary,kind,preferences,sync:member?memberCount:bulkChange}
   return '<div id="adminTable"></div>'
  }
@@ -97,7 +100,7 @@ function bulkRun(button){
  const list=bulkIds()
  if(!auth||!list.length)return
  // Resolved at click time so every page's handler can live in its own file.
- ;({enableTeachers,disableTeachers,removeTeachers,removeCourses,copyCourse,cancelCourses,restoreCourses,removeForms,copyForm,exportForm,removePolls,removeShows,pinNews,unpinNews,removeNews,reviewLeaves})[button.dataset.fn](list)
+ ;({enableTeachers,disableTeachers,removeTeachers,removeCourses,copyCourse,exportCourses,cancelCourses,restoreCourses,removeForms,copyForm,exportForm,removePolls,removeShows,pinNews,unpinNews,removeNews,reviewLeaves})[button.dataset.fn](list)
 }
 function bulkIds(){return [...app.querySelectorAll('.pickRow:checked')].map(x=>+x.value)}
 // Header controls reflect visible rows only. Hidden checks stay in the batch.
@@ -283,7 +286,7 @@ function courseTable(list){
  }))
 }
 function lessonAdmin(){
- return '<div id="courseTable">'+courseTable(ids().filter(canCourse))+'</div>'+bulkBar('courses',[['複製','copyCourse','','one'],['取消課程','cancelCourses'],['恢復課程','restoreCourses'],['刪除所選','removeCourses','removeSelected']])
+ return '<div id="courseTable">'+courseTable(ids().filter(canCourse))+'</div>'+bulkBar('courses',[['複製','copyCourse','','one'],['匯出 Excel','exportCourses'],['取消課程','cancelCourses'],['恢復課程','restoreCourses'],['刪除所選','removeCourses','removeSelected']])
 }
 function courseState(i){
  cancelCourses([i],!!meta(i).cancel)

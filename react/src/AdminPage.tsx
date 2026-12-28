@@ -1,8 +1,8 @@
 import {useId,useRef,useState,type KeyboardEvent} from 'react'
 import {createPortal} from 'react-dom'
-import {FolderPlus,Plus,UserPlus,X} from 'lucide-react'
+import {FileInput,FolderPlus,Plus,UserPlus,X} from 'lucide-react'
 
-const icons={add:Plus,group:FolderPlus,users:UserPlus}
+const icons={add:Plus,import:FileInput,group:FolderPlus,users:UserPlus}
 type Action={label:string;run:()=>void;icon:keyof typeof icons}
 export type AdminPageProps={title:string;menuLabel?:string;actions:Action[]}
 
