@@ -223,11 +223,22 @@ try {
           await menu.click()
           await page.locator('#mobile[aria-expanded=true]').waitFor()
         }
-        if (currentSection) savedScroll.set(currentSection, await main.evaluate(el => el.scrollTop))
+        // Measure at the navigation event, after Playwright has finished actionability checks.
+        if (currentSection) await link.evaluate(button=>{
+          button.addEventListener('click',()=>{
+            window.departureScroll=document.getElementById('app').scrollTop
+          },{capture:true,once:true})
+        })
         await link.click()
+        if (currentSection) savedScroll.set(currentSection,await page.evaluate(()=>window.departureScroll))
         currentSection = label
         const expected = savedScroll.get(label) ?? 0
-        const {top, max} = await main.evaluate(el => ({top: el.scrollTop, max: el.scrollHeight - el.clientHeight}))
+        const {top,max}=await main.evaluate(async el=>{
+          // Entrance transforms may temporarily extend the scrollable bounds in WebKit.
+          const entering=el.getAnimations({subtree:true}).filter(a=>a.animationName==='studioIn')
+          await Promise.allSettled(entering.map(a=>a.finished))
+          return {top:el.scrollTop,max:el.scrollHeight-el.clientHeight}
+        })
         assert.equal(top, Math.min(expected, max), label + " scroll position")
       }
       async function checkList() {
