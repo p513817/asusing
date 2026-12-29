@@ -23,6 +23,8 @@ const courseTags=()=>'',surveyBtn=()=>'',resourceList=()=>'',meta=()=>({}),demoC
 const FormData=class{constructor(data){this.get=k=>data[k]}}
 const check=(value,label)=>{if(!value)throw Error(label);count++}
 const send=why=>$('lf').onsubmit({preventDefault(){},target:{why,contact:' Amy '}})
+const reason={focus(){}}
+$('lf').elements={namedItem:()=>reason}
 leaveForm(0)
 check(html.includes('Chorus'),'course context')
 send('  ')
@@ -32,10 +34,15 @@ send('work')
 check(!db.leave['Demo01:0']&&$('leaveError').textContent.includes('截止'),'deadline during input')
 closed=false
 ok=false
+reason.value='work'
+reason.oninput()
 send('work')
 check(!db.leave['Demo01:0']&&$('leaveError').textContent.includes('保留'),'rollback failed save')
+leaveForm(0)
+check(reason.value==='work','restore the draft after a failed save')
 ok=true
 send('work')
+check(!leaveDrafts.size,'successful submission clears the draft')
 check(db.leave['Demo01:0'].length===3&&html.includes('等待管理員確認'),'pending')
 const button={dataset:{entry:'Demo01:0'}}
 reviewLeave(button)

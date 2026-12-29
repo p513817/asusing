@@ -54,6 +54,7 @@ function endMemberPreview(){
  dismissMemberNotice?.()
  dismissMemberNotice=undefined
  surveyDrafts.clear()
+ leaveDrafts.clear()
  const saved=staffPreview
  staffPreview=null
  restoreClubState(saved.state)
@@ -80,6 +81,7 @@ function authenticate(u,p){
 function applyIdentity(identity){
  if(services.state.isStale())return flowNotice(staleMessage,true)
  endMemberPreview()
+ leaveDrafts.clear()
  clearAdminFilters()
  const initialLogin=db.signedOut
  auth=identity.role==='admin';activeGroup=-1;eventTab=null;resetEditors();db.signedOut=false
@@ -152,6 +154,7 @@ function signOut(){
   return
  }
  surveyDrafts.clear()
+ leaveDrafts.clear()
  endMemberPreview()
  clearAdminFilters()
  if(document.body.classList.contains('expanded'))toggleSide(false)

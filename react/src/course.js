@@ -61,6 +61,8 @@ function leaveSummary(i){
  const [date,title]=db.courses[i]
  return '<h3>'+esc(title)+'</h3><p>'+esc(date)+'　'+lessonFrom(i)+' – '+lessonTo(i)+' · '+esc(db.user)+'</p>'
 }
+// Keep unsubmitted reasons in this tab only, separate from saved leave records.
+const leaveDrafts=new Map()
 function leaveForm(i){
  if(auth||!canCourse(i))return
  const user=db.user,k=user+':'+i
@@ -69,7 +71,12 @@ function leaveForm(i){
   '<form id="lf"><label>請假原因<textarea required maxlength="500" name="why" placeholder="例如出差"></textarea></label>'+
   '<p>試用請勿輸入真實個資。</p><p id="leaveError" role="alert"></p>'+
   '<div class="leaveActions dialogActions"><button type="button" onclick="course('+i+')">返回課程</button><button class="btn">確認送出</button></div></form>')
- $('lf').elements?.namedItem('why')?.focus()
+ const reason=$('lf').elements?.namedItem('why')
+ if(reason){
+  reason.value=leaveDrafts.get(k)||''
+  reason.oninput=()=>reason.value?leaveDrafts.set(k,reason.value):leaveDrafts.delete(k)
+  reason.focus()
+ }
  $('lf').onsubmit=e=>{
   e.preventDefault()
   if(auth||db.user!==user||!canCourse(i)||db.leave[k])return
@@ -85,6 +92,7 @@ function leaveForm(i){
    if(previous!==undefined)db.review[k]=previous
    return fail('瀏覽器無法儲存，已保留填寫內容，請再試一次。')
   }
+  leaveDrafts.delete(k)
   render()
   course(i,{leaveSubmitted:true})
  }
