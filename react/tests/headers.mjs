@@ -104,6 +104,7 @@ export async function checkHeaders(browser,url){
     await page.evaluate(()=>go(4))
     await page.getByRole('button',{name:'新增表單',exact:true}).tap()
     await page.getByRole('heading',{name:'新增表單',level:1}).waitFor()
+    assert.ok(await main.evaluate(el=>document.activeElement===el))
     await page.locator('#desk .editorFooter').getByText('取消').tap()
     await page.getByRole('heading',{name:'表單管理',level:1}).waitFor()
 

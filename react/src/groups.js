@@ -189,7 +189,8 @@ function editorPage(title,body,submit,button='儲存'){
  markEditorChips()
  app.scrollTop=0
  window.scrollTo?.(0,0)
- form.querySelector?.('input:not([hidden]):not([type=hidden]),textarea,select')?.focus?.({preventScroll:true})
+ if(document.documentElement?.hasAttribute?.('data-pointer'))app.focus?.({preventScroll:true})
+ else form.querySelector?.('input:not([hidden]):not([type=hidden]),textarea,select')?.focus?.({preventScroll:true})
 }
 function markEditorChips(){
  if(typeof markPrimary!=='function')return

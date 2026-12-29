@@ -41,6 +41,8 @@ function Message({id,text,kind,action,host}:{id:string;text:string;kind:Kind;act
   },[paused,kind,action,id])
   if(hidden)return null
   const message=<div id="flowNotice" data-kind={kind} role={kind==='error'?'alert':'status'}
+    // Keep mouse dismissal from moving focus into the toaster and back over a newer edit.
+    onMouseDown={e=>{if(e.target instanceof HTMLButtonElement)e.preventDefault()}}
     onPointerEnter={e=>setHover(e.pointerType==='mouse')} onPointerLeave={()=>setHover(false)}
     onFocus={()=>setFocus(true)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setFocus(false)}}>
     <b aria-hidden="true">{kind==='success'?<>
