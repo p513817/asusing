@@ -414,7 +414,7 @@ function setTeachersActive(list,active){
  })
 }
 function settings(){
- return '<section class="card"><h2>'+esc(db.term)+'</h2><p class="termHelp">'+esc(db.termRange.start)+' – '+esc(db.termRange.end)+'</p><div class="settingList">'+btn('學期設定','termEdit()')+(playMode?btn('切換體驗身分','openPlayControls()'):btn('以學員視角查看','previewMember()')+btn('切換帳號','account()'))+btn('重設示範','resetDemo()')+'</div><p>'+(playMode?'體驗資料只保留至重新整理或關閉分頁。':'本機示範資料只存於此瀏覽器。')+'請勿填寫真實個資。</p></section>'+
+ return '<section class="card"><h2>'+esc(db.term)+'</h2><p class="termHelp">'+esc(db.termRange.start.replaceAll('-','/'))+' – '+esc(db.termRange.end.replaceAll('-','/'))+'</p><div class="settingList">'+btn('學期設定','termEdit()')+(playMode?btn('Demo 體驗中心','openPlayControls()'):btn('以學員視角查看','previewMember()')+btn('切換帳號','account()'))+btn(playMode?'重設體驗':'重設示範','resetDemo()')+'</div><p>'+(playMode?'體驗資料只保留至重新整理或關閉分頁。':'本機示範資料只存於此瀏覽器。')+'請勿填寫真實個資。</p></section>'+
   '<section class="card aboutClub"><h3>關於 ASUSING</h3>'+versionInfo()+'</section>'
 }
 function termEdit(){

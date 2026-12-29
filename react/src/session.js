@@ -114,7 +114,7 @@ function profileMenu(restore){
   openProfileDialog('管理員','<section class="profilePanel">'+
    (playMode?'':link('preview','學員視角','','previewMember()'))+
    link('settings','系統設定','','go(11)')+
-   link('switchUser',playMode?'切換體驗身分':'切換帳號','','account()')+versionInfo(true)+exit+'</section>')
+   link('switchUser',playMode?'Demo 體驗中心':'切換帳號','','account()')+versionInfo(true)+exit+'</section>')
  }else{
   const g=myClass(),name=memberName(db.user)
   const role=db.groups.some(a=>a[0]===db.user)?'班長':'學員'
