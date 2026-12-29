@@ -70,6 +70,8 @@ function build(i=-1,copy=false,standalone=false,date=db.courses[i]?.[0]||taipeiD
   (locked?'<p>已有回覆，保留原始題目。可在課程頁查看統計。</p>':'<div id="questions">'+items.map(qBox).join('')+'</div><button type="button" class="addQ" onclick="addQ()">＋ 新增問題</button>'),{cls:'wide',count:'<span id="questionCount" class="count">'+items.length+' 題</span>'})
  const title=(copy?'複製':i<0?'新增':'編輯')+(standalone?'表單':'課程')
  editorPage(title,basics+content+resources+related+assessment,f=>{
+ const name=f.get('title').trim()
+ if(!name)return editorError('title',standalone?'請填寫表單名稱。':'請填寫課程名稱。')
  // Courses no longer own questions; linked forms carry them. Keep any legacy rows untouched.
  const qs=locked||!standalone?(copy?[]:questions(i)):[]
  if(!locked&&standalone)for(const el of $('questions').children){
@@ -78,8 +80,6 @@ function build(i=-1,copy=false,standalone=false,date=db.courses[i]?.[0]||taipeiD
  if(!title||['單選','複選','下拉'].includes(kind)&&(opts.length<2||opts.length!==new Set(opts).size))return fieldError(el.querySelector(title?'textarea':'.qt'),'第 '+(qs.length+1)+' 題需要題目及至少兩個不同的選項。')
  qs.push({title,kind,must,opts})
  }
- const name=f.get('title').trim()
- if(!name)return fail('請輸入課程名稱')
  schedule(i,[f.get('day'),name,f.get('kind'),f.get('scope'),f.get('plan').trim(),qs],f,copy,standalone,locked)
  },standalone?'儲存表單':i<0||copy?'發布課程':'儲存課程')
  if(!standalone){
@@ -94,6 +94,7 @@ function courseTypeSafe(i){return i<0?'小班課':courseType(i)}
 function addResource(){$('resources').insertAdjacentHTML('beforeend',resourceField());$('resources').lastElementChild.querySelector('input').focus()}
 function addQ(){
  const list=$('questions')
+ if(!list.children.length)$('desk').clearError?.()
  list.insertAdjacentHTML('beforeend',qBox())
  const question=list.lastElementChild
  question.querySelector('.qt').focus({preventScroll:true})
@@ -184,9 +185,9 @@ function bindLessonDraft(i,copy,standalone,locked){
   }
   if(!hint)return
   const {day,a,b}=form.elements
-  const valid=validLessonDay(day.value)&&validTimes(a.value,b.value)
-  hint.hidden=valid
-  hint.textContent=valid?'':'請確認日期，結束時間須晚於開始時間。'
+  const issue=validLessonDay(day.value)?timeIssue(a.value,b.value):'請選擇行事曆範圍內的上課日期。'
+  hint.hidden=!issue
+  hint.textContent=issue
  }
  let prior=read(),existing
  existing=services.drafts.read(storageKey)

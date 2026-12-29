@@ -24,35 +24,81 @@ function flowNotice(text,error=false,success=false,action=null,saved=null){
  if(saved&&window.studio?.gridActions?.saved?.(saved.label,saved.keys))return
  window.studio?.showNotice?.(text,error?'error':success?'success':'info',action)
 }
-function fieldError(field,message){
+function editorError(name,message,index=0){
+ const field=$('desk').querySelectorAll?.('[name="'+name+'"]')[index]
+ return fieldError(field,message)
+}
+// Route native constraints through the same feedback as cross-field validation.
+function bindEditorValidation(form){
+ form.addEventListener?.('invalid',event=>{
+  event.preventDefault()
+  const field=event.target
+  if(field!==form.querySelector('input:invalid,textarea:invalid,select:invalid'))return
+  const {name,validity}=field
+  const label=field.labels?.[0]?.firstChild?.textContent.trim()||'此欄位'
+  const index=Array.from(form.querySelectorAll('[name="'+name+'"]')).indexOf(field)+1
+  let message='請填寫'+label+'。'
+  if(name==='opts')message='請至少填寫 2 個選項，每行一個。'
+  else if(name==='max')message='每人可選項數須為 1 以上的整數。'
+  else if(field.matches('.choiceLimit'))message='複選上限須為正整數，留空則不限。'
+  else if(name==='names')message='請輸入學員帳號，每行一位。'
+  else if(name==='q')message='請填寫投票問題。'
+  else if(name==='name')message='請填寫'+(form.elements.d?'活動名稱':'群組名稱')+'。'
+  else if(name==='t')message='請填寫公告標題。'
+  else if(name==='b'&&!field.matches('[data-time]'))message='請填寫公告內容。'
+  else if(field.matches('.qt'))message='請填寫第 '+(Array.from(form.querySelectorAll('.qt')).indexOf(field)+1)+' 題的題目。'
+  else if(name==='resourceName')message='請填寫第 '+index+' 筆資源的名稱。'
+  else if(name==='resourceUrl')message='第 '+index+' 筆資源請填寫完整的 HTTP 或 HTTPS 連結。'
+  else if(name==='sectionTitle'||name==='sectionBody')message='請填寫第 '+index+' 段教材的'+label+'。'
+  else if(field.matches('[data-date]')){
+   const range=field.min&&field.max?'（'+field.min+' 至 '+field.max+'）':field.min?'（'+field.min+' 起）':''
+   message='請選擇有效的'+label+range+'。'
+  }else if(field.matches('[data-time]'))message='請選擇有效的'+label+'，例如 19:00。'
+  else if(!validity.valueMissing)message=field.validationMessage
+  fieldError(field,message)
+ },true)
+}
+function fieldError(field,message,related){
  if(!field?.closest||!field.form)return fail(message)
+ const form=field.form
  const box=field.closest('.qbox')||field.closest('label')||field.parentElement
- field.form.clearError?.()
+ form.clearError?.()
+ const notify=form.classList.contains('editorPage')||!!form.querySelector('[data-notice-host]')
+ const dismiss=notify&&window.studio?.showNotice?.(message,'warning')
  const note=document.createElement('p')
  note.className='fieldError'
- note.id=field.form.id+'-fieldError'
+ note.id=form.id+'-fieldError'
  const hint=field.getAttribute('aria-describedby')
- note.setAttribute('role','alert')
+ if(!notify)note.setAttribute('role','alert')
  note.textContent=message
  box.append(note)
  field.setAttribute('aria-invalid','true')
  field.setAttribute('aria-describedby',[hint,note.id].filter(Boolean).join(' '))
  const clear=()=>{
+  if(dismiss)dismiss()
   note.remove()
   field.removeAttribute('aria-invalid')
   if(hint)field.setAttribute('aria-describedby',hint)
   else field.removeAttribute('aria-describedby')
-  if(field.form?.clearError===clear)delete field.form.clearError
+  if(form.clearError===clear)delete form.clearError
   box.removeEventListener('input',clear)
   box.removeEventListener('change',clear)
+  related?.removeEventListener('input',clear)
  }
- field.form.clearError=clear
+ form.clearError=clear
  box.addEventListener('input',clear)
  box.addEventListener('change',clear)
+ related?.addEventListener('input',clear)
  field.focus({preventScroll:true})
  field.scrollIntoView({block:'center'})
 }
 function fail(t){
+ const form=$('desk')
+ if(form?.classList?.contains('editorPage')||form?.querySelector?.('[data-notice-host]')){
+  form.clearError?.()
+  form.clearError=window.studio.showNotice(t,'error')
+  return
+ }
  const err=$('err')
  err.textContent=t
  err.scrollIntoView?.({block:'nearest'})
@@ -123,9 +169,11 @@ function editorPage(title,body,submit,button='儲存'){
  editor={title,body,button,scroll:app.scrollTop||0,dirty:false,page}
  render()
  const form=$('desk'),state=editor
+ bindEditorValidation(form)
  form.onsubmit=e=>{
   e.preventDefault()
   if(editor!==state||state.confirming||form.isConnected===false||form.querySelector?.('[aria-busy=true][type=submit]'))return
+  form.clearError?.()
   const data=new FormData(e.target)
   const publish=()=>{
    if(auth&&editor===state&&form.isConnected!==false)runAdminEdit(()=>submit(data))
@@ -157,6 +205,7 @@ function leaveEditor(all,resume){
  if(!editor)return true
  const current=editor
  const discard=()=>{
+  $('desk')?.clearError?.()
   editor=null
   finishLessonDraft?.()
   if(all)editorStack.length=0
@@ -242,12 +291,15 @@ function manageGroup(i=-1,remove=false){
  activeGroup=-1;commit()
  },'確認移轉並刪除')
  }
- panel(i<0?'新增群組':'重新命名群組','<label>群組名稱<input name="name" required maxlength="24" value="'+esc(label)+'"></label>',f=>{
+ panel(i<0?'新增群組':'重新命名群組','<div popover="manual" data-notice-host></div><label>群組名稱<input name="name" required maxlength="24" value="'+esc(label)+'"></label>',f=>{
  const n=f.get('name').trim()
- if(!n||n==='全社'||db.labels.some((l,j)=>j!==i&&l===n))return fail('請使用未重複的群組名稱')
+ if(!n)return editorError('name','請填寫群組名稱。')
+ if(n==='全社')return editorError('name','「全社」是保留名稱，請改用其他群組名稱。')
+ if(db.labels.some((l,j)=>j!==i&&l===n))return editorError('name','已有同名群組，請改用其他名稱。')
  if(i<0){db.labels.push(n);db.codes.push('g'+db.serial++);db.groups.push([]);activeGroup=db.groups.length-1}else db.labels[i]=n
  commit()
  })
+ bindEditorValidation($('desk'))
 }
 function parseRoster(text){
  const reserved=[services.auth.reservedUser,...db.retired,...db.groups.flat()]

@@ -370,7 +370,7 @@ function editTeacher(index=-1){
  editorPage(index<0?'新增老師':'編輯老師',basics+profile,data=>{
   const result=updateTeacher({...teacher,name:data.get('teacherName'),specialty:data.get('specialty'),
    biography:data.get('biography'),experience:data.get('experience'),active:!!data.get('active')})
-  if(typeof result==='string')return fail(result)
+  if(typeof result==='string')return editorError('teacherName',result)
   commit(index<0?'已新增老師':'已更新老師資料',{saved:{label:'老師',keys:[index<0?db.teachers.length-1:index]}})
  },'儲存老師')
 }

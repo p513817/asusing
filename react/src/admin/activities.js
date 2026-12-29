@@ -52,7 +52,9 @@ function eventEdit(i=-1,date=shows[i]?.[0]||taipeiDay(),copy=false){
  const related=editorSection('相關項目','<p>第一個投票是活動的主要投票（一個投票只能當一場活動的主要投票），第一份獨立表單是連結表單，學員須同時符合活動與表單的群組。其餘項目為一般關聯，提供雙向入口。</p>'+relationBox('event:'+eventIndex,'extraRelation'))
  editorPage(copy?'複製活動':i<0?'新增活動':'編輯活動',info+related,f=>{
  const d=f.get('d'),a=f.get('a'),b=f.get('b'),name=f.get('name').trim()
- if(!name||!validLessonDay(d)||!validTimes(a,b))return fail('請確認名稱、起訖時間。')
+ if(!name)return editorError('name','請填寫活動名稱。')
+ if(!validLessonDay(d))return editorError('d','請選擇行事曆範圍內的活動日期。')
+ if(!validTimes(a,b))return timeError(a,b)
  const picked=f.getAll('extraRelation')
  const ofKind=k=>picked.filter(x=>x.startsWith(k+':')).map(x=>+x.slice(k.length+1))
  const primary=ofKind('poll').find(p=>!shows.some((row,j)=>j!==eventIndex&&row[3]===p))??null
@@ -112,9 +114,10 @@ function edit(c=false,i=-1){
  const n=db.news[i]||['','公告','','',false]
  editorPage(i<0?'發布公告':'編輯公告','<section class="editorSection wide"><h3>公告內容</h3>'+field('標題','t',n[2],'text','required maxlength="60"')+'<label>內容<textarea required name="b" rows="6">'+esc(n[3])+'</textarea></label>'+noticeFields(n)+'</section>',f=>{
  const t=f.get('t').trim(),b=f.get('b').trim()
- if(!t||!b)return fail('請填寫標題及內容')
+ if(!t)return editorError('t','請填寫公告標題。')
+ if(!b)return editorError('b','請填寫公告內容。')
  const link=f.get('link')||''
- if(link&&!noticeTarget(link))return fail('連結已失效，請重新選擇。')
+ if(link&&!noticeTarget(link))return editorError('link','相關連結已失效，請重新選擇或改為「不附連結」。')
  const row=[taipeiDay().slice(5).replace('-','/'),f.get('category')||n[1],t,b,n[4],link]
  if(i<0)db.news.unshift(row);else db.news[i]=row
  orderNews();commit('公告已儲存',{saved:{label:'標題',keys:[db.news.indexOf(row)]}})

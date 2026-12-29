@@ -4,6 +4,7 @@ import {useId,useLayoutEffect,useRef,useState} from 'react'
 import {flushSync} from 'react-dom'
 
 import {Choice} from './Choice'
+import {showNotice} from './Notice'
 import {blankTeacher,type Teacher} from './Teachers'
 type Fields={
   previous:{date:string,scope:string,count:number}|null
@@ -18,6 +19,10 @@ export function SchedulePanel({teachers,store,fields}:ScheduleProps){
   const [list,setList]=useState(teachers)
   const [message,setMessage]=useState('')
   const [newName,setNewName]=useState<string|null>(null)
+  const nameInput=useRef<HTMLInputElement>(null)
+  const notice=useRef<(()=>void)|undefined>(undefined)
+  const feedbackId=useId()
+  useLayoutEffect(()=>()=>notice.current?.(),[])
   const [picked,setPicked]=useState(fields.selected)
   function syncPicked(form:HTMLFormElement){
     setPicked(Array.from(form.querySelectorAll<HTMLInputElement>('[name=teacherIds]:checked'),el=>el.value))
@@ -36,7 +41,13 @@ export function SchedulePanel({teachers,store,fields}:ScheduleProps){
   },[fields])
   function save(teacher:Teacher){
     const result=store(teacher)
-    if(typeof result==='string'){setMessage(result);return}
+    if(typeof result==='string'){
+      setMessage(result)
+      notice.current=showNotice(result,'warning')
+      nameInput.current?.focus()
+      return
+    }
+    notice.current?.()
     flushSync(()=>{
       setList(result.teachers)
       setNewName(null)
@@ -56,7 +67,7 @@ export function SchedulePanel({teachers,store,fields}:ScheduleProps){
     <datalist id="schedulePlaces">{places.map(p=><option key={p} value={p}/>)}</datalist>
     <div className="teacherPicker" ref={picker}>
       <div className="teacherHeading"><span>老師（選填，可複選）</span>
-        <button type="button" aria-expanded={newName!==null} onClick={()=>{setNewName(newName===null?'':null);setMessage('')}}>{newName===null?'＋ 新增老師':'取消新增'}</button>
+        <button type="button" aria-expanded={newName!==null} onClick={()=>{notice.current?.();setNewName(newName===null?'':null);setMessage('')}}>{newName===null?'＋ 新增老師':'取消新增'}</button>
       </div>
       <Choice label="老師（選填，可複選）" placeholder="選擇老師" value={picked} change={toggle}
         options={options.map(t=>({value:t.id,label:t.name}))}/>
@@ -64,11 +75,12 @@ export function SchedulePanel({teachers,store,fields}:ScheduleProps){
       <div hidden>{options.map(t=><input key={t.id} type="checkbox" name="teacherIds" value={t.id}
         defaultChecked={selected.includes(t.id)} onChange={e=>syncPicked(e.currentTarget.form!)}/>)}</div>
       {newName!==null&&<div className="teacherAdd">
-        <input autoFocus aria-label="新老師姓名" placeholder="新老師姓名" maxLength={32} value={newName}
-          onChange={e=>{setNewName(e.target.value);setMessage('')}} onKeyDown={e=>{if(e.key==='Enter')e.preventDefault()}}/>
+        <input ref={nameInput} autoFocus aria-label="新老師姓名" placeholder="新老師姓名" maxLength={32} value={newName}
+          aria-invalid={message?true:undefined} aria-describedby={message?feedbackId:undefined}
+          onChange={e=>{notice.current?.();setNewName(e.target.value);setMessage('')}} onKeyDown={e=>{if(e.key==='Enter')e.preventDefault()}}/>
         <button type="button" disabled={!newName.trim()} onClick={()=>save({...blankTeacher,name:newName.trim()})}>新增並選取</button>
       </div>}
-      <div role="status">{message}</div>
+      <div id={feedbackId} className={newName!==null&&message?'fieldError':undefined} role="status">{message}</div>
     </div>
     <ScheduleNotice {...fields}/>
   </>

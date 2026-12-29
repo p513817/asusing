@@ -59,7 +59,8 @@ function previewCourseFile(records,choices=new Map(),assignments=new Map()){
   const before=errors.length
   if(!validLessonDay(date))issue('請填寫 '+start+' 至 '+end+' 之間的有效日期。')
   if(!title||title.length>60)issue('課程名稱需為 1 到 60 個字。')
-  if(!!a!==!!b||!validTimes(from,to))issue('請同時填寫開始與結束時間（如 18:30、20:00），結束須晚於開始。')
+  if(!!a!==!!b)issue('請補上'+(a?'結束':'開始')+'時間，或將兩個時間欄位都留空。')
+  else if(!validTimes(from,to))issue(timeIssue(from,to))
   if(kind&&!lessonKinds.includes(kind))issue('課程類型請填 '+lessonKinds.join('、')+'。')
   if(status&&!['暫定','已確認'].includes(status))issue('日期狀態請填「暫定」或「已確認」。')
   if(errors.length>before||!target)continue

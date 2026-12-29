@@ -48,26 +48,50 @@ function exportAnswers(i){csv('課程回覆',[['填寫人',...questions(i).map(q
 function formSettings(x){
  return '<fieldset class="formSettings"><legend>開放時間與填寫設定</legend>'+field('開始日','start',x.start,'date')+field('截止日（含當天）','until',x.until,'date')+'<label><input type="checkbox" name="once" '+(x.once?'checked':'')+'> 送出後鎖定回答</label><label><input type="checkbox" name="anon" '+(x.anon?'checked':'')+' '+(x.lock?'disabled':'')+'> 統計及匯出隱藏姓名</label></fieldset>'
 }
-function validLessonDay(value){
+function validDateValue(value){
  return typeof value==='string'&&/^\d{4}-\d\d-\d\d$/.test(value)&&Number.isFinite(Date.parse(value))&&
-  new Date(value).toISOString().slice(0,10)===value&&value>=demoConfig.calendar.start&&value<=demoConfig.calendar.end
+  new Date(value).toISOString().slice(0,10)===value
 }
+function validLessonDay(value){
+ return validDateValue(value)&&value>=demoConfig.calendar.start&&value<=demoConfig.calendar.end
+}
+function validTime(value){return /^([01]\d|2[0-3]):[0-5]\d$/.test(value)}
 function validTimes(from,to){
- const clock=/^([01]\d|2[0-3]):[0-5]\d$/
- return clock.test(from)&&clock.test(to)&&from<to
+ return !timeIssue(from,to)
+}
+function timeIssue(from,to){
+ if(!validTime(from))return '請選擇有效的開始時間。'
+ if(!validTime(to))return '請選擇有效的結束時間。'
+ return from>=to?'結束時間須晚於開始時間 '+from+'。':''
+}
+function timeError(from,to){
+ const fields=$('desk').elements
+ return fieldError(validTime(from)?fields?.b:fields?.a,timeIssue(from,to),fields?.a)
 }
 function schedule(i,row,f,copy,standalone,locked){
  const bodies=f.getAll('sectionBody')
  const sections=f.getAll('sectionTitle').map((title,j)=>[title.trim(),bodies[j]?.trim()])
- if(sections.some(([title,body])=>!title||!body))return fail('請填寫教材段落的標題與內容，或移除空白段落。')
+ for(const [j,[title,body]] of sections.entries()){
+  if(!title)return editorError('sectionTitle','請填寫第 '+(j+1)+' 段教材的標題。',j)
+  if(!body)return editorError('sectionBody','請填寫第 '+(j+1)+' 段教材的內容。',j)
+ }
  const links=readResources(f)
- if(links.some(([n,u])=>!n||!linkSafe(u)))return fail('請填寫完整資源名稱及 HTTP 或 HTTPS 連結。')
+ for(const [j,[name,url]] of links.entries()){
+  if(!name)return editorError('resourceName','請填寫第 '+(j+1)+' 筆資源的名稱。',j)
+  if(!linkSafe(url))return editorError('resourceUrl','第 '+(j+1)+' 筆資源請填寫完整的 HTTP 或 HTTPS 連結。',j)
+ }
  const start=f.get('start'),until=f.get('until')
- if(start&&until&&start>until)return fieldError($('desk').querySelector?.('[name=until]'),'截止日需晚於或等於開始日')
- if(standalone&&!row[5].length)return fail('請至少新增一道題目')
+ if(start&&!validDateValue(start))return editorError('start','請選擇有效的開始日。')
+ if(until&&!validDateValue(until))return editorError('until','請選擇有效的截止日。')
+ if(start&&until&&start>until)return fieldError($('desk').elements?.until,'截止日不能早於開始日 '+start+'。',$('desk').elements?.start)
+ if(standalone&&!row[5].length)return fieldError($('desk').querySelector?.('#questions + .addQ'),'請至少新增一道題目。')
  if(!auth)return
  const from=f.get('a')??'19:00',to=f.get('b')??'21:00'
- if(!validLessonDay(row[0])||(!standalone&&!validTimes(from,to)))return fail('請確認日期，結束時間須晚於開始時間。')
+ if(!validLessonDay(row[0])){
+  if(standalone)return fail('表單日期超出行事曆範圍，請確認目前的學期設定。')
+  return editorError('day','請選擇行事曆範圍內的上課日期。')
+ }
+ if(!standalone&&!validTimes(from,to))return timeError(from,to)
  const previous={courses:db.courses.slice(),details:{...db.details},relations:db.relations}
  const targets=f.getAll('courseRelation')
  const idx=i<0||copy?db.courses.length:i

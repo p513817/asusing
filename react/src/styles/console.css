@@ -172,6 +172,11 @@ dialog.editor #desk :is(input,textarea,select,.addQ){scroll-margin-block:86px ca
 
 /* Course editor */
 #desk .lessonPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0;align-items:end}
+#desk .lessonPair:has(.fieldError){align-items:start}
+#desk :is(input,textarea,select,button)[aria-invalid=true]{border-color:var(--red);outline-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+#desk .fieldError,#flowNotice[data-kind=warning] span{text-wrap:balance}
+#desk .editorSection>.fieldError{color:var(--red);margin-top:8px}
+#desk .editorSection:has([aria-invalid=true]) #lessonPreview{display:none}
 #desk .lessonPair[hidden]{display:none}
 #desk .lessonPair>:only-child,#desk .lessonPair>label:has(+[hidden]){grid-column:1/-1}
 #desk .lessonPair label{margin:0;min-width:0}
@@ -274,7 +279,8 @@ dialog .ballot>h3+p{font-size:14px;line-height:1.6;text-wrap:pretty;color:var(--
 @media(hover:hover) and (pointer:fine){.qActions .qIcon:hover{background:transparent;color:var(--active)}}
 @media(hover:hover) and (pointer:fine){.qActions .qIcon:last-child:hover{color:#a43923}}
 @media(min-width:761px) and (pointer:fine){
- .qbox:not(:focus-within) :is(.opts,.qTools){display:none}
+ .qbox:not(:focus-within):not(:has(.fieldError)) :is(.opts,.qTools){display:none}
+ .qbox:has(.fieldError) .optSummary{display:none}
 }
 @media(max-width:760px),(pointer:coarse){
  .qbox .optSummary{display:none}
@@ -307,7 +313,7 @@ dialog.wide .sheet{max-height:52vh;overflow:auto}
 .bulkBar button:disabled{opacity:.45;cursor:not-allowed}
 
 /* Keep editor actions against the scrollport edge, including short forms. */
-body.staffMode > #app:has(>.editorPage){display:flex;flex-direction:column;padding-bottom:0}
+body.staffMode > #app:has(>.editorPage){display:flex;flex-direction:column;padding-bottom:0;scroll-padding-bottom:calc(88px + env(safe-area-inset-bottom))}
 #app>.editorPage{flex:1 0 auto}
 .editorPage .editorFooter{margin-top:auto}
 @media(max-width:760px){
@@ -323,6 +329,7 @@ body.staffMode > #app:has(>.editorPage){display:flex;flex-direction:column;paddi
 #flowNotice[data-kind=success]{background:var(--tag-soft)}
 #flowNotice[data-kind=error]{background:#fff0e9;color:#923b24}
 #flowNotice[data-kind=warning]{background:#fff6d9;color:#76501d}
+[data-notice-host]{inset:12px 12px auto auto;margin:0;padding:0;background:transparent;border:0;overflow:visible}
 :is(#flowNotice,.previewToast) b{border:1.5px solid currentColor;border-radius:50%;width:21px;line-height:21px;text-align:center}
 :is(#flowNotice,.previewToast) button{color:inherit;font-weight:700;min-height:44px;min-width:44px;border-radius:10px}
 @media(hover:hover) and (pointer:fine){#flowNotice button:hover{background:#0001}}

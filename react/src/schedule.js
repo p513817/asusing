@@ -61,7 +61,7 @@ function quickAddTeacher(teacher){
  const result=updateTeacher(teacher)
  if(typeof result==='string'||save())return result
  db.teachers=before
- return '老師資料未儲存，請再試一次。'
+ return services.state.isStale()?staleMessage:'老師資料未儲存，請再試一次。'
 }
 function bindSchedule(kind,i,copy=false){
  const host=$('desk')?.querySelector?.('.scheduleFields')
