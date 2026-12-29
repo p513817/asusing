@@ -18,7 +18,7 @@
  font-size:15px;background:var(--card);color:var(--active);border:1px solid var(--line)}
 .termDashboard .metrics svg{grid-area:1/2/3/3;color:var(--active);background:var(--tag-soft);padding:9px;box-sizing:content-box;border-radius:50%}
 .termDashboard .metrics button:nth-child(3) svg{color:var(--accent-hover);background:var(--peach)}
-.termDashboard .metrics button:nth-child(4) svg{color:#725217;background:var(--gold)}
+.termDashboard .metrics button:nth-child(2) svg{color:#725217;background:var(--gold)}
 .termDashboard .metrics strong{grid-area:2/1;font-size:28px;line-height:1.25}
 .termDashboard .metrics small{grid-column:1/-1;color:var(--muted)}
 .termGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
@@ -68,7 +68,9 @@
 .plotPager{gap:0;font-size:13px;color:var(--muted);justify-content:end}
 .plotPager button{display:grid;place-items:center;width:44px}
 .plotPager button[aria-disabled=true]{opacity:.5;cursor:default}
-.taskPlot{grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;min-height:54px}
+.taskPlot{grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;min-height:68px}
+.termDashboard .termShortcut{display:flex;align-items:center;gap:4px;padding:4px 0;font-size:14px;text-align:left}
+.taskPlot time{grid-column:1/-1;font-size:13px;color:var(--muted)}
 .taskPlot small{font-size:12px;color:var(--active);padding:3px 6px;margin-right:7px;background:var(--tag-soft);border-radius:5px}
 .taskPlot .statTrack{grid-column:1/-1;height:6px}
 @media(hover:hover) and (pointer:fine){
@@ -97,9 +99,9 @@
  .termNav::before{content:'';position:absolute;inset:3px auto 3px 3px;width:calc((100% - 6px)/3);border-radius:10px;background:var(--tag-soft);transform:translateX(calc(var(--panel)*100%))}
  .termNav.plotSwitch button{position:relative;font-size:14px;padding:4px 0}
  .termDashboard .termNav.plotSwitch button:enabled{background:transparent}
- .termGrid[data-panel="0"] .plot:nth-child(n+3),
- .termGrid[data-panel="1"] .plot:not(.comparison),
- .termGrid[data-panel="2"] .plot:nth-child(-n+4){display:none}
+ .termGrid[data-panel="0"] .plot:not(.participation,.issuePlot),
+ .termGrid[data-panel="1"] .plot:not(.progressPlot,.monthPlot),
+ .termGrid[data-panel="2"] .plot:not(.comparison){display:none}
  .termDashboard .metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
  .termGrid{grid-template-columns:minmax(0,1fr)}
 }

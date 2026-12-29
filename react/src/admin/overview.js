@@ -280,17 +280,25 @@ function dashboard(){
   if(s[10]||showPhase(s)!==1)return
   const eligible=new Set(db.groups.flatMap((users,k)=>!s[2]||s[2]==='all'||s[2]===db.codes[k]?users:[]).filter(u=>!db.off.includes(u)))
   const count=(db.rsvp[i]||[]).filter(u=>eligible.has(u)).length
-  tasks.push({kind:'活動',name:s[1],total:eligible.size,count,date:s[0],open:()=>participants(i)})
+  tasks.push({kind:'活動',name:s[1],total:eligible.size,count,date:s[0],time:s[6],open:()=>participants(i)})
  })
- tasks.sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'))
+ const registrations=tasks.slice(formCount).reduce((total,event)=>total+event.count,0)
+ const when=t=>(t.date||'9999')+'T'+(t.time||'23:59')
+ tasks.sort((a,b)=>when(a).localeCompare(when(b)))
  return {kind:'overview',term:db.term,start,end,today,edit:termEdit,
   total:scheduled.length,done:completed,cancelled:scoped.length-scheduled.length,minutes,
   months,groups,teachers,issues,tasks,openTerm:()=>openTermCourses(['已結束','未結束']),
+  upcoming:{count:upcoming.length,next:upcoming.length?db.courses[upcoming[0]][0]:'',open:openUpcomingCourses},
+  students:{count:groups.reduce((n,g)=>n+g.people,0),open:()=>{activeGroup=-1;adminFilters.tables[8]={};go(8)}},
   metrics:[
-   {title:'在籍學員',value:groups.reduce((n,g)=>n+g.people,0),note:'共 '+groups.length+' 班',open:()=>{activeGroup=-1;adminFilters.tables[8]={};go(8)}},
-   {title:'近期課程',value:upcoming.length,note:upcoming.length?'下一堂 '+db.courses[upcoming[0]][0].slice(5).replace('-','/'):'尚無安排',open:openUpcomingCourses},
+   {title:'開放報名場次',value:tasks.length-formCount,note:'累計 '+registrations+' 人次',open:()=>{
+    const {pageSize,columnVisibility}=adminFilters.tables[3]||{}
+    adminFilters.tables[3]={pageSize,columnVisibility,filters:[{id:'狀態',value:['開放報名']}]}
+    go(3)
+   }},
+   {title:'表單未填人次',value:pending,note:formCount+' 份進行中',open:()=>{adminFilters.tables[9]={};go(9)}},
    {title:'待確認請假',value:pendingLeaves().length,note:'查看紀錄',open:()=>{adminFilters.tables[10]={};go(10)}},
-   {title:'未填人次',value:pending,note:formCount+' 份進行中',open:()=>{adminFilters.tables[9]={};go(9)}}
+   {title:'公告管理',value:db.news.length,note:db.news.filter(row=>row[4]).length+' 則置頂',open:()=>{adminFilters.tables[5]={};go(5)}}
   ]}
 }
 function courseIssues(i,conflicts,now=clubNow()){

@@ -315,8 +315,8 @@ try {
         }
       }
       if (admin) {
-        const overviewTab=page.getByRole('button',{name:'提醒與參與'})
-        if(await overviewTab.isVisible())await overviewTab.click()
+        assert.ok(await page.locator('.participation').isVisible())
+        assert.deepEqual(await page.locator('#nav button span').allTextContents(),['總覽','行事曆','活動管理','表單管理','公告管理','請假管理','課程管理','學員管理','老師管理','設定'])
         const tracks = await page.locator('.participation .statTrack').evaluateAll(nodes => nodes.map(node => {
           const {left,width} = node.getBoundingClientRect()
           return {left,width,row:node.parentElement.clientWidth}
@@ -1655,6 +1655,7 @@ async function checkLoginStats(browser,url){
     await p.evaluate(()=>{authenticate('Demo01','Demo01');authenticate('DemoStaff','DemoStaff')})
     assert.equal(await loginCount(),2)
     const recent=await p.evaluate(()=>new Date(services.state.loginStats().last.get('Demo01')).toISOString())
+    await p.getByRole('button',{name:'班級師資'}).click()
     await p.getByRole('button',{name:/在籍學員/}).click()
     assert.equal(await p.locator('tbody tr').first().locator('time').getAttribute('datetime'),recent)
     assert.equal(await p.locator('tbody tr').nth(1).locator('[data-label="最近登入"]').innerText(),'尚無紀錄')
@@ -1682,8 +1683,9 @@ async function checkAnnualProgram(browser,url){
     assert.ok(await page.locator('.metrics button').evaluateAll(cards=>cards.every(c=>c.scrollWidth<=c.clientWidth)))
   }
   assert.ok(await page.locator('.metrics small').evaluateAll(nodes=>nodes.length===4&&nodes.every(el=>el.clientHeight===nodes[0].clientHeight)))
-  const upcoming=page.locator('.metrics button').filter({hasText:'近期課程'})
-  const total=await upcoming.locator('strong').innerText()
+  await page.getByRole('button',{name:'學期進度'}).click()
+  const upcoming=page.getByRole('button',{name:/近期課程/})
+  const total=(await upcoming.innerText()).match(/近期課程 (\d+) 堂/)[1]
   await upcoming.click()
   assert.match(await page.locator('.courseWhen').first().innerText(),/03\/17（三）/)
   assert.equal(await page.locator('.gridPager [role=status]').innerText(),total+' 筆')

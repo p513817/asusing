@@ -1,5 +1,5 @@
 import {useLayoutEffect,useRef,useState,type CSSProperties} from 'react'
-import {CalendarDays,ChevronLeft,ChevronRight,ClipboardList,Clock3,Settings2,UsersRound,Search} from 'lucide-react'
+import {CalendarDays,ChevronLeft,ChevronRight,ClipboardList,Clock3,Settings2,Megaphone,Search} from 'lucide-react'
 import {gsap} from 'gsap'
 
 type Action=()=>void
@@ -7,16 +7,17 @@ type Progress={total:number;done:number}
 type Month=Progress&{month:string}
 type Group=Progress&{name:string;people:number;code:string}
 type Teacher=Progress&{name:string;minutes:number;open:Action}
-type Task={name:string;kind:string;count:number;total:number;open:Action}
+type Task={name:string;kind:string;date?:string;time?:string;count:number;total:number;open:Action}
 export type Overview=Progress&{
   kind:'overview';term:string;start:string;end:string;today:string;edit:Action;openTerm:Action
   minutes:number;cancelled:number;months:Month[];groups:Group[];teachers:Teacher[]
+  upcoming:{count:number;next:string;open:Action};students:{count:number;open:Action}
   metrics:{title:string;value:number;note:string;open:Action}[]
   issues:{label:string;count:number;open:Action}[];tasks:Task[]
 }
 const ratio=(n:number,total:number)=>total?Math.min(1,n/total):0
 const hours=(minutes:number)=>Number((minutes/60).toFixed(2))
-const icons=[UsersRound,CalendarDays,Clock3,ClipboardList]
+const icons=[CalendarDays,ClipboardList,Clock3,Megaphone]
 const pageSize=4
 
 function Bar({value,max}:{value:number;max:number}){
@@ -80,7 +81,7 @@ function Pages({name,count,page,change}:{name:string;count:number;page:number;ch
   </div>
 }
 
-function Comparison({title,items,modes}:{title:string;items:(Group|Teacher)[];modes:string[]}){
+function Comparison({title,items,modes,students}:{students?:Overview['students'];title:string;items:(Group|Teacher)[];modes:string[]}){
   const [mode,setMode]=useState(0)
   const [page,setPage]=useState(0)
   const [query,setQuery]=useState('')
@@ -94,6 +95,7 @@ function Comparison({title,items,modes}:{title:string;items:(Group|Teacher)[];mo
     <div className="plotHead"><h2>{title}</h2><div className="plotSwitch">
       {modes.map((label,i)=><button key={label} aria-pressed={mode===i} onClick={()=>{setMode(i);setPage(0)}}>{label}</button>)}
     </div></div>
+    {students&&<button className="termShortcut" onClick={students.open}>在籍學員 {students.count} 人 · 共 {items.length} 班 <ChevronRight size={15} aria-hidden="true"/></button>}
     <div className="plotRows">
       {filtered.slice(index*pageSize,index*pageSize+pageSize).map((row,i)=>{
         const group='people' in row
@@ -121,19 +123,20 @@ function Participation({tasks}:{tasks:Task[]}){
   const rows=tasks.filter(t=>kind==='全部'||kind===t.kind)
   const pages=Math.ceil(rows.length/pageSize),index=Math.min(page,Math.max(0,pages-1))
   return <section className="plot participation">
-    <div className="plotHead"><h2>參與狀況</h2>
-      <div className="plotSwitch">{['全部','表單','活動'].map(k=>
+    <div className="plotHead"><h2>活動與表單</h2>
+      <div className="plotSwitch">{['全部','活動','表單'].map(k=>
         <button key={k} aria-pressed={kind===k} onClick={()=>{setKind(k);setPage(0)}}>{k}</button>)}</div>
     </div>
     <div className="plotRows">
       {rows.slice(index*pageSize,index*pageSize+pageSize).map((t,i)=>
         <button key={i} className="taskPlot" onClick={t.open}>
           <span><small>{t.kind}</small>{t.name}</span><b>{t.count>t.total?'累計 '+t.count+' 人':t.count+' / '+t.total+' 人'}</b>
+          <time>{t.date?t.date.slice(5).replace('-','/')+(t.time?' '+t.time+' 開始':' 截止'):'未設截止日'}</time>
           {t.total>0&&t.count<=t.total&&<Bar value={t.count} max={t.total}/>}
         </button>)}
       {!rows.length&&<p>目前沒有進行中的{kind==='全部'?'項目':kind}</p>}
     </div>
-    <Pages name="參與狀況" page={index} count={pages} change={setPage}/>
+    <Pages name="活動與表單" page={index} count={pages} change={setPage}/>
   </section>
 }
 
@@ -143,6 +146,7 @@ function TermProgress({data:d}:{data:Overview}){
   const display=percent===100&&d.done<d.total?'>99%':percent===0&&d.done>0?'<1%':percent+'%'
   return <section className="plot progressPlot">
     <div className="plotHead"><h2>學期課程進度</h2><button onClick={d.openTerm}>本期課表<ChevronRight size={16}/></button></div>
+    <button className="termShortcut" onClick={d.upcoming.open}>近期課程 {d.upcoming.count} 堂 · {d.upcoming.next?'下一堂 '+d.upcoming.next.slice(5).replace('-','/'):'尚無安排'} <ChevronRight size={15} aria-hidden="true"/></button>
     <div className="progressBody">
       <div className="termRing">
         <svg viewBox="0 0 120 120" aria-hidden="true">
@@ -192,20 +196,20 @@ export function TermDashboard(d:Overview){
       return <button key={title} onClick={open}>{title}<strong>{value}</strong><small>{note}</small><Icon size={20} aria-hidden="true"/></button>
     })}</div>
     <div className="termNav plotSwitch" role="group" aria-label="總覽圖表" style={{'--panel':panel} as CSSProperties}>
-      {['學期進度','班級師資','提醒與參與'].map((name,i)=>
+      {['日常追蹤','學期進度','班級師資'].map((name,i)=>
         <button key={name} aria-pressed={panel===i} onClick={()=>setPanel(i)}>{name}</button>)}
     </div>
     <div className="termGrid" data-panel={panel} ref={grid}>
-      <TermProgress data={d}/><Monthly months={d.months} today={d.today}/>
-      <Comparison title="班級" items={d.groups} modes={['人數','進度']}/>
-      <Comparison title="老師" items={d.teachers} modes={['堂數','已授時數']}/>
+      <Participation tasks={d.tasks}/>
       <section className="plot issuePlot">
         <div className="plotHead"><h2>本期排課提醒</h2><small>未結束課程</small></div>
         {d.issues.map(({label,count,open})=><button key={label} className="plotRow" disabled={!count} onClick={open}>
           <span>{label}</span><Bar value={count} max={d.total-d.done}/><b>{count} 堂 <ChevronRight size={15}/></b>
         </button>)}
       </section>
-      <Participation tasks={d.tasks}/>
+      <TermProgress data={d}/><Monthly months={d.months} today={d.today}/>
+      <Comparison title="班級" items={d.groups} students={d.students} modes={['人數','進度']}/>
+      <Comparison title="老師" items={d.teachers} modes={['堂數','已授時數']}/>
     </div>
   </div>
 }
