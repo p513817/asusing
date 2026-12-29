@@ -30,7 +30,10 @@ function upcoming(){
  const s=visibleShows().find(item=>showPhaseAt(item,now)!==2)
  return s?s[0].slice(5).replace('-','/')+' '+s[1]:'查看活動'
 }
-function canPoll(i){const s=shows.find(x=>x[3]===i);return (!s||(!s[10]&&allowed(s[2])))&&allowed(db.polls[i]?.[5])&&!db.polls[i]?.[8]}
+function canPoll(i,admin=auth){
+ const poll=db.polls[i],s=shows.find(x=>x[3]===i)
+ return !!poll&&!poll[8]&&(admin||(!s||!s[10]&&allowed(s[2]))&&allowed(poll[5]))
+}
 function showBody(s){
  const ref=s[11]
  return '<div class="info">'+eventMeta(s,s[9])+teacherButton(s[12])+'</div>'+

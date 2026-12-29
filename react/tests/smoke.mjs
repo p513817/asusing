@@ -40,6 +40,11 @@ const home=()=>window.studio.page(homeModel())
 const events=()=>window.studio.page(eventModel())
 login('DemoStaff')
 window.studio.confirmAction=({title,body,label},accept)=>panel(title,body,accept,label)
+window.studio.showDeletion=(plan,accept)=>{
+ const selected=new Set()
+ const {deleted,impact}=plan.preview(selected)
+ panel(plan.title,JSON.stringify([...deleted,...impact]),()=>accept(selected),'確認刪除')
+}
 window.studio.confirmConflicts=(warnings,publish)=>panel('確認排程衝突',warnings.join('、'),publish)
 const annual=initialData(annualData)
 check(annual.courses.length===41&&annual.courses[0][2]==='體驗課','annual program includes trial and 40 scheduled lessons')
@@ -89,9 +94,36 @@ submit({d:'2027-01-02',a:'19:00',b:'21:00',name:'Event',scope:db.codes[0],extraR
 check(shows[0][3]===eventPoll&&peers(db.relations,'course:0').has('event:0'),'save primary and additional event links')
 check(enrolled(audienceForm).length===db.groups[0].length&&missing(audienceForm).every(u=>db.groups[0].includes(u)),'restrict missing roster to linked event audience')
 const linkedFixture=JSON.stringify(db)
+const eventKey='event:0',formKey='form:'+audienceForm
+const coursePlan=deletionPlan('course',[0,0])
+const rootOnly=coursePlan.preview(new Set([formKey,'course:1']))
+check(rootOnly.deleted.length===1&&rootOnly.choices.some(c=>c.key===eventKey),'only immediate children are eligible until a parent is selected')
+const throughEvent=coursePlan.preview(new Set([eventKey,formKey,'course:1']))
+check(throughEvent.deleted.length===3&&throughEvent.choices.some(c=>c.key===formKey),'course can include a selected activity and its form')
+const eventOnly=deletionPlan('event',[0]).preview(new Set(['course:0']))
+check(eventOnly.deleted.length===1&&eventOnly.impact.some(item=>item.key===formKey&&item.detail.includes('無法開啟')),'event cannot delete a course and explains last audience link')
+check(!deletionPlan('form',[audienceForm]).preview(new Set([eventKey,'course:0'])).choices.length,'forms never delete parents')
 shows[1][11]=audienceForm
 db.answers.push({i:audienceForm,u:'Demo01',values:[['Song']]})
 db.relations.push(['form:'+audienceForm,'course:0'])
+const shared=deletionPlan('course',[0]).preview(new Set([eventKey,formKey]))
+check(shared.choices.filter(c=>c.key===formKey).length===1&&shared.choices.find(c=>c.key===formKey).shared.length===1&&shared.lost===1,'deduplicate shared forms, count lost replies once and identify the remaining parent')
+const batchPlan=deletionPlan('event',[0,1]).preview(new Set([formKey]))
+check(batchPlan.deleted.length===3&&batchPlan.impact.some(item=>item.key==='course:0'),'bulk removal lists remaining course once')
+const showDeletionUI=window.studio.showDeletion,saveDeletion=localStorage.setItem
+let acceptDeletion
+window.studio.showDeletion=(_,accept)=>{acceptDeletion=accept}
+removeCourses([0])
+const snapshotDeletion=JSON.stringify(db)
+localStorage.setItem=()=>{throw Error('storage unavailable')}
+acceptDeletion(new Set([eventKey,formKey]))
+localStorage.setItem=saveDeletion
+check(JSON.stringify(db)===snapshotDeletion&&db.events===shows,'failed cascade restores parents, responses and links')
+removeCourses([0])
+db.news[0][5]=formKey
+acceptDeletion(new Set([eventKey,formKey]))
+check(!meta(0).removed&&!shows[0][10]&&submissions(audienceForm).length===1,'changed data invalidates a pending deletion')
+window.studio.showDeletion=showDeletionUI
 removeForms([audienceForm])
 check(modal.innerHTML.includes('1 份回覆')&&modal.innerHTML.includes('Event')&&modal.innerHTML.includes(shows[1][1])&&modal.innerHTML.includes(db.courses[0][1]),'confirm linked form deletion with count and affected items')
 check(shows[0][11]===audienceForm&&submissions(audienceForm).length===1,'nothing changes before confirmation')
@@ -119,7 +151,7 @@ db.news[0][5]='event:0'
 removeShow(0)
 check(modal.innerHTML.includes('Event poll')&&modal.innerHTML.includes('Audience')&&modal.innerHTML.includes('僅解除'),'explain deletion effects')
 submit({})
-check(!canPoll(eventPoll)&&!peers(db.relations,'course:0').has('event:0')&&enrolled(audienceForm).length===0,'apply deletion effects')
+check(canPoll(eventPoll)&&!canPoll(eventPoll,false)&&!peers(db.relations,'course:0').has('event:0')&&enrolled(audienceForm).length===0,'apply deletion effects')
 check(!db.news[0][5]&&!peers(intrinsicRelations(),'event:0').size,'deleted event has no active links')
 const editablePoll=db.polls.length
 db.polls.push(['改前問題',2,['甲','乙','丙'],[0,0,0],'2099-01-01','all'])

@@ -5,6 +5,7 @@ import {checkHeaders} from './headers.mjs'
 import {checkCourseFiles} from './course-files.mjs'
 import {checkEditorValidation} from './editor-validation.mjs'
 import {checkFormResults} from './form-results.mjs'
+import {checkDeletion} from './deletion.mjs'
 import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { once } from 'node:events'
@@ -35,6 +36,7 @@ try {
   const url = 'http://127.0.0.1:' + server.address().port + '/club/'
   await checkEditorValidation(browser,url)
   await checkFormResults(browser,url)
+  await checkDeletion(browser,url)
   await checkDialogs(browser,url)
   await checkHeaders(browser,url)
   await checkLoginStats(browser,url)

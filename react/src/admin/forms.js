@@ -29,12 +29,12 @@ function formsPage(){
  return (auth?'':adminHeading('我的表單'))+table(auth?[pickHead,'表單','對象','期限','狀態','操作']:['表單','對象','期限','狀態','操作'],list.map(i=>{
   if(i<0){
    const p=-i-1,[title,,,,until,scope]=db.polls[p],total=pollAudience(p).size,count=pollTotal(p)
-   const state=ended(p)?'已截止':'進行中'
+   const state=ended(p)?'已截止':canPoll(p,false)?'進行中':'未開放'
    const progress='<span data-value="'+state+'"><span class="formCounts">'+state+' · '+count+' 人已投</span><span class="responseRatio" aria-label="已投 '+count+' 人，符合資格 '+total+' 人">已投 '+count+'/'+total+' 人</span></span>'
    return [pickCell(title,i),esc(title),badge(scope||'all'),until||'不限',progress,gridAction('查看結果','openPoll('+p+')')+gridAction('編輯','editLegacyPoll('+p+')','編輯',pollLockReason(p))]
   }
   const a=meta(i),t=db.courses[i][1]
-  const closed=formClosed(i)?(a.until&&a.until<taipeiDay()?'已截止':'未開放'):''
+  const closed=formClosed(i)||!linkedVisible(i)?(a.until&&a.until<taipeiDay()?'已截止':'未開放'):''
   const response=auth?formGridProgress(i,closed):closed||(answerOf(i)?'已填寫':'待填寫')
   const row=[esc(t),badge(db.courses[i][3]),a.until||'不限',response,auth?gridAction('查看回覆','survey('+i+')')+gridAction('編輯','build('+i+')'):formClosed(i)?'—':btn(answerOf(i)?'查看回答':'填寫','survey('+i+')','btn')]
   return auth?[pickCell(t,i),...row]:row
@@ -51,23 +51,7 @@ function exportForm([i]){
  const p=-i-1
  csv('投票統計',[['選項','票數'],...pollCounts(p)])
 }
-function removeForms(list){
- const forms=list.filter(i=>i>=0),polls=list.filter(i=>i<0).map(i=>-i-1)
- const replies=forms.reduce((n,i)=>n+submissions(i).length,0)
- const body=nameList(list,i=>i<0?db.polls[-i-1][0]:db.courses[i][1])+'。'+
-  (forms.length?'將移除題目與 '+replies+' 份回覆。課程本身會保留。':'')+
-  (polls.length?'舊投票將隱藏，已投的票會保留。':'')+deletionImpact('form',forms)+deletionImpact('poll',polls)
- ask('移除 '+list.length+' 份表單',body,()=>{
-  const selected=new Set(forms)
-  db.answers=db.answers.filter(x=>!selected.has(x.i))
-  for(const i of forms){
-   db.courses[i][5]=[]
-   if(meta(i).standalone)meta(i).removed=true
-  }
-  for(const p of polls)db.polls[p][8]=true
-  pruneDeletedLinks(db)
- },'確認移除')
-}
+function removeForms(list){requestDeletion('form',list)}
 function exportAnswers(i){csv('表單回覆',[['填寫人',...questions(i).map(q=>q.title)],...submissions(i).map(r=>[meta(i).anon?'匿名':memberName(r.u),...r.values.map(v=>v.join('、'))])])}
 function formSettings(x){
  return '<fieldset class="formSettings"><legend>開放時間與填寫設定</legend>'+field('開始日','start',x.start,'date')+field('截止日（含當天）','until',x.until,'date')+'<label><input type="checkbox" name="once" '+(x.once?'checked':'')+'> 送出後鎖定回答</label><label><input type="checkbox" name="anon" '+(x.anon?'checked':'')+' '+(x.lock?'disabled':'')+'> 統計及匯出隱藏姓名</label>'+

@@ -11,6 +11,7 @@ import {showCourseFiles,downloadCourses} from './CourseFiles'
 import {Notices,showNotice} from './Notice'
 import {LessonSections,type Section} from './LessonSections'
 import {showTeachers} from './Teachers'
+import {showDeletion} from './DeletionDialog'
 import {bounceQuestionType,showFormResults} from './FormResults'
 import {mountPaginationDots} from './PaginationDots'
 import {createRoot,type Root} from 'react-dom/client'
@@ -79,5 +80,5 @@ function paint(screen:Screen,retained:HTMLElement[]=[]){
   })
 }
 createRoot(document.body.appendChild(document.createElement("div"))).render(<Notices/>)
-Object.assign(window,{gsap,studio:{showVersions,enterDialog,dismissDialog,resetDialogMotion,mountGrid,gridActions,confirmAction,showNotice,paint,mountPaginationDots,mountSchedule,mountSections,showTeachers,bounceQuestionType,showFormResults,confirmConflicts,showCourseFiles,downloadCourses}})
+Object.assign(window,{gsap,studio:{showVersions,enterDialog,dismissDialog,resetDialogMotion,mountGrid,gridActions,confirmAction,showNotice,paint,mountPaginationDots,mountSchedule,mountSections,showTeachers,showDeletion,bounceQuestionType,showFormResults,confirmConflicts,showCourseFiles,downloadCourses}})
 

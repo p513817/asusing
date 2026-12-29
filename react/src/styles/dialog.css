@@ -19,3 +19,48 @@ dialog.scheduleDialog>.flex:first-child{position:static;margin:0 0 12px;padding:
 @keyframes actionPopup{from{opacity:0;transform:scale(.94)}}
 @keyframes surfaceVeil{from{background-color:transparent}}
 @keyframes surfaceFade{to{background-color:transparent}}
+
+/* Keep the scope and actions on screen while the impact list scrolls. */
+dialog.deletionDialog[open]{
+ display:flex;flex-direction:column;width:min(548px,100% - 24px);max-height:min(88dvh,840px);
+ padding:0;overflow:hidden;border:1px solid var(--line);border-radius:20px;
+ background:var(--card);color:var(--ink);font-size:15px;line-height:1.5
+}
+.deleteHeading,.deleteFooter{display:flex;align-items:center;gap:8px;flex:none;padding:12px 20px}
+.deleteHeading{border-bottom:1px solid var(--line);padding-right:12px}
+.deleteHeading h2{margin:0;flex:1;color:var(--active);font-size:20px;outline:none}
+.deleteHeading button,.deleteFooter .btn{display:flex;align-items:center;justify-content:center;gap:7px}
+.deleteHeading button{width:44px;height:44px}
+.deleteHeading span,.deleteFooter span{color:var(--muted);font-size:14px;white-space:nowrap}
+.deleteScroll{overflow:auto;overscroll-behavior:contain;scroll-padding:10px;padding:16px 20px 20px}
+.deleteScroll:focus-visible{outline:2px solid var(--active);outline-offset:-4px}
+.deleteScroll p,.deleteScroll ul{margin:0;padding:0;list-style:none}
+.deleteScroll h3{margin:18px 0 6px;color:var(--active);font-size:16px}
+.deleteScroll li,.deleteChoice{padding:10px 12px;overflow-wrap:anywhere}
+.deleteScroll ul,.deleteChoice{background:var(--paper);border-radius:12px}
+.deleteScroll li+li{border-top:1px solid var(--line)}
+.deleteScroll strong,.deleteScroll li span,.deleteChoice span span{display:block;letter-spacing:normal}
+.deleteScroll li span,.deleteChoice span span,.deleteScroll h3+p{font-size:14px;color:var(--muted);margin-top:3px}
+.deleteChoice{display:flex;align-items:flex-start;gap:12px;cursor:pointer;border:1px solid var(--line);margin:8px 0 0;transition:background-color .18s ease,border-color .18s ease}
+.deleteChoice>span{min-width:0}
+.deleteChoice input{flex:none;width:20px;height:20px;accent-color:var(--red);margin:2px 0}
+.deleteChoice:has(:checked){border-color:var(--red);background:color-mix(in srgb,var(--red) 6%,var(--card))}
+.deleteWarning,.deleteChoice span.sharedWarning{color:var(--red);font-weight:600}
+.deleteWarning{display:flex;gap:10px;padding:12px;border-radius:12px;background:color-mix(in srgb,var(--red) 8%,var(--card))}
+.deleteWarning svg{flex:none;margin-top:1px}
+.deleteFooter{border-top:1px solid var(--line);padding-bottom:max(12px,env(safe-area-inset-bottom))}
+.deleteFooter span{margin-right:auto}
+.deleteFooter button{min-height:46px;white-space:nowrap;transition:background-color .18s ease}
+.deletionDialog .deleteFooter .btn{padding:10px 16px;background:var(--active);color:white;border-radius:12px}
+.deletionDialog .deleteFooter .deleteCommit{background:var(--red)}
+@media(hover:hover) and (pointer:fine){
+ .deleteChoice:hover{border-color:var(--active)}
+ .deleteFooter .btn:hover{filter:brightness(.9)}
+}
+@media(max-width:480px),(max-height:560px){
+ .deleteHeading,.deleteFooter{padding:8px 12px}
+ .deleteHeading h2{font-size:18px}
+ .deleteScroll{padding:12px}
+ .deletionDialog .deleteFooter .btn{padding-inline:12px}
+}
+@media(max-width:360px){.deleteFooter .btn svg{display:none}.deleteFooter button{padding-inline:7px}}

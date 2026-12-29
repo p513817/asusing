@@ -20,30 +20,7 @@ function csvParticipants(i){
  csv(shows[i][0]+' '+shows[i][1]+' 報名名單',[['帳號','姓名'],...rows])
 }
 function removeShow(i){removeShows([i])}
-function removeShows(list){
- list=list.filter(i=>auth&&shows[i]&&!shows[i][10])
- if(!list.length)return
- const lines=[list.length===1?'刪除「'+shows[list[0]][1]+'」後，活動會從行事曆和活動列表移除。':'刪除 '+nameList(list,i=>shows[i][1])+' 後，活動會從行事曆和活動列表移除。']
- const items=relationItems()
- for(const i of list){
-  const event=shows[i],key='event:'+i,label=list.length>1?'「'+event[1]+'」的':''
-  if(Number.isInteger(event[3]))lines.push(label+'主要投票「'+db.polls[event[3]][0]+'」也將隱藏。')
-  if(Number.isInteger(event[11])&&items.has('form:'+event[11])){
-   const other=shows.some((row,j)=>!list.includes(j)&&!row[10]&&row[11]===event[11])
-   lines.push(label+'獨立表單「'+db.courses[event[11]][1]+'」'+(other?'仍可由其他已連結活動進入。':'將不再對學員顯示，已收回覆保留。'))
-  }
-  const extra=[...peers(db.relations||[],key)].map(target=>items.get(target)).filter(Boolean)
-  const names=extra.map(item=>relationKinds[item.kind]+'「'+item.title+'」')
-  for(const notice of db.news)if(notice[5]===key)names.push('公告「'+notice[2]+'」')
-  if(names.length)lines.push('僅解除'+(list.length>1?'「'+event[1]+'」':'與此活動')+'的關聯：'+names.join('、')+'。')
- }
- window.studio.confirmAction({title:list.length===1?'刪除活動':'刪除 '+list.length+' 場活動',body:lines.join('\n'),label:'刪除活動'},()=>runAdminEdit(()=>{
-  if(!auth)return
-  for(const i of list)shows[i][10]=true
-  pruneDeletedLinks(db)
-  commit(list.length===1?'活動已刪除':'已刪除 '+list.length+' 場活動')
- }))
-}
+function removeShows(list){requestDeletion('event',list)}
 function eventEdit(i=-1,date=shows[i]?.[0]||taipeiDay(),copy=false){
  if(!auth)return
  const s=shows[i]||[date,'','all',null,2,'CLUB LIVE','19:00','21:00']

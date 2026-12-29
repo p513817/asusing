@@ -267,13 +267,13 @@ function dashboard(){
    issues.find(item=>item.label===status).count++
   }
  }
- const forms=all.filter(i=>questions(i).length&&!formClosed(i))
+ const forms=all.filter(i=>questions(i).length&&!formClosed(i)&&linkedVisible(i))
  const tasks=forms.map(i=>{
   const total=enrolled(i).length
   return {kind:'表單',name:db.courses[i][1],total,count:total-missing(i).length,date:meta(i).until,open:()=>survey(i)}
  })
  db.polls.forEach(([name],i)=>{
-  if(canPoll(i)&&!ended(i))tasks.push({kind:'表單',name,total:pollAudience(i).size,count:pollTotal(i),date:deadlineFor(i),open:()=>openPoll(i)})
+  if(canPoll(i,false)&&!ended(i))tasks.push({kind:'表單',name,total:pollAudience(i).size,count:pollTotal(i),date:deadlineFor(i),open:()=>openPoll(i)})
  })
  const formCount=tasks.length,pending=tasks.reduce((sum,item)=>sum+Math.max(0,item.total-item.count),0)
  shows.forEach((s,i)=>{
@@ -345,13 +345,7 @@ function cancelCourses(list,restore=false){
  ask((restore?'恢復 ':'取消 ')+hit.length+' 堂課程',nameList(hit,i=>db.courses[i][1])+'。歷史資料會保留。',()=>{for(const i of hit)meta(i).cancel=!restore},restore?'確認恢復':'確認取消')
 }
 function restoreCourses(list){cancelCourses(list,true)}
-function removeCourses(list){
- ask('刪除 '+list.length+' 堂課程',nameList(list,i=>db.courses[i][1])+'。歷史資料會保留。'+deletionImpact('course',list),()=>{
-  for(const i of list)meta(i).removed=true
-  pruneDeletedLinks(db)
- },'確認刪除')
-}
-
+function removeCourses(list){requestDeletion('course',list)}
 
 function editTeacher(index=-1){
  if(!auth)return

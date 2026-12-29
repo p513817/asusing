@@ -167,4 +167,6 @@ npm run preview
 
 新投票使用獨立表單的單選及複選題。題目的 `max` 是選填的複選上限，`db.details[i].shareResults` 預設關閉。學員的統計視窗由 `questionnaire.js` 檢查填寫資格及開放條件後，僅傳入選擇題與彙總數據給 `FormResults.tsx`。Mock 仍將完整回覆存在瀏覽器，正式服務須於伺服器驗證權限及彙總。舊投票保留 `db.polls`、`db.votes` 與原始索引，僅在管理表格以負數區分。公告可連結 `form` 和既有的 `poll`。
 
+管理端由 `src/admin/deletion.js` 合併內建關聯及雙向連結，依課程、活動、表單（含舊投票）順序計算可加選項目與影響。`DeletionDialog.tsx` 沿用原生對話框及 GSAP 動效，使用 Animate UI 的步驟切換與按壓回饋。確認時重新比對本機快照，在同一次 `runAdminEdit` 中更新刪除標記、表單回覆與失效連結。已刪除活動保留原群組限制，避免將保留的表單或舊投票意外開放給其他學員。
+
 展示版將跨類型關聯存於 db.relations。每筆保存兩端的類型與既有陣列索引，雙向讀取。舊資料缺少欄位時視為空集合。活動原有的投票與表單連結依原欄位即時計算。舊版課程內建的問卷在載入時由 splitLessonSurveys 一次性轉成獨立表單：題目與回覆搬到新列，保存 db.surveySplit 標記避免重複轉換，並以 db.relations 連結回原課程。讀取時依目前角色及目標狀態篩選。
