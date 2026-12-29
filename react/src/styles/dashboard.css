@@ -29,16 +29,16 @@
 .termRing{position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;width:min(42%,148px);aspect-ratio:1}
 .termRing svg{position:absolute;inset:0;transform:rotate(-90deg);fill:none;stroke:var(--tag-strong);stroke-width:12}
 .termRing circle+circle{stroke:var(--active)}
-.termRing strong{color:var(--active);font-size:clamp(21px,7cqi,32px);line-height:1.24}
+.termRing strong{color:var(--active);font-size:clamp(21px,7cqi,32px);line-height:1.24;text-align:center}
 .progressBody dl{flex:1}
 .progressBody dl>div{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:36px;font-size:15px;color:var(--muted)}
 .progressBody dd{color:var(--ink);font-weight:600}
 .monthColumns{display:flex;align-items:end;justify-content:space-around;height:114px;margin:36px 0 32px;border-bottom:1px solid var(--field-line);
  background:repeating-linear-gradient(to bottom,var(--shell-line) 0 1px,transparent 1px 50%)}
 .monthColumns>div{flex:1;display:grid;align-items:end;justify-items:center;position:relative;height:100%}
-.monthColumns span{position:relative;width:min(62%,36px);display:flex;align-items:end;background:var(--tag-strong);border-radius:5px 5px 0 0}
+.monthColumns span{width:min(62%,36px);height:var(--height);display:flex;align-items:end;background:var(--tag-strong);border-radius:5px 5px 0 0;transform-origin:bottom}
 .monthColumns i{display:block;background:var(--active);border-radius:inherit;width:100%}
-.monthColumns b,.monthColumns small{position:absolute;bottom:100%;text-align:center;left:50%;transform:translateX(-50%);font-size:14px}
+.monthColumns b,.monthColumns small{position:absolute;bottom:var(--height);text-align:center;left:50%;transform:translateX(-50%);font-size:14px}
 .monthColumns small{bottom:auto;top:calc(100% + 4px)}
 .thisMonth small{font-weight:bold;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
 .plotLegend{gap:16px;font-size:13px;color:var(--muted)}
@@ -55,7 +55,7 @@
 .plotRow>span:first-child,.taskPlot>span:first-child{overflow-wrap:anywhere;line-height:1.45}
 .plotRow b,.taskPlot b{font-size:14px;justify-content:end;font-weight:500;text-align:right;white-space:nowrap}
 .statTrack{display:block;background:#e6ece6;height:9px;border-radius:8px;overflow:hidden}
-.statTrack i{display:block;border-radius:inherit;height:100%;background:#347362}
+.statTrack i{display:block;border-radius:inherit;height:100%;background:#347362;transform:translateX(calc((var(--fill) - 1)*100%))}
 .comparison+.comparison .statTrack i{background:#577e8a}
 .issuePlot .statTrack i{background:var(--accent)}
 .issuePlot button:disabled{opacity:1;color:var(--muted)}
@@ -74,14 +74,29 @@
 @media(hover:hover) and (pointer:fine){
  .termDashboard button:enabled:not([aria-disabled=true]):hover{background:var(--tag-soft)}
 }
+@keyframes columnRise{from{transform:scaleY(0)}}
+@keyframes panelReveal{from{opacity:.45}}
 @media(prefers-reduced-motion:no-preference){
+ .plot[data-motion=waiting] .monthColumns span{transform:scaleY(0)}
+ .plot[data-motion=ready] .monthColumns span{animation:columnRise .4s var(--glide) calc(var(--quick) + var(--order)*18ms) backwards}
+ .plot[data-motion=waiting] .statTrack i{transform:translateX(-100%)}
+ .plot[data-motion=ready] .statTrack i{transition:transform var(--travel) var(--glide)}
+ @starting-style{
+  .plot[data-motion=ready] .statTrack i{transform:translateX(-100%)}
+ }
+ .termNav::before{transition:transform var(--travel) var(--glide)}
+ @container (max-width:790px){
+  .termGrid .plot{animation:panelReveal var(--quick) ease-out}
+ }
  .termDashboard button:enabled:not([aria-disabled=true]):active{transform:scale(.97)}
  .termDashboard :is(.metrics button,.plotRow,.taskPlot):enabled:active{transform:scale(.985)}
 }
 .termNav.plotSwitch{display:none}
 @container (max-width:790px){
- .termNav.plotSwitch{display:grid;grid-template-columns:1fr 1fr 1.15fr;margin:0 0 12px;padding:3px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
- .termNav.plotSwitch button{font-size:14px;padding:4px 0}
+ .termNav.plotSwitch{position:relative;display:grid;grid-template-columns:repeat(3,1fr);margin:0 0 12px;padding:3px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+ .termNav::before{content:'';position:absolute;inset:3px auto 3px 3px;width:calc((100% - 6px)/3);border-radius:10px;background:var(--tag-soft);transform:translateX(calc(var(--panel)*100%))}
+ .termNav.plotSwitch button{position:relative;font-size:14px;padding:4px 0}
+ .termDashboard .termNav.plotSwitch button:enabled{background:transparent}
  .termGrid[data-panel="0"] .plot:nth-child(n+3),
  .termGrid[data-panel="1"] .plot:not(.comparison),
  .termGrid[data-panel="2"] .plot:nth-child(-n+4){display:none}

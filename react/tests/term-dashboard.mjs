@@ -1,5 +1,45 @@
 import assert from 'node:assert/strict'
 
+async function checkPlotMotion(p){
+ const ready=selector=>p.locator(selector+'[data-motion=ready]').first().waitFor()
+ const panel=name=>p.getByRole('button',{name,exact:true})
+ assert.equal(await p.locator('.plot[data-motion]').count(),0)
+ assert.equal(await p.locator('.termRing strong').innerText(),'28%')
+ // Slow the GSAP clock so we can inspect an intermediate frame even on busy runners.
+ await p.evaluate(()=>{window.gsap.globalTimeline.timeScale(.1)})
+ try{
+  await p.emulateMedia({reducedMotion:'no-preference'})
+  await ready('.progressPlot')
+  await p.waitForFunction(()=>parseInt(document.querySelector('.termRing strong').dataset.frame)>0)
+  const [label,arc]=await p.evaluate(()=>[
+   parseInt(document.querySelector('.termRing strong').dataset.frame),
+   parseFloat(document.querySelector('.termRing circle+circle').style.strokeDasharray)
+  ])
+  assert.equal(label,Math.floor(arc))
+  assert.ok(arc>0&&arc<28)
+  assert.equal(await p.locator('.monthPlot').getAttribute('data-motion'),'waiting')
+  await p.locator('.monthPlot').scrollIntoViewIfNeeded()
+  await ready('.monthPlot')
+  assert.equal(await p.locator('.comparison[data-motion=ready]').count(),0)
+  await panel('班級師資').press('Enter')
+  await ready('.comparison')
+  await panel('提醒與參與').click()
+  await panel('學期進度').click()
+  await panel('提醒與參與').click()
+  await ready('.issuePlot')
+  assert.equal(await p.locator('.comparison[data-motion=ready]').count(),0)
+  await p.locator('.participation').scrollIntoViewIfNeeded()
+  await ready('.participation')
+ }finally{
+  await p.evaluate(()=>{window.gsap.globalTimeline.timeScale(1)})
+  await p.emulateMedia({reducedMotion:'reduce'})
+ }
+ await p.waitForFunction(()=>!document.querySelector('.plot[data-motion],.termRing [data-frame]'))
+ await panel('學期進度').click()
+ assert.equal(await p.locator('.termRing circle+circle').evaluate(el=>el.style.strokeDasharray),'')
+ assert.equal(await p.locator('.termGrid').evaluate(el=>el.getAnimations({subtree:true}).length),0)
+}
+
 export async function checkTermDashboard(browser,url){
  const p=await browser.newPage({viewport:{width:320,height:568},hasTouch:true,reducedMotion:'reduce'})
  p.setDefaultTimeout(8000)
@@ -16,6 +56,7 @@ export async function checkTermDashboard(browser,url){
   const initial=await board()
   assert.equal(initial.total,40)
   assert.equal(initial.done,11)
+  await checkPlotMotion(p)
   await click('班級師資')
   for(const name of ['老師下一頁','老師上一頁']){
    const button=p.getByRole('button',{name})

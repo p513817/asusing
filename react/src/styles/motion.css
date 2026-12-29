@@ -69,8 +69,8 @@ button,.option,.lesson{transition:background-color .16s,color .16s,border-color 
 /* The original digits reserve the final width throughout a count. */
 .metrics strong,.pollPercent{font-variant-numeric:tabular-nums}
 .pollPercent[data-frame]{text-align:right;display:inline-block}
-:is(.metrics strong,.pollPercent)[data-frame]{position:relative;-webkit-text-fill-color:transparent}
-:is(.metrics strong,.pollPercent)[data-frame]::after{
+:is(.metrics strong,.termRing strong,.pollPercent)[data-frame]{position:relative;-webkit-text-fill-color:transparent}
+:is(.metrics strong,.termRing strong,.pollPercent)[data-frame]::after{
  content:attr(data-frame);content:attr(data-frame) / "";position:absolute;inset:0;-webkit-text-fill-color:currentColor
 }
 #flowNotice[data-kind=success] b{position:relative;display:grid;place-items:center;flex:none;height:21px}

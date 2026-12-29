@@ -1,4 +1,4 @@
-import {useLayoutEffect,useRef,useState,type ReactNode} from 'react'
+import {useLayoutEffect,useRef,useState,type CSSProperties} from 'react'
 import {CalendarDays,ChevronLeft,ChevronRight,ClipboardList,Clock3,Settings2,UsersRound,Search} from 'lucide-react'
 import {gsap} from 'gsap'
 
@@ -20,20 +20,53 @@ const icons=[UsersRound,CalendarDays,Clock3,ClipboardList]
 const pageSize=4
 
 function Bar({value,max}:{value:number;max:number}){
-  return <span aria-hidden="true" className="statTrack"><i style={{width:ratio(value,max)*100+'%'}}/></span>
+  return <span aria-hidden="true" className="statTrack"><i style={{'--fill':ratio(value,max)} as CSSProperties}/></span>
 }
 
-function MotionPlot({children,revision}:{children:ReactNode;revision:string}){
+function usePlotMotion(panel:number,fraction:number){
   const root=useRef<HTMLDivElement>(null)
   useLayoutEffect(()=>{
+    const grid=root.current!
     const media=gsap.matchMedia()
     media.add('(prefers-reduced-motion: no-preference)',()=>{
-      const bars=root.current!.querySelectorAll('.statTrack i')
-      if(bars.length)gsap.from(bars,{scaleX:0,transformOrigin:'left',duration:.32,ease:'power2.out',clearProps:'transform,transformOrigin'})
+      const plots=grid.querySelectorAll<HTMLElement>('.plot')
+      const arc=grid.querySelector<SVGCircleElement>('.termRing circle+circle')!
+      const label=grid.querySelector<HTMLElement>('.termRing strong')!
+      const state={percent:0}
+      // Keep the final text in the accessibility tree as the visual frame changes.
+      const reset=()=>{
+        delete label.dataset.frame
+        arc.style.removeProperty('stroke-dasharray')
+      }
+      const draw=()=>{
+        arc.style.strokeDasharray=state.percent+' 100'
+        label.dataset.frame=Math.floor(state.percent)+'%'
+      }
+      const ring=gsap.to(state,{percent:fraction*100,paused:true,delay:.12,duration:.55,ease:'power3.out',
+        onUpdate:draw,onComplete:reset})
+      if(fraction&&arc.getClientRects().length)draw()
+      // Hidden mobile panels and charts below the fold wait for actual visibility.
+      const observer=new IntersectionObserver(entries=>{
+        for(const {target,intersectionRatio} of entries){
+          if(intersectionRatio<.2)continue
+          observer.unobserve(target)
+          target.setAttribute('data-motion','ready')
+          if(fraction&&target.contains(arc))ring.restart(true)
+        }
+      },{threshold:.2})
+      plots.forEach(plot=>{
+        plot.dataset.motion='waiting'
+        observer.observe(plot)
+      })
+      return ()=>{
+        observer.disconnect()
+        plots.forEach(plot=>delete plot.dataset.motion)
+        reset()
+      }
     },root)
     return ()=>media.revert()
-  },[revision])
-  return <div className="plotRows" ref={root}>{children}</div>
+  },[panel,fraction])
+  return root
 }
 
 function Pages({name,count,page,change}:{name:string;count:number;page:number;change:(n:number)=>void}){
@@ -61,7 +94,7 @@ function Comparison({title,items,modes}:{title:string;items:(Group|Teacher)[];mo
     <div className="plotHead"><h2>{title}</h2><div className="plotSwitch">
       {modes.map((label,i)=><button key={label} aria-pressed={mode===i} onClick={()=>{setMode(i);setPage(0)}}>{label}</button>)}
     </div></div>
-    <MotionPlot revision={index+'-'+mode}>
+    <div className="plotRows">
       {filtered.slice(index*pageSize,index*pageSize+pageSize).map((row,i)=>{
         const group='people' in row
         const label=group?(mode?row.total?row.done+' / '+row.total+' 堂':'未排課':row.people+' 人'):
@@ -71,7 +104,7 @@ function Comparison({title,items,modes}:{title:string;items:(Group|Teacher)[];mo
           <button className="plotRow" key={i} onClick={row.open}>{content}</button>
       })}
       {!filtered.length&&<p>{items.length?'找不到符合的名稱':'尚無資料'}</p>}
-    </MotionPlot>
+    </div>
     <div className="plotFoot">
       {searchable?<label><Search aria-hidden="true" size={16}/><input type="search" value={query}
         aria-label="搜尋班級" placeholder={'搜尋 '+items.length+' 班'}
@@ -92,14 +125,14 @@ function Participation({tasks}:{tasks:Task[]}){
       <div className="plotSwitch">{['全部','表單','投票','活動'].map(k=>
         <button key={k} aria-pressed={kind===k} onClick={()=>{setKind(k);setPage(0)}}>{k}</button>)}</div>
     </div>
-    <MotionPlot revision={kind+index}>
+    <div className="plotRows">
       {rows.slice(index*pageSize,index*pageSize+pageSize).map((t,i)=>
         <button key={i} className="taskPlot" onClick={t.open}>
           <span><small>{t.kind}</small>{t.name}</span><b>{t.count>t.total?'累計 '+t.count+' 人':t.count+' / '+t.total+' 人'}</b>
           {t.total>0&&t.count<=t.total&&<Bar value={t.count} max={t.total}/>}
         </button>)}
       {!rows.length&&<p>目前沒有進行中的{kind==='全部'?'項目':kind}</p>}
-    </MotionPlot>
+    </div>
     <Pages name="參與狀況" page={index} count={pages} change={setPage}/>
   </section>
 }
@@ -135,10 +168,11 @@ function Monthly({months,today}:{months:Month[];today:string}){
       {years.length>1?<div className="plotSwitch">{years.map((y,i)=><button key={y} aria-pressed={year===i} onClick={()=>setYear(i)}>{y}</button>)}</div>:
       <small>共 {months.reduce((sum,m)=>sum+m.total,0)} 堂</small>}
     </div>
-    <div className="monthColumns">{visible.map(({month,total,done})=>
+    <div className="monthColumns">{visible.map(({month,total,done},i)=>
       <div key={month} className={today.startsWith(month)?'thisMonth':''} role="img"
+        style={{'--height':total/peak*100+'%','--order':i} as CSSProperties}
         title={month+'，已完成 '+done+' / '+total+' 堂'} aria-label={month+'，共 '+total+' 堂，已完成 '+done+' 堂'}>
-        <span style={{height:total/peak*100+'%'}}><i style={{height:ratio(done,total)*100+'%'}}/><b>{total}</b></span>
+        <span><i style={{height:ratio(done,total)*100+'%'}}/></span><b>{total}</b>
         <small>{Number(month.slice(5))}</small>
       </div>)}</div>
     <div className="plotLegend"><span>已完成</span><span>未結束</span><small>月份 · 堂數</small></div>
@@ -147,6 +181,7 @@ function Monthly({months,today}:{months:Month[];today:string}){
 
 export function TermDashboard(d:Overview){
   const [panel,setPanel]=useState(0)
+  const grid=usePlotMotion(panel,ratio(d.done,d.total))
   return <div className="termDashboard">
     <div className="termHeading">
       <div><h2>{d.term}</h2><span>{d.start.replaceAll('-','/')} – {d.end.replaceAll('-','/')}</span></div>
@@ -156,11 +191,11 @@ export function TermDashboard(d:Overview){
       const Icon=icons[i]
       return <button key={title} onClick={open}>{title}<strong>{value}</strong><small>{note}</small><Icon size={20} aria-hidden="true"/></button>
     })}</div>
-    <div className="termNav plotSwitch" role="group" aria-label="總覽圖表">
+    <div className="termNav plotSwitch" role="group" aria-label="總覽圖表" style={{'--panel':panel} as CSSProperties}>
       {['學期進度','班級師資','提醒與參與'].map((name,i)=>
         <button key={name} aria-pressed={panel===i} onClick={()=>setPanel(i)}>{name}</button>)}
     </div>
-    <div className="termGrid" data-panel={panel}>
+    <div className="termGrid" data-panel={panel} ref={grid}>
       <TermProgress data={d}/><Monthly months={d.months} today={d.today}/>
       <Comparison title="班級" items={d.groups} modes={['人數','進度']}/>
       <Comparison title="老師" items={d.teachers} modes={['堂數','已授時數']}/>
