@@ -26,7 +26,7 @@
 
 展示版 `scripts/demo.mjs` 以 esbuild 並行處理 React、手寫腳本與樣式。`club.js` 保留全域函式名稱，供 HTML 事件與測試呼叫。體驗中心開啟時才掛載選單，關閉後釋放。排程提示只在相關欄位異動或明確要求重新整理時重算，送出前再次檢查。
 
-`.github/workflows/verify.yml` 在推送與合併請求時執行 `npm test` 和兩種建置。手動觸發及發版時會額外執行行事曆互動、Chromium 和 WebKit 測試。完成 [OIDC 授權](react/README.md#github-actions-展示站授權) 後，原儲存庫的 master 推送在版本高於最新標籤或首次發行時，依序建立附註標籤、部署同一次建置的 `dist-demo/`、比對線上檔案並發布 GitHub Release。重跑同一提交會沿用標籤。日常同版本提交不部署。`scripts/version.mjs` 從 `package.json` 讀取版本，將版本與 GitHub SHA 寫入 HTML 並加入展示版腳本網址。展示版從 `releases/vX.Y.Z.md` 讀取本版重點。詳見 [版本與發行指南](RELEASING.md)。正式站尚未啟用，未來須另設專案、身分與部署工作，僅發布 `dist/`。
+`.github/workflows/verify.yml` 在推送與合併請求時執行 `npm test` 和兩種建置。手動觸發及發版時會額外執行行事曆互動、Chromium 和 WebKit 測試。完成 [OIDC 授權](react/README.md#github-actions-展示站授權) 後，原儲存庫的 master 推送在版本高於最新標籤或首次發行時，依序建立附註標籤、部署同一次建置的 `dist-demo/`、比對線上檔案並發布 GitHub Release。重跑同一提交會沿用標籤。日常同版本提交不部署。`scripts/version.mjs` 從 `package.json` 讀取版本，將版本與 GitHub SHA 寫入 HTML 並加入展示版腳本網址。展示版從與標籤同名的 Markdown 檔讀取本版重點。一般版和 `vX.Y.Z-beta.N` 共用同一個公開展示站，依版本順序發布。Beta 的 GitHub Release 會標為預發行版。詳見 [版本與發行指南](RELEASING.md)。正式站尚未啟用，未來須另設專案、身分與部署工作，僅發布 `dist/`。
 
 正式建置由 `scripts/build.mjs` 呼叫 `scripts/production.mjs`，只將 `src/ready.html` 與 `src/shell.html` 的品牌插畫組合為靜態頁。正式頁不啟動 JavaScript、Mock、登入或瀏覽器儲存。下列應用程式流程只適用於開發與展示版。
 

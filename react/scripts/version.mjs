@@ -4,14 +4,19 @@ const read = file => JSON.parse(readFileSync(new URL('../'+file,import.meta.url)
 export const version = read('package.json').version
 export const tag = 'v'+version
 export const revision = process.env.GITHUB_SHA || 'local'
-export const validVersion = value => /^(?:0|[1-9]\d{0,8})(?:\.(?:0|[1-9]\d{0,8})){2}$/.test(value)
+export const validVersion = value => /^(?:0|[1-9]\d{0,8})(?:\.(?:0|[1-9]\d{0,8})){2}(?:-beta\.[1-9]\d{0,8})?$/.test(value)
 if(!validVersion(version))throw Error('Invalid package version')
 if(!/^(?:local|[a-f0-9]{40})$/.test(revision))throw Error('Invalid build revision')
 export const metadata = '<meta name="app-version" content="'+version+'"><meta name="app-revision" content="'+revision+'">'
 
 const releases=new URL('../releases/',import.meta.url)
 const markdown=name=>readFileSync(new URL(name,releases),'utf8').replaceAll('\r','')
-const compare=(a,b)=>a.localeCompare(b,'en',{numeric:true})
+// A stable release follows all numbered betas of the same version.
+export function compareTags(a,b){
+  const [left,x]=a.split('-beta.')
+  const [right,y]=b.split('-beta.')
+  return left.localeCompare(right,'en',{numeric:true}) || (x===y?0:x===undefined?1:y===undefined?-1:Number(x)-Number(y))
+}
 
 function section(source,heading){
   const parts=source.split('\n## '+heading+'\n')
@@ -49,8 +54,8 @@ export function releaseInfo(){
   const lock=read('package-lock.json')
   if(lock.version!==version||lock.packages[''].version!==version)throw Error('Version mismatch in package-lock.json')
   const names=readdirSync(releases).filter(file=>/^v.*\.md$/.test(file)&&validVersion(file.slice(1,-3)))
-    .map(file=>file.slice(0,-3)).filter(name=>compare(name,tag)<=0)
-  const history=names.map(releaseRecord).sort((a,b)=>b.date.localeCompare(a.date)||compare(b.tag,a.tag))
+    .map(file=>file.slice(0,-3)).filter(name=>compareTags(name,tag)<=0)
+  const history=names.map(releaseRecord).sort((a,b)=>b.date.localeCompare(a.date)||compareTags(b.tag,a.tag))
   if(history[0]?.tag!==tag)throw Error('Missing release or inconsistent date for '+tag)
   return {tag,highlights:history[0].highlights,history:history.map(({tag,date,members,staff})=>({tag,date,members,staff}))}
 }

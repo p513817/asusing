@@ -13,46 +13,55 @@
 
 從最新的 `master` 建立短期分支，按 [提交規範](CONTRIBUTING.md#commit-規範) 提交。建議經 PR 審查並要求 `verify` 通過。一般功能和修正可先合併，等需要發布時才調版本。已發布版本的說明保留歷史，日常修改不要覆寫它。
 
-| 變更 | 指令參數 | 從 0.0.1 開始的範例 |
-| --- | --- | --- |
-| 修正、相容的小幅調整 | `patch` | 0.0.2 |
-| 相容的新功能 | `minor` | 0.1.0 |
-| 確認穩定版契約或不相容的大改版 | `major` | 1.0.0 |
+### Demo 試用與版本規劃
 
-僅接受三段非負整數，無前導零。版本只在 `react/package.json` 決定。鎖檔、發行檔名、標題和 Git Tag 必須對應。Git 標籤固定加小寫 `v`。提交次數不會自動推高版本。
+日常修改沿用目前版號。需要請同學試用時，在 `react/` 執行 `npm run release:prepare -- beta`，填寫新說明並完成驗證。推送至原儲存庫的 `master` 後，Actions 會更新同一個公開展示站，並將 GitHub Release 標為預發行版。Beta 和一般版都使用展示資料，兩者都不會開啟正式站。
+
+| 發布目的 | 指令參數 | 範例 |
+| --- | --- | --- |
+| 第一輪試用 | `beta` | 0.0.2 → 0.0.3-beta.1 |
+| 再次請同學試用 | `beta` | 0.0.3-beta.1 → 0.0.3-beta.2，可繼續累加 |
+| 確認這輪試用完成 | `stable` | 0.0.3-beta.2 → 0.0.3 |
+| 日常修正或小幅調整 | `patch` | 0.0.3 → 0.0.4 |
+| 相容的新功能里程碑 | `minor` | 0.0.3 → 0.1.0 |
+| 穩定版契約或不相容的大改版 | `major` | 0.1.0 → 1.0.0 |
+
+每次只執行一個指令。`stable` 只適用於 Beta，準備對應的一般版說明時，整理整輪試用的更新。Beta 期間執行 `patch` 也會移除 Beta 後綴，繼續測試請使用 `beta`。同一版本的 Beta 依數字排序，例如 beta.10 晚於 beta.9，一般版晚於全部 Beta。一般版發布後，下次 `beta` 會從下一個修訂版開始。
+
+版號採三段非負整數，可附加 `-beta.N`，N 從 1 開始，各段均不可有前導零。版本只在 `react/package.json` 決定。鎖檔、發行檔名、標題和 Git Tag 必須對應。Git 標籤固定加小寫 `v`。提交次數不會自動推高版本。
 
 ## 準備下一版
 
-以下指令從儲存庫根目錄開始。第一次發行的 0.0.1 已準備好，不必再次調版。
+以下指令從儲存庫根目錄開始。以下以從 0.0.2 準備第一個 Beta 為例，請依照當前版本調整分支和檔名。
 
 ```sh
 git fetch origin --tags
-git switch -c release/v0.0.2 origin/master
+git switch -c release/v0.0.3-beta.1 origin/master
 cd react
 npm ci
-npm run release:prepare -- patch
+npm run release:prepare -- beta
 ```
 
-1. 工具更新套件及鎖檔，建立 `releases/v0.0.2.md`，不會提交、打標籤或連線部署。請勿連續執行兩次。
-2. 移除所有 TODO，確認「發布日期」是預計上線的台北日期，預設為產生範本當天。保留第一行版本標題與「本版重點」，依下方的[網站版本內容](#網站版本內容)填寫。
+1. 工具更新套件及鎖檔，建立 `releases/v0.0.3-beta.1.md`，不會提交、打標籤或連線部署。
+2. 移除所有 TODO，確認「發布日期」是預計上線的台北日期。保留第一行版本標題與「本版重點」，依下方的[網站版本內容](#網站版本內容)填寫。
 3. 執行下列檢查。確認計畫為 `create`，檢閱差異、排除個資、金鑰與本機產物。授權後再提交、推送分支並開 PR。
 
 ```sh
 npm run release:check
 npm run release:plan
 npm run verify
-git add package.json package-lock.json releases/v0.0.2.md
+git add package.json package-lock.json releases/v0.0.3-beta.1.md
 git diff --cached --check
 git diff --cached
-git commit -m "chore(release): prepare v0.0.2"
-git push -u origin release/v0.0.2
+git commit -m "chore(release): prepare v0.0.3-beta.1"
+git push -u origin release/v0.0.3-beta.1
 ```
 
 Windows PowerShell 可使用 `npm.cmd`。PR 請列出版本、驗證結果和上線影響。合併含新版本的 PR 至 `master` 會公開發布。發版期間請等部署完成再合併下一項工作。
 
 ## 網站版本內容
 
-每次只要維護一份 `react/releases/vX.Y.Z.md`。下列為格式示例，日期和功能請換成本次實際內容。
+每次只要維護一份 `react/releases/vX.Y.Z.md` 或 `react/releases/vX.Y.Z-beta.N.md`。下列為格式示例，日期和功能請換成本次實際內容。
 
 ```markdown
 # ASUSING v0.0.2

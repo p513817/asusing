@@ -3,10 +3,12 @@ import {execFileSync} from 'node:child_process'
 import {copyFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
-import {validVersion,tag,releaseInfo} from '../scripts/version.mjs'
+import {validVersion,tag,releaseInfo,compareTags} from '../scripts/version.mjs'
 
 assert.ok(releaseInfo().highlights.length)
-for(const bad of ['v0.0.1','0.0.1-beta','01.0.1','0.1','0.1.1+build','a.b.c'])assert.ok(!validVersion(bad))
+for(const bad of ['v0.0.1','0.0.1-beta','0.0.1-beta.0','0.0.1-beta.01','0.0.1-rc.1','01.0.1','0.1','0.1.1+build','a.b.c'])assert.ok(!validVersion(bad))
+const versions=['v0.0.2','v0.0.3-beta.1','v0.0.3-beta.2','v0.0.3-beta.10','v0.0.3','v0.0.4-beta.1','v0.1.0']
+assert.deepEqual([...versions].reverse().sort(compareTags),versions)
 const cwd=mkdtempSync(join(tmpdir(),'asusing-release-'))
 const env={...process.env,GITHUB_OUTPUT:'',GITHUB_SHA:'a'.repeat(40)}
 const run=(program,...args)=>execFileSync(program,args,{cwd,env,encoding:'utf8',stdio:'pipe'})
@@ -49,6 +51,23 @@ try{
   assert.ok(!JSON.stringify(records).includes('不得顯示'))
   commit()
   assert.match(cli('plan'),/create/)
+  git('tag','v'+next)
+  assert.throws(()=>cli('prepare','stable'))
+  const base=next.replace(/\d+$/,n=>String(Number(n)+1))
+  const prepare=(mode,expected)=>{
+    cli('prepare',mode)
+    assert.equal(JSON.parse(readFileSync(join(cwd,'package.json'))).version,expected)
+    writeFileSync(join(cwd,'releases/v'+expected+'.md'),testNote(expected,'2099-12-31'))
+    commit()
+    assert.match(cli('plan'),/create/)
+    git('tag','v'+expected)
+    assert.match(cli('plan'),/retry/)
+    assert.equal(history()[0].tag,'v'+expected)
+  }
+  prepare('beta',base+'-beta.1')
+  prepare('beta',base+'-beta.2')
+  prepare('stable',base)
+  assert.deepEqual(history().slice(0,3).map(r=>r.tag),['v'+base,'v'+base+'-beta.2','v'+base+'-beta.1'])
   git('tag','v999999999.0.0')
   assert.throws(()=>cli('plan'))
   writeFileSync(join(cwd,'package-lock.json'),'{}')

@@ -1,17 +1,25 @@
 import {execFileSync} from 'node:child_process'
 import {appendFileSync,existsSync,readFileSync,writeFileSync} from 'node:fs'
 import {setTimeout as delay} from 'node:timers/promises'
-import {releaseInfo,version,tag,revision,metadata,validVersion} from './version.mjs'
+import {releaseInfo,version,tag,revision,metadata,validVersion,compareTags} from './version.mjs'
 
 const git=(...args)=>execFileSync('git',args,{encoding:'utf8'}).trim()
 const notes='releases/'+tag+'.md'
 const command=process.argv[2]
 
 function prepare(kind){
+  const [base,beta]=version.split('-beta.')
   const index=['major','minor','patch'].indexOf(kind)
-  if(index<0||process.argv.length!==4)throw Error('Use npm run release:prepare -- patch|minor|major')
+  if(process.argv.length!==4||index<0&&kind!=='beta'&&kind!=='stable'){
+    throw Error('Use npm run release:prepare -- beta|stable|patch|minor|major')
+  }
   releaseInfo()
-  const next=version.split('.').map((v,i)=>i<index?v:i===index?Number(v)+1:0).join('.')
+  if(kind==='stable'&&!beta)throw Error('Only a beta can be promoted to stable')
+  const bump=level=>base.split('.').map((v,i)=>i<level?v:i===level?Number(v)+1:0).join('.')
+  let next
+  if(kind==='beta')next=beta?base+'-beta.'+(Number(beta)+1):bump(2)+'-beta.1'
+  else if(kind==='stable'||kind==='patch'&&beta)next=base
+  else next=bump(index)
   const path='releases/v'+next+'.md'
   if(!validVersion(next)||existsSync(path))throw Error('Cannot prepare '+path)
   execFileSync(process.execPath,[process.env.npm_execpath,'version',next,'--no-git-tag-version','--ignore-scripts'],{stdio:'inherit'})
@@ -22,14 +30,14 @@ function prepare(kind){
 
 function plan(){
   releaseInfo()
-  const tags=git('tag','--list','v*','--sort=-version:refname').split('\n').filter(t=>validVersion(t.slice(1)))
-  const latest=tags[0]
+  const tags=git('tag','--list','v*').split('\n').filter(t=>validVersion(t.slice(1))).sort(compareTags)
+  const latest=tags.at(-1)
   let mode='create'
   if(latest===tag){
     const target=git('rev-parse','refs/tags/'+tag+'^{commit}')
     git('diff','--exit-code',target,'HEAD','--',notes)
     mode=target===git('rev-parse','HEAD')?'retry':'skip'
-  }else if(latest&&version.localeCompare(latest.slice(1),'en',{numeric:true})<0){
+  }else if(latest&&compareTags(tag,latest)<0){
     throw Error('Cannot publish '+tag+' after '+latest)
   }
   console.log(tag+' · '+mode+' · '+(latest||'first release'))
