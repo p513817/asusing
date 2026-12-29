@@ -81,6 +81,7 @@ const playMode=demoParams?.get('demo')==='play'
 const playNames=['Luna','Noah','Mia','Evan','Joy','Iris','Leo','Zoe','Owen','Ella','Grace','Ryan','Chloe','Max','Ava','Ian','Ruby','Jack','Lily','Kai']
 const playScenes=[
  {id:'full',full:true,category:'快速體驗',label:'完整體驗',annual:true,date:'2027-05-20',hint:'資料最完整。看 41 筆課程與 5 場活動，切到 Luna 可報名、投票和填表。'},
+ {id:'versions',category:'快速體驗',label:'多版本展示',annual:true,date:'2027-05-20',hint:'用三個示意版本體驗快速跳轉、展開與收合。示意內容不會列入實際發行紀錄。'},
  {id:'term',category:'快速體驗',label:'年度課程',annual:true,date:'2027-03-12',hint:'選擇不同班級查看課表，或從歷史課程回顧體驗課。'},
  {id:'empty',category:'快速體驗',label:'全站空白',date:'2026-12-19',hint:'從學員管理新增群組，或建立第一堂全社課程。'},
  {id:'start',category:'課程與分班',label:'分班前',annual:true,date:'2027-01-08',hint:'切換到尚未分班的新學員，查看聲音鑑定與全社課程。'},
@@ -97,6 +98,21 @@ const playScene=playMode&&(
  playScenes.find(scene=>scene.id===demoParams.get('scene'))||playScenes.find(scene=>scene.id==='term')
 )
 const clubNow=()=>playMode?Date.parse(playScene.date+'T12:00:00+08:00'):Date.now()
+const versionPreview=playScene?.id==='versions'
+// These fixtures never enter the release manifest or the read history.
+function previewReleases(admin){
+ return [
+  {tag:'v1.2.0',date:'2027-05-20',items:[
+   {category:'新增功能',title:admin?'Excel 排課':'課程教材',text:admin?'一次匯入多堂課，送出前可以逐步核對班級與老師。':'從課程詳情查看補充教材與回家作業。'},
+   {category:'體驗改善',title:'行事曆',text:'同一天有多場行程時，左右滑動即可切換。'}]},
+  {tag:'v1.1.0',date:'2027-04-16',items:[
+   {category:'新增功能',title:'活動報名',text:admin?'從活動詳情查看報名名單。':'報名社團活動後，可在截止前撤回。'},
+   {category:'問題修正',title:'日期顯示',text:'修正手機上跨月活動的日期換行問題。'}]},
+  {tag:'v1.0.0',date:'2027-03-01',items:[
+   {category:'新增功能',title:admin?'學員管理':'我的班級',text:admin?'建立班級、調整班長與移動學員。':'在個人資訊查看班長和同班學員。'},
+   {category:'新增功能',title:'請假紀錄',text:admin?'查看請假原因並批次確認收到。':'在個人資訊查看請假紀錄和確認狀態。'}]}
+ ]
+}
 function seedFullPlayground(state,scene){
  const [a,b]=state.groups
  const lesson=state.courses.findIndex(c=>c[0]==='2027-05-27'&&c[3]==='B')

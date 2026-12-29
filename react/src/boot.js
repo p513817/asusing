@@ -16,6 +16,7 @@ if(playMode){
 render()
 window.addEventListener?.('popstate',syncVersionRoute)
 if(typeof location!=='undefined'&&location.hash==='#versions')syncVersionRoute()
+else if(versionPreview)showVersionHistory(()=>$('profile').focus())
 function activityClock(){
  const now=clubNow()
  const lessons=ids().map(i=>now<lessonStart(i)?0:now<lessonEnd(i)?1:2)

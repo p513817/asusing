@@ -367,7 +367,8 @@ function setTeachersActive(list,active){
  })
 }
 function settings(){
- return '<section class="card"><h3>'+esc(db.term)+'</h3><div class="settingList">'+btn('修改學期名稱','termEdit()')+(playMode?btn('切換體驗身分','openPlayControls()'):btn('以學員視角查看','previewMember()')+btn('切換帳號','account()'))+btn('重設示範','resetDemo()')+'</div><p>'+(playMode?'體驗資料只保留至重新整理或關閉分頁。':'本機示範資料只存於此瀏覽器。')+'請勿填寫真實個資。</p>'+versionInfo()+'</section>'
+ return '<section class="card"><h3>'+esc(db.term)+'</h3><div class="settingList">'+btn('修改學期名稱','termEdit()')+(playMode?btn('切換體驗身分','openPlayControls()'):btn('以學員視角查看','previewMember()')+btn('切換帳號','account()'))+btn('重設示範','resetDemo()')+'</div><p>'+(playMode?'體驗資料只保留至重新整理或關閉分頁。':'本機示範資料只存於此瀏覽器。')+'請勿填寫真實個資。</p></section>'+
+  '<section class="card aboutClub"><h3>關於 ASUSING</h3>'+versionInfo()+'</section>'
 }
 function termEdit(){if(auth)panel('學期名稱',field('名稱','term',db.term,'text','required maxlength="30"'),f=>{db.term=f.get('term').trim()||db.term;commit()})}
 function filterGroup(i){

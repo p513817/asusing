@@ -105,14 +105,14 @@ function profileIcon(key){
  return '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[key]+'"/></svg>'
 }
 function profileMenu(restore){
- if(playMode&&auth)return openPlayControls()
  if(db.signedOut)return account()
  const link=(icon,title,value,action)=>btn(profileIcon(icon)+title+'<span>'+esc(value)+'</span>'+profileIcon('next'),action,'profileLink '+icon)
  const exit=btn(profileIcon('exit')+(playMode?'結束體驗':'登出'),'signOut()','profileExit')
  if(auth){
   openProfileDialog('管理員','<section class="profilePanel">'+
-   link('preview','學員視角','','previewMember()')+link('settings','系統設定','','go(11)')+
-   link('switchUser','切換帳號','','account()')+versionInfo(true)+exit+'</section>')
+   (playMode?'':link('preview','學員視角','','previewMember()'))+
+   link('settings','系統設定','','go(11)')+
+   link('switchUser',playMode?'切換體驗身分':'切換帳號','','account()')+versionInfo(true)+exit+'</section>')
  }else{
   const g=myClass(),name=memberName(db.user)
   const role=db.groups.some(a=>a[0]===db.user)?'班長':'學員'

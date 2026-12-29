@@ -129,7 +129,9 @@ function toggleSide(open=!document.body.classList.contains('expanded')){
  }
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.open&&document.body.classList.contains('expanded'))toggleSide(false)})
-narrow.addEventListener('change',()=>{document.querySelectorAll('header,main').forEach(el=>el.inert=false);toggleSide(false)})
+narrow.addEventListener('change',()=>{
+ if(!closeVersionPage)toggleSide(false)
+})
 const paths=['M3 10L12 3L21 10V21H15V14H9V21H3Z','M3 5H21V21H3ZM3 10H21M8 3V7M16 3V7','M4 21V18Q4 13 10 13T16 18V21M10 4a3 3 0 1 0 .01 0M16 6Q22 9 16 12M18 14Q22 15 21 21','M9 17V5L20 3V15M9 17a3 3 0 1 1-3-3H9M20 15a3 3 0 1 1-3-3H20','M4 4H20V20H4ZM8 12L11 15L17 8','M3 9H8L20 4V19L8 14H3ZM6 14L8 21H12L10 15']
 const routeScroll = new Map()
 let drawerTouch

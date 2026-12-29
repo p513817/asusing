@@ -1171,7 +1171,7 @@ async function checkPlayground(browser,url){
   await page.locator('#playTrigger').click()
   const scenes=page.getByRole('combobox',{name:'示範情境'})
   assert.equal(await scenes.locator('optgroup').count(),4)
-  assert.equal(await scenes.locator('option').count(),12)
+  assert.equal(await scenes.locator('option').count(),13)
   assert.equal(await scenes.inputValue(),'term')
   assert.ok(await page.locator('.playPanel').evaluate(el=>el.scrollWidth<=el.clientWidth&&el.scrollHeight<=el.clientHeight+1))
   await scenes.selectOption({label:'完整體驗'})

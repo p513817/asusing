@@ -400,6 +400,8 @@ dialog.memberDetail .courseDetails>button{align-self:flex-start}
 }
 
 /* Version entry and shared dialog detail */
+.card.aboutClub{margin-top:16px}
+.aboutClub .versionEntry{padding-inline:0;color:var(--active);font-size:16px}
 .versionEntry{display:flex;align-items:center;min-height:48px;gap:8px;width:100%;margin-top:14px;border-top:1px solid var(--line);border-radius:0;color:var(--muted);font-size:14px;letter-spacing:normal;text-align:left}
 .versionEntry svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .versionInfo svg:last-child{width:16px}
@@ -426,13 +428,24 @@ dialog[open]:has(.versionNotes) h2::before{display:none}
 }
 .releaseBar{position:sticky;top:0;z-index:2;background:var(--card);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
 .releaseBar>div,.releaseTimeline{max-width:var(--content);margin:0 auto;padding-inline:max(var(--gutter),env(safe-area-inset-left)) max(var(--gutter),env(safe-area-inset-right))}
-.releaseBar>div{display:flex;align-items:center;min-height:68px;gap:12px}
+.releaseHeading{display:flex;align-items:center;min-height:68px;gap:12px}
 .releaseBar h1{margin:0;color:var(--active);font-size:21px;letter-spacing:.04em;line-height:1.35}
-.releaseBar button{display:grid;place-items:center;width:44px;height:44px;color:var(--active);margin-left:-10px;border-radius:50%}
+.releaseHeading button{display:grid;place-items:center;width:44px;height:44px;color:var(--active);margin-left:-10px;border-radius:50%}
 .releaseBar span{margin-left:auto;font-size:14px;color:var(--muted)}
 .releaseBar b{color:var(--active);font-variant-numeric:tabular-nums}
+.releaseBar .releasePreview{background:var(--gold);color:#714714;font-size:13px;font-weight:600;padding:3px 10px;border-radius:8px}
+#versionPage:has(.releaseTools){scroll-padding-top:calc(140px + env(safe-area-inset-top))}
+.releaseTools{display:flex;gap:8px;align-items:center;padding-bottom:12px}
+.releaseTools select,.releaseTools button{min-height:44px;margin:0;font-weight:500;color:var(--active);letter-spacing:normal;border-radius:10px}
+.releasePicker{position:relative;min-width:0;max-width:220px;flex:1;margin-right:auto}
+.releasePicker svg{position:absolute;right:10px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--active)}
+.releaseTools select{width:100%;font-size:16px;padding:6px 30px 6px 10px}
+.releaseTools button{padding:6px 12px;font-size:15px;white-space:nowrap;border:1px solid var(--line)}
+.releaseTools button[aria-disabled=true]{color:var(--muted);opacity:.6;cursor:default}
 .releaseTimeline{list-style:none;padding-block:32px max(54px,env(safe-area-inset-bottom))}
 .releaseItem{position:relative;padding:0 0 24px var(--rail)}
+.releaseItem:only-child{padding-left:0}
+.releaseItem:only-child::after{display:none}
 .releaseItem:not(:last-child)::before{content:"";position:absolute;top:36px;bottom:-36px;left:6px;width:2px;background:var(--shell-line)}
 .releaseItem::after{content:"";position:absolute;left:0;top:29px;box-sizing:border-box;width:14px;height:14px;background:var(--paper);border-radius:50%;border:2px solid var(--muted)}
 .releaseItem:first-child::after{background:var(--active);border-color:var(--active);box-shadow:0 0 0 5px var(--tag-soft)}
@@ -461,18 +474,20 @@ dialog[open]:has(.versionNotes) h2::before{display:none}
 .releaseBody strong{color:var(--ink);font-size:16px;font-weight:600}
 .releaseBody p{color:#445b56;margin:0;line-height:1.8;font-size:16px;letter-spacing:.01em}
 .releaseBody p:only-child{grid-column:1/-1}
-#versionPage button:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
+#versionPage :is(button,select):focus-visible{outline:3px solid var(--ring);outline-offset:2px}
 @media(hover:hover) and (pointer:fine){
- .releaseBar button:hover,.releaseItem h2 button:hover{background:var(--tag-soft)}
+ .releaseBar button:not([aria-disabled=true]):hover,.releaseItem h2 button:hover{background:var(--tag-soft)}
 }
 @media(prefers-reduced-motion:no-preference){
- .releaseBar button:active{transform:scale(.97)}
+ .releaseBar button:not([aria-disabled=true]):active{transform:scale(.97)}
  .releaseItem h2 button:active{transform:scale(.985)}
 }
 @media(prefers-reduced-motion:reduce){.releaseItem h2 svg{transition:none}}
 @media(max-width:620px){
  #versionPage{--rail:20px}
- .releaseBar>div{min-height:58px;gap:4px}
+ .releaseHeading{min-height:58px;gap:4px}
+ .releaseTools button{padding-inline:8px;font-size:14px}
+ .releaseTools select{padding-right:26px}
  .releaseBar h1{font-size:18px}
  .releaseBar span{font-size:13px}
  .releaseTimeline{padding-top:20px}

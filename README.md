@@ -28,7 +28,7 @@ npm test
 
 ## 版本與部署
 
-登入頁、頭像選單、設定或 Demo 體驗中心可展開版本號查看更新重點。首次發行見 [v0.0.1](react/releases/v0.0.1.md)。新版本推送至 `master` 且通過完整驗證時，由 Actions 建立標籤、發布[展示站](https://asusing-demo.web.app/?demo=play)並建立 [GitHub Release](https://github.com/p513817/asusing/releases)。
+登入頁可查看本版摘要。登入後從右上角頭像選「版本資訊」，管理員也可從「系統設定 → 關於 ASUSING」開啟。首次發行見 [v0.0.1](react/releases/v0.0.1.md)。新版本推送至 `master` 且通過完整驗證時，由 Actions 建立標籤、發布[展示站](https://asusing-demo.web.app/?demo=play)並建立 [GitHub Release](https://github.com/p513817/asusing/releases)。
 
 `npm run build` 只輸出正式「服務準備中」頁至 `react/dist/`，不提供登入。需要展示功能時另執行 `npm run build:demo`，使用 `react/dist-demo/`。請勿直接開啟原始模板 `src/shell.html`。
 

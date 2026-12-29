@@ -55,14 +55,14 @@ function eventModel(){
   cards:groups[tab].map(row=>row.show?liveCard(row.show):onlineCard(row.item))}
 }
 function versionUser(){
- if(db.signedOut||staffPreview)return null
+ if(db.signedOut||staffPreview||versionPreview)return null
  return auth?services.state.reservedUser:db.user
 }
 function versionLabel(){
  const user=versionUser(),{tag}=demoConfig.release
  const unread=user&&services.state.seenVersion(user)!==tag
  return profileIcon('info')+'版本資訊'+(unread?'<i class="versionUnread" role="img" aria-label="未讀"></i>':'')+
-  '<span>'+esc(tag)+'</span>'+profileIcon('next')
+  '<span>'+(versionPreview?'多版本展示':esc(tag))+'</span>'+profileIcon('next')
 }
 function versionInfo(profile=false){
  return btn(versionLabel(),'openVersion('+profile+')','versionInfo '+(profile?'profileLink':'versionEntry'))
@@ -86,14 +86,14 @@ function showVersionHistory(restore){
   services.state.markVersionSeen(user,demoConfig.release.tag)
   app.querySelector('.versionUnread')?.remove()
  }
- const releases=demoConfig.release.history.map(({tag,date,members,staff})=>({tag,date,items:auth?staff:members}))
+ const releases=versionPreview?previewReleases(auth):demoConfig.release.history.map(({tag,date,members,staff})=>({tag,date,items:auth?staff:members}))
  const unmount=window.studio.showVersions(releases,()=>{
   if(history.state?.versions)history.back()
   else{
    history.replaceState(null,'',location.pathname+location.search)
    closeVersionPage()
   }
- })
+ },versionPreview)
  closeVersionPage=()=>{
   closeVersionPage=null
   unmount()
@@ -170,6 +170,5 @@ function playMembers(scene){
  return members
 }
 function playModel(){
- return {scene:playScene,scenes:playScenes,members:playMembers,current:auth?'':db.user,switchUser:switchPlayUser,restart:restartPlay,
-  version:{label:versionLabel,open:showVersionHistory}}
+ return {scene:playScene,scenes:playScenes,members:playMembers,current:auth?'':db.user,switchUser:switchPlayUser,restart:restartPlay}
 }

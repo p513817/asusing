@@ -1,20 +1,12 @@
 import {Choice} from './Choice'
-import {useRef,useState} from 'react'
+import {useState} from 'react'
 import {dismissDialog} from './dialogMotion'
 import {Dialog} from './Dialog'
-import {createPortal,flushSync} from 'react-dom'
+import {createPortal} from 'react-dom'
 import type {Playground} from './model'
 
-export function PlayControls({scene,scenes,current,members,switchUser,restart,version}:Playground){
+export function PlayControls({scene,scenes,current,members,switchUser,restart}:Playground){
   const [opened,setOpened]=useState(false)
-  const versionButton=useRef<HTMLButtonElement>(null)
-  function showVersions(){
-    flushSync(()=>setOpened(false))
-    version.open(()=>{
-      flushSync(()=>setOpened(true))
-      versionButton.current?.focus()
-    })
-  }
   const [user,selectUser]=useState(current)
   const [choice,selectScene]=useState(scene)
   const changing=choice.id!==scene.id
@@ -64,8 +56,6 @@ export function PlayControls({scene,scenes,current,members,switchUser,restart,ve
         <button onClick={()=>restart(scene.id)}>重設體驗</button>
         <button onClick={()=>restart(null)}>結束體驗</button>
       </div>
-      <button type="button" className="versionInfo versionEntry" ref={versionButton}
-        onClick={showVersions} dangerouslySetInnerHTML={{__html:version.label()}}/>
     </Dialog>,document.body)}
   </>
 }
