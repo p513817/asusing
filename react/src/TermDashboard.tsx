@@ -38,10 +38,12 @@ function MotionPlot({children,revision}:{children:ReactNode;revision:string}){
 
 function Pages({name,count,page,change}:{name:string;count:number;page:number;change:(n:number)=>void}){
   if(count<2)return null
+  const first=page===0,last=page>=count-1
+  // Keep keyboard focus on the activated control when it reaches a boundary.
   return <div className="plotPager">
-    <button aria-label={name+'上一頁'} disabled={!page} onClick={()=>change(page-1)}><ChevronLeft size={17}/></button>
+    <button aria-label={name+'上一頁'} aria-disabled={first} onClick={()=>{if(!first)change(page-1)}}><ChevronLeft size={17}/></button>
     <span aria-live="polite">{page+1} / {count}</span>
-    <button aria-label={name+'下一頁'} disabled={page>=count-1} onClick={()=>change(page+1)}><ChevronRight size={17}/></button>
+    <button aria-label={name+'下一頁'} aria-disabled={last} onClick={()=>{if(!last)change(page+1)}}><ChevronRight size={17}/></button>
   </div>
 }
 
@@ -104,6 +106,8 @@ function Participation({tasks}:{tasks:Task[]}){
 
 function TermProgress({data:d}:{data:Overview}){
   const fraction=ratio(d.done,d.total)
+  const percent=Math.round(fraction*100)
+  const display=percent===100&&d.done<d.total?'>99%':percent===0&&d.done>0?'<1%':percent+'%'
   return <section className="plot progressPlot">
     <div className="plotHead"><h2>學期課程進度</h2><button onClick={d.openTerm}>本期課表<ChevronRight size={16}/></button></div>
     <div className="progressBody">
@@ -112,7 +116,7 @@ function TermProgress({data:d}:{data:Overview}){
           <circle cx="60" cy="60" r="51"/>
           <circle cx="60" cy="60" r="51" pathLength="100" strokeDasharray={fraction*100+' 100'}/>
         </svg>
-        <strong>{d.total?Math.round(fraction*100)+'%':'—'}</strong><small>{d.total?'已完成':'尚未排課'}</small>
+        <strong>{d.total?display:'—'}</strong><small>{d.total?'已完成':'尚未排課'}</small>
       </div>
       <dl>{[['已完成',d.done+' 堂'],['未結束',d.total-d.done+' 堂'],['已取消',d.cancelled+' 堂'],['已授課',hours(d.minutes)+' 小時']].map(([key,val])=>
         <div key={key}><dt>{key}</dt><dd>{val}</dd></div>)}</dl>

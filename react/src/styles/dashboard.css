@@ -52,7 +52,7 @@
 .plotRows p{color:var(--muted);text-align:center;padding-block:52px}
 .plotRow,.taskPlot{width:100%;display:grid;align-items:center;min-height:44px;gap:10px;padding:3px 0;text-align:left;font-size:15px;color:var(--active)}
 .plotRow{grid-template-columns:minmax(0,32%) minmax(0,1fr) minmax(80px,auto)}
-.plotRow>span:first-child,.taskPlot>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plotRow>span:first-child,.taskPlot>span:first-child{overflow-wrap:anywhere;line-height:1.45}
 .plotRow b,.taskPlot b{font-size:14px;justify-content:end;font-weight:500;text-align:right;white-space:nowrap}
 .statTrack{display:block;background:#e6ece6;height:9px;border-radius:8px;overflow:hidden}
 .statTrack i{display:block;border-radius:inherit;height:100%;background:#347362}
@@ -67,14 +67,15 @@
 .plotFoot input[type=search]{font-size:16px;line-height:1.4;padding:5px 6px 5px 32px;height:44px;min-width:0;margin:0}
 .plotPager{gap:0;font-size:13px;color:var(--muted);justify-content:end}
 .plotPager button{display:grid;place-items:center;width:44px}
+.plotPager button[aria-disabled=true]{opacity:.5;cursor:default}
 .taskPlot{grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;min-height:54px}
 .taskPlot small{font-size:12px;color:var(--active);padding:3px 6px;margin-right:7px;background:var(--tag-soft);border-radius:5px}
 .taskPlot .statTrack{grid-column:1/-1;height:6px}
 @media(hover:hover) and (pointer:fine){
- .termDashboard button:enabled:hover{background:var(--tag-soft)}
+ .termDashboard button:enabled:not([aria-disabled=true]):hover{background:var(--tag-soft)}
 }
 @media(prefers-reduced-motion:no-preference){
- .termDashboard button:enabled:active{transform:scale(.97)}
+ .termDashboard button:enabled:not([aria-disabled=true]):active{transform:scale(.97)}
  .termDashboard :is(.metrics button,.plotRow,.taskPlot):enabled:active{transform:scale(.985)}
 }
 .termNav.plotSwitch{display:none}
@@ -104,12 +105,15 @@
  .progressBody dl>div{font-size:14px}
  .monthColumns b,.monthColumns small{font-size:12px}
 }
+@container (max-width:420px){
+ .comparison .plotRow{grid-template-columns:minmax(0,1fr) auto;gap:3px 8px}
+ .comparison .statTrack{grid-area:2/1/3/-1;height:6px}
+}
 @container (max-width:310px){
  .termHeading button svg{display:none}
  .plotHead h2{font-size:16px}
  .plotFoot{gap:2px}
  .plotPager button{padding:0}
- .plotRow{grid-template-columns:minmax(0,36%) minmax(0,1fr) 76px}
  .progressBody{gap:14px}
  .plotRow b,.taskPlot b{font-size:13px}
  .issuePlot .plotRow{grid-template-columns:6em minmax(0,1fr) 58px}

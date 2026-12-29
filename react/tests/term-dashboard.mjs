@@ -16,6 +16,16 @@ export async function checkTermDashboard(browser,url){
   const initial=await board()
   assert.equal(initial.total,40)
   assert.equal(initial.done,11)
+  await click('班級師資')
+  for(const name of ['老師下一頁','老師上一頁']){
+   const button=p.getByRole('button',{name})
+   await button.press('Enter')
+   assert.equal(await button.getAttribute('aria-disabled'),'true')
+   assert.ok(await button.evaluate(el=>el===document.activeElement))
+   await p.keyboard.press('Enter')
+   assert.equal(await p.locator('.comparison').last().locator('.plotPager span').innerText(),name==='老師下一頁'?'2 / 2':'1 / 2')
+  }
+  await click('學期進度')
   const shared=await p.evaluate(()=>{
    const i=ids().find(i=>canCourse(i)&&db.courses[i][3]==='all'&&db.courses[i][0]>=db.termRange.start)
    const previous=meta(i).teacherIds
@@ -53,7 +63,7 @@ export async function checkTermDashboard(browser,url){
    const first=ids().find(i=>canCourse(i)&&db.courses[i][0].startsWith('2027-05'))
    meta(first).cancel=true
    for(let n=1;n<=60;n++){
-    db.groups.push([]);db.codes.push('test'+n);db.labels.push('測試班級'+n)
+    db.groups.push([]);db.codes.push('test'+n);db.labels.push('相同前綴名稱的測試班級'+n)
     db.teachers.push({id:'person'+n,name:'測試老師'+n,active:true})
    }
    render()
@@ -67,6 +77,7 @@ export async function checkTermDashboard(browser,url){
    const height=await area.evaluate(el=>el.offsetHeight)
    await click(name+'下一頁')
    if(name==='班級'){
+    assert.ok(await area.locator('.plotRow>span:first-child').evaluateAll(labels=>labels.every(el=>el.scrollWidth<=el.clientWidth)))
     await area.getByRole('searchbox').fill('測試班級60')
     assert.equal(await area.locator('.plotRow').count(),1)
     await area.getByRole('searchbox').fill('')
@@ -81,6 +92,14 @@ export async function checkTermDashboard(browser,url){
   await p.goto(url+'?demo=play&scene=empty')
   assert.equal((await board()).total,0)
   assert.equal(await p.locator('.termRing strong').textContent(),'—')
+  for(const [done,expected] of [[0,'0%'],[1,'<1%'],[201,'>99%'],[202,'100%']]){
+   await p.evaluate(done=>{
+    const model=present()
+    Object.assign(model.view,{done,total:202})
+    window.studio.paint(model,[])
+   },done)
+   assert.equal(await p.locator('.termRing strong').textContent(),expected)
+  }
   await p.goto(url)
   await p.evaluate(()=>{authenticate('DemoStaff','DemoStaff');go(11)})
   await click('學期設定')
