@@ -104,7 +104,8 @@ function build(i=-1,copy=false,standalone=false,date=db.courses[i]?.[0]||taipeiD
   '<div class="lessonPair" '+(standalone?'hidden':'')+'>'+field('上課日期','day',date,'date','required min="'+demoConfig.calendar.start+'" max="'+demoConfig.calendar.end+'"')+'<label>課程類型<select name="kind">'+types+'</select></label></div>'+
   '<div class="lessonPair"><label>群組<select name="scope">'+scopeOpts(g)+'</select></label>'+
   (standalone?'':'<label>日期狀態<select name="tentative"><option value="">已確認</option><option value="1" '+(x.tentative?'selected':'')+'>暫定</option></select></label>')+'</div>'+
-  (standalone?'':'<div class="scheduleFields"></div><div id="lessonPreview" role="status"></div>'))
+  (standalone?(locked?'':'<button type="button" class="addQ" id="firstChoice" onclick="addQ()">新增第一道單選題</button>'):
+   '<div class="scheduleFields"></div><div id="lessonPreview" role="status"></div>'))
  const content=editorSection('課程內容','<label>課綱<textarea name="plan" rows="3" placeholder="選填，留空不顯示">'+esc(plan||'')+'</textarea></label>'+
   '<label>回家作業<textarea name="practice" rows="3" placeholder="選填，留空不顯示">'+esc(x.practice||'')+'</textarea></label><div class="sectionEditor"></div>',{hide:standalone})
  const resources=editorSection('課程資源','<div id="resources">'+links.map(resourceField).join('')+'</div><button type="button" class="addQ" onclick="addResource()">＋ 新增資源</button>',{hide:standalone,count:'<span id="resourceCount" class="count">'+links.length+' 筆</span>'})
@@ -250,7 +251,11 @@ function bindLessonDraft(i,copy,standalone,locked,source){
  function preview(){
   const resources=form.querySelector('#resourceCount'),questions=form.querySelector('#questionCount')
   if(resources)resources.textContent=form.querySelectorAll('.resource').length+' 筆'
-  if(questions&&!locked)questions.textContent=form.querySelectorAll('.qbox').length+' 題'
+  if(questions&&!locked){
+   const count=form.querySelectorAll('.qbox').length
+   questions.textContent=count+' 題'
+   form.querySelector('#firstChoice').hidden=count>0
+  }
   const selected=Array.from(form.querySelectorAll('[name=courseRelation]:checked'))
   const summary=form.querySelector('#relationSummary')
   if(summary){

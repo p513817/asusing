@@ -130,6 +130,7 @@ function commit(msg,{undo=null,saved=null}={}){
   return pop('儲存提醒','目前瀏覽器不支援儲存，重新整理將會遺失變更。')
  }
  finishCommit(msg,undo,saved)
+ return true
 }
 function finishCommit(msg,undo=null,saved=null){
  const back=editor?.scroll,nested=editorStack.length>0
@@ -295,14 +296,15 @@ function manageGroup(i=-1,remove=false){
  activeGroup=-1;commit()
  },'確認移轉並刪除')
  }
- panel(i<0?'新增群組':'重新命名群組','<div popover="manual" data-notice-host></div><label>群組名稱<input name="name" required maxlength="24" value="'+esc(label)+'"></label>',f=>{
+ const first=i<0&&!db.groups.length
+ panel(first?'建立第一個群組':i<0?'新增群組':'重新命名群組','<div popover="manual" data-notice-host></div><label>群組名稱<input name="name" required maxlength="24" value="'+esc(label)+'"></label>',f=>{
  const n=f.get('name').trim()
  if(!n)return editorError('name','請填寫群組名稱。')
  if(n==='全社')return editorError('name','「全社」是保留名稱，請改用其他群組名稱。')
  if(db.labels.some((l,j)=>j!==i&&l===n))return editorError('name','已有同名群組，請改用其他名稱。')
  if(i<0){db.labels.push(n);db.codes.push('g'+db.serial++);db.groups.push([]);activeGroup=db.groups.length-1}else db.labels[i]=n
- commit()
- })
+ if(commit()===true&&first)bulkAdd()
+ },first?'儲存並新增學員':'儲存')
  bindEditorValidation($('desk'))
 }
 function parseRoster(text){

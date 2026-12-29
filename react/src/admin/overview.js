@@ -29,6 +29,10 @@ function adminHeader(page,editor){
    actions=[action('新增課程',()=>build()),action('匯入 Excel',openCourseFiles,'import')]
    break
   case 8:
+   if(!db.groups.length){
+    actions=[action('建立第一個群組',()=>manageGroup(),'group')]
+    break
+   }
    menuLabel='新增學員或群組'
    actions=[action('批次新增學員',bulkAdd,'users'),action('新增群組',()=>manageGroup(),'group')]
    break
@@ -55,7 +59,7 @@ function mountAdminSheet(){
 function table(head,rows,opens=null,months=[],attributes=[]){
  if(!rows.length){
   const hints={
-   學員:db.groups.length?'此群組尚無學員。可使用「批次新增學員」加入學員。':'請先新增群組，再加入學員。',
+   學員:db.groups.length?'此群組尚無學員。可使用「批次新增學員」加入學員。':'請先建立第一個群組，儲存後即可批次新增學員。',
    表單:auth?'尚未建立表單。可從右下角「新增表單」建立問卷或投票。':'目前沒有可填寫的表單。',
    標題:'尚未發布公告。可從右下角「發布公告」撰寫第一則公告。'
   }
