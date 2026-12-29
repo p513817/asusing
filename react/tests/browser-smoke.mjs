@@ -1449,7 +1449,12 @@ async function checkPlayground(browser,url){
     assert.ok(events.includes('開放報名')&&events.includes('已結束'))
     await page.evaluate(()=>{switchPlayUser('Demo01');go(0)})
     await page.locator('.updates').waitFor()
-    assert.equal(await page.getByText(/今天截止/).count(),live?0:2)
+    assert.equal(await page.getByText(/今天截止/).count(),live?0:1)
+    if(!live){
+      await page.getByRole('button',{name:/參加活動 午間合唱排練/}).click()
+      assert.equal(await page.getByText(/今天截止/).count(),2)
+      assert.match(await page.locator('.tasks').innerText(),/合唱排練聲部調查/)
+    }
     await page.evaluate(()=>switchPlayUser('Demo02'))
     assert.equal(await page.getByText(/今天截止/).count(),0)
   }

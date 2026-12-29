@@ -102,7 +102,7 @@ const playScenes=[
  {id:'summer',category:'活動與投票',label:'社團活動',annual:true,date:'2027-06-08',hint:'切換到學員報名交流活動、投票，再回到管理員查看名單。'},
  {id:'closed',category:'活動與投票',label:'投票結束',date:'2026-12-24',hint:'查看安可曲票選結果，或處理 Noah 的請假。'},
  {id:'changes',category:'狀態變化',label:'課務異動',annual:true,full:true,date:'2027-05-20',hint:'在課程管理恢復 6 月 23 日的中文 A 課程。請假管理可比較待確認、已確認和 Luna 已撤回的紀錄。'},
- {id:'deadline',category:'狀態變化',label:'截止當天',annual:true,full:true,date:'2027-05-28',hint:'切到 Luna，今天仍可投暖聲練習、填聲部調查。切到 Noah，對照已投票、已填表和已報名。'},
+ {id:'deadline',category:'狀態變化',label:'截止當天',annual:true,full:true,date:'2027-05-28',hint:'切到 Luna，今天仍可投暖聲練習，報名午間合唱排練後可在首頁填聲部調查。切到 Noah，對照已投票、已填表和已報名。'},
  {id:'live',category:'狀態變化',label:'活動當天',annual:true,full:true,date:'2027-05-29',hint:'午間合唱正在進行。查看今天三場活動的狀態，並比較昨天截止的暖聲投票和聲部調查。'},
 ]
 const playScene=playMode&&(
