@@ -1,17 +1,31 @@
 function homework(){
  const jobs=[]
- const add=(title,label,action,due='')=>jobs.push({title,label,action,due})
+ const add=(id,title,label,action,due='')=>jobs.push({id,title,label,action,due})
+ // Keep a shared questionnaire visible once the member joins any linked event.
+ const awaitingSignup=new Set(shows.map(event=>event[11]).filter(Number.isInteger))
+ if(!auth)for(const event of visibleShows()){
+  if(enrolledShow(event)){
+   awaitingSignup.delete(event[11])
+   continue
+  }
+  if(showPhase(event)!==1)continue
+  const i=shows.indexOf(event)
+  jobs.push({id:'event:'+i,title:event[1],label:'參加活動',due:event[0],start:event[6],
+   details:()=>openEventDetails(event),
+   action:()=>{if(shows[i]===event)signup(i,true)}})
+ }
  for(const i of ids()){
   const c=db.courses[i],x=meta(i)
   if(!allowed(c[3])||!questions(i).length||formClosed(i)||answerOf(i))continue
   if(!x.standalone&&(!canCourse(i)||(lessonEnd(i)<=clubNow()&&!x.until)))continue
-  if(x.standalone&&!linkedVisible(i))continue
-  add(c[1],x.standalone?'填寫問卷':'課程問題',()=>survey(i),x.until||'')
+  if(x.standalone&&awaitingSignup.has(i))continue
+  add('form:'+i,c[1],x.standalone?'填寫問卷':'課程問題',()=>survey(i),x.until||'')
  }
  for(const [i,p] of db.polls.entries()){
-  if(canPoll(i)&&!ended(i)&&!voted(i))add(p[0],'前往投票',()=>openPoll(i),deadlineFor(i))
+  if(canPoll(i)&&!ended(i)&&!voted(i))add('poll:'+i,p[0],'前往投票',()=>openPoll(i),deadlineFor(i))
  }
- return jobs.sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999'))
+ const when=job=>(job.due||'9999')+'T'+(job.start||'23:59')
+ return jobs.sort((a,b)=>when(a).localeCompare(when(b)))
 }
 function allNotices(){pop('全部公告',rows(db.news.length))}
 function rows(n){return db.news.slice(0,n).map(([d,k,t],i)=>'<button class="row" onclick="notice('+i+')"><time>'+d+'</time><span class="tag">'+esc(k)+'</span><strong>'+esc(t)+'</strong></button>').join('')}

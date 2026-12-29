@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState,type ReactNode} from 'react'
-import {Music} from 'lucide-react'
+import {ChevronRight,Music} from 'lucide-react'
 import type {Scope,Login,Home,Lesson,MemberActivity} from './model'
 
 export function Badge({scope}:{scope:Scope}){
@@ -125,9 +125,18 @@ export function Dashboard({next,today,name,reminder,tasks,news,all}:Home){
         <strong>{next.title}</strong><span>{next.detail}</span>
       </button>:<span>最近課程<strong>尚未排課</strong></span>}
     </section>
-    {!tasks.length&&<p className="quiet">目前沒有待辦事項。</p>}
-    {!!tasks.length&&<section className="tasks"><h2>待辦事項 <span>{tasks.length}</span></h2>
-      {tasks.map((job,i)=><button key={i} className="job" onClick={job.action}>
+    {!tasks.length&&<p id="taskSummary" tabIndex={-1} className="quiet">目前沒有待辦事項。</p>}
+    {!!tasks.length&&<section className="tasks"><h2 id="taskSummary" tabIndex={-1}>待辦事項 <span>{tasks.length}</span></h2>
+      {tasks.map(job=>job.details?<div className="job signupJob" key={job.id}>
+        <button type="button" className="jobDetails" onClick={job.details} aria-haspopup="dialog">
+          <strong>{job.title} <ChevronRight size={15} aria-hidden="true"/></strong>
+          <time dateTime={job.due+'T'+job.start}>{short(job.due)} {job.start} 開始</time>
+        </button>
+        <button type="button" className="joinEvent" onClick={e=>{
+          job.action()
+          if(e.detail===0&&!e.currentTarget.isConnected)document.getElementById('taskSummary')?.focus()
+        }} aria-label={'參加活動 '+job.title+' '+job.due+' '+job.start}><b>{job.label}</b></button>
+      </div>:<button key={job.id} className="job" onClick={job.action}>
         <strong>{job.title}</strong><time>{job.due&&taskDate(job.due,today)}</time><b>{job.label}</b>
       </button>)}
     </section>}

@@ -42,16 +42,18 @@ function eventEdit(i=-1,date=shows[i]?.[0]||taipeiDay(),copy=false){
  },i<0||copy?'發布活動':'儲存活動')
  bindSchedule('event',i,copy)
 }
-function signup(i){
+function signup(i,fromHome=false){
  const s=shows[i];if(auth||!visibleShows().includes(s))return
+ if(fromHome&&enrolledShow(s))return
  if(showPhase(s)!==1){render();return pop('報名已截止','活動已開始，無法再變更報名狀態。')}
  const result=services.activities.toggle(db.rsvp,i,db.user,save)
  if(result==='failed')return pop('無法儲存','報名狀態沒有變更，請再試一次。')
  const wasJoined=result==='withdrawn'
  modal.close();render()
  const user=db.user
- flowNotice(wasJoined?'已取消報名':'報名成功',false,true,wasJoined&&{label:'復原',run(){
-  if(auth||db.signedOut||db.user!==user||shows[i]!==s||!visibleShows().includes(s)||showPhase(s)!==1||db.rsvp[i]?.includes(user))
+ const message=wasJoined?'已取消報名':fromHome?s[1]+' 報名成功':'報名成功'
+ flowNotice(message,false,true,(wasJoined||fromHome)&&{label:'復原',run(){
+  if(auth||db.signedOut||db.user!==user||shows[i]!==s||!visibleShows().includes(s)||showPhase(s)!==1||enrolledShow(s)===wasJoined)
    return flowNotice('活動或身分已變更，無法復原。',true)
   signup(i)
  }})

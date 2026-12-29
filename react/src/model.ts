@@ -8,7 +8,7 @@ export type Lesson = Tag & {
 export type Login = {kind:'login'; art:string; versionHtml:string; login:(user:string,pass:string)=>string}
 export type Home = {
   next?:{title:string;detail:string;date:string;open:Action};kind:'home'; today:string; name:string; reminder:string; all?:Action
-  tasks:{title:string; label:string; due:string; action:Action}[]
+  tasks:{id:string; title:string; label:string; due:string; start?:string; details?:Action; action:Action}[]
   news:{unread:boolean; date:string; category:string; title:string; open:Action}[]
 }
 export type Courses = {kind:'courses'; lessons:Lesson[]}

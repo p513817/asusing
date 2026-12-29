@@ -41,6 +41,7 @@ try {
   await checkHeaders(browser,url)
   await checkLoginStats(browser,url)
   await checkTermDashboard(browser,url)
+  await checkDailyTracking(browser,url)
   await checkCourseFiles(browser,url)
   await checkMotionFeedback(browser,url)
   await checkCompactScreens(browser,url)
@@ -1666,6 +1667,52 @@ async function checkLoginStats(browser,url){
     await p.evaluate(()=>authenticate('DemoStaff','DemoStaff'))
     assert.equal(await loginCount(),2)
     console.log('PASS member login statistics and preview isolation')
+  }finally{await p.close()}
+}
+
+async function checkDailyTracking(browser,url){
+  const p=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'})
+  p.setDefaultTimeout(6000)
+  try{
+    await p.goto(url+'?demo=play&scene=full')
+    const metrics=p.locator('.metrics button')
+    assert.deepEqual(await metrics.locator('strong').allTextContents(),['4','54','1','5'])
+    await metrics.filter({hasText:'開放報名場次'}).click()
+    const status=p.locator('tbody tr [data-label="狀態"]')
+    assert.deepEqual(await status.allTextContents(),Array(4).fill('開放報名'))
+    await p.evaluate(()=>switchPlayUser('Demo01'))
+    const tasks=p.locator('.tasks')
+    const task=tasks.locator('.signupJob').filter({hasText:'午後合唱排練'})
+    const survey=tasks.locator('.job').filter({hasText:'合唱排練聲部調查'})
+    assert.equal(await tasks.locator('.joinEvent').count(),4)
+    assert.equal(await survey.count(),0)
+    const pillStyle=locator=>locator.locator('b').evaluate(el=>{
+      const style=getComputedStyle(el)
+      return [style.color,style.backgroundColor,style.borderRadius,style.fontSize,el.offsetHeight]
+    })
+    const joinStyle=await pillStyle(task.locator('.joinEvent'))
+    assert.ok((await task.locator('.joinEvent').boundingBox()).height>=44)
+    await task.locator('.jobDetails').click()
+    await p.locator('dialog[open] .relationLink').filter({hasText:'合唱排練聲部調查'}).waitFor()
+    await p.locator('dialog[open]').getByRole('button',{name:'我要報名'}).waitFor()
+    await p.keyboard.press('Escape')
+    await task.locator('.joinEvent').press('Enter')
+    assert.ok(await p.locator('#taskSummary').evaluate(el=>el===document.activeElement))
+    await p.locator('#flowNotice').filter({hasText:'午後合唱排練 報名成功'}).waitFor()
+    assert.equal(await task.count(),0)
+    assert.ok(await survey.isVisible())
+    assert.deepEqual(await pillStyle(survey),joinStyle)
+    await p.locator('#flowNotice').getByText('復原').click()
+    await task.waitFor()
+    assert.equal(await survey.count(),0)
+    await task.locator('.joinEvent').click()
+    await p.evaluate(()=>switchPlayUser(''))
+    const tracking=p.locator('.participation')
+    await tracking.getByRole('button',{name:'活動',exact:true}).click()
+    assert.match(await tracking.locator('.taskPlot').filter({hasText:'午後合唱排練'}).innerText(),/4 \/ 20 人/)
+    await metrics.filter({hasText:'公告管理'}).click()
+    assert.equal(await p.evaluate(()=>page),5)
+    console.log('PASS home registration, linked form, undo, admin tracking and shortcuts')
   }finally{await p.close()}
 }
 
