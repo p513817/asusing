@@ -38,6 +38,12 @@ function pendingSignupForms(i){
 function signupForms(i,undo){
  const event=shows[i],pending=pendingSignupForms(i)
  if(!pending.length)return false
+ // Give the native dialog a surviving return target, preferring the newly unlocked questionnaire.
+ if(page===0&&!modal.open){
+  const target=id=>app.querySelector?.('[data-task="'+id+'"]')
+  const job=pending.find(item=>item.id==='form:'+event[11])||pending[0]
+  ;(target(job.id)||$('taskSummary'))?.focus?.()
+ }
  const links=pending.map(({id,title,due})=>
   '<button type="button" class="relationLink" data-source="signup:'+i+'" data-target="'+id+'">'+
   '<span><strong>'+esc(title)+'</strong><small>'+(due?esc(due.replaceAll('-','/'))+' 截止':'未設截止日')+'</small></span>'+

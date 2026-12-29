@@ -132,11 +132,11 @@ export function Dashboard({next,today,name,reminder,tasks,news,all}:Home){
           <strong>{job.title} <ChevronRight size={15} aria-hidden="true"/></strong>
           <time dateTime={job.due+'T'+job.start}>{short(job.due)} {job.start} 開始</time>
         </button>
-        <button type="button" className="joinEvent" onClick={e=>{
+        <button type="button" className="joinEvent" data-task={job.id} onClick={e=>{
           job.action()
           if(e.detail===0&&!e.currentTarget.isConnected&&!document.querySelector('dialog[open]'))document.getElementById('taskSummary')?.focus()
         }} aria-label={'參加活動 '+job.title+' '+job.due+' '+job.start}><b>{job.label}</b></button>
-      </div>:<button key={job.id} className="job" onClick={job.action}>
+      </div>:<button key={job.id} className="job" data-task={job.id} onClick={job.action}>
         <strong>{job.title}</strong><time>{job.due&&taskDate(job.due,today)}</time><b>{job.label}</b>
       </button>)}
     </section>}

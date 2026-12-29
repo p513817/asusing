@@ -3,7 +3,7 @@ function activityAdmin(){
  if(!list.length)return '<p class="flowEmpty" role="status">尚未建立活動。可從右下角「新增活動」安排第一場活動。</p>'
  return table([pickHead,'活動','日期','地點','對象','報名人數','狀態','操作'],list.map(i=>{
   const event=shows[i],[date,title,scope]=event
-  const phase=showPhase(event),state=['進行中','開放報名','已結束'][phase]
+  const phase=showPhase(event),state=eventPhaseLabel(phase)
   const when='<span class="courseWhen" data-value="'+esc(date+' '+event[6])+'">'+scheduleDate(date,date.startsWith(taipeiDay().slice(0,4)))+'<small>'+esc(event[6]+'–'+event[7])+'</small></span>'
   const status='<span class="statusPill '+(phase===2?'done':'live')+'">'+state+'</span>'
   return [pickCell(title,i),esc(title),when,esc(event[8]||'地點待定'),badge(scope||'all'),(db.rsvp[i]||[]).length+' 人',status,
@@ -50,6 +50,7 @@ function signup(i,fromHome=false,restoring=false){
  if(result==='failed')return pop('無法儲存','報名狀態沒有變更，請再試一次。')
  const wasJoined=result==='withdrawn'
  modal.close();render()
+ if(page===0&&wasJoined&&restoring)app.querySelector?.('[data-task="event:'+i+'"]')?.focus()
  const user=db.user
  const message=wasJoined?'已取消報名':fromHome?s[1]+' 報名成功':'報名成功'
  const undo=()=>{

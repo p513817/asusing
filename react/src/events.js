@@ -47,10 +47,13 @@ function eventMeta(s,description=''){
  const names=teacherNames(s[12])
  return '<dl class="detailMeta">'+detailMetaRows(s[0],s[6],s[7],s[8]||'地點待定','說明',description)+(names?metaLabel('teacher','講師')+'<dd>'+esc(names)+'</dd>':'')+'</dl>'
 }
+function eventPhaseLabel(phase){return ['進行中','開放報名','已結束'][phase]}
 function eventRegistration(s){
+ const phase=showPhase(s)
+ if(auth)return '<strong>'+eventPhaseLabel(phase)+'</strong>'
  const i=shows.indexOf(s),joined=enrolledShow(s)
  const status=joined?'<strong>已報名</strong>':'<span>報名已截止</span>'
- if(auth||showPhase(s)!==1)return status
+ if(phase!==1)return status
  const action='signup('+i+')'
  if(!joined)return btn('我要報名',action,'btn')
  return status+btn('取消報名',action,'secondary')
