@@ -234,20 +234,17 @@ body:has(:is(#memberActions,#bulkBar):not([hidden])) .adminFab{display:none}
 
 .adminGrid .sheet tbody tr.savedRow{outline:2px solid var(--active);outline-offset:-3px;background:var(--tag-soft)}
 
-dialog.courseFileDialog[open]{
- display:flex;flex-direction:column;width:min(540px,100% - 24px);height:min(560px,92dvh);max-height:calc(100dvh - 16px);padding:0;overflow:hidden;
- font-size:15px;line-height:1.6;overflow-wrap:anywhere;--gutter:clamp(16px,4vw,24px)
+.courseFilePage{
+ display:flex;flex-direction:column;height:100%;min-height:0;overflow:hidden;--gutter:clamp(12px,3vw,28px);
+ font-size:15px;line-height:1.6;letter-spacing:normal;overflow-wrap:anywhere;
+ background:var(--card);border:1px solid var(--line);border-radius:var(--radius-panel)
 }
-dialog.courseFileDialog>.flex:first-child{
- flex:none;position:static;margin:0;padding:10px 10px 10px var(--gutter);background:var(--card);border-bottom:1px solid var(--line)
-}
-.courseFileDialog .flex button{display:grid;place-items:center;width:44px;padding:0;color:var(--active)}
 .importSteps{
  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));flex:none;
  padding:12px calc(var(--gutter) / 2) 10px;border-bottom:1px solid var(--line);
  --pass:#21704e;--pending:#ad690a
 }
-.courseFileDialog .importSteps button{
+.courseFilePage .importSteps button{
  display:grid;justify-items:center;gap:5px;position:relative;padding:3px 0;line-height:1.4;
  color:var(--muted);font-size:14px;font-weight:500;background:none;border:0;border-radius:8px;opacity:1
 }
@@ -261,19 +258,20 @@ dialog.courseFileDialog>.flex:first-child{
 }
 .importSteps button[data-state=done] span{background:var(--pass);border-color:var(--pass);color:white}
 .importSteps button[data-state=warning] span{background:#ffd36a;border-color:var(--pending);color:#603700;font-size:18px}
-.courseFileDialog .importSteps button[aria-current=step]{color:var(--active);font-weight:700}
+.courseFilePage .importSteps button[aria-current=step]{color:var(--active);font-weight:700}
 .importSteps button[aria-current=step] span{outline:2px solid var(--active);outline-offset:2px}
 @media(hover:hover) and (pointer:fine){.importSteps button:enabled:hover{text-decoration:underline;text-underline-offset:3px}}
 .importSteps button:focus-visible{outline:2px solid var(--active);outline-offset:1px}
 .courseFileBody .fileName .fileLink{margin-left:auto;flex:none}
-.courseFileBody:focus-visible{outline:2px solid var(--active);outline-offset:-2px}
-@media(max-width:400px){.courseFileDialog .importSteps button{font-size:13px}}
+.courseFileBody h2:focus-visible{outline:2px solid var(--active);outline-offset:2px}
+@media(max-width:400px){.courseFilePage .importSteps button{font-size:13px}}
 @media(max-height:480px){
  .importSteps{padding-block:3px}
- .courseFileDialog .importSteps button{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px}
+ .courseFilePage .importSteps button{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px}
  .importSteps button::before{display:none}
 }
 .courseFileBody{flex:1;padding:16px var(--gutter);overflow:auto;overscroll-behavior:contain;min-height:0}
+.courseFileBody h2{width:fit-content;font-size:18px;color:var(--active);margin:0 0 8px}
 .courseFileBody p{margin:0 0 8px}
 .fileExample{display:grid;grid-template-columns:1fr 1fr;margin:12px 0 6px;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:14px}
 .fileExample>div+div{border-left:1px solid var(--line)}
@@ -281,9 +279,9 @@ dialog.courseFileDialog>.flex:first-child{
 .fileExample dt{background:var(--tag-soft);color:var(--active);font-weight:600}
 .courseFileBody strong{color:var(--active)}
 .courseFileBody :is(.fileHint,.fileName,.courseFileRow){font-size:14px;color:var(--muted)}
-.courseFileBody :is(.fileLink,.fileName),.courseFileDialog .btn{display:flex;align-items:center;gap:8px}
-.courseFileDialog svg{flex:none}
-.courseFileBody .fileLink{padding:6px 0;color:var(--active);font-weight:600}
+.courseFileBody :is(.fileLink,.fileName),.courseFilePage .btn{display:flex;align-items:center;gap:8px}
+.courseFilePage svg{flex:none}
+.courseFileBody .fileLink{min-height:44px;padding:6px 0;color:var(--active);font-weight:600}
 .courseFileBody summary{cursor:pointer;line-height:1.5;padding:11px 0;color:var(--active)}
 .courseFileBody .fileName{font-variant-numeric:tabular-nums;margin-bottom:8px}
 .courseFileBody [tabindex="-1"]{scroll-margin:12px;margin-bottom:8px}
@@ -310,16 +308,28 @@ dialog.courseFileDialog>.flex:first-child{
 .fileChoice ul{max-height:28dvh;overflow:auto}
 .fileGroups select{width:100%;min-width:0;min-height:44px;margin:0;padding-block:8px;border:1px solid var(--field-line);border-radius:8px;font-size:16px}
 .courseFileBody ul{margin:6px 0 0;padding-left:20px}
-.courseFileBody .teacherChoice{padding:8px 12px;border-radius:var(--radius);background:var(--tag-soft);color:var(--active);cursor:pointer}
+.courseFileBody .teacherChoice{min-height:44px;padding:8px 12px;border-radius:var(--radius);background:var(--tag-soft);color:var(--active);cursor:pointer}
 .courseFileBody .courseFileRow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
 .courseFileRow strong{font-size:16px}
 .courseFileRow .fileWhen,.courseFileRow .fileMeta{display:flex;flex-wrap:wrap;gap:0 10px}
 .courseFileRow .fileMeta span{max-width:100%}
 .courseFileRow .fileWhen .fileTentative{color:var(--accent-hover)}
 .courseFileBody .fileHint{margin-top:4px}
-.courseFileDialog .dialogActions{flex:none;margin:0;padding:12px var(--gutter) max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}
-.courseFileDialog .btn{justify-content:center;background:var(--active)}
+.courseFilePage .fileActions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:none;margin:0;padding:12px var(--gutter) max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.fileActions button{min-height:44px;padding:8px 14px;border-radius:var(--radius)}
+.fileActions .fileCancel{margin-right:auto;flex:none}
+.courseFilePage .btn{justify-content:center;background:var(--active);color:white;margin:0;width:auto}
+@media(min-width:800px){
+ .courseFileBody:has(.fileExample){padding:clamp(24px,5vh,54px) max(var(--gutter),50% - 320px)}
+ .fileChoice{grid-template-columns:minmax(0,1fr) minmax(260px,40%);column-gap:24px}
+ .fileChoice select{grid-area:1/2/3/3;align-self:start}
+ .courseFileRow>div{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:16px}
+}
+@media(max-width:400px){
+ .courseFilePage .fileActions{gap:4px;padding-inline:6px;font-size:14px}
+ .fileActions button{padding-inline:7px;font-size:inherit}
+}
 @media(hover:hover) and (pointer:fine){
  .courseFileBody :is(.fileLink,summary):hover{text-decoration:underline;text-underline-offset:4px}
- .courseFileDialog .flex button:hover,.gridTools .exportRows:hover{background:var(--tag-strong)}
+ .fileActions button:not(.btn):hover,.gridTools .exportRows:hover{background:var(--tag-strong)}
 }

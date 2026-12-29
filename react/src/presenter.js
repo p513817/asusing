@@ -114,7 +114,7 @@ function syncVersionRoute(){
 }
 function currentView(){
  if(db.signedOut)return {kind:'login',art:$('art').innerHTML,login:authenticate,versionHtml:versionInfo()}
- if(auth&&editor)return {kind:'admin',html:editorHtml()}
+ if(auth&&editor)return editor.courseFiles||{kind:'admin',html:editorHtml()}
  if(page===1)return calendarModel()
  if(auth&&page===6)return dashboard()
  if(auth)return {kind:'admin',html:(adminPages[page]||formsPage)()}

@@ -1,10 +1,7 @@
 import {useId,useLayoutEffect,useRef,useState,type ReactNode} from 'react'
 import {Check,Download,FileSpreadsheet,Upload} from 'lucide-react'
-import {dismissDialog} from './dialogMotion'
-import {Dialog,mountDialog} from './Dialog'
 import {downloadCourses,readCourses,type CourseRecord} from './courseWorkbook'
 import type {Slot} from './services/scheduleConflictService'
-export {downloadCourses}
 
 type CourseList={
   lessons:{line:number;slot:Slot;group:string;teachers:string[];kind:string;tentative:boolean}[]
@@ -23,7 +20,8 @@ type Review=CourseList&({publish?:never}|Preview)&{
   changeGroup:(key:string,id:string)=>Review
   changeTeacher:(key:string,id:string)=>Review
 }
-type Props={
+export type CourseImport={
+  kind:'courseFiles';close:()=>void
   groups:Group[];teachers:{id:string;name:string}[];range:{start:string;end:string}
   preview:(records:CourseRecord[])=>Review
 }
@@ -117,9 +115,11 @@ function LessonRows({lessons}:{lessons:CourseList['lessons']}){
           </div>)}
   </>
 }
-function CourseFiles({groups,teachers,range,preview,close}:Props&{close:()=>void}){
+export function CourseFiles({groups,teachers,range,preview,close}:CourseImport){
   const input=useRef<HTMLInputElement>(null)
   const report=useRef<HTMLDivElement>(null)
+  const heading=useRef<HTMLHeadingElement>(null)
+  useLayoutEffect(()=>{heading.current?.focus({preventScroll:true})},[])
   const [step,setStep]=useState(0)
   const [review,setReview]=useState<Review>()
   const batch=review?.publish?review:undefined
@@ -144,7 +144,7 @@ function CourseFiles({groups,teachers,range,preview,close}:Props&{close:()=>void
     const node=report.current
     if(!node||busy||(!name&&!failure)||node.querySelector('select:focus'))return
     node.scrollTop=0
-    const target=node.querySelector<HTMLElement>('.fileErrors,select')||node
+    const target=node.querySelector<HTMLElement>('.fileErrors,select')||heading.current||node
     target.focus({preventScroll:true})
     if(target.classList.contains('fileErrors'))target.scrollIntoView({block:'nearest'})
   },[step,busy,failure,review,name])
@@ -206,21 +206,25 @@ function CourseFiles({groups,teachers,range,preview,close}:Props&{close:()=>void
     const message=batch.publish(conflicts)
     if(message)setFailure(message)
     else{
-      close()
-      // Saving can replace the original floating action button.
-      requestAnimationFrame(()=>document.querySelector<HTMLButtonElement>('.adminFab .fabTrigger')?.focus())
+      // Saving replaces the import page with a freshly mounted course list.
+      requestAnimationFrame(()=>document.querySelector<HTMLButtonElement>('.adminFab .fabTrigger')?.focus({preventScroll:true}))
     }
   }
-  return <Dialog title={step===0?'匯入 Excel 課程':steps[step]} className="courseFileDialog scheduleConfirm" close={close}>
+  return <div className="courseFilePage" onKeyDown={event=>{
+    if(event.key!=='Escape'||event.defaultPrevented||event.target instanceof HTMLSelectElement)return
+    event.preventDefault()
+    close()
+  }}>
     <input ref={input} hidden type="file" accept=".xlsx" aria-label="選擇課程 Excel 檔" onChange={event=>{
       const file=event.target.files?.[0]
       event.target.value=''
       if(file)void choose(file)
     }}/>
     <ImportSteps step={step} states={states} limit={busy?-1:limit} go={go}/>
-    <div className="courseFileBody" ref={report} tabIndex={-1} aria-label={steps[step]}>
+    <div className="courseFileBody" role="region" ref={report} aria-label={steps[step]}>
+      <h2 ref={heading} tabIndex={-1}>{steps[step]}</h2>
       {step===0&&!review&&<>
-        <p>一列一堂課，以下兩欄必填。</p>
+        <p>每列填寫一堂課，上課日期與課程名稱為必填欄位。</p>
         <dl className="fileExample" aria-label="填寫範例">
           <div><dt>上課日期</dt><dd>2027-07-03</dd></div>
           <div><dt>課程名稱</dt><dd>夏日暖聲</dd></div>
@@ -235,7 +239,7 @@ function CourseFiles({groups,teachers,range,preview,close}:Props&{close:()=>void
         </details>
       </>}
       {busy&&<p role="status">{busy}</p>}
-      {name&&(step===0||errors.length>0)&&<div className="fileName"><FileSpreadsheet size={18} aria-hidden="true"/><span>{name}</span>
+      {name&&<div className="fileName"><FileSpreadsheet size={18} aria-hidden="true"/><span>{name}</span>
         {review&&<button className="fileLink" disabled={!!busy} onClick={()=>input.current?.click()}>重新選檔</button>}
       </div>}
       {step===0&&review&&<p>重新選檔會清除本次選擇。</p>}
@@ -293,14 +297,12 @@ function CourseFiles({groups,teachers,range,preview,close}:Props&{close:()=>void
         <LessonRows lessons={batch.lessons}/>
       </>}
     </div>
-    <div className="dialogActions">
-      <button disabled={!!busy} onClick={e=>step?go(step-1):dismissDialog(e.currentTarget.closest('dialog'))}>{step?'上一步':'取消'}</button>
+    <div className="fileActions">
+      <button className="fileCancel" onClick={close}>取消</button>
+      {step>0&&<button onClick={()=>go(step-1)}>上一步</button>}
       {review?<button className="btn" disabled={!!busy||(step===3?blocked:step>=limit)}
         onClick={step===3?publish:()=>go(step+1)}>{actionText()}</button>:
         <button className="btn" disabled={!!busy} onClick={()=>input.current?.click()}><Upload size={17} aria-hidden="true"/>選擇 .xlsx 檔</button>}
     </div>
-  </Dialog>
-}
-export function showCourseFiles(props:Props){
-  mountDialog(close=><CourseFiles {...props} close={close}/>)
+  </div>
 }

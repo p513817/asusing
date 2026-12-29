@@ -1,5 +1,5 @@
 function canManageCourseFiles(){
- return auth&&!db.signedOut&&staffPreview===null&&page===7&&!editor
+ return auth&&!db.signedOut&&staffPreview===null&&page===7&&(!editor||!!editor.courseFiles)
 }
 
 function courseFileRows(indices){
@@ -19,12 +19,30 @@ function exportCourses(indices){
  }).catch(()=>flowNotice('匯出失敗，請再試一次。',true))
 }
 function openCourseFiles(){
- if(!canManageCourseFiles())return
- window.studio.showCourseFiles({
+ if(!canManageCourseFiles()||editor)return
+ const state={title:'匯入 Excel 課程',page,scroll:app.scrollTop,dirty:false}
+ function returnToCourses(){
+  returnToParent(false,state.scroll)
+  app.ownerDocument.querySelector('.adminFab .fabTrigger')?.focus({preventScroll:true})
+ }
+ state.courseFiles={
+  kind:'courseFiles',
   groups:db.codes.map((id,i)=>({id,label:db.labels[i]})),
   teachers:db.teachers.filter(t=>t.active&&!t.removed).map(({id,name})=>({id,name})),
-  range:demoConfig.calendar,preview:previewCourseFile
- })
+  range:demoConfig.calendar,
+  preview(records){
+   if(editor!==state)throw Error('請重新開啟匯入頁面。')
+   const result=previewCourseFile(records)
+   state.dirty=true
+   return result
+  },
+  close(){
+   if(editor===state&&leaveEditor(false,returnToCourses))returnToCourses()
+  }
+ }
+ editor=state
+ render()
+ app.scrollTop=0
 }
 
 // Keep the workbook separate from live state until the entire batch can be saved.
@@ -110,9 +128,9 @@ function previewCourseFile(records,choices=new Map(),assignments=new Map()){
  }
  if(errors.length||teacherErrors.length||mapping.corrections.some(item=>!item.selected)||mapping.teacherChoices.some(item=>!item.selected))return mapping
  const warnings=scheduleWarnings(lessons.map(x=>x.slot),added)
- const snapshot=JSON.stringify(db)
+ const snapshot=JSON.stringify(db),session=editor
  function publish(approveConflicts){
-  if(!canManageCourseFiles()||snapshot!==JSON.stringify(db))return '資料已變更，請重新選檔確認。'
+  if(editor!==session||!canManageCourseFiles()||snapshot!==JSON.stringify(db))return '資料已變更，請重新選檔確認。'
   if(!lessons.length||warnings.length&&!approveConflicts)return '請先確認匯入內容。'
   const courses=db.courses.slice(),details={...db.details}
   const keys=lessons.map(({slot,kind,plan,practice,tentative})=>{

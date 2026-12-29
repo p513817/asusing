@@ -211,7 +211,10 @@ function leaveEditor(all,resume){
   if(all)editorStack.length=0
  }
  if(editor.dirty||!allowEditorClose()||(all&&editorStack.some(e=>e.dirty))){
-  window.studio.confirmAction({title:'放棄未儲存的變更？',body:'離開後，這次編輯的內容將會遺失。',cancel:'繼續編輯',label:'放棄變更'},()=>{
+  const prompt=current.courseFiles?
+   {title:'放棄這次匯入？',body:'課程和老師尚未新增。離開後要重新選檔，已調整的群組和老師也會清除。',cancel:'繼續匯入',label:'放棄匯入'}:
+   {title:'放棄未儲存的變更？',body:'離開後，這次編輯的內容將會遺失。',cancel:'繼續編輯',label:'放棄變更'}
+  window.studio.confirmAction(prompt,()=>{
    if(editor!==current)return
    discard()
    resume()

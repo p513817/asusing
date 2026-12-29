@@ -1,5 +1,6 @@
 import {BookOpen,CalendarDays,CalendarClock,CircleCheck,Music2} from 'lucide-react'
 import {showNotice} from './Notice'
+import {CourseFiles} from './CourseFiles'
 import {Choice} from './Choice'
 import {ScheduleFilterButton,ScheduleFilters} from './ScheduleFilters'
 import {Dialog} from './Dialog'
@@ -191,6 +192,7 @@ export function Page({view}:{view:View}){
     case 'calendar':return <Month key={view.index} {...view}/>
     case 'events':return <EventList {...view}/>
     case 'overview':return <TermDashboard key={view.start+view.end} {...view}/>
+    case 'courseFiles':return <CourseFiles {...view}/>
     case 'admin':return null
   }
 }

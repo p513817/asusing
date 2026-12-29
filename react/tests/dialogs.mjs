@@ -12,7 +12,7 @@ export async function checkDialogs(browser,url){
     await page.locator('.fabTrigger').waitFor()
     await page.evaluate(()=>{gsap.globalTimeline.pause()})
     for(const [trigger,selector] of [
-      ['.fabTrigger','.courseFileDialog'],
+      ['.fabTrigger','.courseFilePage'],
       ['.gridMenuButton','dialog.gridDialog']
     ]){
       const button=page.locator(trigger)
@@ -27,6 +27,12 @@ export async function checkDialogs(browser,url){
         assert.equal(await page.locator('dialog[open]').count(),0)
         await menu.getByRole('menuitem',{name:'匯入 Excel'}).press('Enter')
         await menu.waitFor({state:'detached'})
+        await page.locator(selector).waitFor()
+        assert.equal(await page.locator('dialog[open]').count(),0)
+        await page.keyboard.press('Escape')
+        await page.locator(selector).waitFor({state:'detached'})
+        await page.locator('.fabTrigger:focus').waitFor()
+        continue
       }
       const dialog=page.locator(selector)
       await dialog.waitFor({state:'attached'})
