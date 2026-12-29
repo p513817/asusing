@@ -297,8 +297,6 @@ button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 @media(max-width:370px){.tile svg{display:none}
 }
 
-.day.expired{background:#efeeea;color:#676764;border-color:#d6d5cf}
-@media(hover:hover) and (pointer:fine){.day.expired:hover{background:#efeeea;color:#676764;border-color:#d6d5cf}}
 
 .day.expired em:after{color:#676764}
 
@@ -753,7 +751,7 @@ body.expanded #shade{opacity:1;pointer-events:auto}
 
 .calPill b:before{content:"";width:6px;height:6px;flex:none;border-radius:50%;background:var(--dot)}
 
-.expired .calPill{--dot:#797979;background:#e5e5e5;color:#555}
+.expired .calPill{--dot:currentColor}
 
 .calPill b span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .calPill .calShort,.calMore{display:none}

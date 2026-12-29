@@ -57,7 +57,11 @@
 .monthFrame .calendar{margin:0}
 .monthFrame .monthLeaving{position:absolute;inset:0 0 auto;pointer-events:none}
 .monthFrame .day{border:1px solid #ddd9cf;border-radius:10px;min-height:94px;padding:6px;background:#fffdf87a;align-items:stretch;transition:background-color .18s,border-color .18s}
-.monthFrame .day.expired{background:#64594808;border-color:#59482d13;color:#65635e}
+.monthFrame .day.expired{color:#65635e}
+.dayDate,.dayEnded{display:flex;align-items:center}
+.dayDate{width:100%;justify-content:space-between}
+.dayEnded{gap:4px;font-size:12px;letter-spacing:0;white-space:nowrap}
+@container (max-width:112px){.dayEnded span{display:none}}
 .monthFrame .day.active:not(.expired){border-color:#aac2b8;background:#fffdf8}
 .monthFrame .day .num{display:grid;place-items:center;align-self:flex-start;border-radius:50%;width:26px;height:26px;line-height:1;font-size:15px;text-decoration:none;letter-spacing:0;font-variant-numeric:tabular-nums}
 .monthFrame .calendar .day[aria-current]{background:#fff3e7}
@@ -68,15 +72,17 @@
 .monthFrame .calPill.large{background:#d6e7f8;color:#204a70}
 .monthFrame .calPill.event{background:#fae5b6;color:#69430d}
 .monthFrame .calPill.mixed{background:#e7eae6;color:#394e47}
-.monthFrame .expired .calPill{background:#e3e2df;color:#646360}
+.monthFrame .expired .calPill{background:transparent;color:#555954}
 .monthKey{color:#636b63;font-size:12px;margin:12px 0 0}
 .monthKey span{gap:6px}
-.monthKey span:before{content:"";height:10px;width:10px;border-radius:3px;background:#cdccc7}
+.monthKey span:not(.endedKey):before{content:"";height:10px;width:10px;border-radius:3px}
 @media(hover:hover) and (pointer:fine){.monthFrame .calendar .day:hover{background:#f7ecd9}}
 
 @media(max-width:760px){
  .weekRow,.monthFrame .calendar{gap:3px}
  .monthFrame .day{min-height:80px;align-items:center;padding:4px 1px;border-radius:8px}
+ .dayDate{justify-content:center}
+ .dayEnded svg{width:12px;height:12px}
  .monthFrame .day .num{align-self:center;width:24px;height:24px}
  .monthFrame .calPill{width:calc(100% - 2px);border-radius:4px;padding:0 0 0 clamp(2px,1vw,6px);line-height:20px}
  .monthNav .monthChoice{font-size:20px}

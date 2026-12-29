@@ -1,4 +1,4 @@
-import {BookOpen,CalendarDays,CalendarClock,Music2} from 'lucide-react'
+import {BookOpen,CalendarDays,CalendarClock,CircleCheck,Music2} from 'lucide-react'
 import {showNotice} from './Notice'
 import {Choice} from './Choice'
 import {ScheduleFilterButton,ScheduleFilters} from './ScheduleFilters'
@@ -150,6 +150,7 @@ function Month({plan,filters,months,index,today,offset,days,openNearest,choose,c
       {Array.from({length:offset},(_,i)=><div key={i}/>)}
       {days.map(d=>{
         const label=compactDetails(d.tags)
+        const ended=d.expired&&d.tags.length>0
         const available=!!plan||d.tags.length>0
         const weekday='日一二三四五六'[(offset+d.num-1)%7]
         return <button key={d.date} data-day={d.num} tabIndex={d===entry?0:-1}
@@ -160,13 +161,17 @@ function Month({plan,filters,months,index,today,offset,days,openNearest,choose,c
             else if(available)choose(d.num)
           }}>
           <span className="calendarHelp">{months[index]} </span>
-          <span className="num">{d.num}</span>
+          <span className="dayDate">
+            <span className="num">{d.num}</span>
+            {ended&&<span className="dayEnded" aria-hidden="true"><CircleCheck size={14}/><span>已結束</span></span>}
+          </span>
           <DayTags tags={d.tags}/>
           <span className="calendarHelp">
             {!label&&'日 '}星期{weekday}
             {label&&<span className="compactDayDetails">，{label}</span>}
             {d.tags.some(t=>t.tentative)&&'，暫定'}
             {d.tags.some(t=>t.conflict)&&'，排程衝突'}
+            {ended&&'，已結束'}
             {d.nearest&&'，最近課程'}{d.closed&&'，請假已截止'}
             {plan?'，查看或新增排程':!available?'，無行程':''}
           </span>
@@ -175,7 +180,7 @@ function Month({plan,filters,months,index,today,offset,days,openNearest,choose,c
     </div></div>
     {!tags.length&&<p>本月沒有課程或活動。</p>}
     <CalendarActions {...{filters,months,today,change,openNearest}}/>
-    <div className="monthKey"><span>已過日期</span>{tags.some(t=>t.tentative)&&<span className="tentativeKey">暫定日期</span>}{tags.some(t=>t.conflict)&&<span className="conflictKey">排程衝突</span>}</div>
+    <div className="monthKey"><span className="endedKey"><CircleCheck size={14} aria-hidden="true"/>已結束</span>{tags.some(t=>t.tentative)&&<span className="tentativeKey">暫定日期</span>}{tags.some(t=>t.conflict)&&<span className="conflictKey">排程衝突</span>}</div>
   </>
 }
 export function Page({view}:{view:View}){
