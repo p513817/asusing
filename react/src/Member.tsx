@@ -134,7 +134,7 @@ export function Dashboard({next,today,name,reminder,tasks,news,all}:Home){
         </button>
         <button type="button" className="joinEvent" onClick={e=>{
           job.action()
-          if(e.detail===0&&!e.currentTarget.isConnected)document.getElementById('taskSummary')?.focus()
+          if(e.detail===0&&!e.currentTarget.isConnected&&!document.querySelector('dialog[open]'))document.getElementById('taskSummary')?.focus()
         }} aria-label={'參加活動 '+job.title+' '+job.due+' '+job.start}><b>{job.label}</b></button>
       </div>:<button key={job.id} className="job" onClick={job.action}>
         <strong>{job.title}</strong><time>{job.due&&taskDate(job.due,today)}</time><b>{job.label}</b>
@@ -169,7 +169,7 @@ function CardAction({label,open,children}:{label:string;open:()=>void;children:R
 export function ScheduleStatus({text}:{text:string}){
   if(!text)return null
   const tone=text==='暫定'?'pending':text==='已請假'?'leave':
-    ['開放報名','待投票','待填寫','待填表單','前往投票','填寫問卷'].includes(text)?'action':
+    ['開放報名','待投票','待填寫','待填表單','填寫表單'].includes(text)?'action':
     ['已報名','上課中','進行中'].includes(text)?'active':'quiet'
   return <span className={'scheduleStatus '+tone}>
     {text==='已報名'&&<svg className="enrolledCheck" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">

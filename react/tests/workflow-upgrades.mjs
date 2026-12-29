@@ -54,7 +54,7 @@ check(!db.rsvp[0].length,'withdraw')
 const canPoll=i=>i!==1,ended=()=>false,voted=()=>false,deadlineFor=i=>i?'2026-12-21':'2026-12-23'
 db.polls=[1,2,3];db.courses[0][5]=[{}];db.courses[1][5]=[{}]
 const openPoll=i=>opened=i,jobs=homework()
-check(jobs.length===4&&jobs.filter(job=>job.label==='前往投票').length===2,'dashboard scope')
+check(jobs.length===4&&jobs.filter(job=>job.id.startsWith('poll:')&&job.label==='填寫表單').length===2,'dashboard scope')
 jobs[0].action();check(opened===2,'earliest poll')
 const invite=jobs.find(j=>j.id==='event:0')
 invite.details();check(opened==='Concert'&&invite.start==='19:00','home event details')

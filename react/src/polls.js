@@ -1,5 +1,5 @@
 function voted(i){return !auth&&!!db.votes[db.user+':'+i]}
-function actionFor(i){return auth||ended(i)||voted(i)?'查看結果':'前往投票'}
+function actionFor(i){return auth||ended(i)||voted(i)?'查看結果':'填寫表單'}
 function openPoll(i){
  const body=poll(i)+relationSection('poll',i)
  pop(actionFor(i),'<div class="dayContent">'+body+'</div>',null,{detail:'poll'})
@@ -69,6 +69,10 @@ function vote(i,b){if(auth||!canPoll(i))return;
  modal.querySelector('h2').textContent='投票結果'
  }
  card.innerHTML='<p role="status" class="feedback voteSuccess"><i class="petalBurst" aria-hidden="true"></i>'+note+'</p>'+poll(i,false,true)
+ const source=detailTrail.at(-1)?.source
+ if(source?.startsWith('signup:')&&pendingSignupForms(Number(source.slice(7))).length){
+  card.insertAdjacentHTML('beforeend','<button type="button" class="btn" onclick="returnDetail()">繼續填寫其他表單</button>')
+ }
  studioMotion.pollResults(card)
  card.focus({preventScroll:true});card.scrollIntoView({block:'nearest',inline:'nearest'})
 }

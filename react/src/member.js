@@ -19,13 +19,38 @@ function homework(){
   if(!allowed(c[3])||!questions(i).length||formClosed(i)||answerOf(i))continue
   if(!x.standalone&&(!canCourse(i)||(lessonEnd(i)<=clubNow()&&!x.until)))continue
   if(x.standalone&&awaitingSignup.has(i))continue
-  add('form:'+i,c[1],x.standalone?'填寫問卷':'課程問題',()=>survey(i),x.until||'')
+  add('form:'+i,c[1],'填寫表單',()=>survey(i),x.until||'')
  }
  for(const [i,p] of db.polls.entries()){
-  if(canPoll(i)&&!ended(i)&&!voted(i))add('poll:'+i,p[0],'前往投票',()=>openPoll(i),deadlineFor(i))
+  if(canPoll(i)&&!ended(i)&&!voted(i))add('poll:'+i,p[0],'填寫表單',()=>openPoll(i),deadlineFor(i))
  }
  const when=job=>(job.due||'9999')+'T'+(job.start||'23:59')
  return jobs.sort((a,b)=>when(a).localeCompare(when(b)))
+}
+// Use the same pending items and deadlines as the home page, including legacy ballots.
+function pendingSignupForms(i){
+ const event=shows[i]
+ if(auth||db.signedOut||!event||!enrolledShow(event)||!visibleShows().includes(event))return []
+ const related=peers([...intrinsicRelations(),...(db.relations||[])],'event:'+i)
+ return homework().filter(job=>related.has(job.id)&&
+  (job.id.startsWith('poll:')||job.id.startsWith('form:')&&formAccessible(Number(job.id.slice(5)))))
+}
+function signupForms(i,undo){
+ const event=shows[i],pending=pendingSignupForms(i)
+ if(!pending.length)return false
+ const links=pending.map(({id,title,due})=>
+  '<button type="button" class="relationLink" data-source="signup:'+i+'" data-target="'+id+'">'+
+  '<span><strong>'+esc(title)+'</strong><small>'+(due?esc(due.replaceAll('-','/'))+' 截止':'未設截止日')+'</small></span>'+
+  '<b>填寫表單</b></button>').join('')
+ pop(undo?'報名成功':'回答已送出','<section class="dayContent signupForms"><h3>'+esc(event[1])+'</h3>'+
+  '<p>還有 <strong>'+pending.length+' 份表單</strong> 待填寫。可稍後從首頁「待辦事項」繼續。</p>'+
+  '<div class="relationList">'+links+'</div><div class="dialogActions">'+
+  (undo?'<button type="button" class="undoSignup">復原報名</button>':'')+
+  '<button type="button" onclick="studioMotion.dismiss()">稍後填寫</button></div></section>',null,{detail:'event'})
+ const reset=modal.querySelector?.('.undoSignup')
+ if(reset)reset.onclick=undo
+ modal.querySelector?.('.signupForms .relationLink')?.focus({preventScroll:true})
+ return true
 }
 function allNotices(){pop('全部公告',rows(db.news.length))}
 function rows(n){return db.news.slice(0,n).map(([d,k,t],i)=>'<button class="row" onclick="notice('+i+')"><time>'+d+'</time><span class="tag">'+esc(k)+'</span><strong>'+esc(t)+'</strong></button>').join('')}

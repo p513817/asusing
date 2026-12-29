@@ -70,7 +70,7 @@ function activityGroups(){
 }
 function onlineCard(t){
  const isVote=t.label==='票選'
- const action=isVote?(t.state==='待投票'?'前往投票':'查看結果'):t.phase===2&&t.state==='已截止'?'查看投票統計':(t.state==='已填寫'?'查看我的回答':'填寫問卷')
+ const action=isVote?(t.state==='待投票'?'填寫表單':'查看結果'):t.phase===2&&t.state==='已截止'?'查看投票統計':(t.state==='已填寫'?'查看我的回答':'填寫表單')
  const date=t.due?esc(t.due.replaceAll('-','/'))+(t.phase===1?' 開放':' 截止'):'未設截止日'
  return {date:t.due||'',id:t.id,title:t.title,scope:scopeInfo(t.group),caption:'線上'+t.label,
   info:'<div>'+gigIcon('date')+date+'</div><div>'+gigIcon('vote')+t.state+'</div>',

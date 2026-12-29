@@ -42,7 +42,7 @@ function eventEdit(i=-1,date=shows[i]?.[0]||taipeiDay(),copy=false){
  },i<0||copy?'發布活動':'儲存活動')
  bindSchedule('event',i,copy)
 }
-function signup(i,fromHome=false){
+function signup(i,fromHome=false,restoring=false){
  const s=shows[i];if(auth||!visibleShows().includes(s))return
  if(fromHome&&enrolledShow(s))return
  if(showPhase(s)!==1){render();return pop('報名已截止','活動已開始，無法再變更報名狀態。')}
@@ -52,11 +52,13 @@ function signup(i,fromHome=false){
  modal.close();render()
  const user=db.user
  const message=wasJoined?'已取消報名':fromHome?s[1]+' 報名成功':'報名成功'
- flowNotice(message,false,true,(wasJoined||fromHome)&&{label:'復原',run(){
+ const undo=()=>{
   if(auth||db.signedOut||db.user!==user||shows[i]!==s||!visibleShows().includes(s)||showPhase(s)!==1||enrolledShow(s)===wasJoined)
    return flowNotice('活動或身分已變更，無法復原。',true)
-  signup(i)
- }})
+  signup(i,false,true)
+ }
+ if(!wasJoined&&!restoring&&signupForms(i,undo))return
+ flowNotice(message,false,true,(wasJoined||fromHome)&&{label:'復原',run:undo})
 }
 function bulletins(){
  return table([pickHead,'日期','標題','分類','置頂','操作'],db.news.map(([d,k,t,b,p],i)=>[pickCell(t,i),esc(d),esc(t),esc(k),p?'置頂':'一般',gridAction('編輯','edit(false,'+i+')')]),db.news.map((_,i)=>openCall('news',i)))+

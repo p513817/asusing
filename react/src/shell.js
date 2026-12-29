@@ -57,7 +57,13 @@ function returnDetail(index=detailTrail.length-1){
  studioMotion.restorePager(frame.pager)
  modal.scrollTop=frame.top
  if(frame.content)frame.content.scrollTop=frame.offset
- if(/^(poll|form):/.test(frame.link.dataset.target)){
+ if(frame.source.startsWith('signup:')){
+  const i=Number(frame.source.slice(7))
+  if(frame.link.dataset.target.startsWith('poll:')&&voted(Number(frame.link.dataset.target.slice(5)))){
+   if(!signupForms(i))studioMotion.dismiss()
+   return
+  }
+ }else if(/^(poll|form):/.test(frame.link.dataset.target)){
   const item=relationItems().get(frame.link.dataset.target)
   if(item){
    const template=document.createElement('template')
@@ -86,7 +92,7 @@ function pop(title,body,tags=null,{detail=''}={}){
  }
  if(detailTrail.length){
   const kind=detailStep.source.split(':')[0]
-  const label=kind==='notice'?'公告':relationKinds[kind]
+  const label=kind==='notice'?'公告':kind==='signup'?'待填表單':relationKinds[kind]
   const header=modal.firstElementChild
   header.insertAdjacentHTML('afterbegin','<button type="button" class="profileBack" aria-label="返回'+label+'" onclick="returnDetail()">'+profileIcon('back')+'</button>')
  }

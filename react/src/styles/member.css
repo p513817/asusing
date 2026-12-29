@@ -11,7 +11,13 @@
 #taskSummary{scroll-margin-top:96px}
 #taskSummary:focus-visible{outline:2px solid var(--ring);outline-offset:3px}
 .job time{color:#526962;font-size:14px}
-.job b{text-align:center;font-size:14px;color:#9d361c;background:#f9e5d6;border-radius:22px;padding:4px 10px}
+.signupForms h3{margin:0;font-size:18px;color:var(--active);overflow-wrap:anywhere}
+.signupForms p{margin:6px 0;font-size:15px;line-height:1.6}
+.signupForms .dialogActions .undoSignup{background:transparent;color:var(--muted)}
+.signupForms .dialogActions{margin-bottom:0}
+.signupForms .relationLink:focus-visible{outline-offset:-2px}
+.signupForms .relationList{margin-block:16px 8px}
+.signupForms .relationLink b,.job b{text-align:center;font-size:14px;color:#9d361c;background:#f9e5d6;border-radius:22px;padding:4px 10px}
 .signupJob{grid-template-columns:minmax(0,1fr) 110px;padding-block:6px}
 .signupJob button{min-height:44px;padding:0;letter-spacing:0}
 .jobDetails{display:flex;align-items:center;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;text-align:left;background:transparent;color:var(--ink)}

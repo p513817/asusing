@@ -203,7 +203,9 @@ function survey(i){
   return fail(services.state.isStale()?staleMessage:'回答尚未儲存，請保留此頁再試一次。')
  }
  surveyDrafts.delete(key)
+ const source=detailTrail.at(-1)?.source
  finishCommit('回答已儲存。'+(meta(i).once?'本次回答已鎖定。':'可在截止前修改。'))
+ if(source?.startsWith('signup:')&&signupForms(Number(source.slice(7))))return
  if(canSeeResults(i))viewFormStats(i)
  },old?'更新回答':'送出回答','form')
  const form=$('desk')
