@@ -1358,7 +1358,9 @@ async function checkPlayground(browser,url){
     }
   }
   await page.evaluate(()=>switchPlayUser('Demo01'))
-  assert.match(await page.locator('#app').innerText(),/合唱排練聲部調查/)
+  const pending=await page.locator('.tasks').innerText()
+  assert.match(pending,/午後合唱排練[\s\S]*參加活動/)
+  assert.doesNotMatch(pending,/合唱排練聲部調查/)
   await page.goto(url+'?demo=play&scene=open')
   await checkDialogActions(page)
   await page.reload()
