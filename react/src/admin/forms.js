@@ -29,15 +29,17 @@ function formsPage(){
  return (auth?'':adminHeading('我的表單'))+table(auth?[pickHead,'表單','對象','期限','狀態','操作']:['表單','對象','期限','狀態','操作'],list.map(i=>{
   if(i<0){
    const p=-i-1,[title,,,,until,scope]=db.polls[p],{total,count}=pollProgress(p),history=pollTotal(p)
-   const state=ended(p)?'已截止':canPoll(p,false)?'進行中':'未開放'
+   const state=ended(p)?'已截止':!canPoll(p,false)?'未開放':count<total?'待填寫':'已填齊'
    const ratio=history===count?'已投 '+count+'/'+total+' 人':'累計 '+history+' 人已投'
-   const progress='<span data-value="'+state+'"><span class="formCounts">'+state+' · '+history+' 人已投</span><span class="responseRatio">'+ratio+'</span></span>'
+   const summary=state==='待填寫'?'待填 '+(total-count):state
+   const progress='<span data-value="'+state+'"><span class="formCounts">'+history+' 人已投 · '+summary+'</span><span class="responseRatio">'+ratio+'</span></span>'
    return [pickCell(title,i),esc(title),badge(scope||'all'),until||'不限',progress,gridAction('查看結果','openPoll('+p+')')+gridAction('編輯','editLegacyPoll('+p+')','編輯',pollLockReason(p))]
   }
   const a=meta(i),t=db.courses[i][1]
   const closed=formClosed(i)||!linkedVisible(i)?(a.until&&a.until<taipeiDay()?'已截止':'未開放'):''
   const response=auth?formGridProgress(i,closed):closed||(answerOf(i)?'已填寫':'待填寫')
-  const row=[esc(t),badge(db.courses[i][3]),a.until||'不限',response,auth?gridAction('查看回覆','survey('+i+')')+gridAction('編輯','build('+i+')'):formClosed(i)?'—':btn(answerOf(i)?'查看回答':'填寫','survey('+i+')','btn')]
+  const date=closed==='未開放'&&a.start>taipeiDay()?'<time class="opensOn" datetime="'+esc(a.start)+'">'+esc(a.start)+' 開放</time>':a.until||'不限'
+  const row=[esc(t),badge(db.courses[i][3]),date,response,auth?gridAction('查看回覆','survey('+i+')')+gridAction('編輯','build('+i+')'):formClosed(i)?'—':btn(answerOf(i)?'查看回答':'填寫','survey('+i+')','btn')]
   return auth?[pickCell(t,i),...row]:row
  }),auth?list.map(i=>i<0?openCall('poll',-i-1):openCall('form',i)):null)+(auth?bulkBar('forms',[['複製','copyForm','','one'],['匯出回覆','exportForm','','one'],['刪除所選','removeForms','removeSelected']]):'')
 }

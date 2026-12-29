@@ -225,6 +225,11 @@ function openUpcomingCourses(){
  adminFilters.tables[7]={pageSize,columnVisibility,filters:[{id:'狀態',value:['未結束']}]}
  go(7)
 }
+function openStatusList(section,status){
+ const {pageSize,columnVisibility}=adminFilters.tables[section]||{}
+ adminFilters.tables[section]={pageSize,columnVisibility,fromOverview:true,filters:[{id:'狀態',value:[status]}]}
+ go(section)
+}
 function dashboard(){
  if(!auth)return
  const {start,end}=db.termRange
@@ -275,7 +280,8 @@ function dashboard(){
  db.polls.forEach(([name],i)=>{
   if(canPoll(i,false)&&!ended(i))tasks.push({kind:'表單',name,...pollProgress(i),date:deadlineFor(i),open:()=>openPoll(i)})
  })
- const formCount=tasks.length,pending=tasks.reduce((sum,item)=>sum+Math.max(0,item.total-item.count),0)
+ const formCount=tasks.length,pendingForms=tasks.filter(item=>item.count<item.total)
+ const pending=pendingForms.reduce((sum,item)=>sum+item.total-item.count,0)
  shows.forEach((s,i)=>{
   if(s[10]||showPhase(s)!==1)return
   const eligible=new Set(db.groups.flatMap((users,k)=>!s[2]||s[2]==='all'||s[2]===db.codes[k]?users:[]).filter(u=>!db.off.includes(u)))
@@ -291,13 +297,9 @@ function dashboard(){
   upcoming:{count:upcoming.length,next:upcoming.length?db.courses[upcoming[0]][0]:'',open:openUpcomingCourses},
   students:{count:groups.reduce((n,g)=>n+g.people,0),open:()=>{activeGroup=-1;adminFilters.tables[8]={};go(8)}},
   metrics:[
-   {title:'開放報名場次',value:tasks.length-formCount,note:'累計 '+registrations+' 人次',open:()=>{
-    const {pageSize,columnVisibility}=adminFilters.tables[3]||{}
-    adminFilters.tables[3]={pageSize,columnVisibility,filters:[{id:'狀態',value:['開放報名']}]}
-    go(3)
-   }},
-   {title:'表單未填人次',value:pending,note:formCount+' 份進行中',open:()=>{adminFilters.tables[9]={};go(9)}},
-   {title:'待確認請假',value:pendingLeaves().length,note:'查看紀錄',open:()=>{adminFilters.tables[10]={};go(10)}},
+   {title:'開放報名場次',value:tasks.length-formCount,note:'累計 '+registrations+' 人次',open:()=>openStatusList(3,'開放報名')},
+   {title:'表單未填人次',value:pending,note:pendingForms.length+' 份表單待填',open:()=>openStatusList(9,'待填寫')},
+   {title:'待確認請假',value:pendingLeaves().length,note:'查看待確認紀錄',open:()=>openStatusList(10,'待確認')},
    {title:'公告管理',value:db.news.length,note:db.news.filter(row=>row[4]).length+' 則置頂',open:()=>{adminFilters.tables[5]={};go(5)}}
   ]}
 }
@@ -579,7 +581,7 @@ function leaveTable(){
  const selectable=entries.some(r=>pending.has(r.key))
  return table([...(selectable?[pickHead]:[]),'學員','日期','課程','原因','狀態','操作'],entries.map(({id,key,user,name,date,title,why,state})=>{
   const active=pending.has(key),label=name+' '+date+' '+title
-  const action=state==='已撤回'?'':leaveCheck(active,label,key)
+  const action=active||state==='已確認'?leaveCheck(active,label,key):''
   const badge=leaveBadge(state)
   const row=['<span data-account="'+esc(user)+'">'+esc(name)+'</span>',esc(date),esc(title),esc(why.length>24?why.slice(0,24)+'…':why),badge,action]
   return selectable?[active?pickCell(label,id):'',...row]:row

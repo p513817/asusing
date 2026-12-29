@@ -7,7 +7,7 @@ import {
   globalFilteringFeature,rowSortingFeature,rowPaginationFeature,rowSelectionFeature,
   createFilteredRowModel,createSortedRowModel,createPaginatedRowModel
 } from '@tanstack/react-table'
-import {DateRange,type DateInterval} from './ScheduleFilters'
+import {DateRange,FilterChip,type DateInterval} from './ScheduleFilters'
 import {showNotice} from './Notice'
 
 const features=tableFeatures({
@@ -337,6 +337,14 @@ export function AdminDataTable({grid}:{grid:Grid}){
   const finish=()=>{close();panel?.anchor.focus({preventScroll:true})}
   return <div className="adminGrid" ref={root} tabIndex={-1}>
     {tools}
+    {(primary==='表單'||kind==='leaves'||kind==='events')&&chosen('狀態').length>0&&
+      <div className="appliedFilters" role="group" aria-label="已套用篩選">
+        <FilterChip name="狀態" label={chosen('狀態').join('、')} remove={()=>{
+          resetPage()
+          table.getColumn('狀態')?.setFilterValue(undefined)
+          root.current?.querySelector<HTMLButtonElement>('.gridMenuButton')?.focus({preventScroll:true})
+        }}/>
+      </div>}
     {panel&&<ResponsivePopover key={panel.mobile?'mobile':facet} anchor={panel.anchor}
       back={panel.mobile&&!menu?()=>setPanel({...panel,mode:'menu',label:menuTitle}):undefined} title={type==='columns'?'顯示欄位':type==='sort'?'排序方式':facet} close={close}>
       <div className={menu?'gridFields gridMenu':'gridFields'}>
@@ -410,7 +418,7 @@ export function AdminDataTable({grid}:{grid:Grid}){
           <td key={label} className="primary" data-label={label} aria-description={pin}>
             <span className="rowTitle">
               <span dangerouslySetInnerHTML={{__html:item.html[j]}}/>
-              {account&&<span className="accountLight" role="img" aria-label={account} title={account} data-state={account}>{kind==='events'||['停用','已撤回'].includes(account)?account:''}</span>}
+              {account&&<span className="accountLight" role="img" aria-label={account} title={account} data-state={account}>{kind==='events'||['停用','已撤回','未開放','已截止','課程已移除'].includes(account)?account:''}</span>}
             </span>
           </td>:
           cards&&label==='操作'&&(item.multipleActions||grid.extraActions&&item.pick!==undefined)?

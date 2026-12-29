@@ -158,6 +158,10 @@ function go(i,fromNav=false){
  if(!auth&&![0,1,7,3].includes(i))i=0
  if(auth&&i===2)i=8
  if(auth&&i===4)i=9
+ if(auth&&fromNav&&adminFilters.tables[i]?.fromOverview){
+  const {pageSize,columnVisibility}=adminFilters.tables[i]
+  adminFilters.tables[i]={pageSize,columnVisibility}
+ }
  if(i===3&&page!==3)eventTab=null
  studioMotion.cancelExit()
  if(!auth&&(db.off.includes(db.user)||db.retired.includes(db.user)))return signOut()

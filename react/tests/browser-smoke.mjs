@@ -43,6 +43,7 @@ try {
   await checkLoginStats(browser,url)
   await checkTermDashboard(browser,url)
   await checkDailyTracking(browser,url)
+  await checkOverviewFilters(browser,url)
   await checkCourseFiles(browser,url)
   await checkMotionFeedback(browser,url)
   await checkCompactScreens(browser,url)
@@ -1733,6 +1734,50 @@ async function checkLegacyBallots(browser,url){
       assert.match(await readFile(await (await download).path(),'utf8'),/"節奏練習","1"/)
     }
     console.log('PASS legacy ballots, roster changes, editing and export')
+  }finally{await p.close()}
+}
+
+async function checkOverviewFilters(browser,url){
+  const p=await browser.newPage({viewport:{width:375,height:812},reducedMotion:'reduce'})
+  p.setDefaultTimeout(6000)
+  const metric=name=>p.locator('.metrics button').filter({hasText:name})
+  const rows=p.locator('.adminGrid tbody tr:visible')
+  try{
+    for(const scene of ['full','changes']){
+      await p.goto(url+'?demo=play&scene='+scene)
+      const count=scene==='full'?3:2
+      assert.match(await metric('表單未填人次').innerText(),new RegExp(count+' 份表單待填'))
+      await metric('表單未填人次').click()
+      assert.equal(await rows.count(),count)
+      await p.getByRole('button',{name:'移除狀態篩選：待填寫'}).click()
+      assert.equal(await rows.count(),4)
+      if(scene==='changes'){
+        for(const width of [320,375,768]){
+          await p.setViewportSize({width,height:812})
+          const state=rows.locator('.accountLight')
+          assert.equal(await state.first().innerText(),'未開放')
+          assert.equal(await state.last().innerText(),'已截止')
+          assert.match(await rows.first().locator('[data-label="期限"]').innerText(),/27-05-22 開放/)
+          assert.ok(await rows.evaluateAll(list=>list.every(row=>
+            row.querySelector('.accountLight').getBoundingClientRect().right<=row.querySelector('.rowMore').getBoundingClientRect().left&&
+            row.scrollWidth<=row.clientWidth+1)))
+        }
+      }
+      await p.evaluate(()=>go(6))
+      await metric('待確認請假').click()
+      assert.equal(await rows.count(),1)
+      assert.ok(await rows.locator('.leaveReview').isVisible())
+      await p.evaluate(()=>{go(6,true);go(10,true)})
+      assert.equal(await rows.count(),scene==='full'?2:3)
+    }
+    await p.evaluate(()=>{
+      for(const user of pollAudience(0))db.votes[user+':0']=[0]
+      go(6)
+    })
+    await metric('表單未填人次').click()
+    assert.equal(await rows.count(),1)
+    assert.equal(await rows.locator('.rowOpen').innerText(),'想加強哪一種暖聲練習？')
+    console.log('PASS overview queues, fully answered polls and mobile form states')
   }finally{await p.close()}
 }
 

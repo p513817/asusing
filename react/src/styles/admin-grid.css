@@ -1,4 +1,5 @@
 .adminGrid{min-width:0;margin-block:12px}
+@media(min-width:1121px){.adminGrid .appliedFilters{display:none}}
 .gridTools,.gridPager{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .gridTools{color:var(--ink);font-size:14px;gap:7px}
 .staffMode #app .gridTools>input[type=search]{flex:0 1 215px;min-width:150px;height:38px;border-radius:8px;background:var(--card);border:1px solid var(--line);padding:7px 11px;font-size:14px}
@@ -187,8 +188,10 @@ dialog.gridDialog[open]{width:min(420px,100% - 28px);max-height:88dvh;padding:0;
   background:var(--tag-soft);color:var(--tag-ink);white-space:nowrap
  }
  .adminGrid .sheet tr[data-participation] .scope{white-space:normal;overflow-wrap:anywhere}
- .adminGrid .sheet tr[data-participation] td:is([data-label="截止日"],[data-label="期限"]):has(.dateCentury)::before{content:"截止";display:inline;color:inherit;font:inherit}
- .adminGrid .accountLight:is([data-state="已結束"],[data-state="已截止"],[data-state="未開放"]){width:9px;height:9px;border:2px solid var(--muted);border-radius:50%}
+ .adminGrid .sheet tr[data-participation] td:is([data-label="截止日"],[data-label="期限"]):has(.dateCentury):not(:has(.opensOn))::before{content:"截止";display:inline;color:inherit;font:inherit}
+ .adminGrid [data-participation] .rowTitle{flex-wrap:wrap;gap:2px 8px}
+ .adminGrid [data-participation] .accountLight{align-items:center;gap:4px;white-space:nowrap}
+ .adminGrid [data-participation] .accountLight:is([data-state="已截止"],[data-state="未開放"])::before{content:"";width:9px;height:9px;border:2px solid var(--muted);border-radius:50%}
  .adminGrid [data-list="events"] .rowTitle{flex-wrap:wrap;gap:2px 8px}
  .adminGrid [data-list="events"] .accountLight[data-state]{width:auto;height:auto;background:transparent;border:0;color:var(--tag-ink);font-size:12px;font-weight:500;white-space:nowrap}
  .adminGrid [data-list="events"] .accountLight[data-state="已結束"]{color:var(--muted)}
