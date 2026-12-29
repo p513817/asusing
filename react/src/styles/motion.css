@@ -47,6 +47,8 @@ button,.option,.lesson{transition:background-color .16s,color .16s,border-color 
 
 /* Short feedback on the element that changed, with no persistent animation layers. */
 @media(prefers-reduced-motion:no-preference){
+ :is(.joinEvent,.signupForms .relationLink,.tasks button.job) b{transition:scale .15s var(--glide)}
+ :is(.joinEvent,.signupForms .relationLink,.tasks button.job):active b{scale:.97}
  .blossom{animation:petalOpen .48s .12s var(--glide) backwards}
  .playEntry span,.gridAction svg,#revealPass svg,dialog>.flex button[aria-label="關閉"] svg{
   transition:transform .18s var(--glide)

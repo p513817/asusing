@@ -11,6 +11,9 @@
 #taskSummary{scroll-margin-top:96px}
 #taskSummary:focus-visible{outline:2px solid var(--ring);outline-offset:3px}
 .job time{color:#526962;font-size:14px}
+#dialogTitle:has(.signupMark){display:flex;align-items:center;gap:10px}
+.signupMark{display:grid;place-items:center;width:26px;height:26px;flex:none;border-radius:50%;background:#e2f4e7;color:var(--active)}
+.signupCount{display:inline-block;color:var(--active);font-variant-numeric:tabular-nums}
 .signupForms h3{margin:0;font-size:18px;color:var(--active);overflow-wrap:anywhere}
 .signupForms p{margin:6px 0;font-size:15px;line-height:1.6}
 .signupForms .dialogActions .undoSignup{background:transparent;color:var(--muted)}

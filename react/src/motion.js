@@ -147,6 +147,16 @@ const studioMotion=(()=>{
   dayTween=window.gsap.fromTo(node,{x:direction*12,opacity:.75},
    {x:0,opacity:1,duration:motionTime("quick"),ease,clearProps:'transform,opacity'})
  }
+ function signupFeedback(mark){
+  // Keep focus and hit targets stationary. Cap the stagger for long lists.
+  const rows=Array.from(modal.querySelectorAll('.signupForms .relationLink')).slice(0,6)
+  opening.from(mark,{scale:.55,rotation:-16,duration:.38,ease:'back.out(2)',clearProps:'transform'},.04)
+  opening.from(mark.querySelector('path'),{strokeDashoffset:24,duration:.24,ease:'power2.out',clearProps:'strokeDashoffset'},.12)
+  opening.from(modal.querySelector('.signupCount'),{scale:.85,duration:.3,ease:'back.out(2.5)',clearProps:'transform'},.12)
+  rows.forEach((row,i)=>{
+   opening.from(row.children,{opacity:.4,y:6,duration:.3,ease,clearProps:'opacity,transform'},.1+i*.03)
+  })
+ }
  function reveal(){
   if(!modal.open){cancelExit();resetDialog();return}
   if(reduce.matches||!window.gsap?.timeline||opening)return
@@ -154,6 +164,8 @@ const studioMotion=(()=>{
    modal.classList.add('motionDialog')
    window.studio?.enterDialog?.(modal)
    opening=window.gsap.timeline()
+   const mark=modal.querySelector('.signupMark')
+   if(mark)signupFeedback(mark)
    pollResults(modal)
    const bars=modal.querySelectorAll('.bar:not(.ballot .bar) div')
    if(bars.length)opening.from(bars,{scaleX:0,transformOrigin:'left',duration:.45,ease},.11)

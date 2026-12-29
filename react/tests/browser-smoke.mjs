@@ -1711,6 +1711,11 @@ async function checkDailyTracking(browser,url){
     const forms=prompt.locator('.relationLink')
     await prompt.waitFor()
     assert.equal(await forms.count(),2)
+    const feedback='#dialogTitle .signupMark,.signupMark path,.signupCount,.signupForms .relationLink b'
+    const settled=selector=>Array.from(document.querySelectorAll(selector)).every(el=>
+      !el.style.transform&&!el.style.opacity&&!el.style.strokeDashoffset)
+    assert.equal(await p.locator(feedback).count(),5)
+    assert.ok(await p.evaluate(settled,feedback))
     assert.ok(await forms.first().evaluate(el=>document.activeElement===el))
     assert.deepEqual(await forms.locator('b').allTextContents(),['填寫表單','填寫表單'])
     assert.equal(await task.count(),0)
@@ -1719,7 +1724,22 @@ async function checkDailyTracking(browser,url){
     await prompt.getByText('復原報名').click()
     await task.waitFor()
     assert.equal(await survey.count(),0)
+    await p.emulateMedia({reducedMotion:'no-preference'})
+    // Sample a fixed animation frame, then interrupt it with a preference change.
+    await p.evaluate(()=>{gsap.globalTimeline.pause()})
     await task.locator('.joinEvent').tap()
+    const frame=await prompt.evaluate(section=>{
+      const path=section.closest('dialog').querySelector('.signupMark path')
+      const [draw]=gsap.getTweensOf(path)
+      draw.parent.time(.18)
+      const [first,second]=section.querySelectorAll('.relationLink b')
+      return [parseFloat(path.style.strokeDashoffset),Number(first.style.opacity),Number(second.style.opacity)]
+    })
+    assert.ok(frame[0]>0&&frame[0]<24&&frame[1]>frame[2]&&frame[2]>.4)
+    await p.emulateMedia({reducedMotion:'reduce'})
+    await p.waitForFunction(settled,feedback)
+    await p.evaluate(()=>{gsap.globalTimeline.resume()})
+    assert.ok(await forms.first().evaluate(el=>document.activeElement===el))
     await prompt.getByText('稍後填寫').click()
     await prompt.waitFor({state:'hidden'})
     assert.match(await survey.innerText(),/填寫表單/)

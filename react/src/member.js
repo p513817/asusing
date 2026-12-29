@@ -42,8 +42,10 @@ function signupForms(i,undo){
   '<button type="button" class="relationLink" data-source="signup:'+i+'" data-target="'+id+'">'+
   '<span><strong>'+esc(title)+'</strong><small>'+(due?esc(due.replaceAll('-','/'))+' 截止':'未設截止日')+'</small></span>'+
   '<b>填寫表單</b></button>').join('')
- pop(undo?'報名成功':'回答已送出','<section class="dayContent signupForms"><h3>'+esc(event[1])+'</h3>'+
-  '<p>還有 <strong>'+pending.length+' 份表單</strong> 待填寫。可稍後從首頁「待辦事項」繼續。</p>'+
+ const mark='<span class="signupMark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none">'+
+  '<path d="M5 12.5 10 17.5 19 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="24"/></svg></span>'
+ pop(mark+(undo?'報名成功':'回答已送出'),'<section class="dayContent signupForms"><h3>'+esc(event[1])+'</h3>'+
+  '<p>還有 <strong class="signupCount">'+pending.length+' 份表單</strong> 待填寫。可稍後從首頁「待辦事項」繼續。</p>'+
   '<div class="relationList">'+links+'</div><div class="dialogActions">'+
   (undo?'<button type="button" class="undoSignup">復原報名</button>':'')+
   '<button type="button" onclick="studioMotion.dismiss()">稍後填寫</button></div></section>',null,{detail:'event'})
