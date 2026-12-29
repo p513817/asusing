@@ -15,14 +15,22 @@ function pollAudience(i){
  })
  return eligible
 }
-function pollVoters(i){return [...new Set(db.groups.flat())].filter(u=>db.votes[u+':'+i])}
-function pollTotal(i){return (db.polls[i][7]||0)+pollVoters(i).length}
+// Historical ballots survive roster changes. Only identifiable, eligible voters reduce today's backlog.
+function pollBallots(i){
+ const suffix=':'+i
+ return Object.entries(db.votes).filter(([key,vote])=>key.endsWith(suffix)&&Array.isArray(vote)).map(([,vote])=>vote)
+}
+function pollTotal(i){return (db.polls[i][7]||0)+pollBallots(i).length}
+function pollProgress(i){
+ const audience=pollAudience(i)
+ return {total:audience.size,count:[...audience].filter(user=>db.votes[user+':'+i]).length}
+}
 function deadlineFor(i){return db.polls[i][4]||''}
 function pollLabel(i){return db.polls[i][6]||db.polls[i][0]}
 function ended(i){const d=deadlineFor(i);return !!d&&clubNow()>=Date.parse(d+'T00:00:00+08:00')+86400000}
 function pollCounts(i){
- const [,,options,counts]=db.polls[i],users=pollVoters(i)
- return options.map((option,j)=>[option,counts[j]+users.filter(u=>db.votes[u+':'+i].includes(j)).length])
+ const [,,options,counts]=db.polls[i],ballots=pollBallots(i)
+ return options.map((option,j)=>[option,counts[j]+ballots.filter(vote=>vote.includes(j)).length])
 }
 function poll(i,adminView=false,inner=false){if(!canPoll(i))return '';adminView=adminView||auth;
  const [q,max,opts]=db.polls[i],v=auth?null:db.votes[db.user+':'+i],done=ended(i),show=adminView||v||done

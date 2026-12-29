@@ -170,6 +170,18 @@ submit({q:'改後問題',scope:'jp',opts:'一\n二',max:1,end:'2099-02-02'})
 check(db.polls[editablePoll][0]==='改後問題'&&db.polls[editablePoll][1]===1&&db.polls[editablePoll][2].length===2&&db.polls[editablePoll][5]==='jp'&&db.polls[editablePoll][3].length===2&&!editor,'save edited poll in place and update its limit')
 db.votes[db.groups[0][0]+':'+editablePoll]=[0];check(!pollEditable(editablePoll),'poll with votes is locked')
 editLegacyPoll(editablePoll);check(!editor,'locked poll opens no editor')
+const voter=db.groups[0][0],originalScope=db.polls[editablePoll][5]
+db.polls[editablePoll][5]=db.codes[0]
+check(pollProgress(editablePoll).count===1,'eligible vote counts towards progress')
+db.off.push(voter)
+check(pollProgress(editablePoll).count===0&&pollTotal(editablePoll)===1,'disabled voters retain historical votes only')
+db.off.pop()
+db.groups[1].push(db.groups[0].shift())
+check(pollProgress(editablePoll).count===0&&pollCounts(editablePoll)[0][1]===1,'changing groups preserves the ballot')
+db.retired.push(db.groups[1].pop())
+check(pollTotal(editablePoll)===1&&!pollEditable(editablePoll),'removing the sole voter keeps the edit lock')
+db.groups[0].unshift(db.retired.pop())
+db.polls[editablePoll][5]=originalScope
 db.polls.splice(editablePoll,1);delete db.votes[db.groups[0][0]+':'+editablePoll]
 const removablePoll=db.polls.length
 db.polls.push(['可刪投票',1,['甲','乙'],[0,0],'','all']);db.relations.push(['poll:'+removablePoll,'course:0'])

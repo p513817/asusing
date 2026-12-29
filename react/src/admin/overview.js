@@ -273,7 +273,7 @@ function dashboard(){
   return {kind:'表單',name:db.courses[i][1],total,count:total-missing(i).length,date:meta(i).until,open:()=>survey(i)}
  })
  db.polls.forEach(([name],i)=>{
-  if(canPoll(i,false)&&!ended(i))tasks.push({kind:'表單',name,total:pollAudience(i).size,count:pollTotal(i),date:deadlineFor(i),open:()=>openPoll(i)})
+  if(canPoll(i,false)&&!ended(i))tasks.push({kind:'表單',name,...pollProgress(i),date:deadlineFor(i),open:()=>openPoll(i)})
  })
  const formCount=tasks.length,pending=tasks.reduce((sum,item)=>sum+Math.max(0,item.total-item.count),0)
  shows.forEach((s,i)=>{

@@ -28,9 +28,10 @@ function formsPage(){
  }
  return (auth?'':adminHeading('我的表單'))+table(auth?[pickHead,'表單','對象','期限','狀態','操作']:['表單','對象','期限','狀態','操作'],list.map(i=>{
   if(i<0){
-   const p=-i-1,[title,,,,until,scope]=db.polls[p],total=pollAudience(p).size,count=pollTotal(p)
+   const p=-i-1,[title,,,,until,scope]=db.polls[p],{total,count}=pollProgress(p),history=pollTotal(p)
    const state=ended(p)?'已截止':canPoll(p,false)?'進行中':'未開放'
-   const progress='<span data-value="'+state+'"><span class="formCounts">'+state+' · '+count+' 人已投</span><span class="responseRatio" aria-label="已投 '+count+' 人，符合資格 '+total+' 人">已投 '+count+'/'+total+' 人</span></span>'
+   const ratio=history===count?'已投 '+count+'/'+total+' 人':'累計 '+history+' 人已投'
+   const progress='<span data-value="'+state+'"><span class="formCounts">'+state+' · '+history+' 人已投</span><span class="responseRatio">'+ratio+'</span></span>'
    return [pickCell(title,i),esc(title),badge(scope||'all'),until||'不限',progress,gridAction('查看結果','openPoll('+p+')')+gridAction('編輯','editLegacyPoll('+p+')','編輯',pollLockReason(p))]
   }
   const a=meta(i),t=db.courses[i][1]

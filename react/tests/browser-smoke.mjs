@@ -34,6 +34,7 @@ try {
   const engine = (process.argv[2] ?? process.env.BROWSER) === 'webkit' ? webkit : chromium
   browser = await engine.launch()
   const url = 'http://127.0.0.1:' + server.address().port + '/club/'
+  await checkLegacyBallots(browser,url)
   await checkEditorValidation(browser,url)
   await checkFormResults(browser,url)
   await checkDeletion(browser,url)
@@ -1677,6 +1678,40 @@ async function checkLoginStats(browser,url){
     await p.evaluate(()=>authenticate('DemoStaff','DemoStaff'))
     assert.equal(await loginCount(),2)
     console.log('PASS member login statistics and preview isolation')
+  }finally{await p.close()}
+}
+
+async function checkLegacyBallots(browser,url){
+  const p=await browser.newPage({reducedMotion:'reduce'})
+  p.setDefaultTimeout(6000)
+  try{
+    for(const user of ['#guest','Demo01']){
+      await p.goto(url+'?demo=play&scene=full')
+      await p.evaluate(user=>switchPlayUser(user),user)
+      await p.locator('.job').filter({hasText:'交流日想聽哪個主題'}).click()
+      await p.getByLabel('節奏練習').check()
+      await p.getByText('送出投票',{exact:true}).click()
+      await p.getByText('確認送出',{exact:true}).click()
+      const ballot=p.locator('dialog[open] .ballot')
+      assert.match(await ballot.innerText(),/1 票 · 100%/)
+      await p.keyboard.press('Escape')
+      await p.evaluate(()=>switchPlayUser(''))
+      if(user==='#guest')assert.equal(await p.evaluate(()=>dashboard().metrics[1].value),54)
+      else{
+        await p.evaluate(()=>{go(8);removeStudents(['Demo01'])})
+        await p.getByRole('button',{name:'確認移除'}).click()
+      }
+      await p.evaluate(()=>go(9))
+      const row=p.locator('tr[data-row="row:-1"]')
+      assert.equal(await row.getByLabel('編輯').getAttribute('aria-disabled'),'true')
+      await row.getByLabel('查看結果').click()
+      assert.match(await ballot.innerText(),/1 票 · 100%/)
+      await p.keyboard.press('Escape')
+      const download=p.waitForEvent('download')
+      await p.evaluate(()=>exportForm([-1]))
+      assert.match(await readFile(await (await download).path(),'utf8'),/"節奏練習","1"/)
+    }
+    console.log('PASS legacy ballots, roster changes, editing and export')
   }finally{await p.close()}
 }
 
