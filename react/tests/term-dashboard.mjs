@@ -1,0 +1,96 @@
+import assert from 'node:assert/strict'
+
+export async function checkTermDashboard(browser,url){
+ const p=await browser.newPage({viewport:{width:320,height:568},hasTouch:true,reducedMotion:'reduce'})
+ p.setDefaultTimeout(8000)
+ const errors=[]
+ p.on('pageerror',e=>errors.push(e.message))
+ const click=name=>p.getByRole('button',{name,exact:true}).click()
+ const submit=()=>p.locator('#desk button[type=submit]').click()
+ const board=()=>p.evaluate(()=>{
+  const {start,end,total,done,cancelled,minutes}=dashboard()
+  return {start,end,total,done,cancelled,minutes}
+ })
+ try{
+  await p.goto(url+'?demo=play&scene=full')
+  const initial=await board()
+  assert.equal(initial.total,40)
+  assert.equal(initial.done,11)
+  const shared=await p.evaluate(()=>{
+   const i=ids().find(i=>canCourse(i)&&db.courses[i][3]==='all'&&db.courses[i][0]>=db.termRange.start)
+   const previous=meta(i).teacherIds
+   const before=dashboard()
+   meta(i).teacherIds=db.teachers.slice(0,2).map(t=>t.id)
+   const after=dashboard()
+   meta(i).teacherIds=previous
+   return [before.minutes,after.minutes,after.groups.every(g=>g.done>0),after.teachers.slice(0,2).every(t=>t.minutes>=120)]
+  })
+  assert.deepEqual(shared,[initial.minutes,initial.minutes,true,true])
+  await click('本期課表')
+  assert.equal(await p.locator('.gridPager [role=status]').innerText(),'40 筆')
+  await p.evaluate(()=>go(6))
+  await click('提醒與參與')
+  const teacherIssue=p.locator('.issuePlot button').filter({hasText:'未指定老師'})
+  const count=parseInt(await teacherIssue.locator('b').innerText())
+  await teacherIssue.click()
+  assert.equal(await p.locator('.gridPager [role=status]').innerText(),count+' 筆')
+  await p.evaluate(()=>go(6))
+  await click('學期設定')
+  await p.locator('[name=start]').fill('2027-05-01')
+  await p.locator('[name=end]').fill('2027-04-30')
+  await submit()
+  await p.locator('.fieldError').waitFor()
+  assert.deepEqual(await board(),initial)
+  await p.locator('[name=end]').fill('2027-05-31')
+  await p.evaluate(()=>{window.oldSave=services.state.save;services.state.save=()=>false})
+  await submit()
+  await p.locator('#err').getByText(/儲存失敗/).waitFor()
+  assert.deepEqual(await board(),initial)
+  await p.evaluate(()=>{services.state.save=window.oldSave})
+  await submit()
+  assert.deepEqual(await board(),{start:'2027-05-01',end:'2027-05-31',total:5,done:1,cancelled:0,minutes:120})
+  await p.evaluate(()=>{
+   const first=ids().find(i=>canCourse(i)&&db.courses[i][0].startsWith('2027-05'))
+   meta(first).cancel=true
+   for(let n=1;n<=60;n++){
+    db.groups.push([]);db.codes.push('test'+n);db.labels.push('測試班級'+n)
+    db.teachers.push({id:'person'+n,name:'測試老師'+n,active:true})
+   }
+   render()
+  })
+  assert.equal((await board()).cancelled,1)
+  assert.equal((await board()).done,0)
+  await click('班級師資')
+  for(const name of ['班級','老師']){
+   const area=p.locator('.comparison').filter({hasText:name})
+   assert.equal(await area.locator('.plotRow').count(),4)
+   const height=await area.evaluate(el=>el.offsetHeight)
+   await click(name+'下一頁')
+   await area.getByRole('searchbox').fill('測試'+name+'60')
+   assert.equal(await area.locator('.plotRow').count(),1)
+   assert.equal(await area.evaluate(el=>el.offsetHeight),height)
+   await area.getByRole('searchbox').fill('')
+   await area.locator('.plotSwitch button').last().press('Enter')
+   assert.ok(await area.evaluate(el=>el.scrollWidth<=el.clientWidth))
+  }
+  await p.goto(url+'?demo=play&scene=empty')
+  assert.equal((await board()).total,0)
+  assert.equal(await p.locator('.termRing strong').textContent(),'—')
+  await p.goto(url)
+  await p.evaluate(()=>{authenticate('DemoStaff','DemoStaff');go(11)})
+  await click('學期設定')
+  await p.locator('[name=term]').fill('跨年班')
+  await p.locator('[name=start]').fill('2026-12-31')
+  await p.locator('[name=end]').fill('2027-01-01')
+  await submit()
+  await p.reload()
+  await p.evaluate(()=>authenticate('DemoStaff','DemoStaff'))
+  assert.equal(await p.locator('.termHeading h2').textContent(),'跨年班')
+  assert.equal((await board()).start,'2026-12-31')
+  assert.equal((await board()).end,'2027-01-01')
+  await click('2027')
+  assert.equal(await p.locator('.monthColumns small').innerText(),'1')
+  assert.deepEqual(errors,[])
+  console.log('PASS term ranges, rollback, persistence, course filters, large rosters and empty dashboard')
+ }finally{await p.close()}
+}

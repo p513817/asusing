@@ -116,6 +116,7 @@ function currentView(){
  if(db.signedOut)return {kind:'login',art:$('art').innerHTML,login:authenticate,versionHtml:versionInfo()}
  if(auth&&editor)return {kind:'admin',html:editorHtml()}
  if(page===1)return calendarModel()
+ if(auth&&page===6)return dashboard()
  if(auth)return {kind:'admin',html:(adminPages[page]||polls)()}
  if(page===3)return eventModel()
  if(page===7)return {kind:'courses',

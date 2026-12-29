@@ -26,7 +26,7 @@ function polls(){
  const ids=db.polls.map((_,i)=>i).filter(canPoll),open=ids.filter(i=>!voted(i)&&!ended(i)),past=ids.filter(i=>!voted(i)&&ended(i))
  return heading('投票中心')+pollGroup('尚未投票',open,false)+pollGroup('已經投票',ids.filter(voted),true)+(past.length?pollGroup('已截止未投',past,true):'')
 }
-function pollParticipation(i){
+function pollAudience(i){
  const scopes=[db.polls[i][5],shows.find(s=>s[3]===i)?.[2]]
  const excluded=new Set([...db.off,...db.retired])
  const eligible=new Set()
@@ -35,6 +35,10 @@ function pollParticipation(i){
    for(const user of group)if(!excluded.has(user))eligible.add(user)
   }
  })
+ return eligible
+}
+function pollParticipation(i){
+ const eligible=pollAudience(i)
  const votes=pollTotal(i),label='已投 '+votes+' 人，符合資格 '+eligible.size+' 人'
  return '<span data-value="'+votes+'" title="'+label+'"><span class="responseRatio" role="img" aria-label="'+label+'">已投 '+votes+'/'+eligible.size+' 人</span><span class="pollVotes">'+votes+' 人</span></span>'
 }

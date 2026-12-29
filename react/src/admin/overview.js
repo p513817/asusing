@@ -1,5 +1,5 @@
 const adminNames={0:'總覽',1:'行事曆',3:'活動管理',4:'投票管理',5:'公告管理',7:'課程管理',8:'學員管理',9:'表單管理',10:'請假管理',11:'設定',12:'老師管理'}
-const adminPages={3:activityAdmin,5:bulletins,6:dashboard,7:lessonAdmin,8:students,9:formsPage,10:leaveAdmin,11:settings,12:teacherAdmin}
+const adminPages={3:activityAdmin,5:bulletins,7:lessonAdmin,8:students,9:formsPage,10:leaveAdmin,11:settings,12:teacherAdmin}
 const extraIcons={8:'M3 5H21V19H3ZM7 10H11M7 14H17',9:'M5 3H19V21H5ZM8 8H16M8 12H16M8 16H13',10:'M4 5H20V21H4ZM8 3V7M16 3V7M8 14L11 17L16 11',11:'M4 6H20M4 12H20M4 18H20M9 4V8M16 10V14M8 16V20',12:'M2 9L12 4L22 9L12 14ZM6 11V16Q12 21 18 16V11M22 9V16'}
 function btn(label,click,cls=''){return '<button class="'+cls+'" onclick="'+click+'">'+label+'</button>'}
 const gridIcons={
@@ -213,25 +213,12 @@ function enrolled(i){
  })
 }
 function missing(i){return enrolled(i).filter(u=>!submissions(i).some(r=>r.u===u))}
-function formProgress(i){
- const total=enrolled(i).length,pending=missing(i).length,done=total-pending
- const status=!total?'無填寫對象':pending?'待填 '+pending+' 人':'全數填完'
- const track=total?'<span class="formTrack" aria-hidden="true"><span style="width:'+done/total*100+'%"></span></span>'+
-  '<span class="formCount">已填 '+done+' / '+total+'</span>':''
- return btn('<span>'+esc(db.courses[i][1])+'</span><b>'+status+'</b>'+track,'survey('+i+')','row formProgress'+(pending?'':' settled'))
-}
 function pendingLeaves(){return Object.keys(db.leave).filter(k=>!db.review[k]&&canCourse(db.leave[k][1]))}
-function loginTime(timestamp,short=false){
+function loginTime(timestamp){
  if(!timestamp)return '<span data-value="0">尚無紀錄</span>'
  const iso=new Date(timestamp).toISOString()
- const local=new Date(timestamp+28800000).toISOString().slice(short?5:0,16).replace('T',' ').replaceAll('-','/')
+ const local=new Date(timestamp+28800000).toISOString().slice(0,16).replace('T',' ').replaceAll('-','/')
  return '<time datetime="'+iso+'" data-value="'+timestamp+'">'+local+'</time>'
-}
-function openLoginList(){
- if(!auth)return
- activeGroup=-1
- adminFilters.tables[8]={sorting:[{id:'最近登入',desc:true}]}
- go(8)
 }
 function openUpcomingCourses(){
  if(!auth)return
@@ -239,31 +226,84 @@ function openUpcomingCourses(){
  adminFilters.tables[7]={pageSize,columnVisibility,filters:[{id:'狀態',value:['未結束']}]}
  go(7)
 }
-function loginOverview(){
- const {last,daily}=services.state.loginStats()
- const now=clubNow()
- const days=Array.from({length:7},(_,i)=>{
-  const date=new Date(now+28800000-(6-i)*86400000).toISOString().slice(0,10)
-  return {date,count:daily.get(date)||0}
- })
- const total=days.reduce((sum,d)=>sum+d.count,0)
- const max=Math.max(1,...days.map(d=>d.count))
- const recent=db.groups.flat().filter(u=>last.has(u)).sort((a,b)=>last.get(b)-last.get(a)).slice(0,4)
- const bars=days.map(({date,count})=>'<li><span>'+count+'</span><i style="height:'+Math.round(count/max*90)+'px" aria-hidden="true"></i><time datetime="'+date+'">'+date.slice(5).replace('-','/')+'</time></li>').join('')
- const people=recent.map(user=>'<li><span>'+esc(memberName(user))+'</span>'+loginTime(last.get(user),true)+'</li>').join('')
- return '<section class="card"><div class="loginTitle"><h3>近 7 天登入</h3><strong>'+total+' 次</strong></div>'+
-  '<ol class="loginBars" aria-label="每日學員登入次數">'+bars+'</ol><small>'+(playMode?'示範資料':'僅統計此瀏覽器')+' · 台北時間</small></section>'+
-  '<section class="card"><div class="loginTitle"><h3>最近登入</h3>'+btn('全部學員','openLoginList()')+'</div>'+
-  (people?'<ul class="loginPeople">'+people+'</ul>':'<p>尚無學員登入紀錄</p>')+'</section>'
-}
 function dashboard(){
- if(!auth)return ''
- const coming=ids().filter(i=>canCourse(i)&&!meta(i).cancel&&lessonEnd(i)>clubNow())
- const forms=ids().filter(i=>questions(i).length&&!formClosed(i)&&!meta(i).cancel)
- const todo=forms.reduce((n,i)=>n+missing(i).length,0)
- const metrics=[['在籍學員',db.groups.flat().filter(u=>!db.off.includes(u)).length,8,'共 '+db.groups.length+' 組'],['近期課程',coming.length,7,coming.length?'下一堂 '+scheduleDate(db.courses[coming[0]][0],true):'目前沒有課程'],['待確認請假',pendingLeaves().length,10,'查看紀錄'],['未填人次',todo,9,'共 '+forms.length+' 份進行中']]
- return '<div class="metrics">'+metrics.map(([t,n,p,h])=>btn(t+'<strong>'+n+'</strong><small>'+h+'</small>',p===7?'openUpcomingCourses()':'go('+p+')')).join('')+'</div>'+
- '<div class="pair dashboardCards">'+loginOverview()+'<section class="card"><h3>表單追蹤</h3>'+forms.slice(0,4).map(formProgress).join('')+'</section><section class="card"><h3>最近公告</h3>'+rows(3)+'</section></div>'
+ if(!auth)return
+ const {start,end}=db.termRange
+ const now=clubNow(),today=taipeiDay(),all=ids()
+ const upcoming=all.filter(i=>canCourse(i)&&!meta(i).cancel&&lessonEnd(i)>now)
+ const scoped=all.filter(i=>canCourse(i)&&db.courses[i][0]>=start&&db.courses[i][0]<=end)
+ const scheduled=scoped.filter(i=>!meta(i).cancel)
+ let completed=0
+ const groups=db.groups.map((users,k)=>({
+  name:db.labels[k],code:db.codes[k],people:users.filter(u=>!db.off.includes(u)).length,
+  total:0,done:0
+ }))
+ const byCode=new Map(groups.map(g=>[g.code,g]))
+ const teachers=db.teachers.flatMap((t,i)=>t.removed?[]:[{name:t.name,id:t.id,total:0,done:0,minutes:0,open:()=>teacherProfile(i)}])
+ const byTeacher=new Map(teachers.map(t=>[t.id,t]))
+ const months=[]
+ for(let i=monthIndex(start);i<=monthIndex(end);i++){
+  const month=new Date(Date.UTC(firstYear,firstMonth-1+i,1)).toISOString().slice(0,7)
+  months.push({month,total:0,done:0})
+ }
+ const conflicts=conflictIds()
+ const issues=['排程衝突','未指定老師','地點未定','日期暫定'].map(label=>({label,count:0,open:()=>openTermCourses([label])}))
+ let minutes=0
+ for(const i of scheduled){
+  const [date,,,scope]=db.courses[i],x=meta(i)
+  const finished=Number(lessonEnd(i)<=now)
+  const duration=(lessonEnd(i)-lessonStart(i))/60000
+  if(finished){minutes+=duration;completed++}
+  const month=months[monthIndex(date)-monthIndex(start)]
+  month.total++
+  month.done+=finished
+  for(const group of !scope||scope==='all'?groups:[byCode.get(scope)]){
+   if(group){group.total++;group.done+=finished}
+  }
+  for(const id of new Set(x.teacherIds)){
+   const teacher=byTeacher.get(id)
+   if(teacher){teacher.total++;teacher.done+=finished;teacher.minutes+=duration*finished}
+  }
+  for(const status of courseIssues(i,conflicts,now)){
+   issues.find(item=>item.label===status).count++
+  }
+ }
+ const forms=all.filter(i=>questions(i).length&&!formClosed(i))
+ const tasks=forms.map(i=>{
+  const total=enrolled(i).length
+  return {kind:'表單',name:db.courses[i][1],total,count:total-missing(i).length,date:meta(i).until,open:()=>survey(i)}
+ })
+ const pending=tasks.reduce((sum,item)=>sum+item.total-item.count,0)
+ db.polls.forEach(([name],i)=>{
+  if(canPoll(i)&&!ended(i))tasks.push({kind:'投票',name,total:pollAudience(i).size,count:pollTotal(i),date:deadlineFor(i),open:()=>openPoll(i)})
+ })
+ shows.forEach((s,i)=>{
+  if(s[10]||showPhase(s)!==1)return
+  const eligible=new Set(db.groups.flatMap((users,k)=>!s[2]||s[2]==='all'||s[2]===db.codes[k]?users:[]).filter(u=>!db.off.includes(u)))
+  const count=(db.rsvp[i]||[]).filter(u=>eligible.has(u)).length
+  tasks.push({kind:'活動',name:s[1],total:eligible.size,count,date:s[0],open:()=>participants(i)})
+ })
+ tasks.sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'))
+ return {kind:'overview',term:db.term,start,end,today,edit:termEdit,
+  total:scheduled.length,done:completed,cancelled:scoped.length-scheduled.length,minutes,
+  months,groups,teachers,issues,tasks,openTerm:()=>openTermCourses(['已結束','未結束']),
+  metrics:[
+   {title:'在籍學員',value:groups.reduce((n,g)=>n+g.people,0),note:'共 '+groups.length+' 班',open:()=>{activeGroup=-1;adminFilters.tables[8]={};go(8)}},
+   {title:'近期課程',value:upcoming.length,note:upcoming.length?'下一堂 '+db.courses[upcoming[0]][0].slice(5).replace('-','/'):'尚無安排',open:openUpcomingCourses},
+   {title:'待確認請假',value:pendingLeaves().length,note:'查看紀錄',open:()=>{adminFilters.tables[10]={};go(10)}},
+   {title:'未填人次',value:pending,note:forms.length+' 份進行中',open:()=>{adminFilters.tables[9]={};go(9)}}
+  ]}
+}
+function courseIssues(i,conflicts,now=clubNow()){
+ const x=meta(i)
+ if(x.cancel||lessonEnd(i)<=now)return []
+ return [conflicts.has('course:'+i)&&'排程衝突',!x.teacherIds?.length&&'未指定老師',
+  !defaultRoom(i)?.trim()&&'地點未定',x.tentative&&'日期暫定'].filter(Boolean)
+}
+function openTermCourses(states){
+ const {pageSize,columnVisibility}=adminFilters.tables[7]||{}
+ adminFilters.tables[7]={pageSize,columnVisibility,filters:[{id:'日期',value:{...db.termRange}},{id:'狀態',value:states}]}
+ go(7)
 }
 function courseTable(list){
  if(!list.length)return '<p class="flowEmpty" role="status">尚未新增課程。點右下角「＋」新增課程或匯入 Excel。</p>'
@@ -282,7 +322,7 @@ function courseTable(list){
   const [date,,,group]=db.courses[i],x=meta(i)
   return {'月份':[date.slice(0,7)],'群組':[groupLabel(group)],'類型':[courseType(i)],
    '老師':(x.teacherIds||[]).map(id=>teacherNames([id])).filter(Boolean),
-   '狀態':x.cancel?['已取消']:[x.tentative?'暫定':'已確認',lessonEnd(i)>clubNow()?'未結束':'已結束']}
+   '狀態':x.cancel?['已取消']:[x.tentative?'暫定':'已確認',lessonEnd(i)>clubNow()?'未結束':'已結束',...courseIssues(i,conflicts)]}
  }))
 }
 function lessonAdmin(){
@@ -367,10 +407,26 @@ function setTeachersActive(list,active){
  })
 }
 function settings(){
- return '<section class="card"><h3>'+esc(db.term)+'</h3><div class="settingList">'+btn('修改學期名稱','termEdit()')+(playMode?btn('切換體驗身分','openPlayControls()'):btn('以學員視角查看','previewMember()')+btn('切換帳號','account()'))+btn('重設示範','resetDemo()')+'</div><p>'+(playMode?'體驗資料只保留至重新整理或關閉分頁。':'本機示範資料只存於此瀏覽器。')+'請勿填寫真實個資。</p></section>'+
+ return '<section class="card"><h2>'+esc(db.term)+'</h2><p class="termHelp">'+esc(db.termRange.start)+' – '+esc(db.termRange.end)+'</p><div class="settingList">'+btn('學期設定','termEdit()')+(playMode?btn('切換體驗身分','openPlayControls()'):btn('以學員視角查看','previewMember()')+btn('切換帳號','account()'))+btn('重設示範','resetDemo()')+'</div><p>'+(playMode?'體驗資料只保留至重新整理或關閉分頁。':'本機示範資料只存於此瀏覽器。')+'請勿填寫真實個資。</p></section>'+
   '<section class="card aboutClub"><h3>關於 ASUSING</h3>'+versionInfo()+'</section>'
 }
-function termEdit(){if(auth)panel('學期名稱',field('名稱','term',db.term,'text','required maxlength="30"'),f=>{db.term=f.get('term').trim()||db.term;commit()})}
+function termEdit(){
+ if(!auth)return
+ const {start,end}=db.termRange
+ const bounds='required min="'+demoConfig.calendar.start+'" max="'+demoConfig.calendar.end+'"'
+ panel('學期設定',field('學期名稱','term',db.term,'text','required maxlength="30"')+
+  '<div class="lessonPair termDates">'+field('開始日期','start',start,'date',bounds)+field('結束日期','end',end,'date',bounds)+'</div>'+
+  '<p class="termHelp">含起訖當日。只調整總覽的統計範圍，保留所有課程與學員資料。</p>',f=>{
+   const term=f.get('term').trim(),start=f.get('start'),end=f.get('end')
+   const fields=$('desk').elements
+   if(!term)return fieldError(fields.namedItem('term'),'請填寫學期名稱')
+   if(!validLessonDay(start)||!validLessonDay(end))return fail('請選擇行事曆範圍內的有效日期。')
+   if(end<start)return fieldError(fields.namedItem('end'),'結束日期不能早於開始日期')
+   db.term=term
+   db.termRange={start,end}
+   commit('學期設定已更新')
+  })
+}
 function filterGroup(i){
  activeGroup=i
  render()

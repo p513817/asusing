@@ -48,7 +48,8 @@ flowchart TD
 | 要處理的任務 | 優先閱讀 |
 | --- | --- |
 | 啟動、資料遷移、登入狀態 | `src/seed.js`、`src/boot.js`、`src/session.js` |
-| 管理清單 | `src/AdminDataTable.tsx`、`src/styles/admin-grid.css`、`src/admin/overview.js`。TanStack Table v9 負責篩選、排序、欄位、分頁與勾選。八個管理頁共用表格及手機精簡清單，海報卡片保留於學員端。總覽提供管理清單入口、七天登入圖表與最近登入學員。關聯選擇彈窗保留輕量表格。 |
+| 管理總覽 | `src/admin/overview.js` 整合課表、班級、師資、排程衝突與參與紀錄，`src/TermDashboard.tsx` 呈現圖表和清單入口。`src/seed.js` 為舊快照補上 `termRange`（含首尾日期），與 `term` 一起透過既有狀態儲存。切換日期只影響統計，不重建資料。 |
+| 管理清單 | `src/AdminDataTable.tsx`、`src/styles/admin-grid.css`、`src/admin/overview.js`。TanStack Table v9 負責篩選、排序、欄位、分頁與勾選。八個管理頁共用表格及手機精簡清單，海報卡片保留於學員端。學員管理保留最近登入欄位。關聯選擇彈窗保留輕量表格。 |
 | 畫面與導覽 | `src/index.tsx`、`src/Member.tsx`、`src/Views.tsx`、`src/model.ts`、`src/presenter.js` |
 | 權限與儲存 | `src/providers/contract.ts`、`src/providers/mockProvider.ts`、`src/services/index.ts` |
 | 登入、課程與活動邏輯 | `src/services/authService.ts`、`courseService.ts`、`activityService.ts` |

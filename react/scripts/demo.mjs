@@ -61,7 +61,7 @@ export const app = serviceBundle+'\nconst demoConfig='+literal(settings)+',demoD
 export const html = read('src/shell.html')
  .replace('<title>',metadata+'<title>')
  .replaceAll(/src="\.\/(ui|club)\.js"/g,'src="./$1.js?build='+tag+'-'+revision+'"')
- .replace('/* STYLES */',()=>['src/styles/dottags.css','src/styles/console.css','src/styles/motion.css','src/styles/member.css','src/styles/login.css','src/styles/events.css','src/styles/month.css','src/styles/system.css','src/styles/pagination-dots.css','src/styles/scrollbars.css','src/styles/schedule.css','src/styles/leave.css','src/styles/admin-grid.css','src/styles/dialog.css'].map(read).join('\n'))
+ .replace('/* STYLES */',()=>['src/styles/dottags.css','src/styles/console.css','src/styles/motion.css','src/styles/member.css','src/styles/login.css','src/styles/events.css','src/styles/month.css','src/styles/system.css','src/styles/pagination-dots.css','src/styles/scrollbars.css','src/styles/schedule.css','src/styles/leave.css','src/styles/admin-grid.css','src/styles/dialog.css','src/styles/dashboard.css'].map(read).join('\n'))
 
 export async function demoFiles(){
   // Inline handlers and the demo tests access classic script bindings by name.

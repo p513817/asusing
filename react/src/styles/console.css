@@ -32,26 +32,6 @@
 .pair{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:20px}
 .pair .row{font-size:14px;gap:10px;padding:14px 0}
 .pair .row b{white-space:nowrap;color:var(--red)}
-.pair.dashboardCards{align-items:stretch;gap:14px}
-.dashboardCards .card{min-width:0;margin:0;padding:14px 18px;background:var(--card);border-radius:var(--radius-panel)}
-.dashboardCards .card h3{margin:0;line-height:44px;font-size:18px}
-.dashboardCards .card>small,.loginPeople time{color:var(--muted);font-size:13px}
-.loginTitle,.loginPeople li{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.loginTitle strong,.loginTitle button{color:var(--active)}
-.loginTitle button{font-size:14px;min-height:44px;padding:0 0 0 8px}
-.loginPeople,.loginBars{list-style:none;margin:0;padding:0;font-variant-numeric:tabular-nums}
-.loginPeople li{min-height:46px;font-size:15px}
-.loginPeople li+li{border-top:1px solid var(--line)}
-.loginPeople time{flex:none}
-.loginBars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:end;height:146px;margin:4px 0 8px}
-.loginBars li{display:grid;justify-items:center;font-size:14px;color:var(--active)}
-.loginBars i{width:min(55%,36px);background:#77a59b;border-radius:5px 5px 0 0;margin-top:3px}
-.loginBars li:last-child i{background:var(--active)}
-.loginBars time{width:100%;border-top:1px solid var(--line);padding-top:4px;color:var(--muted);font-size:13px;text-align:center;letter-spacing:0}
-@media(max-width:380px){
- .dashboardCards .card{padding:10px 12px}
- .loginBars time{font-size:12px}
-}
 .sheet{overflow:auto;margin:16px 0;border:1px solid var(--line);background:var(--card);border-radius:13px}
 .sheet table{width:100%;border-collapse:collapse;text-align:left;font-size:14px}
 .sheet th,.sheet td{padding:11px 13px;overflow-wrap:anywhere}
@@ -83,13 +63,6 @@ dialog.editor h2{margin:0;font-size:23px}
 @media(max-width:800px){.sheet{background:transparent;border:none}.sheet thead{display:none}.sheet table,.sheet tbody,.sheet tr{display:block}.sheet tr{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:10px 0;padding:8px 14px}.sheet td{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;min-height:0;padding:6px 0;gap:4px}.sheet td:first-child{border:0}.sheet td:before{content:attr(data-label);font-size:12px;color:var(--muted);margin-right:auto}.metrics{gap:9px}.metrics button{padding:11px}.metrics strong{font-size:27px}.tools button{font-size:14px}.staffMode #app{padding-top:12px}}
 
 .sheet tr[hidden]{display:none}.tools input[type=search]{width:min(255px,100%)}
-.pair .row.formProgress{display:grid;grid-template-columns:minmax(0,1fr) 7em;align-items:center;gap:6px 14px;font-variant-numeric:tabular-nums}
-.formProgress>span:first-child{overflow-wrap:anywhere;font-weight:600}
-.formProgress :is(b,.formCount){text-align:right;letter-spacing:normal}
-.formProgress .formCount{color:#52655e;font-size:13px}
-.pair .formProgress.settled b{color:var(--active)}
-.formTrack{background:#e2e9e4;height:7px;border-radius:8px;overflow:hidden}
-.formTrack>span{display:block;height:100%;border-radius:inherit;background:#317565}
 #app .flowSummary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 18px;grid-column:1/-1}
 #app .flowSummary>*{display:grid;justify-items:start;gap:5px;padding:12px 16px;border-radius:14px;background:#fffaf0;border:1px solid #e4d8c7;color:#55483e;font-size:14px;line-height:1.45}
 #app .flowSummary strong{font-size:18px;color:#25564c}

@@ -1,5 +1,6 @@
 import {demoFiles} from '../scripts/demo.mjs'
 import {checkDialogs} from './dialogs.mjs'
+import {checkTermDashboard} from './term-dashboard.mjs'
 import {checkHeaders} from './headers.mjs'
 import {checkCourseFiles} from './course-files.mjs'
 import { readFile } from 'node:fs/promises'
@@ -33,6 +34,7 @@ try {
   await checkDialogs(browser,url)
   await checkHeaders(browser,url)
   await checkLoginStats(browser,url)
+  await checkTermDashboard(browser,url)
   await checkCourseFiles(browser,url)
   await checkMotionFeedback(browser,url)
   await checkCompactScreens(browser,url)
@@ -296,7 +298,9 @@ try {
         }
       }
       if (admin) {
-        const tracks = await page.locator('.formTrack').evaluateAll(nodes => nodes.map(node => {
+        const overviewTab=page.getByRole('button',{name:'提醒與參與'})
+        if(await overviewTab.isVisible())await overviewTab.click()
+        const tracks = await page.locator('.participation .statTrack').evaluateAll(nodes => nodes.map(node => {
           const {left,width} = node.getBoundingClientRect()
           return {left,width,row:node.parentElement.clientWidth}
         }))
@@ -313,12 +317,13 @@ try {
         await page.locator('#desk [name=link]').selectOption('event:0')
         await page.locator('#desk [type=submit]').click()
         await page.locator('#desk').waitFor({state:'detached'})
-        await navigate('總覽')
-        await page.locator('.pair .row').filter({hasText:'活動連結測試'}).click()
+        await page.evaluate(()=>previewMember())
+        await page.locator('.updates .row').filter({hasText:'活動連結測試'}).click()
         await page.locator('.noticeLink').click()
         await page.locator('dialog .calendarEvent').waitFor()
         await page.keyboard.press('Escape')
         await page.locator('dialog[open]').waitFor({state:'hidden'})
+        await page.evaluate(()=>returnToAdmin())
         await navigate('課程管理')
         const previewTrigger=page.locator('#courseTable .rowOpen').first()
         if(width===390)await previewTrigger.tap()
@@ -1613,6 +1618,7 @@ async function checkLoginStats(browser,url){
   const p=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'})
   p.setDefaultTimeout(6000)
   try{
+    const loginCount=()=>p.evaluate(()=>[...services.state.loginStats().daily.values()].reduce((a,b)=>a+b,0))
     await p.goto(url)
     await p.evaluate(()=>{
       authenticate('Demo01','wrong')
@@ -1620,22 +1626,21 @@ async function checkLoginStats(browser,url){
       previewMember()
       returnToAdmin()
     })
-    assert.equal(await p.locator('.loginTitle strong').innerText(),'0 次')
+    assert.equal(await loginCount(),0)
     await p.evaluate(()=>{authenticate('Demo01','Demo01');go(7);go(0);signOut()})
     await p.reload()
     await p.evaluate(()=>{authenticate('Demo01','Demo01');authenticate('DemoStaff','DemoStaff')})
-    assert.equal(await p.locator('.loginTitle strong').innerText(),'2 次')
-    assert.equal(await p.locator('.loginPeople li').count(),1)
-    const recent=await p.locator('.loginPeople time').getAttribute('datetime')
-    await p.locator('.loginTitle button').click()
+    assert.equal(await loginCount(),2)
+    const recent=await p.evaluate(()=>new Date(services.state.loginStats().last.get('Demo01')).toISOString())
+    await p.getByRole('button',{name:/在籍學員/}).click()
     assert.equal(await p.locator('tbody tr').first().locator('time').getAttribute('datetime'),recent)
     assert.equal(await p.locator('tbody tr').nth(1).locator('[data-label="最近登入"]').innerText(),'尚無紀錄')
     await p.goto(url+'?demo=play&scene=full')
     await p.evaluate(()=>{switchPlayUser('Demo01');switchPlayUser('')})
-    assert.equal(await p.locator('.loginTitle strong').innerText(),'31 次')
+    assert.equal(await loginCount(),31)
     await p.goto(url)
     await p.evaluate(()=>authenticate('DemoStaff','DemoStaff'))
-    assert.equal(await p.locator('.loginTitle strong').innerText(),'2 次')
+    assert.equal(await loginCount(),2)
     console.log('PASS member login statistics and preview isolation')
   }finally{await p.close()}
 }
@@ -1649,8 +1654,8 @@ async function checkAnnualProgram(browser,url){
   await page.evaluate(()=>go(6))
   for(const width of [320,390,360]){
     await page.setViewportSize({width,height:800})
-    assert.equal(await page.locator('.loginBars li').count(),7)
-    assert.ok(await page.locator('.dashboardCards .card').evaluateAll(cards=>cards.every(c=>c.scrollWidth<=c.clientWidth)))
+    assert.equal(await page.locator('.monthColumns>div').count(),12)
+    assert.ok(await page.locator('.termGrid .plot:visible').evaluateAll(cards=>cards.every(c=>c.scrollWidth<=c.clientWidth)))
     assert.ok(await page.locator('.metrics button').evaluateAll(cards=>cards.every(c=>c.scrollWidth<=c.clientWidth)))
   }
   assert.ok(await page.locator('.metrics small').evaluateAll(nodes=>nodes.length===4&&nodes.every(el=>el.clientHeight===nodes[0].clientHeight)))

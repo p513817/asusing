@@ -73,6 +73,17 @@ function splitLessonSurveys(state){
 }
 function loadState(source,saved){
  const state=splitLessonSurveys(loadStateBase(source,saved))
+ // Initialize old snapshots once, independently of later timetable edits.
+ if(!state.termRange){
+  const dates=state.courses.flatMap(([day],i)=>state.details[i]?.standalone||state.details[i]?.removed?[]:[day]).sort()
+  const year=new Date(clubNow()+28800000).getUTCFullYear()
+  const {start,end}=demoConfig.calendar
+  const clamp=d=>d<start?start:d>end?end:d
+  state.termRange=source.termRange?{...source.termRange}:{
+   start:clamp((dates[0]?.slice(0,7)||year+'-01')+'-01'),
+   end:clamp(dates.length?new Date(Date.UTC(+dates.at(-1).slice(0,4),+dates.at(-1).slice(5,7),0)).toISOString().slice(0,10):year+'-12-31')
+  }
+ }
  pruneDeletedLinks(state)
  return state
 }

@@ -1,0 +1,124 @@
+/* Term dashboard */
+.termDashboard{font-variant-numeric:tabular-nums;letter-spacing:normal;container-type:inline-size}
+.termDashboard :is(h2,p,dl,dd){margin:0}
+.termDashboard h2{font-size:18px;color:var(--active);letter-spacing:.03em;line-height:1.4}
+.termDashboard small,.termHelp{color:var(--muted);font-size:13px;line-height:1.5}
+.termDashboard button{min-height:44px;color:var(--active);letter-spacing:normal}
+.termHeading,.termHeading>div,.termHeading button,.plotHead,.plotHead>button,.plotFoot,.plotPager,.plotLegend,.plotSwitch,.plotRow b{
+ display:flex;align-items:center;gap:8px
+}
+.termHeading,.plotHead,.plotFoot{justify-content:space-between}
+.termHeading{flex-wrap:wrap}
+.termHeading>div{flex-wrap:wrap;gap:4px 16px;min-width:0;flex:1}
+.termHeading h2{font-size:22px;overflow-wrap:anywhere}
+.termHeading span{color:var(--muted);font-size:14px}
+.termHeading button{border:1px solid var(--field-line);background:var(--card);font-size:14px}
+.termDashboard .metrics{margin:16px 0;gap:14px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.termDashboard .metrics button{position:relative;padding:12px 16px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:1px 10px;
+ font-size:15px;background:var(--card);color:var(--active);border:1px solid var(--line)}
+.termDashboard .metrics svg{grid-area:1/2/3/3;color:var(--active);background:var(--tag-soft);padding:9px;box-sizing:content-box;border-radius:50%}
+.termDashboard .metrics button:nth-child(3) svg{color:var(--accent-hover);background:var(--peach)}
+.termDashboard .metrics button:nth-child(4) svg{color:#725217;background:var(--gold)}
+.termDashboard .metrics strong{grid-area:2/1;font-size:28px;line-height:1.25}
+.termDashboard .metrics small{grid-column:1/-1;color:var(--muted)}
+.termGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.plot{min-width:0;padding:12px 20px 16px;border:1px solid var(--line);background:var(--card);border-radius:var(--radius-panel);container-type:inline-size}
+.plotHead{min-height:44px;flex-wrap:wrap;gap:4px}
+.plotHead>button{font-size:14px;gap:2px;padding-inline:8px}
+.progressBody{display:flex;align-items:center;gap:clamp(16px,9cqi,48px);margin:10px 0 14px}
+.termRing{position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;width:min(42%,148px);aspect-ratio:1}
+.termRing svg{position:absolute;inset:0;transform:rotate(-90deg);fill:none;stroke:var(--tag-strong);stroke-width:12}
+.termRing circle+circle{stroke:var(--active)}
+.termRing strong{color:var(--active);font-size:clamp(21px,7cqi,32px);line-height:1.24}
+.progressBody dl{flex:1}
+.progressBody dl>div{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:36px;font-size:15px;color:var(--muted)}
+.progressBody dd{color:var(--ink);font-weight:600}
+.monthColumns{display:flex;align-items:end;justify-content:space-around;height:114px;margin:36px 0 32px;border-bottom:1px solid var(--field-line);
+ background:repeating-linear-gradient(to bottom,var(--shell-line) 0 1px,transparent 1px 50%)}
+.monthColumns>div{flex:1;display:grid;align-items:end;justify-items:center;position:relative;height:100%}
+.monthColumns span{position:relative;width:min(62%,36px);display:flex;align-items:end;background:var(--tag-strong);border-radius:5px 5px 0 0}
+.monthColumns i{display:block;background:var(--active);border-radius:inherit;width:100%}
+.monthColumns b,.monthColumns small{position:absolute;bottom:100%;text-align:center;left:50%;transform:translateX(-50%);font-size:14px}
+.monthColumns small{bottom:auto;top:calc(100% + 4px)}
+.thisMonth small{font-weight:bold;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.plotLegend{gap:16px;font-size:13px;color:var(--muted)}
+.plotLegend span:before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--active);margin-right:6px}
+.plotLegend span+span:before{background:var(--tag-strong)}
+.plotLegend small{margin-left:auto}
+.plotSwitch{gap:0}
+.plotSwitch button{min-width:44px;font-size:14px;padding:6px 10px;color:var(--muted);border-radius:10px}
+.plotSwitch button[aria-pressed=true]{font-weight:600;color:var(--active);background:var(--tag-soft)}
+.plotRows{min-height:176px}
+.plotRows p{color:var(--muted);text-align:center;padding-block:52px}
+.plotRow,.taskPlot{width:100%;display:grid;align-items:center;min-height:44px;gap:10px;padding:3px 0;text-align:left;font-size:15px;color:var(--active)}
+.plotRow{grid-template-columns:minmax(0,32%) minmax(0,1fr) minmax(80px,auto)}
+.plotRow>span:first-child,.taskPlot>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plotRow b,.taskPlot b{font-size:14px;justify-content:end;font-weight:500;text-align:right;white-space:nowrap}
+.statTrack{display:block;background:#e6ece6;height:9px;border-radius:8px;overflow:hidden}
+.statTrack i{display:block;border-radius:inherit;height:100%;background:#347362}
+.comparison+.comparison .statTrack i{background:#577e8a}
+.issuePlot .statTrack i{background:var(--accent)}
+.issuePlot button:disabled{opacity:1;color:var(--muted)}
+.issuePlot button:disabled svg{visibility:hidden}
+.issuePlot .plotRow{grid-template-columns:6em minmax(0,1fr) 66px}
+.plotFoot{min-height:44px;flex-wrap:wrap}
+.plotFoot label{position:relative;flex:1;min-width:90px;margin:0}
+.plotFoot label svg{position:absolute;top:14px;left:10px;color:var(--muted)}
+.plotFoot input[type=search]{font-size:16px;line-height:1.4;padding:5px 6px 5px 32px;height:44px;min-width:0;margin:0}
+.plotPager{gap:0;font-size:13px;color:var(--muted);justify-content:end}
+.plotPager button{display:grid;place-items:center;width:44px}
+.taskPlot{grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;min-height:54px}
+.taskPlot small{font-size:12px;color:var(--active);padding:3px 6px;margin-right:7px;background:var(--tag-soft);border-radius:5px}
+.taskPlot .statTrack{grid-column:1/-1;height:6px}
+@media(hover:hover) and (pointer:fine){
+ .termDashboard button:enabled:hover{background:var(--tag-soft)}
+}
+@media(prefers-reduced-motion:no-preference){
+ .termDashboard button:enabled:active{transform:scale(.97)}
+ .termDashboard :is(.metrics button,.plotRow,.taskPlot):enabled:active{transform:scale(.985)}
+}
+.termNav.plotSwitch{display:none}
+@container (max-width:790px){
+ .termNav.plotSwitch{display:grid;grid-template-columns:1fr 1fr 1.15fr;margin:0 0 12px;padding:3px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+ .termNav.plotSwitch button{font-size:14px;padding:4px 0}
+ .termGrid[data-panel="0"] .plot:nth-child(n+3),
+ .termGrid[data-panel="1"] .plot:not(.comparison),
+ .termGrid[data-panel="2"] .plot:nth-child(-n+4){display:none}
+ .termDashboard .metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .termGrid{grid-template-columns:minmax(0,1fr)}
+}
+@container (max-width:520px){
+ .termHeading>div{flex-direction:column;align-items:start}
+ .termHeading h2{font-size:18px}
+ .termHeading span{font-size:13px}
+ .termHeading button{font-size:14px;padding:6px 9px}
+ .termDashboard .metrics{margin:12px 0}
+ .termDashboard .metrics button{font-size:14px;padding:10px;gap:3px}
+ .termDashboard .metrics strong{grid-area:1/2;font-size:22px}
+ .termDashboard .metrics svg{display:none}
+ .termGrid{gap:12px}
+ .termGrid .plot{padding:10px 14px 14px}
+ .plotHead h2{font-size:17px}
+ .plotSwitch button{padding-inline:6px}
+ .plotRow,.taskPlot{font-size:14px;gap:5px}
+ .progressBody dl>div{font-size:14px}
+ .monthColumns b,.monthColumns small{font-size:12px}
+}
+@container (max-width:310px){
+ .termHeading button svg{display:none}
+ .plotHead h2{font-size:16px}
+ .plotFoot{gap:2px}
+ .plotPager button{padding:0}
+ .plotRow{grid-template-columns:minmax(0,36%) minmax(0,1fr) 76px}
+ .progressBody{gap:14px}
+ .plotRow b,.taskPlot b{font-size:13px}
+ .issuePlot .plotRow{grid-template-columns:6em minmax(0,1fr) 58px}
+}
+
+@media(max-width:380px){
+ #desk .lessonPair.termDates{grid-template-columns:minmax(0,1fr);gap:8px}
+ #desk .termDates label{display:grid;align-items:center;gap:6px;grid-template-columns:auto minmax(0,1fr);font-size:14px}
+ #desk .termDates .fieldError{grid-column:1/-1}
+ #desk .termDates input[data-date]{margin:0}
+ #desk .termHelp{margin-block:8px}
+}

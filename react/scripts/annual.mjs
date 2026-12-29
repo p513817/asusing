@@ -48,5 +48,5 @@ export function annualProgram(groups){
     {date:'2026-12-23',category:'課程',title:'體驗課回顧與自主練習',body:'認識自己的聲音，建立呼吸與共鳴習慣。挑選兩首歌持續練習，年底完成一首代表曲。',link:'course:0'},
     {date:'2026-12-23',category:'社務',title:'社群與年度活動',body:'社員社群提供活動消息與優惠，學員可在飛行導師群組個別提問。預計每半年一次社團活動，十二月成果發表日期待定。'}
   ]
-  return {term:'2027 年度班',groups:groups.map(g=>({...g,label:({en:'英文 A',jp:'日文 A'})[g.id]||g.label})),teachers,courses,announcements,polls:[],events:[]}
+  return {term:'2027 年度班',termRange:{start:'2027-01-01',end:'2027-12-31'},groups:groups.map(g=>({...g,label:({en:'英文 A',jp:'日文 A'})[g.id]||g.label})),teachers,courses,announcements,polls:[],events:[]}
 }

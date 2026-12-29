@@ -6,6 +6,7 @@ import {Dialog} from './Dialog'
 import {CourseList,EventList,monthCode,ScheduleActions} from './ScheduleList'
 import {memo,useLayoutEffect,useState} from 'react'
 import type {Screen,View,Calendar,Tag} from './model'
+import {TermDashboard} from './TermDashboard'
 import {Dashboard,SignIn} from './Member'
 
 export function Navigation({links,admin,view}:Screen){
@@ -184,6 +185,7 @@ export function Page({view}:{view:View}){
     case 'courses':return <CourseList {...view}/>
     case 'calendar':return <Month key={view.index} {...view}/>
     case 'events':return <EventList {...view}/>
+    case 'overview':return <TermDashboard key={view.start+view.end} {...view}/>
     case 'admin':return null
   }
 }
