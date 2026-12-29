@@ -109,7 +109,7 @@ button.teacherLink{color:var(--tag-ink);background:var(--tag-soft);min-height:44
 dialog .lessonOutline summary{overflow-wrap:anywhere;line-height:1.5}
 dialog.memberDetail button.teacherLink{margin:0 0 12px;padding-inline:14px;border-color:transparent;background:var(--tag-soft)}
 #app .monthList .featuredCard .poster{border-radius:0}
-#app .monthList button:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
+#app .monthList button:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
 #app .monthList button[data-pointer-return]:focus-visible{outline:none}
 #app .sceneInfo small{color:var(--muted)}
 

@@ -1,10 +1,8 @@
 import './DatePicker'
 import {enterDialog,dismissDialog,resetDialogMotion} from './dialogMotion'
-// Native dialogs may mark automatic focus and restored focus as keyboard focus on iOS.
-document.addEventListener('pointerdown',event=>{
-  document.documentElement.toggleAttribute('data-touch',event.pointerType==='touch')
-},true)
-document.addEventListener('keydown',()=>document.documentElement.removeAttribute('data-touch'),true)
+// Pointer-driven navigation and native dialog focus restoration can trigger keyboard rings.
+document.addEventListener('pointerdown',()=>document.documentElement.setAttribute('data-pointer',''),true)
+document.addEventListener('keydown',()=>document.documentElement.removeAttribute('data-pointer'),true)
 import {AdminDataTable,sheetModel,gridActions,type Sheet} from './AdminDataTable'
 import {AdminPage} from './AdminPage'
 import {downloadCourses} from './courseWorkbook'

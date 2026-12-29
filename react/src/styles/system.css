@@ -32,7 +32,7 @@
   --red:var(--accent);
   --glide:var(--ui-ease);
 }
-#app:focus-visible{outline:3px solid var(--ring);outline-offset:-3px}
+#app:focus-visible{outline:2px solid var(--ring);outline-offset:-3px}
 .skipMain{position:fixed;inset:8px auto auto 8px;z-index:1100;padding:10px 16px;background:var(--active);color:var(--card);border-radius:var(--radius)}
 .skipMain:not(:focus){clip-path:inset(50%);width:1px;height:1px;padding:0;overflow:hidden;white-space:nowrap}
 body.expanded .skipMain{display:none}
@@ -54,7 +54,7 @@ button:not(:disabled),input,textarea,select{
     border-color var(--quick) var(--ui-ease),box-shadow var(--quick) var(--ui-ease),transform var(--quick) var(--ui-ease)
 }
 :is(button,input,select,textarea,a):focus-visible,.monthChoice:focus-within{
-  outline:3px solid var(--ring);outline-offset:3px
+  outline:2px solid var(--ring);outline-offset:2px
 }
 #app :is(.job,.row,.lesson) strong{overflow-wrap:anywhere;min-width:0}
 #app :is(.job,.lesson),dialog .row,#nav button,.signSubmit,.btn{min-height:var(--tap)}
@@ -95,7 +95,7 @@ button:not(:disabled),input,textarea,select{
   #app section.flowSummary button:hover{background:#eaf1eb}
   #app section.flowSummary>button:first-child:hover{background:#305e53}
 }
-#app .flowSummary button:focus-visible{outline:3px solid var(--ring)}
+#app .flowSummary button:focus-visible{outline:2px solid var(--ring)}
 #app .day:focus-visible{outline-offset:-3px}
 dialog{box-shadow:0 24px 72px #0b211d47,0 4px 16px #0b211d1f}
 dialog::backdrop{background:rgb(24 42 38 / 46%)}
@@ -474,7 +474,7 @@ dialog[open]:has(.versionNotes) h2::before{display:none}
 .releaseBody strong{color:var(--ink);font-size:16px;font-weight:600}
 .releaseBody p{color:#445b56;margin:0;line-height:1.8;font-size:16px;letter-spacing:.01em}
 .releaseBody p:only-child{grid-column:1/-1}
-#versionPage :is(button,select):focus-visible{outline:3px solid var(--ring);outline-offset:2px}
+#versionPage :is(button,select):focus-visible{outline:2px solid var(--ring);outline-offset:2px}
 @media(hover:hover) and (pointer:fine){
  .releaseBar button:not([aria-disabled=true]):hover,.releaseItem h2 button:hover{background:var(--tag-soft)}
 }

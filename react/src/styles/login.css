@@ -30,7 +30,7 @@ body.signedOut>header{display:none}
 #sign input{display:block;margin:0;width:100%;border:1px solid #a9b7ac;background:#fffefa;border-radius:11px;padding:0 15px;font-size:16px;height:52px;color:#203f3a}
 #sign input::placeholder{color:#717871}
 #sign input:focus{outline:2px solid #b43d22;outline-offset:2px}
-#sign button:focus-visible{outline:3px solid #285e59;outline-offset:3px}
+#sign button:focus-visible{outline:2px solid #285e59;outline-offset:2px}
 #sign .passwordBox{position:relative}
 #sign #loginPass{padding-right:54px}
 #sign #revealPass{position:absolute;right:4px;top:3px;display:grid;place-items:center;width:46px;height:46px;padding:0;color:#485f57}

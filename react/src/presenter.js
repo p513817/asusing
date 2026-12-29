@@ -124,7 +124,7 @@ function currentView(){
  return homeModel()
 }
 const memberRoutes=[0,1,7,3],adminRoutes=[0,1,3,9,5,10,7,8,12,11]
-const routeActions=new Map(adminRoutes.map(i=>[i,()=>go(i)]))
+const routeActions=new Map(adminRoutes.map(i=>[i,()=>go(i,true)]))
 function present(){
  const routes=db.signedOut?[]:auth?adminRoutes:memberRoutes
  return {play:playMode?playModel():null,view:currentView(),identity:db.signedOut?'':auth?'管理員':memberName(db.user),admin:auth,

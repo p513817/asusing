@@ -106,7 +106,7 @@ h2{font-size:22px}
 
 body{letter-spacing:.025em}
 button{min-height:44px;transition:background-color .18s,transform .18s}
-button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #af432c;outline-offset:3px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #af432c;outline-offset:2px}
 
 .wrap{width:min(1180px,92%)}
 header{border:none}

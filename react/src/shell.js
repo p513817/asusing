@@ -106,7 +106,7 @@ const narrow=matchMedia('(max-width:760px)')
 let menuMotion=null
 const menuPreference=matchMedia('(prefers-reduced-motion: reduce)')
 menuPreference.addEventListener?.('change',()=>{menuMotion?.revert();menuMotion=null})
-function toggleSide(open=!document.body.classList.contains('expanded')){
+function toggleSide(open=!document.body.classList.contains('expanded'),restoreFocus=true){
  open=auth&&narrow.matches&&open
  document.body.classList.toggle('expanded',open)
  menuMotion?.revert()
@@ -125,12 +125,12 @@ function toggleSide(open=!document.body.classList.contains('expanded')){
  $('mobile').setAttribute('aria-expanded',String(open))
  {
  for(const el of document.querySelectorAll('header,main'))el.inert=open
- if(auth&&narrow.matches)$(open?'collapse':'mobile').focus({preventScroll:true})
+ if(auth&&narrow.matches&&(open||restoreFocus))$(open?'collapse':'mobile').focus({preventScroll:true})
  }
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.open&&document.body.classList.contains('expanded'))toggleSide(false)})
 narrow.addEventListener('change',()=>{
- if(!closeVersionPage)toggleSide(false)
+ if(!closeVersionPage&&document.body.classList.contains('expanded'))toggleSide(false,false)
 })
 const paths=['M3 10L12 3L21 10V21H15V14H9V21H3Z','M3 5H21V21H3ZM3 10H21M8 3V7M16 3V7','M4 21V18Q4 13 10 13T16 18V21M10 4a3 3 0 1 0 .01 0M16 6Q22 9 16 12M18 14Q22 15 21 21','M9 17V5L20 3V15M9 17a3 3 0 1 1-3-3H9M20 15a3 3 0 1 1-3-3H20','M4 4H20V20H4ZM8 12L11 15L17 8','M3 9H8L20 4V19L8 14H3ZM6 14L8 21H12L10 15']
 const routeScroll = new Map()
@@ -146,7 +146,24 @@ document.addEventListener('touchend',e=>{
  if(start.clientX-end.clientX>64 && Math.abs(start.clientY-end.clientY)<32)toggleSide(false)
 },{passive:true})
 document.addEventListener('touchcancel',()=>{drawerTouch=null},{passive:true})
-function go(i){if(db.signedOut)return account();if(auth&&!leaveEditor(true,()=>go(i)))return;if(!auth&&![0,1,7,3].includes(i))i=0;if(auth&&i===2)i=8;if(auth&&i===4)i=9;if(i===3&&page!==3)eventTab=null;studioMotion.cancelExit();if(!auth&&(db.off.includes(db.user)||db.retired.includes(db.user))){return signOut()}if(document.body.classList.contains('expanded'))toggleSide(false);routeScroll.set(page,app.scrollTop);modal.close();page=auth&&i===0?6:!auth&&i===6?0:i;render();app.scrollTop=routeScroll.get(page)||0}
+function go(i,fromNav=false){
+ if(db.signedOut)return account()
+ if(auth&&!leaveEditor(true,()=>go(i,fromNav)))return
+ if(!auth&&![0,1,7,3].includes(i))i=0
+ if(auth&&i===2)i=8
+ if(auth&&i===4)i=9
+ if(i===3&&page!==3)eventTab=null
+ studioMotion.cancelExit()
+ if(!auth&&(db.off.includes(db.user)||db.retired.includes(db.user)))return signOut()
+ if(document.body.classList.contains('expanded'))toggleSide(false,false)
+ routeScroll.set(page,app.scrollTop)
+ modal.close()
+ page=auth&&i===0?6:!auth&&i===6?0:i
+ render()
+ app.scrollTop=routeScroll.get(page)||0
+ // Navigation moves reading and tab order to the destination. Dismissal returns to the trigger.
+ if(fromNav)app.focus?.({preventScroll:true})
+}
 const adminFilters={tables:{},calendar:{}}
 function clearAdminFilters(){
  routeScroll.clear()
