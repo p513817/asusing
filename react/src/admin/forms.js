@@ -19,34 +19,59 @@ function formGridProgress(i,closed){
  const label='已填 '+filled+' 人，應填 '+total+' 人'
  return '<span data-value="'+state+'" title="'+label+'"><span class="formCounts">'+summary+'</span><span class="responseRatio" role="img" aria-label="'+label+'">已填 '+filled+'/'+total+' 人</span></span>'
 }
+// Negative IDs only exist in the combined grid. Persisted poll and course indices stay untouched.
 function formsPage(){
  const list=ids().filter(i=>questions(i).length&&allowed(db.courses[i][3])&&!meta(i).cancel)
+ if(auth){
+  const legacy=db.polls.map((_,i)=>i).filter(i=>canPoll(i)).sort((a,b)=>Number(ended(a))-Number(ended(b))||deadlineFor(a).localeCompare(deadlineFor(b)))
+  list.push(...legacy.map(i=>-i-1))
+ }
  return (auth?'':adminHeading('我的表單'))+table(auth?[pickHead,'表單','對象','期限','狀態','操作']:['表單','對象','期限','狀態','操作'],list.map(i=>{
- const a=meta(i),t=db.courses[i][1]
- const closed=formClosed(i)?(a.until&&a.until<taipeiDay()?'已截止':'未開放'):''
- const response=auth?formGridProgress(i,closed):closed||(answerOf(i)?'已填寫':'待填寫')
- const row=[esc(t),badge(db.courses[i][3]),a.until||'不限',response,auth?gridAction('查看回覆','survey('+i+')')+gridAction('編輯','build('+i+')'):formClosed(i)?'—':btn(answerOf(i)?'查看回答':'填寫','survey('+i+')','btn')]
- return auth?[pickCell(t,i),...row]:row
- }),auth?list.map(i=>openCall('form',i)):null)+(auth?bulkBar('forms',[['複製','copyForm','','one'],['匯出回覆','exportForm','','one'],['刪除所選','removeForms','removeSelected']]):'')
+  if(i<0){
+   const p=-i-1,[title,,,,until,scope]=db.polls[p],total=pollAudience(p).size,count=pollTotal(p)
+   const state=ended(p)?'已截止':'進行中'
+   const progress='<span data-value="'+state+'"><span class="formCounts">'+state+' · '+count+' 人已投</span><span class="responseRatio" aria-label="已投 '+count+' 人，符合資格 '+total+' 人">已投 '+count+'/'+total+' 人</span></span>'
+   return [pickCell(title,i),esc(title),badge(scope||'all'),until||'不限',progress,gridAction('查看結果','openPoll('+p+')')+gridAction('編輯','editLegacyPoll('+p+')','編輯',pollLockReason(p))]
+  }
+  const a=meta(i),t=db.courses[i][1]
+  const closed=formClosed(i)?(a.until&&a.until<taipeiDay()?'已截止':'未開放'):''
+  const response=auth?formGridProgress(i,closed):closed||(answerOf(i)?'已填寫':'待填寫')
+  const row=[esc(t),badge(db.courses[i][3]),a.until||'不限',response,auth?gridAction('查看回覆','survey('+i+')')+gridAction('編輯','build('+i+')'):formClosed(i)?'—':btn(answerOf(i)?'查看回答':'填寫','survey('+i+')','btn')]
+  return auth?[pickCell(t,i),...row]:row
+ }),auth?list.map(i=>i<0?openCall('poll',-i-1):openCall('form',i)):null)+(auth?bulkBar('forms',[['複製','copyForm','','one'],['匯出回覆','exportForm','','one'],['刪除所選','removeForms','removeSelected']]):'')
 }
-function copyForm(list){build(list[0],true)}
-function exportForm(list){exportAnswers(list[0])}
+function copyForm([i]){
+ if(i>=0)return build(i,true)
+ const [title,max,opts,,,scope]=db.polls[-i-1]
+ const question={title,kind:max===1?'單選':'複選',opts,must:true,...(max>1?{max}:{})}
+ build(-1,true,true,taipeiDay(),{id:'poll:'+(-i-1),title,scope,question})
+}
+function exportForm([i]){
+ if(i>=0)return exportAnswers(i)
+ const p=-i-1
+ csv('投票統計',[['選項','票數'],...pollCounts(p)])
+}
 function removeForms(list){
- const replies=list.reduce((n,i)=>n+submissions(i).length,0),kept=list.some(i=>!meta(i).standalone)
- const body=nameList(list,i=>db.courses[i][1])+'。將移除題目與 '+replies+' 份回覆。'+(kept?'課程問卷的原課程會保留。':'')+deletionImpact('form',list)+'\n此操作無法復原。'
+ const forms=list.filter(i=>i>=0),polls=list.filter(i=>i<0).map(i=>-i-1)
+ const replies=forms.reduce((n,i)=>n+submissions(i).length,0)
+ const body=nameList(list,i=>i<0?db.polls[-i-1][0]:db.courses[i][1])+'。'+
+  (forms.length?'將移除題目與 '+replies+' 份回覆。課程本身會保留。':'')+
+  (polls.length?'舊投票將隱藏，已投的票會保留。':'')+deletionImpact('form',forms)+deletionImpact('poll',polls)
  ask('移除 '+list.length+' 份表單',body,()=>{
-  const selected=new Set(list)
+  const selected=new Set(forms)
   db.answers=db.answers.filter(x=>!selected.has(x.i))
-  for(const i of list){
+  for(const i of forms){
    db.courses[i][5]=[]
    if(meta(i).standalone)meta(i).removed=true
   }
+  for(const p of polls)db.polls[p][8]=true
   pruneDeletedLinks(db)
  },'確認移除')
 }
-function exportAnswers(i){csv('課程回覆',[['填寫人',...questions(i).map(q=>q.title)],...submissions(i).map(r=>[meta(i).anon?'匿名':memberName(r.u),...r.values.map(v=>v.join('、'))])])}
+function exportAnswers(i){csv('表單回覆',[['填寫人',...questions(i).map(q=>q.title)],...submissions(i).map(r=>[meta(i).anon?'匿名':memberName(r.u),...r.values.map(v=>v.join('、'))])])}
 function formSettings(x){
- return '<fieldset class="formSettings"><legend>開放時間與填寫設定</legend>'+field('開始日','start',x.start,'date')+field('截止日（含當天）','until',x.until,'date')+'<label><input type="checkbox" name="once" '+(x.once?'checked':'')+'> 送出後鎖定回答</label><label><input type="checkbox" name="anon" '+(x.anon?'checked':'')+' '+(x.lock?'disabled':'')+'> 統計及匯出隱藏姓名</label></fieldset>'
+ return '<fieldset class="formSettings"><legend>開放時間與填寫設定</legend>'+field('開始日','start',x.start,'date')+field('截止日（含當天）','until',x.until,'date')+'<label><input type="checkbox" name="once" '+(x.once?'checked':'')+'> 送出後鎖定回答</label><label><input type="checkbox" name="anon" '+(x.anon?'checked':'')+' '+(x.lock?'disabled':'')+'> 統計及匯出隱藏姓名</label>'+
+  '<label><input type="checkbox" name="shareResults" '+(x.shareResults?'checked':'')+'>允許學員查看投票統計</label><small class="shareHelp">送出後或截止後可查看單選、複選票數。其他回答與姓名不公開。</small></fieldset>'
 }
 function validDateValue(value){
  return typeof value==='string'&&/^\d{4}-\d\d-\d\d$/.test(value)&&Number.isFinite(Date.parse(value))&&
@@ -97,7 +122,7 @@ function schedule(i,row,f,copy,standalone,locked){
  const idx=i<0||copy?db.courses.length:i
  db.courses[idx]=row
  db.details[idx]={...db.details[idx],links,standalone,sections,practice:f.get('practice')?.trim()||'',start,until,
-  once:!!f.get('once'),anon:locked?meta(i).anon:!!f.get('anon'),from,to,teacherIds:f.getAll('teacherIds'),tentative:f.get('tentative')==='1',place:f.get('place')?.trim()||''}
+  shareResults:standalone&&!!f.get('shareResults'),once:!!f.get('once'),anon:locked?meta(i).anon:!!f.get('anon'),from,to,teacherIds:f.getAll('teacherIds'),tentative:f.get('tentative')==='1',place:f.get('place')?.trim()||''}
  if(!standalone&&(targets.length||peers(db.relations||[],'course:'+idx).size))replaceRelations('course:'+idx,targets)
  if(!save()){
   db.courses=previous.courses

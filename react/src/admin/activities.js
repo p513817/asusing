@@ -49,7 +49,7 @@ function eventEdit(i=-1,date=shows[i]?.[0]||taipeiDay(),copy=false){
  const s=shows[i]||[date,'','all',null,2,'CLUB LIVE','19:00','21:00']
  const eventIndex=i<0||copy?shows.length:i
  const info=editorSection('活動資訊',field('名稱','name',s[1],'text','required maxlength="40"')+'<div class="lessonPair">'+field('日期','d',date,'date','required min="'+demoConfig.calendar.start+'" max="'+demoConfig.calendar.end+'"')+picker(s[2])+'</div><div class="scheduleFields"></div><label>說明<textarea name="desc" rows="4">'+esc(s[9]||'')+'</textarea></label>')
- const related=editorSection('相關項目','<p>第一個投票是活動的主要投票（一個投票只能當一場活動的主要投票），第一份獨立表單是連結表單，學員須同時符合活動與表單的群組。其餘項目為一般關聯，提供雙向入口。</p>'+relationBox('event:'+eventIndex,'extraRelation'))
+ const related=editorSection('相關項目','<p>第一份表單會連結到活動，學員須同時符合活動與表單的群組。其餘項目為一般關聯，提供雙向入口。</p>'+relationBox('event:'+eventIndex,'extraRelation'))
  editorPage(copy?'複製活動':i<0?'新增活動':'編輯活動',info+related,f=>{
  const d=f.get('d'),a=f.get('a'),b=f.get('b'),name=f.get('name').trim()
  if(!name)return editorError('name','請填寫活動名稱。')
@@ -96,7 +96,7 @@ function removeNews(list){
 function noticeFields(row){
  const categories=[...new Set(['公告','課程','活動','投票','社務',row[1]])]
  const options=categories.map(k=>'<option'+(k===row[1]?' selected':'')+'>'+esc(k)+'</option>').join('')
- const groups=[['課程',ids().map(j=>'course:'+j)],['活動',shows.map((_,j)=>'event:'+j)],['投票',db.polls.map((_,j)=>'poll:'+j)],['個人資訊',['class']]]
+ const groups=[['課程',ids().map(j=>'course:'+j)],['活動',shows.map((_,j)=>'event:'+j)],['表單',[...ids().filter(i=>questions(i).length).map(i=>'form:'+i),...db.polls.map((_,j)=>'poll:'+j)]],['個人資訊',['class']]]
  const links=groups.map(([label,keys])=>{
   const items=keys.map(key=>{
    const target=noticeTarget(key)
@@ -132,18 +132,41 @@ function pollLockReason(i){
  return ended(i)?'投票已截止，無法編輯。':''
 }
 function pollEditable(i){return !pollLockReason(i)}
-function newPoll(i=-1){
+function pollOptions(text){
+ const lines=text.split(/\r?\n/).map(line=>line.trim()).filter(Boolean)
+ const options=[...new Set(lines)]
+ const duplicate=options.length!==lines.length
+ return {options,duplicate,summary:'共 '+options.length+' 個選項'+(duplicate?'（有重複）':'')}
+}
+function editLegacyPoll(i){
  if(!auth)return
- const reason=i>=0?pollLockReason(i):''
+ const reason=pollLockReason(i)
  if(reason)return window.studio?.showNotice?.(reason,'warning')
- const x=i<0?null:db.polls[i]
- editorPage(x?'編輯投票':'新增投票','<section class="editorSection wide"><h3>投票內容</h3>'+field('問題','q',x?x[0]:'','text','required')+'<label>選項，每行一個<textarea required name="opts" rows="5">'+(x?esc(x[2].join('\n')):'')+'</textarea></label><div class="lessonPair">'+picker(x?x[5]||'all':'all')+field('可選項數','max',x?x[1]:1,'number','required min="1"')+'</div>'+field('截止日','end',x?x[4]||taipeiDay():taipeiDay(),'date','required min="'+taipeiDay()+'"')+'</section>',f=>{
- if(i>=0&&!pollEditable(i))return fail('投票已有人參與或已截止，無法編輯。')
- const opts=f.get('opts').split(/\r?\n/).map(x=>x.trim()).filter(Boolean),n=+f.get('max'),t=f.get('q').trim()
- if(!t||opts.length<2||new Set(opts).size!==opts.length||n>opts.length)return fail('請至少提供兩個不同選項，並確認可選數量。')
- const row=[t,n,opts,opts.map(()=>0),f.get('end'),f.get('scope')]
- if(x)db.polls[i]=[...row,...x.slice(6)];else db.polls.push(row)
- commit('投票已儲存',{saved:{label:'投票',keys:[x?i:db.polls.length-1]}})
- },x?'儲存投票':'建立投票')
+ const x=db.polls[i]
+ const initial=x[2].join('\n')
+ editorPage('編輯投票','<section class="editorSection wide"><h3>投票內容</h3>'+field('問題','q',x[0],'text','required')+
+ '<label><span class="flex"><span id="pollOptionsLabel">選項，每行一個</span><span id="pollCount" class="count" role="status" aria-atomic="true">'+pollOptions(initial).summary+'</span></span>'+
+ '<textarea required name="opts" rows="5" aria-labelledby="pollOptionsLabel" aria-describedby="pollCount">'+esc(initial)+'</textarea></label>'+
+ '<div class="lessonPair">'+picker(x[5]||'all')+field('每人最多可選幾項','max',x[1],'number','required min="1"')+'</div>'+
+ field('截止日','end',x[4]||taipeiDay(),'date','required min="'+taipeiDay()+'"')+'</section>',f=>{
+ if(!pollEditable(i))return fail('投票已有人參與或已截止，無法編輯。')
+ const {options:opts,duplicate}=pollOptions(f.get('opts'))
+ const t=f.get('q').trim(),fields=$('desk').elements
+ if(!t)return fieldError(fields?.q,'請填寫投票問題。')
+ if(duplicate)return fieldError(fields?.opts,'請修改或刪除重複的選項。')
+ if(opts.length<2)return fieldError(fields?.opts,'請至少填寫 2 個選項，每行一個。')
+ const max=Number(f.get('max'))
+ if(!Number.isInteger(max)||max<1)return fieldError(fields?.max,'每人可選項數須為 1 以上的整數。')
+ if(max>opts.length)return fieldError(fields?.max,'目前只有 '+opts.length+' 個選項，每人最多可選 '+opts.length+' 項。',fields?.opts)
+ if(!validDateValue(f.get('end'))||f.get('end')<taipeiDay())return fieldError(fields?.end,'投票截止日請選擇今天或之後的日期。')
+ const row=[t,max,opts,opts.map(()=>0),f.get('end'),f.get('scope')]
+ db.polls[i]=[...row,...x.slice(6)]
+ commit('投票已儲存',{saved:{label:'表單',keys:[-i-1]}})
+ },'儲存投票')
+ const count=$('pollCount')
+ $('desk').elements?.opts.addEventListener('input',event=>{
+  const {summary}=pollOptions(event.target.value)
+  if(count.textContent!==summary)count.textContent=summary
+ })
 }
 

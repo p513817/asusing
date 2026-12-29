@@ -122,7 +122,7 @@ function Participation({tasks}:{tasks:Task[]}){
   const pages=Math.ceil(rows.length/pageSize),index=Math.min(page,Math.max(0,pages-1))
   return <section className="plot participation">
     <div className="plotHead"><h2>參與狀況</h2>
-      <div className="plotSwitch">{['全部','表單','投票','活動'].map(k=>
+      <div className="plotSwitch">{['全部','表單','活動'].map(k=>
         <button key={k} aria-pressed={kind===k} onClick={()=>{setKind(k);setPage(0)}}>{k}</button>)}</div>
     </div>
     <div className="plotRows">

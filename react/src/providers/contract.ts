@@ -8,6 +8,7 @@ export type Question = {
   title: string
   kind: '單選' | '複選' | '簡答' | '短文字' | '日期' | '連結' | '下拉' | '評分'
   opts: string[]
+  max?: number
   must: boolean
 }
 export type Course = readonly [

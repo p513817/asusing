@@ -1,4 +1,4 @@
-const adminNames={0:'總覽',1:'行事曆',3:'活動管理',4:'投票管理',5:'公告管理',7:'課程管理',8:'學員管理',9:'表單管理',10:'請假管理',11:'設定',12:'老師管理'}
+const adminNames={0:'總覽',1:'行事曆',3:'活動管理',5:'公告管理',7:'課程管理',8:'學員管理',9:'表單管理',10:'請假管理',11:'設定',12:'老師管理'}
 const adminPages={3:activityAdmin,5:bulletins,7:lessonAdmin,8:students,9:formsPage,10:leaveAdmin,11:settings,12:teacherAdmin}
 const extraIcons={8:'M3 5H21V19H3ZM7 10H11M7 14H17',9:'M5 3H19V21H5ZM8 8H16M8 12H16M8 16H13',10:'M4 5H20V21H4ZM8 3V7M16 3V7M8 14L11 17L16 11',11:'M4 6H20M4 12H20M4 18H20M9 4V8M16 10V14M8 16V20',12:'M2 9L12 4L22 9L12 14ZM6 11V16Q12 21 18 16V11M22 9V16'}
 function btn(label,click,cls=''){return '<button class="'+cls+'" onclick="'+click+'">'+label+'</button>'}
@@ -23,7 +23,6 @@ function adminHeader(page,editor){
  let actions,menuLabel
  switch(page){
   case 3: actions=[action('新增活動',()=>eventEdit())];break
-  case 4: actions=[action('新增投票',()=>newPoll())];break
   case 5: actions=[action('發布公告',()=>edit())];break
   case 7:
    menuLabel='新增或匯入課程'
@@ -33,7 +32,7 @@ function adminHeader(page,editor){
    menuLabel='新增學員或群組'
    actions=[action('批次新增學員',bulkAdd,'users'),action('新增群組',()=>manageGroup(),'group')]
    break
-  case 9: actions=[action('新增獨立表單',()=>build(-1,false,true))];break
+  case 9: actions=[action('新增表單',()=>build(-1,false,true))];break
   case 1:case 10: actions=[];break
   case 12: actions=[action('新增老師',()=>editTeacher())];break
   default:return
@@ -57,8 +56,7 @@ function table(head,rows,opens=null,months=[],attributes=[]){
  if(!rows.length){
   const hints={
    學員:db.groups.length?'此群組尚無學員。可使用「批次新增學員」加入學員。':'請先新增群組，再加入學員。',
-   投票:'尚未建立投票。可從右下角「新增投票」設定題目及選項。',
-   表單:auth?'尚未建立表單。可從右下角「新增獨立表單」新增問卷。':'目前沒有可填寫的表單。',
+   表單:auth?'尚未建立表單。可從右下角「新增表單」建立問卷或投票。':'目前沒有可填寫的表單。',
    標題:'尚未發布公告。可從右下角「發布公告」撰寫第一則公告。'
   }
   const field=head.find(name=>Object.hasOwn(hints,name))
@@ -67,13 +65,13 @@ function table(head,rows,opens=null,months=[],attributes=[]){
  // Header cells may hold markup (a select-all checkbox); the mobile card label uses the text only.
  const label=x=>String(x).replace(/<[^>]*>/g,'')
  // The first identifying column becomes the card title on phones.
- const primary=head.findIndex(x=>['學員','老師','課程','活動','表單','投票','標題','名稱'].includes(label(x)))
+ const primary=head.findIndex(x=>['學員','老師','課程','活動','表單','標題','名稱'].includes(label(x)))
  if(window.studio?.mountGrid&&auth&&(head[0]===pickHead||head[0]===pickHeadMembers||page===10&&opens)){
   const member=page===8
   const kind=({3:'events',7:'courses',8:'members',10:'leaves',12:'teachers'})[page]
   const preferences=adminFilters.tables[page]??={}
   const roster=member?{groups:db.labels,active:activeGroup,change:filterGroup,manage:manageGroup}:undefined
-  const remove=({3:removeShows,4:removePolls,5:removeNews,7:removeCourses,9:removeForms})[page]
+  const remove=({3:removeShows,5:removeNews,7:removeCourses,9:removeForms})[page]
   const extraActions=member?studentActions:page===12?teacherActions:
    remove?id=>[{label:'刪除',icon:'remove',run:()=>remove([Number(id)])}]:undefined
   pendingSheet={nearest:kind==='courses'?openNearest:undefined,exportRows:kind==='courses'?exportCourses:undefined,
@@ -100,7 +98,7 @@ function bulkRun(button){
  const list=bulkIds()
  if(!auth||!list.length)return
  // Resolved at click time so every page's handler can live in its own file.
- ;({enableTeachers,disableTeachers,removeTeachers,removeCourses,copyCourse,exportCourses,cancelCourses,restoreCourses,removeForms,copyForm,exportForm,removePolls,removeShows,pinNews,unpinNews,removeNews,reviewLeaves})[button.dataset.fn](list)
+ ;({enableTeachers,disableTeachers,removeTeachers,removeCourses,copyCourse,exportCourses,cancelCourses,restoreCourses,removeForms,copyForm,exportForm,removeShows,pinNews,unpinNews,removeNews,reviewLeaves})[button.dataset.fn](list)
 }
 function bulkIds(){return [...app.querySelectorAll('.pickRow:checked')].map(x=>+x.value)}
 // Header controls reflect visible rows only. Hidden checks stay in the batch.
@@ -142,6 +140,7 @@ function bulkChange(){
   pinNews:i=>!db.news[i][4],unpinNews:i=>db.news[i][4]
  }
  for(const button of bar.querySelectorAll('.bulkAct')){
+  if(button.dataset.fn==='exportForm')button.textContent=marked[0]?.value<0?'匯出票數':'匯出回覆'
   const applies=actions[button.dataset.fn]
   button.hidden=button.dataset.only==='one'?marked.length!==1:!!applies&&!marked.some(row=>applies(+row.value))
  }
@@ -273,10 +272,10 @@ function dashboard(){
   const total=enrolled(i).length
   return {kind:'表單',name:db.courses[i][1],total,count:total-missing(i).length,date:meta(i).until,open:()=>survey(i)}
  })
- const pending=tasks.reduce((sum,item)=>sum+item.total-item.count,0)
  db.polls.forEach(([name],i)=>{
-  if(canPoll(i)&&!ended(i))tasks.push({kind:'投票',name,total:pollAudience(i).size,count:pollTotal(i),date:deadlineFor(i),open:()=>openPoll(i)})
+  if(canPoll(i)&&!ended(i))tasks.push({kind:'表單',name,total:pollAudience(i).size,count:pollTotal(i),date:deadlineFor(i),open:()=>openPoll(i)})
  })
+ const formCount=tasks.length,pending=tasks.reduce((sum,item)=>sum+Math.max(0,item.total-item.count),0)
  shows.forEach((s,i)=>{
   if(s[10]||showPhase(s)!==1)return
   const eligible=new Set(db.groups.flatMap((users,k)=>!s[2]||s[2]==='all'||s[2]===db.codes[k]?users:[]).filter(u=>!db.off.includes(u)))
@@ -291,7 +290,7 @@ function dashboard(){
    {title:'在籍學員',value:groups.reduce((n,g)=>n+g.people,0),note:'共 '+groups.length+' 班',open:()=>{activeGroup=-1;adminFilters.tables[8]={};go(8)}},
    {title:'近期課程',value:upcoming.length,note:upcoming.length?'下一堂 '+db.courses[upcoming[0]][0].slice(5).replace('-','/'):'尚無安排',open:openUpcomingCourses},
    {title:'待確認請假',value:pendingLeaves().length,note:'查看紀錄',open:()=>{adminFilters.tables[10]={};go(10)}},
-   {title:'未填人次',value:pending,note:forms.length+' 份進行中',open:()=>{adminFilters.tables[9]={};go(9)}}
+   {title:'未填人次',value:pending,note:formCount+' 份進行中',open:()=>{adminFilters.tables[9]={};go(9)}}
   ]}
 }
 function courseIssues(i,conflicts,now=clubNow()){

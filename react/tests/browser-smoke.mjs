@@ -3,6 +3,8 @@ import {checkDialogs} from './dialogs.mjs'
 import {checkTermDashboard} from './term-dashboard.mjs'
 import {checkHeaders} from './headers.mjs'
 import {checkCourseFiles} from './course-files.mjs'
+import {checkEditorValidation} from './editor-validation.mjs'
+import {checkFormResults} from './form-results.mjs'
 import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { once } from 'node:events'
@@ -31,6 +33,8 @@ try {
   const engine = (process.argv[2] ?? process.env.BROWSER) === 'webkit' ? webkit : chromium
   browser = await engine.launch()
   const url = 'http://127.0.0.1:' + server.address().port + '/club/'
+  await checkEditorValidation(browser,url)
+  await checkFormResults(browser,url)
   await checkDialogs(browser,url)
   await checkHeaders(browser,url)
   await checkLoginStats(browser,url)
@@ -751,8 +755,8 @@ async function checkSessionSafety(browser,url){
       return [saved,JSON.parse(localStorage.getItem(key)).term,authenticate('Demo01','Demo01')]
     }),[false,'分頁驗證','其他分頁已更新資料。請先保留未送出的內容，再重新整理此頁。'])
     await other.close()
-    await page.evaluate(()=>newPoll())
-    await page.fill('#desk [name=q]','尚未完成')
+    await page.evaluate(()=>build(-1,false,true))
+    await page.fill('#desk.editorPage [name=title]','尚未完成')
     const profile=page.locator('#profile')
     await profile.press('Enter')
     assert.equal(await profile.getAttribute('aria-expanded'),'true')
@@ -760,7 +764,7 @@ async function checkSessionSafety(browser,url){
     await page.getByText('繼續編輯',{exact:true}).click()
     await page.locator('dialog[open]').waitFor({state:'hidden'})
     await page.locator('#profile[aria-expanded=false]').waitFor()
-    assert.equal(await page.inputValue('#desk [name=q]'),'尚未完成')
+    assert.equal(await page.inputValue('#desk.editorPage [name=title]'),'尚未完成')
     await profile.click()
     await page.locator('#modal').getByText('切換帳號',{exact:true}).click()
     await page.fill('#loginUser','Demo01')
@@ -769,7 +773,7 @@ async function checkSessionSafety(browser,url){
     await page.getByText('繼續編輯',{exact:true}).click()
     await page.locator('dialog[open]').waitFor({state:'hidden'})
     assert.ok(await page.evaluate(()=>auth&&editor.dirty))
-    assert.equal(await page.inputValue('#desk [name=q]'),'尚未完成')
+    assert.equal(await page.inputValue('#desk.editorPage [name=title]'),'尚未完成')
     await page.evaluate(()=>authenticate('Demo01','Demo01'))
     await page.getByText('放棄變更',{exact:true}).click()
     await page.waitForFunction(()=>!auth&&db.user==='Demo01'&&!editor)
@@ -780,7 +784,7 @@ async function checkSessionSafety(browser,url){
     await page.waitForFunction(()=>db.signedOut)
     assert.ok(await page.evaluate(()=>{
       authenticate('DemoStaff','DemoStaff')
-      newPoll()
+      build(-1,false,true)
       return !editor.dirty&&allowEditorClose()
     }))
     await page.goto(url+'?demo=play&scene=open')
@@ -867,7 +871,7 @@ async function checkMobileQuestionRemoval(browser,url){
   try{
     await page.goto(url+'?demo=play')
     await page.evaluate(()=>go(9))
-    await page.getByRole('button',{name:'新增獨立表單'}).tap()
+    await page.getByRole('button',{name:'新增表單'}).tap()
     const add=page.getByRole('button',{name:/新增問題/})
     const cards=page.locator('#questions .qbox')
     // Touch browsers may keep :hover matched after a tap.
@@ -979,7 +983,7 @@ async function checkAdminGrid(browser,url){
     assert.ok(await p.locator('#bulkBar').isHidden())
     await p.locator('.flowEmpty button').click()
     assert.ok(await p.locator('.pickRow').count()>0)
-    for(const i of [7,12,3,9,4]){
+    for(const i of [7,12,3,9]){
      await p.evaluate(i=>go(i),i)
      await openGridMenu(p)
      await p.locator('.grid-sort').click()
@@ -1196,7 +1200,7 @@ async function checkPlayground(browser,url){
   await page.locator('.scheduleConfirm .btn').click()
   await page.waitForURL(url+'?demo=play&scene=full')
   let tableTop
-  for(const [section,count] of [[7,41],[3,5],[4,3],[5,5],[9,1],[8,20],[12,8],[10,2]]){
+  for(const [section,count] of [[7,41],[3,5],[5,5],[9,4],[8,20],[12,8],[10,2]]){
     await page.evaluate(i=>go(i),section)
     await page.locator('.adminGrid tbody tr').first().waitFor()
     assert.equal(await page.getByLabel('每頁',{exact:true}).inputValue(),'10')
@@ -1216,12 +1220,12 @@ async function checkPlayground(browser,url){
       assert.ok(await list.locator('.accountLight[aria-label="啟用"]').first().isVisible())
       assert.equal(await list.locator('td[data-label="狀態"]:visible').count(),0)
     }
-    if(section===4){
-      const poll=list.locator('tr[data-list="投票"]:visible').first()
+    if(section===9){
+      const poll=list.locator('tr[data-row="row:-2"]:visible').first()
       assert.ok(await poll.locator('.accountLight[aria-label="進行中"]').isVisible())
       assert.equal(await poll.locator('.responseRatio').innerText(),'已投 3/20 人')
-      const deadline=await poll.locator('[data-label="截止日"]').boundingBox()
-      const votes=await poll.locator('[data-label="已投"]').boundingBox()
+      const deadline=await poll.locator('[data-label="期限"]').boundingBox()
+      const votes=await poll.locator('[data-label="狀態"]').boundingBox()
       assert.ok(Math.abs(deadline.y-votes.y)<2 && deadline.x+deadline.width<=votes.x)
     }
     if(section===5){
@@ -1284,8 +1288,8 @@ async function checkPlayground(browser,url){
         await page.keyboard.press('Escape')
         await menu.waitFor({state:'detached'})
         assert.ok(await actions.evaluate(el=>document.activeElement===el))
-        if(section===4){
-          await actions.click()
+        if(section===9){
+          await list.locator('tr[data-row="row:-2"] .rowMore').click()
           const locked=menu.getByRole('button',{name:'編輯'})
           assert.ok(await locked.isDisabled())
           await locked.press('Enter')
@@ -1427,14 +1431,14 @@ async function checkPlayground(browser,url){
   await page.waitForURL(url+'?demo=play&scene=changes')
   await page.setViewportSize({width:390,height:844})
   assert.deepEqual((await lights(10)).sort(),['已撤回','已確認','待確認'].sort())
-  assert.deepEqual(await lights(9),['未開放'])
+  assert.deepEqual(await lights(9),['未開放','進行中','進行中','已截止'])
   await page.evaluate(()=>go(7))
   await page.getByLabel('每頁',{exact:true}).selectOption('50')
   await page.locator('.adminGrid tbody tr').filter({hasText:'已取消'}).first().waitFor()
   for(const scene of ['deadline','live']){
     await page.goto(url+'?demo=play&scene='+scene)
     const live=scene==='live'
-    assert.deepEqual(await lights(9),[live?'已截止':'進行中'])
+    assert.deepEqual(await lights(9),live?['已截止','進行中','已截止','已截止']:['進行中','進行中','進行中','已截止'])
     const events=await lights(3)
     assert.equal(events.includes('進行中'),live)
     assert.ok(events.includes('開放報名')&&events.includes('已結束'))

@@ -179,12 +179,9 @@ dialog.gridDialog[open]{width:min(420px,100% - 28px);max-height:88dvh;padding:0;
 .adminGrid .responseRatio{display:none}
 @media(max-width:800px){
  .adminGrid .sheet tr[data-participation]{align-content:flex-start;gap:5px;padding-bottom:10px}
- .adminGrid .sheet tr[data-participation] td:is([data-label="對象"],[data-label="截止日"],[data-label="期限"],[data-label="已投"],[data-label="狀態"]){
+ .adminGrid .sheet tr[data-participation] td:is([data-label="對象"],[data-label="截止日"],[data-label="期限"],[data-label="狀態"]){
   font-size:13px;color:var(--muted);letter-spacing:0;font-variant-numeric:tabular-nums;white-space:nowrap
  }
- .adminGrid .sheet tr[data-list="投票"] td[data-label="狀態"],
- .adminGrid .sheet tr[data-participation] td[data-label="已投"]:before,
- .adminGrid .pollVotes{display:none}
  .adminGrid .sheet tr[data-participation] :is(.scope,.responseRatio,td[data-label="期限"],td[data-label="截止日"]){
   display:inline-flex;align-items:center;gap:4px;margin:0;
   background:var(--tag-soft);color:var(--tag-ink);white-space:nowrap

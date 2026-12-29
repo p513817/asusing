@@ -41,7 +41,7 @@ function relationItems() {
  for (const i of ids()) {
   const row = db.courses[i]
   if (canCourse(i)) add('course', i, row[1],row[0],row[3])
-  if (questions(i).length && allowed(row[3]) && (auth || (!meta(i).cancel && linkedVisible(i) && (!formClosed(i) || answerOf(i))))) add('form', i, row[1],row[0],row[3])
+  if (formAccessible(i)) add('form', i, row[1],row[0],row[3])
  }
  for (const row of visibleShows()) add('event', shows.indexOf(row), row[1],row[0],row[2])
  db.polls.forEach((row, i) => { if (canPoll(i)) add('poll', i, row[0],row[4],row[5]) })
@@ -77,7 +77,7 @@ function relationLink(item,source) {
  }else if(kind==='form'){
   const filled=!auth&&answerOf(i),until=meta(i).until
   context=filled?'已填寫':until?until.slice(5).replace('-','/')+' 截止':questions(i).length+' 題'
-  action=auth?'查看回覆（'+submissions(i).length+'）':filled?'查看我的回答':'填寫表單'
+  action=auth?'查看回覆（'+submissions(i).length+'）':filled?'查看我的回答':formClosed(i)?'查看投票統計':'填寫表單'
   run=(!auth&&formClosed(i)?'readReply(':'survey(')+i+')'
  }
  return '<button type="button" class="relationLink" data-source="'+source+'" data-target="'+item.key+'" onclick="'+run+'">'+
@@ -148,13 +148,14 @@ function relationChip(item,field){
   '<button type="button" aria-label="移除 '+esc(item.title)+'" onclick="removeRelation(this)">×</button></span>'
 }
 // Course and event editors share this component. An event's primary poll and linked form show up as ordinary chips.
+function relationGroup(kind){return kind==='poll'?'form':kind}
 function relationBox(key,field){
  const items=relationItems(),kind=key.split(':')[0]
  const fixed=peers(intrinsicRelations(),key),selected=peers(db.relations||[],key),courseEditor=field==='courseRelation'
  const linked=[...new Set([...(kind==='event'?fixed:[]),...selected])].map(k=>items.get(k)).filter(item=>item&&item.kind!==kind&&!(courseEditor&&fixed.has(item.key)))
- const count=k=>linked.filter(item=>item.kind===k).length
+ const count=k=>linked.filter(item=>relationGroup(item.kind)===k).length
  return '<div class="relationBox" data-key="'+key+'" data-field="'+field+'"'+(kind==='event'?' data-primary="1"':'')+'><div class="relationChips" aria-live="polite">'+linked.map(item=>relationChip(item,field)).join('')+'</div>'+
-  '<div class="relationActions">'+Object.keys(relationKinds).filter(k=>k!==kind).map(k=>'<button type="button" onclick="openRelationDialog(this,&quot;'+k+'&quot;)">＋ '+relationKinds[k]+'<span data-count="'+k+'">'+(count(k)?' · '+count(k):'')+'</span></button>').join('')+'</div></div>'
+  '<div class="relationActions">'+Object.keys(relationKinds).filter(k=>k!==kind&&k!=='poll').map(k=>'<button type="button" onclick="openRelationDialog(this,&quot;'+k+'&quot;)">＋ '+relationKinds[k]+'<span data-count="'+k+'">'+(count(k)?' · '+count(k):'')+'</span></button>').join('')+'</div></div>'
 }
 function relationValues(box){return Array.from(box.querySelectorAll('.relationChip input:checked'),x=>x.value)}
 // In an event editor the first poll is its primary poll and the first standalone form its linked form.
@@ -167,7 +168,7 @@ function markPrimary(box){
 }
 function refreshRelationBox(box){
  for(const span of box.querySelectorAll('[data-count]')){
-  const n=Array.from(box.querySelectorAll('.relationChip[data-kind="'+span.dataset.count+'"]')).length
+  const n=Array.from(box.querySelectorAll('.relationChip')).filter(chip=>relationGroup(chip.dataset.kind)===span.dataset.count).length
   span.textContent=n?' · '+n:''
  }
  markPrimary(box)
@@ -175,7 +176,7 @@ function refreshRelationBox(box){
 }
 function setRelationChips(box,kind,values){
  const items=relationItems()
- for(const chip of Array.from(box.querySelectorAll('.relationChip[data-kind="'+kind+'"]')))chip.remove()
+ for(const chip of Array.from(box.querySelectorAll('.relationChip')))if(relationGroup(chip.dataset.kind)===kind)chip.remove()
  box.querySelector('.relationChips').insertAdjacentHTML('beforeend',values.filter(v=>items.has(v)).map(v=>relationChip(items.get(v),box.dataset.field)).join(''))
  refreshRelationBox(box)
 }
@@ -183,7 +184,7 @@ function setRelationChips(box,kind,values){
 function setRelations(form,field,values){
  const box=form.querySelector('.relationBox[data-field="'+field+'"]')
  if(!box)return
- for(const k of Object.keys(relationKinds))setRelationChips(box,k,values.filter(v=>v.startsWith(k+':')))
+ for(const k of new Set(Object.keys(relationKinds).map(relationGroup)))setRelationChips(box,k,values.filter(v=>relationGroup(v.split(':')[0])===k))
 }
 function removeRelation(button){
  const box=button.closest('.relationBox')
@@ -217,11 +218,11 @@ function relationRowBoxes(){return Array.from(modal.querySelectorAll('.pickRel')
 function openRelationDialog(button,kind){
  const box=button.closest('.relationBox'),key=box.dataset.key
  const fixed=peers(intrinsicRelations(),key),chosen=new Set(relationValues(box)),courseEditor=box.dataset.field==='courseRelation'
- const list=[...relationItems().values()].filter(item=>item.kind===kind&&!(courseEditor&&fixed.has(item.key)))
+ const list=[...relationItems().values()].filter(item=>relationGroup(item.kind)===kind&&!(courseEditor&&fixed.has(item.key)))
  relationPick={box,kind}
  const head=['<label class="pickTarget"><input type="checkbox" class="pickAllRel" aria-label="全選" onchange="relationAll(this)"></label>','名稱','日期','群組']
  const rows=list.map(item=>['<label class="pickTarget"><input type="checkbox" class="pickRel" aria-label="選取 '+esc(item.title)+'" value="'+item.key+'" '+(chosen.has(item.key)?'checked':'')+' onchange="relationChange()"></label>',
-  esc(item.title)+(courseEditor?relationPreview(item):''),esc(item.date||'—'),esc(item.group||'—')])
+  esc(item.title)+(item.kind==='poll'?'（舊投票）':'')+(courseEditor?relationPreview(item):''),esc(item.date||'—'),esc(item.group||'—')])
  pop('選擇'+relationKinds[kind],searchableItems(relationKinds[kind],head,rows)+
   '<div class="relationDialogFooter"><button id="createRelated" type="button" onclick="newRelated(&quot;'+kind+'&quot;)">＋ 新增'+relationKinds[kind]+'</button><span id="relationTotal" role="status"></span><button type="button" onclick="studioMotion.dismiss()">取消</button><button type="button" class="btn" onclick="applyRelationPick()">完成</button></div>')
  modal.className='wide'
@@ -264,8 +265,8 @@ function newRelated(kind){
  setRelationChips(pick.box,pick.kind,relationRowBoxes().filter(x=>x.checked).map(x=>x.value))
  relationPick=null
  modal.close()
- openChildEditor({course:()=>build(),event:()=>eventEdit(),poll:()=>newPoll(),form:()=>build(-1,false,true)}[kind],kind)
- const field=$('desk')?.querySelector('[name="'+({event:'name',poll:'q'}[kind]||'title')+'"]')
+ openChildEditor({course:()=>build(),event:()=>eventEdit(),form:()=>build(-1,false,true)}[kind],kind)
+ const field=$('desk')?.querySelector('[name="'+({event:'name'}[kind]||'title')+'"]')
  if(field&&name){
   field.value=name
   field.dispatchEvent(new Event('input',{bubbles:true}))
@@ -275,7 +276,7 @@ function newRelated(kind){
 function linkNewRelated(box,kind,before){
  const added=[...relationItems().values()].filter(item=>item.kind===kind&&!before.has(item.key)).map(item=>item.key)
  if(!added.length)return
- setRelationChips(box,kind,[...relationValues(box).filter(v=>v.startsWith(kind+':')),...added])
+ setRelationChips(box,kind,[...relationValues(box).filter(v=>relationGroup(v.split(':')[0])===kind),...added])
  box.querySelector('.pendingRelation')?.remove()
  box.insertAdjacentHTML('beforeend','<p class="pendingRelation" role="status">'+relationKinds[kind]+'已建立，儲存此頁後才會連結。</p>')
 }

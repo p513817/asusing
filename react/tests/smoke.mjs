@@ -112,7 +112,7 @@ removeCourses([0]);submit({})
 check(!peers(db.relations,'course:0').size&&!db.news[0][5]&&shows[0][11]===audienceForm,'remove course links without deleting related content')
 restoreClubState(linkedFixture)
 db.news[0][5]='poll:'+eventPoll
-removePolls([eventPoll]);submit({})
+removeForms([-eventPoll-1]);submit({})
 check(shows[0][3]===null&&!db.news[0][5]&&shows[0][11]===audienceForm,'remove primary poll and announcement links only')
 restoreClubState(linkedFixture)
 db.news[0][5]='event:0'
@@ -123,17 +123,26 @@ check(!canPoll(eventPoll)&&!peers(db.relations,'course:0').has('event:0')&&enrol
 check(!db.news[0][5]&&!peers(intrinsicRelations(),'event:0').size,'deleted event has no active links')
 const editablePoll=db.polls.length
 db.polls.push(['改前問題',2,['甲','乙','丙'],[0,0,0],'2099-01-01','all'])
-go(4);check(pollEditable(editablePoll)&&!pollEditable(0)&&app.innerHTML.includes('newPoll('+editablePoll+')')&&app.innerHTML.includes('aria-disabled="true"'),'only untouched open polls are editable')
-newPoll(editablePoll);check(editor&&$('adminPage').textContent==='編輯投票'&&app.innerHTML.includes('改前問題')&&app.innerHTML.includes('丙'),'poll editor prefilled')
+go(4);check(pollEditable(editablePoll)&&!pollEditable(0)&&app.innerHTML.includes('editLegacyPoll('+editablePoll+')')&&app.innerHTML.includes('aria-disabled="true"'),'only untouched open polls are editable')
+editLegacyPoll(editablePoll);check(editor&&$('adminPage').textContent==='編輯投票'&&app.innerHTML.includes('改前問題')&&app.innerHTML.includes('丙'),'poll editor prefilled')
+const datePoll={q:'成果發表日期',scope:'jp',opts:'2027/12/02,\n2027/12/09,\n2027/12/15,\n2027/12/23',max:5,end:'2027-04-10'}
+check(app.innerHTML.includes('共 3 個選項')&&app.innerHTML.includes('name="max" value="2"'),'show the initial count and saved limit')
+submit({...datePoll,q:'  '})
+check(editor&&$('err').textContent.includes('投票問題'),'blank poll question')
+submit({...datePoll,opts:'甲\n  \n'})
+check(editor&&$('err').textContent.includes('至少填寫 2 個選項'),'empty lines are not options')
+submit({...datePoll,opts:'甲\n 甲 \n乙'})
+check(editor&&$('err').textContent.includes('重複'),'duplicate options after trimming')
+check(db.polls[editablePoll][0]==='改前問題','invalid edits preserve the original poll')
 submit({q:'改後問題',scope:'jp',opts:'一\n二',max:1,end:'2099-02-02'})
-check(db.polls[editablePoll][0]==='改後問題'&&db.polls[editablePoll][2].length===2&&db.polls[editablePoll][5]==='jp'&&db.polls[editablePoll][3].length===2&&!editor,'save edited poll in place')
+check(db.polls[editablePoll][0]==='改後問題'&&db.polls[editablePoll][1]===1&&db.polls[editablePoll][2].length===2&&db.polls[editablePoll][5]==='jp'&&db.polls[editablePoll][3].length===2&&!editor,'save edited poll in place and update its limit')
 db.votes[db.groups[0][0]+':'+editablePoll]=[0];check(!pollEditable(editablePoll),'poll with votes is locked')
-newPoll(editablePoll);check(!editor,'locked poll opens no editor')
+editLegacyPoll(editablePoll);check(!editor,'locked poll opens no editor')
 db.polls.splice(editablePoll,1);delete db.votes[db.groups[0][0]+':'+editablePoll]
 const removablePoll=db.polls.length
 db.polls.push(['可刪投票',1,['甲','乙'],[0,0],'','all']);db.relations.push(['poll:'+removablePoll,'course:0'])
 go(4);check(app.innerHTML.includes('可刪投票')&&app.innerHTML.includes('pickAllRows')&&app.innerHTML.includes('id="bulkBar"'),'poll table has selection and bulk bar')
-removePolls([removablePoll]);check(modal.innerHTML.includes('可刪投票')&&modal.innerHTML.includes('已投的票會保留'),'explain poll deletion')
+removeForms([-removablePoll-1]);check(modal.innerHTML.includes('可刪投票')&&modal.innerHTML.includes('已投的票會保留'),'explain poll deletion')
 submit({})
 check(!canPoll(removablePoll)&&!app.innerHTML.includes('可刪投票')&&!peers(db.relations,'course:0').has('poll:'+removablePoll)&&!relationItems().has('poll:'+removablePoll),'delete poll hides it and clears its links')
 // Every admin table shares the row preview and the bulk bar; extra actions live in the bar, not on the row.
@@ -276,9 +285,38 @@ check(!db.off.includes('Ada'),'failed edit keeps data')
 localStorage.setItem=write
 toggleStudents(false);check(db.off.includes('Ada'),'retry disables');login('Ada');check(auth,'disabled login')
 toggleStudents(true);login('Ada');check(myClass()==='en','enabled login')
-login('DemoStaff');newPoll();submit({q:'new vote',scope:'jp',opts:'yes\nno',max:1,end:'2027-01-05'})
-login('Demo01');check(!canPoll(3),'poll visibility')
-login('Demo19');check(canPoll(3),'poll access')
+login('DemoStaff');build(-1,false,true)
+const beforePollCount=db.polls.length,sharedForm=db.courses.length
+let limit='5'
+const sharedQuestion=(kind,title,opts='')=>({querySelector:s=>({value:({'.qt':title,'.qk':kind,'textarea':opts,'.choiceLimit':limit})[s],checked:true})})
+$('questions').children=[sharedQuestion('複選','成果發表日期',datePoll.opts),sharedQuestion('短文字','留言')]
+const surveySettings={title:'日期調查',day:'2026-12-18',shareResults:'on',scope:'jp',once:'on',anon:'on'}
+submit(surveySettings)
+check(editor&&db.courses.length===sharedForm&&$('err').textContent.includes('最多可選 4 項'),'explain the maximum instead of reporting missing options')
+for(limit of ['0','-1','1.5']){
+ submit(surveySettings)
+ check(editor&&$('err').textContent.includes('整數'),'invalid form limit '+limit)
+}
+limit='2'
+submit(surveySettings)
+check(!editor&&db.polls.length===beforePollCount&&questions(sharedForm)[0].max===2,'new votes use forms')
+login('Demo01');check(!formAccessible(sharedForm)&&!formStats(sharedForm).length,'form group restriction')
+login('Demo19');check(formAccessible(sharedForm)&&!formStats(sharedForm).length,'wait for submission before revealing counts')
+const choices=datePoll.opts.split('\n')
+survey(sharedForm)
+submit({a0:choices,a1:['secret']})
+check(!answerOf(sharedForm)&&$('err').textContent.includes('最多可選 2'),'recheck limit on submission')
+submit({a0:[choices[0],choices[0]],a1:['secret']})
+check(!answerOf(sharedForm),'reject duplicate choices')
+submit({a0:choices.slice(0,2),a1:['secret']})
+const publicCounts=formStats(sharedForm)
+check(publicCounts.length===1&&publicCounts[0].options[0].count===1&&!/secret|Demo19|留言/.test(JSON.stringify(publicCounts)),'share only choice totals')
+meta(sharedForm).shareResults=false
+check(!formStats(sharedForm).length,'opt out of sharing')
+meta(sharedForm).shareResults=true
+meta(sharedForm).until='2026-12-17'
+login('Demo01');check(!formStats(sharedForm).length,'closed results remain group restricted')
+login('Demo19')
 signup(demoData.events.length);check(db.rsvp[demoData.events.length].includes('Demo19'),'registration')
 signup(demoData.events.length);check(!db.rsvp[demoData.events.length].length,'withdraw')
 login('DemoStaff')
@@ -300,7 +338,7 @@ courseState(count+1);submit({})
 check(meta(count+1).cancel&&canCourse(count+1),'cancel keeps the course')
 courseState(count+1);submit({})
 check(!meta(count+1).cancel,'restore a cancelled course')
-check(JSON.parse(localStorage.getItem(key)).answers.length===2,'saved responses')
+check(JSON.parse(localStorage.getItem(key)).answers.length===3,'saved responses including the shared form')
 const flags=new Set()
 app.classList={toggle(k,on){if(on)flags.add(k);else flags.delete(k)},remove(k){flags.delete(k)},add(k){flags.add(k)}}
 app.querySelectorAll=()=>[{}]

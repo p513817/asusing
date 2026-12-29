@@ -117,13 +117,13 @@ function currentView(){
  if(auth&&editor)return {kind:'admin',html:editorHtml()}
  if(page===1)return calendarModel()
  if(auth&&page===6)return dashboard()
- if(auth)return {kind:'admin',html:(adminPages[page]||polls)()}
+ if(auth)return {kind:'admin',html:(adminPages[page]||formsPage)()}
  if(page===3)return eventModel()
  if(page===7)return {kind:'courses',
   lessons:db.courses.map((_,i)=>i).filter(canCourse).map(lessonInfo).sort((a,b)=>lessonStart(a.i)-lessonStart(b.i))}
  return homeModel()
 }
-const memberRoutes=[0,1,7,3],adminRoutes=[0,1,7,8,12,3,9,4,10,5,11]
+const memberRoutes=[0,1,7,3],adminRoutes=[0,1,7,8,12,3,9,10,5,11]
 const routeActions=new Map(adminRoutes.map(i=>[i,()=>go(i)]))
 function present(){
  const routes=db.signedOut?[]:auth?adminRoutes:memberRoutes

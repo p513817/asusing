@@ -79,11 +79,12 @@ export async function checkHeaders(browser,url){
     assert.equal(await page.locator('.aboutClub h3').innerText(),'關於 ASUSING')
     assert.equal(await page.locator('.card:has(.settingList) .versionInfo').count(),0)
     await checkVersion(true)
+    assert.equal(await page.locator('#nav').getByText('投票管理').count(),0)
     await page.evaluate(()=>go(4))
-    await page.getByRole('button',{name:'新增投票',exact:true}).tap()
-    await page.getByRole('heading',{name:'新增投票',level:1}).waitFor()
+    await page.getByRole('button',{name:'新增表單',exact:true}).tap()
+    await page.getByRole('heading',{name:'新增表單',level:1}).waitFor()
     await page.locator('#desk .editorFooter').getByText('取消').tap()
-    await page.getByRole('heading',{name:'投票管理',level:1}).waitFor()
+    await page.getByRole('heading',{name:'表單管理',level:1}).waitFor()
 
     for(const width of [320,390,761,1440]){
       await page.setViewportSize({width,height:800})
@@ -115,7 +116,7 @@ export async function checkHeaders(browser,url){
         for(const [section,title,open] of [
           [7,'新增課程',()=>build()],[7,'編輯課程',()=>build(0)],[7,'複製課程',()=>build(0,true)],
           [9,'新增表單',()=>build(-1,false,true)],[9,'編輯表單',()=>build(form)],[9,'複製表單',()=>build(form,true)],
-          [4,'新增投票',()=>newPoll()],[4,'編輯投票',()=>newPoll(poll)],
+          [9,'編輯投票',()=>editLegacyPoll(poll)],
           [3,'新增活動',()=>eventEdit()],[3,'編輯活動',()=>eventEdit(0)],[3,'複製活動',()=>eventEdit(0,undefined,true)],
           [5,'發布公告',()=>edit()],[5,'編輯公告',()=>edit(false,0)],
           [12,'新增老師',()=>editTeacher()],[12,'編輯老師',()=>editTeacher(0)],[8,'批次新增學員',()=>bulkAdd()]

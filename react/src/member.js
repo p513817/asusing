@@ -18,7 +18,7 @@ function rows(n){return db.news.slice(0,n).map(([d,k,t],i)=>'<button class="row"
 function news(){return heading('公告欄')+rows(db.news.length)}
 function noticeTarget(link){
  if(link==='class')return {label:'我的班級',title:'',open:i=>ownClass(()=>{noticeView(i);modal.querySelector('.noticeLink')?.focus()},'返回公告')}
- const match=/^(course|event|poll):(\d+)$/.exec(link)
+ const match=/^(course|event|poll|form):(\d+)$/.exec(link)
  if(!match)return null
  const [,kind,id]=match,j=Number(id)
  if(kind==='course'&&canCourse(j)&&!meta(j).cancel){
@@ -29,6 +29,7 @@ function noticeTarget(link){
   const s=shows[j]
   return {label:'活動',title:s[1],date:s[0],open:()=>openEventDetails(s)}
  }
+ if(kind==='form'&&formAccessible(j))return {label:'表單',title:db.courses[j][1],date:meta(j).until,open:()=>openRelation(link)}
  if(kind==='poll'&&db.polls[j]&&canPoll(j))return {label:'投票',title:db.polls[j][0],open:()=>openPoll(j)}
  return null
 }

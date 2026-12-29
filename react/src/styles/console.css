@@ -214,6 +214,26 @@ dialog.editor #desk :is(input,textarea,select,.addQ){scroll-margin-block:86px ca
 .editorSection>p{margin:0 0 10px;color:var(--muted);font-size:14px}
 .formSettings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;margin:0 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;min-width:0}
 .formSettings legend{padding:0 6px;font-weight:600;color:var(--active)}
+.formSettings .shareHelp{grid-column:1/-1;color:var(--muted);font-size:14px;line-height:1.5}
+.questionFields .limitPanel{display:grid;grid-template-rows:1fr;opacity:1}
+.questionFields .limitPanel[inert]{grid-template-rows:0fr;opacity:0;filter:blur(2px)}
+.limitPanel>div{min-height:0;overflow:clip;overflow-clip-margin:5px}
+.limitPanel label{display:flex;align-items:center;gap:10px;padding-top:8px}
+#desk .limitPanel .choiceLimit{width:6em;margin:0;min-height:44px;font-size:16px}
+@media(prefers-reduced-motion:no-preference){
+ .questionFields .limitPanel{transition:grid-template-rows .35s cubic-bezier(.215,.61,.355,1),opacity .35s cubic-bezier(.215,.61,.355,1),filter .35s cubic-bezier(.215,.61,.355,1)}
+}
+.formResults section+section{border-top:1px solid var(--line);margin-top:22px;padding-top:20px}
+.formResults h3{margin:0;overflow-wrap:anywhere}
+.formResults p,.choiceProgress{color:var(--muted);font-size:14px;margin:6px 0}
+.resultOption{margin-top:16px}
+.resultOption>div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.resultOption span{overflow-wrap:anywhere}
+.resultOption strong{white-space:nowrap;color:var(--active);font-variant-numeric:tabular-nums;font-size:14px}
+.resultTrack{margin-top:6px;border-radius:6px;background:var(--tag-soft);overflow:hidden}
+.resultFill{height:8px;background:var(--active);border-radius:inherit}
+#desk .qbox .option:has(input:disabled){color:var(--muted);border-style:dashed}
+.resultButton{min-height:44px;color:var(--active);font-weight:600;text-decoration:underline;text-underline-offset:4px}
 .relationPreview{display:block;margin:0 0 8px 26px;color:var(--muted);line-height:1.5}
 .editorPage .editorFooter{position:sticky;bottom:0;z-index:3;display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:4px;padding:12px 0 calc(12px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--line)}
 .editorPage .editorFooter .feedback{flex:1;margin:0}

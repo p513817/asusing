@@ -99,7 +99,7 @@ export function sheetModel(spec:Sheet):Grid{
     if(months[i])month=months[i]
     const state=values['狀態']
     let statusChanged=false
-    if(state&&preferences&&(kind==='leaves'||kind==='members'||kind==='teachers'||labels[primary]==='投票'||labels[primary]==='表單')){
+    if(state&&preferences&&(kind==='leaves'||kind==='members'||kind==='teachers'||labels[primary]==='表單')){
       const key=kind==='leaves'?JSON.stringify([values['學員'],values['日期'],values['課程']]):pick??String(i)
       next.set(key,state)
       if(flashes<6&&previous?.has(key)&&previous.get(key)!==state){
@@ -402,9 +402,9 @@ export function AdminDataTable({grid}:{grid:Grid}){
       const form=primary==='表單'&&item.pick!==undefined
       const formState=['未開放','已截止'].includes(item.values['狀態'])?item.values['狀態']:'進行中'
       const account=columnVisibility['狀態']===false?null:form?formState:
-        (member||kind==='teachers'||kind==='events'||kind==='leaves'||primary==='投票')?item.values['狀態']:null
+        (member||kind==='teachers'||kind==='events'||kind==='leaves')?item.values['狀態']:null
       const pin=item.values['置頂']
-      return <tr key={row.id} data-row={row.id} data-status-changed={item.statusChanged||undefined} data-pinned={pin?pin==='置頂':undefined} data-participation={form||primary==='投票'||undefined} data-list={kind||primary} hidden={!visible.has(row.id)} data-month={month||undefined} className={member?'':'openable'}
+      return <tr key={row.id} data-row={row.id} data-status-changed={item.statusChanged||undefined} data-pinned={pin?pin==='置頂':undefined} data-participation={form||undefined} data-list={kind||primary} hidden={!visible.has(row.id)} data-month={month||undefined} className={member?'':'openable'}
         onClick={e=>{if(!(e.target as Element).closest('button,a,input,select,textarea,label,summary'))e.currentTarget.querySelector<HTMLButtonElement>('.rowOpen')?.click()}}>
         {(cards&&member?[...labels,'操作']:labels).map((label,j)=>label==='置頂'||(sameAccounts&&label==='帳號')||columnVisibility[label]===false?null:label===primary?
           <td key={label} className="primary" data-label={label} aria-description={pin}>

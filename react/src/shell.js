@@ -57,7 +57,7 @@ function returnDetail(index=detailTrail.length-1){
  studioMotion.restorePager(frame.pager)
  modal.scrollTop=frame.top
  if(frame.content)frame.content.scrollTop=frame.offset
- if(frame.link.dataset.target?.startsWith('poll:')){
+ if(/^(poll|form):/.test(frame.link.dataset.target)){
   const item=relationItems().get(frame.link.dataset.target)
   if(item){
    const template=document.createElement('template')
@@ -146,7 +146,7 @@ document.addEventListener('touchend',e=>{
  if(start.clientX-end.clientX>64 && Math.abs(start.clientY-end.clientY)<32)toggleSide(false)
 },{passive:true})
 document.addEventListener('touchcancel',()=>{drawerTouch=null},{passive:true})
-function go(i){if(db.signedOut)return account();if(auth&&!leaveEditor(true,()=>go(i)))return;if(!auth&&![0,1,7,3].includes(i))i=0;if(auth&&i===2)i=8;if(i===3&&page!==3)eventTab=null;studioMotion.cancelExit();if(!auth&&(db.off.includes(db.user)||db.retired.includes(db.user))){return signOut()}if(document.body.classList.contains('expanded'))toggleSide(false);routeScroll.set(page,app.scrollTop);modal.close();page=auth&&i===0?6:!auth&&i===6?0:i;render();app.scrollTop=routeScroll.get(page)||0}
+function go(i){if(db.signedOut)return account();if(auth&&!leaveEditor(true,()=>go(i)))return;if(!auth&&![0,1,7,3].includes(i))i=0;if(auth&&i===2)i=8;if(auth&&i===4)i=9;if(i===3&&page!==3)eventTab=null;studioMotion.cancelExit();if(!auth&&(db.off.includes(db.user)||db.retired.includes(db.user))){return signOut()}if(document.body.classList.contains('expanded'))toggleSide(false);routeScroll.set(page,app.scrollTop);modal.close();page=auth&&i===0?6:!auth&&i===6?0:i;render();app.scrollTop=routeScroll.get(page)||0}
 const adminFilters={tables:{},calendar:{}}
 function clearAdminFilters(){
  routeScroll.clear()

@@ -49,7 +49,7 @@ flowchart TD
 | --- | --- |
 | 啟動、資料遷移、登入狀態 | `src/seed.js`、`src/boot.js`、`src/session.js` |
 | 管理總覽 | `src/admin/overview.js` 整合課表、班級、師資、排程衝突與參與紀錄，`src/TermDashboard.tsx` 呈現圖表和清單入口。`src/seed.js` 為舊快照補上 `termRange`（含首尾日期），與 `term` 一起透過既有狀態儲存。切換日期只影響統計，不重建資料。 |
-| 管理清單 | `src/AdminDataTable.tsx`、`src/styles/admin-grid.css`、`src/admin/overview.js`。TanStack Table v9 負責篩選、排序、欄位、分頁與勾選。八個管理頁共用表格及手機精簡清單，海報卡片保留於學員端。學員管理保留最近登入欄位。關聯選擇彈窗保留輕量表格。 |
+| 管理清單 | `src/AdminDataTable.tsx`、`src/styles/admin-grid.css`、`src/admin/overview.js`。TanStack Table v9 負責篩選、排序、欄位、分頁與勾選。七個管理頁共用表格及手機精簡清單，海報卡片保留於學員端。學員管理保留最近登入欄位。關聯選擇彈窗保留輕量表格。 |
 | 畫面與導覽 | `src/index.tsx`、`src/Member.tsx`、`src/Views.tsx`、`src/model.ts`、`src/presenter.js` |
 | 權限與儲存 | `src/providers/contract.ts`、`src/providers/mockProvider.ts`、`src/services/index.ts` |
 | 登入、課程與活動邏輯 | `src/services/authService.ts`、`courseService.ts`、`activityService.ts` |
@@ -164,5 +164,7 @@ npm run preview
 - 驗收重點為登入與登出、切換角色、分組可見性、換月、請假與撤回、報名填歌、投票、草稿還原及儲存失敗。保留富士山列車視覺，支援減少動態效果。
 - 正式部署只發布 `react/dist/` 的 `index.html`。展示站另以 `npm run build:demo` 輸出 `react/dist-demo/`，包含 HTML 和兩個 JavaScript 檔。開發伺服器與測試在記憶體組裝展示版，不寫入正式目錄。
 - 其他規格見 [功能規格](react/SPEC.md)。若文件與程式不一致，先核對所用分支、建置腳本與測試，再更新文件。
+
+新投票使用獨立表單的單選及複選題。題目的 `max` 是選填的複選上限，`db.details[i].shareResults` 預設關閉。學員的統計視窗由 `questionnaire.js` 檢查填寫資格及開放條件後，僅傳入選擇題與彙總數據給 `FormResults.tsx`。Mock 仍將完整回覆存在瀏覽器，正式服務須於伺服器驗證權限及彙總。舊投票保留 `db.polls`、`db.votes` 與原始索引，僅在管理表格以負數區分。公告可連結 `form` 和既有的 `poll`。
 
 展示版將跨類型關聯存於 db.relations。每筆保存兩端的類型與既有陣列索引，雙向讀取。舊資料缺少欄位時視為空集合。活動原有的投票與表單連結依原欄位即時計算。舊版課程內建的問卷在載入時由 splitLessonSurveys 一次性轉成獨立表單：題目與回覆搬到新列，保存 db.surveySplit 標記避免重複轉換，並以 db.relations 連結回原課程。讀取時依目前角色及目標狀態篩選。

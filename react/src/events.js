@@ -26,13 +26,15 @@ function onlineItems(){
   const x=meta(i)
   if(x.cancel||!x.standalone||!questions(i).length||!allowed(db.courses[i][3])||linkedForms.has(i))continue
   const phase=x.start&&x.start>today?1:x.until&&x.until<today?2:0
-  items.push({id:'form:'+i,group:db.courses[i][3],phase,label:'問卷',title:db.courses[i][1],due:phase===1?x.start:x.until,state:phase===1?'未開放':answerOf(i)?'已填寫':phase===2?'已截止':'待填寫',open:phase===0?()=>survey(i):answerOf(i)?()=>readReply(i):null})
+  items.push({id:'form:'+i,group:db.courses[i][3],phase,label:'問卷',title:db.courses[i][1],due:phase===1?x.start:x.until,state:phase===1?'未開放':answerOf(i)?'已填寫':phase===2?'已截止':'待填寫',open:phase===0?()=>survey(i):answerOf(i)||canSeeResults(i)?()=>readReply(i):null})
  }
  return items.sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999'))
 }
 function readReply(i){
+ if(auth||!formAccessible(i))return
  const r=answerOf(i)
- if(r&&linkedVisible(i)&&allowed(db.courses[i][3]))pop('我的回答','<h3>'+esc(db.courses[i][1])+'</h3>'+questions(i).map((q,j)=>'<p>'+esc(q.title)+'　'+esc(r.values[j].join('、')||'未填')+'</p>').join('')+relationSection('form',i))
+ if(!r)return viewFormStats(i)
+ pop('我的回答','<h3>'+esc(db.courses[i][1])+'</h3>'+statsButton(i)+questions(i).map((q,j)=>'<p>'+esc(q.title)+'　'+esc(r.values[j].join('、')||'未填')+'</p>').join('')+relationSection('form',i))
 }
 function filterEvents(k){
  eventTab=k;render()
@@ -68,7 +70,7 @@ function activityGroups(){
 }
 function onlineCard(t){
  const isVote=t.label==='票選'
- const action=isVote?(t.state==='待投票'?'前往投票':'查看結果'):(t.state==='已填寫'?'查看我的回答':'填寫問卷')
+ const action=isVote?(t.state==='待投票'?'前往投票':'查看結果'):t.phase===2&&t.state==='已截止'?'查看投票統計':(t.state==='已填寫'?'查看我的回答':'填寫問卷')
  const date=t.due?esc(t.due.replaceAll('-','/'))+(t.phase===1?' 開放':' 截止'):'未設截止日'
  return {date:t.due||'',id:t.id,title:t.title,scope:scopeInfo(t.group),caption:'線上'+t.label,
   info:'<div>'+gigIcon('date')+date+'</div><div>'+gigIcon('vote')+t.state+'</div>',
