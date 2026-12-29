@@ -52,7 +52,8 @@ function Comparison({title,items,modes}:{title:string;items:(Group|Teacher)[];mo
   const value=(row:Group|Teacher)=>'people' in row?mode?ratio(row.done,row.total):row.people:mode?row.minutes:row.total
   const sorted=items.slice().sort((a,b)=>value(b)-value(a))
   const max=mode&&items.length&&'people' in items[0]?1:sorted.length?value(sorted[0]):0
-  const filtered=sorted.filter(row=>row.name.toLowerCase().includes(query.toLowerCase().trim()))
+  const searchable=title==='班級'&&items.length>pageSize
+  const filtered=searchable?sorted.filter(row=>row.name.toLowerCase().includes(query.toLowerCase().trim())):sorted
   const pages=Math.ceil(filtered.length/pageSize),index=Math.min(page,Math.max(0,pages-1))
   return <section className="plot comparison">
     <div className="plotHead"><h2>{title}</h2><div className="plotSwitch">
@@ -70,10 +71,10 @@ function Comparison({title,items,modes}:{title:string;items:(Group|Teacher)[];mo
       {!filtered.length&&<p>{items.length?'找不到符合的名稱':'尚無資料'}</p>}
     </MotionPlot>
     <div className="plotFoot">
-      {items.length>pageSize?<label><Search aria-hidden="true" size={16}/><input type="search" value={query}
-        aria-label={'搜尋'+title} placeholder={'搜尋'+items.length+(title==='班級'?' 班':' 位老師')}
+      {searchable?<label><Search aria-hidden="true" size={16}/><input type="search" value={query}
+        aria-label="搜尋班級" placeholder={'搜尋 '+items.length+' 班'}
         onChange={e=>{setQuery(e.target.value);setPage(0)}}/></label>:
-        <small>{title==='班級'?'進度含全社課，依課表結束時間計算':'堂數含已排課程，時數只計已結束課程'}</small>}
+        <small>{title==='班級'?'進度含全社課，依課表結束時間計算':'共 '+items.length+' 位老師'}</small>}
       <Pages name={title} count={pages} page={index} change={setPage}/>
     </div>
   </section>

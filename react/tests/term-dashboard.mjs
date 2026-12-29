@@ -66,10 +66,15 @@ export async function checkTermDashboard(browser,url){
    assert.equal(await area.locator('.plotRow').count(),4)
    const height=await area.evaluate(el=>el.offsetHeight)
    await click(name+'下一頁')
-   await area.getByRole('searchbox').fill('測試'+name+'60')
-   assert.equal(await area.locator('.plotRow').count(),1)
+   if(name==='班級'){
+    await area.getByRole('searchbox').fill('測試班級60')
+    assert.equal(await area.locator('.plotRow').count(),1)
+    await area.getByRole('searchbox').fill('')
+   }else{
+    assert.equal(await area.getByRole('searchbox').count(),0)
+    assert.equal(await area.locator('.plotPager span').innerText(),'2 / 17')
+   }
    assert.equal(await area.evaluate(el=>el.offsetHeight),height)
-   await area.getByRole('searchbox').fill('')
    await area.locator('.plotSwitch button').last().press('Enter')
    assert.ok(await area.evaluate(el=>el.scrollWidth<=el.clientWidth))
   }
