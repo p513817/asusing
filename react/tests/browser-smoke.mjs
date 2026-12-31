@@ -124,7 +124,15 @@ try {
         assert.equal(await page.locator('#lf [name]').count(),1)
         const picker=page.getByRole('combobox',{name:'代上學員'})
         await picker.click()
-        await page.locator('[data-choice="Demo10"]').click()
+        // The ninth option starts outside the scrollport while the menu is scaling in.
+        const substituteOption=page.getByRole('option',{name:/^Demo10 ·/})
+        await substituteOption.evaluate(async option=>{
+          const menu=option.closest('.choice__menu')
+          await Promise.all(menu.getAnimations().map(animation=>animation.finished))
+          option.scrollIntoView({block:'center',behavior:'instant'})
+        })
+        await substituteOption.click()
+        assert.equal(await page.locator('#leavePicker .clubChoice').getAttribute('data-value'),'Demo10')
         await page.getByRole('button',{name:'清除代上學員'}).click()
         assert.ok(await picker.evaluate(el=>el===document.activeElement))
         await picker.fill('D10')
