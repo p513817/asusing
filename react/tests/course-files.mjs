@@ -258,7 +258,12 @@ export async function checkCourseFiles(browser,url){
   await p.evaluate(()=>{switchPlayUser('#guest');openCourseFiles()})
   assert.equal(await importPage.count(),0)
   await p.goto(url+'?demo=play')
-  await p.evaluate(()=>go(7))
+  // Switch away before the pending-leave reminder has mounted.
+  await p.evaluate(()=>{
+   switchPlayUser('Demo01')
+   switchPlayUser('')
+   go(7)
+  })
   for(const width of [320,390,768,820,1121,1440]){
    await p.setViewportSize({width,height:760})
    await p.waitForFunction(w=>innerWidth===w,width)
@@ -269,6 +274,7 @@ export async function checkCourseFiles(browser,url){
    if(width>=600)assert.ok(await p.evaluate(()=>document.querySelector('.sheet').getBoundingClientRect().right<=document.querySelector('.fabTrigger').getBoundingClientRect().left))
   }
   await p.locator('.pickRow').first().check()
+  assert.equal(await p.locator('#flowNotice').filter({hasText:'筆請假待確認'}).count(),0)
   await p.getByRole('button',{name:'全選本頁',exact:true}).click()
   assert.equal(await p.locator('.pickRow:checked').count(),10)
   assert.equal((await readSheet(await download(bulkExport))).length,11)

@@ -353,6 +353,7 @@ body.staffMode > #app:has(>.editorPage){display:flex;flex-direction:column;paddi
 :is(#flowNotice,.previewToast) b{border:1.5px solid currentColor;border-radius:50%;width:21px;line-height:21px;text-align:center}
 :is(#flowNotice,.previewToast) button{color:inherit;font-weight:700;min-height:44px;min-width:44px;border-radius:10px}
 @media(hover:hover) and (pointer:fine){#flowNotice button:hover{background:#0001}}
+body [data-sonner-toast]:is([data-removed=true],:empty){pointer-events:none}
 :is(#flowNotice,.previewToast) button:last-child{font-size:20px}
 @media(max-width:600px){
  .studentPreview>.previewToast{inset-inline:12px;margin-inline:auto}

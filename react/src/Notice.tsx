@@ -8,7 +8,7 @@ type Action={label:string;run:()=>void}
 const times={success:3000,info:4000,warning:5000,error:Infinity,loading:Infinity}
 const symbols={success:'✓',info:'i',warning:'!',error:'!',loading:'◌'}
 let sequence=0
-let retire: (()=>void)|undefined
+let active: {id:string;remove:()=>void}|undefined
 
 export function Notices(){
   return <Toaster position="top-right" visibleToasts={1} offset={18} mobileOffset={12} containerAriaLabel="系統通知"/>
@@ -21,11 +21,15 @@ function Message({id,text,kind,action,host}:{id:string;text:string;kind:Kind;act
   const paused=hover||focus
   const close=()=>toast.dismiss(id)
   useLayoutEffect(()=>{
-    // Retire the previous content even if Sonner is still animating its exit.
-    retire?.()
     const remove=()=>{setHidden(true);toast.dismiss(id)}
-    retire=remove
-    return ()=>{if(retire===remove)retire=undefined}
+    // Navigation may dismiss a queued toast before Sonner mounts its content.
+    if(!toast.getToasts().some(item=>item.id===id)){
+      remove()
+      return
+    }
+    active?.remove()
+    active={id,remove}
+    return ()=>{if(active?.id===id)active=undefined}
   },[id])
   useLayoutEffect(()=>{
     if(hidden||!host?.isConnected)return
@@ -35,10 +39,10 @@ function Message({id,text,kind,action,host}:{id:string;text:string;kind:Kind;act
   },[host,hidden,id])
   useEffect(()=>{
     const duration=action&&kind!=='error'?7000:times[kind]
-    if(paused||!Number.isFinite(duration))return
+    if(hidden||paused||!Number.isFinite(duration))return
     const timer=setTimeout(()=>toast.dismiss(id),duration)
     return ()=>clearTimeout(timer)
-  },[paused,kind,action,id])
+  },[hidden,paused,kind,action,id])
   if(hidden)return null
   const message=<div id="flowNotice" data-kind={kind} role={kind==='error'?'alert':'status'}
     // Keep mouse dismissal from moving focus into the toaster and back over a newer edit.
@@ -62,5 +66,5 @@ export function showNotice(text:string,kind:Kind='info',action?:Action,position:
   // A native modal makes the page-level toaster inert.
   const host=document.querySelector<HTMLElement>('dialog[open] [data-notice-host]')
   toast.custom(()=><Message id={id} text={text} kind={kind} action={action} host={host}/>,{id,duration:Infinity,position})
-  return ()=>{toast.dismiss(id)}
+  return ()=>{if(active?.id===id)active.remove();else toast.dismiss(id)}
 }
