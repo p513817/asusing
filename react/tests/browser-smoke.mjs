@@ -1205,13 +1205,11 @@ async function checkPlayground(browser,url){
   const scenes=page.getByRole('combobox',{name:'示範情境'})
   assert.equal(await scenes.locator('optgroup').count(),4)
   assert.equal(await scenes.locator('option').count(),13)
-  assert.equal(await scenes.inputValue(),'term')
+  assert.equal(await scenes.inputValue(),'full')
   assert.ok(await page.locator('.playPanel').evaluate(el=>el.scrollWidth<=el.clientWidth&&el.scrollHeight<=el.clientHeight+1))
-  await scenes.selectOption({label:'完整體驗'})
   assert.match(await page.locator('.sceneInfo').innerText(),/2027-05-20/)
-  await page.locator('.playPanel .btn').click()
-  await page.locator('.scheduleConfirm .btn').click()
-  await page.waitForURL(url+'?demo=play&scene=full')
+  await page.getByRole('button',{name:'繼續體驗'}).click()
+  await page.locator('.playPanel').waitFor({state:'detached'})
   let tableTop
   for(const [section,count] of [[7,41],[3,5],[5,5],[9,4],[8,20],[12,8],[10,2]]){
     await page.evaluate(i=>go(i),section)
@@ -1919,7 +1917,7 @@ async function checkAnnualProgram(browser,url){
   page.setDefaultTimeout(6000)
   const errors=[]
   page.on('pageerror',error=>{errors.push(error.message);console.error(error.message)})
-  await page.goto(url+'?demo=play')
+  await page.goto(url+'?demo=play&scene=term')
   await page.evaluate(()=>go(6))
   for(const width of [320,390,360]){
     await page.setViewportSize({width,height:800})
@@ -2087,7 +2085,7 @@ async function checkAnnualProgram(browser,url){
   }
   await checkMaterials(sections.first(),'0s')
   const desktop=await browser.newPage({viewport:{width:1366,height:844},reducedMotion:'no-preference'})
-  await desktop.goto(url+'?demo=play')
+  await desktop.goto(url+'?demo=play&scene=term')
   await desktop.evaluate(()=>{switchPlayUser('Demo01');course(0)})
   await checkVisibleOutline(desktop.locator('#modal'))
   await checkMaterials(desktop.locator('.lessonOutline').first(),'0.16s')

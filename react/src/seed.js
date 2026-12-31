@@ -106,7 +106,7 @@ const playScenes=[
  {id:'live',category:'狀態變化',label:'活動當天',annual:true,full:true,date:'2027-05-29',hint:'午間合唱正在進行。查看今天三場活動的狀態，並比較昨天截止的暖聲投票和聲部調查。'},
 ]
 const playScene=playMode&&(
- playScenes.find(scene=>scene.id===demoParams.get('scene'))||playScenes.find(scene=>scene.id==='term')
+ playScenes.find(scene=>scene.id===demoParams.get('scene'))||playScenes.find(scene=>scene.id==='full')
 )
 const clubNow=()=>playMode?Date.parse(playScene.date+'T12:00:00+08:00'):Date.now()
 const versionPreview=playScene?.id==='versions'
