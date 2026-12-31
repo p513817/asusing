@@ -28,7 +28,9 @@ function courseMetaRows(i){
  return detailMetaRows(db.courses[i][0],lessonFrom(i),lessonTo(i),defaultRoom(i)||'地點待定','講師',teacherNames(meta(i).teacherIds))
 }
 function courseMeta(i){
- return '<dl class="detailMeta">'+courseMetaRows(i)+'</dl>'+teacherButton(meta(i).teacherIds)
+ const actions=teacherButton(meta(i).teacherIds)+rosterButton(i)
+ return '<dl class="detailMeta">'+courseMetaRows(i)+'</dl>'+
+  (actions?'<div class="coursePeople">'+actions+'</div>':'')
 }
 function course(i,{leaveSubmitted=false}={}){
  if(!canCourse(i))return
@@ -38,8 +40,10 @@ function course(i,{leaveSubmitted=false}={}){
 function courseDetails(i,leaveSubmitted=false,standalone=false){
  const [d,t]=db.courses[i],deadline=new Date(Date.parse(d)-86400000).toISOString().slice(0,10)
  const key=db.user+':'+i,absent=!auth&&db.leave[key]
+ const substitute=substituteDetails(absent)
  const status=absent?'<p class="leaveStatus'+(leaveSubmitted?' flowSuccess':'')+'" role="status"'+
-  (leaveSubmitted?' id="leaveConfirmation" tabindex="-1"':'')+'>請假已送出 · '+(db.review[key]?'管理員已確認':'等待管理員確認')+'</p>':''
+  (leaveSubmitted?' id="leaveConfirmation" tabindex="-1"':'')+'>請假已送出 · '+(db.review[key]?'管理員已確認':'等待管理員確認')+
+  (substitute?'<br>'+substitute:'')+'</p>':''
  const action=auth?'':absent?'<button onclick="cancelLeave('+i+')">撤回請假</button>':
   leaveClosed(d)?'<span class="tag">請假已截止</span>':'<button onclick="leaveForm('+i+')">申請請假</button>'
  const plan=outline(i),{practice,sections=[]}=meta(i)
@@ -59,24 +63,36 @@ function courseDetails(i,leaveSubmitted=false,standalone=false){
 }
 function leaveSummary(i){
  const [date,title]=db.courses[i]
- return '<h3>'+esc(title)+'</h3><p>'+esc(date)+'　'+lessonFrom(i)+' – '+lessonTo(i)+' · '+esc(db.user)+'</p>'
+ return '<h3>'+esc(title)+'</h3><p>'+esc(date)+'　'+lessonFrom(i)+' – '+lessonTo(i)+' · '+esc(memberName(db.user))+'</p>'
 }
-// Keep unsubmitted reasons in this tab only, separate from saved leave records.
+// Keep drafts local to this tab and scoped to the applicant and lesson.
 const leaveDrafts=new Map()
 function leaveForm(i){
  if(auth||!canCourse(i))return
  const user=db.user,k=user+':'+i
  if(leaveClosed(db.courses[i][0])||db.leave[k])return course(i)
+ const draft=leaveDrafts.get(k)
+ const options=substituteOptions(i)
+ let substitute=draft?.substitute||{user:'',name:'',contact:''}
  pop('申請請假',leaveSummary(i)+
   '<form id="lf"><label>請假原因<textarea required maxlength="500" name="why" placeholder="例如出差"></textarea></label>'+
-  '<p>試用請勿輸入真實個資。</p><p id="leaveError" role="alert"></p>'+
+  '<div id="leavePicker"></div><p class="leaveHint">試用請勿輸入真實個資。</p><p id="leaveError" role="alert"></p>'+
   '<div class="leaveActions dialogActions"><button type="button" onclick="course('+i+')">返回課程</button><button class="btn">確認送出</button></div></form>')
  const reason=$('lf').elements?.namedItem('why')
- if(reason){
-  reason.value=leaveDrafts.get(k)||''
-  reason.oninput=()=>reason.value?leaveDrafts.set(k,reason.value):leaveDrafts.delete(k)
-  reason.focus()
+ reason.value=draft?.why||''
+ function updateDraft(){
+  if(reason.value||substitute.user||substitute.name.trim())leaveDrafts.set(k,{why:reason.value,substitute})
+  else leaveDrafts.delete(k)
  }
+ reason.oninput=updateDraft
+ if($('leavePicker')?.nodeType){
+  disposeDialogPanel=window.studio.mountLeavePicker($('leavePicker'),{options,initial:substitute,match:matchSubstitute,change:value=>{
+   substitute=value
+   $('leaveError').textContent=''
+   updateDraft()
+  }})
+ }
+ reason.focus()
  $('lf').onsubmit=e=>{
   e.preventDefault()
   if(auth||db.user!==user||!canCourse(i)||db.leave[k])return
@@ -84,9 +100,26 @@ function leaveForm(i){
   if(leaveClosed(db.courses[i][0]))return fail('已超過請假截止時間，請聯絡管理員。')
   const data=new FormData(e.target),why=String(data.get('why')??'').trim()
   if(!why)return fail('請填寫請假原因。')
+  const name=substitute.name.trim(),match=matchSubstitute(substituteOptions(i),substitute)
+  if(substitute.user&&!match){
+   return fail('這位學員已無法代上，請重新選擇或清除代上學員。')
+  }
+  if(name&&!match){
+   const key=normalizedName(name)
+   if(key===normalizedName(memberName(user)))return fail('代上學員不能是自己。')
+   if(Object.values(db.leave).some(([u,lesson])=>lesson===i&&normalizedName(memberName(u))===key)){
+    return fail('這位學員已請假，請更換代上學員。')
+   }
+  }
   const previous=db.review[k]
   delete db.review[k]
   db.leave[k]=[user,i,why]
+  if(match||name){
+   const person=match?{substitute:match.value}:{name}
+   const contact=substitute.contact.trim()
+   if(!match?.inCourse&&contact)person.contact=contact
+   db.leave[k].push(person)
+  }
   if(!save()){
    delete db.leave[k]
    if(previous!==undefined)db.review[k]=previous
@@ -108,7 +141,7 @@ function cancelLeave(i){
  $('withdrawLeave').onclick=()=>{
   if(auth||!canCourse(i)||k!==db.user+':'+i||db.leave[k]!==entry)return
   const review=db.review[k]
-  ;(db.leaveLog??=[]).push(entry.slice(0,3))
+  ;(db.leaveLog??=[]).push(entry.slice(0,substituteName(entry)?4:3))
   delete db.leave[k]
   delete db.review[k]
   if(!save()){

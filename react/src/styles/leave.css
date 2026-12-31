@@ -1,4 +1,64 @@
 #reviewStatus:empty{display:none}
+.staffMode #mobile{position:relative}
+.staffMode #mobile[aria-description]::after{
+ content:"";position:absolute;top:6px;right:7px;width:9px;height:9px;
+ background:var(--accent);border-radius:50%;box-shadow:0 0 0 2px var(--paper)
+}
+#nav .leaveBadge{
+ position:absolute;right:10px;display:grid;place-items:center;min-width:21px;height:21px;padding-inline:5px;
+ background:var(--accent);color:var(--card);border-radius:12px;font:700 12px/1 system-ui;
+ font-variant-numeric:tabular-nums;letter-spacing:normal;pointer-events:none
+}
+@media(min-width:761px) and (max-width:1050px){
+ .staffMode #side #nav button{grid-template-columns:44px 1fr}
+ #nav .leaveBadge{right:4px}
+}
+#courseTable .sheet td button.courseLeaveCount{
+ min-width:44px;min-height:44px;color:var(--active);font-weight:600;text-decoration:underline;text-underline-offset:3px
+}
+#lf .substituteLabel{display:flex;align-items:center;gap:6px;min-height:44px;margin:4px 0 0}
+#leavePicker small,#lf .leaveHint{font-weight:400;font-size:14px;color:var(--muted)}
+.substituteEntry{position:relative}
+#lf .substituteEntry button{position:absolute;right:1px;top:0;z-index:1;width:48px;min-height:44px;padding:0;background:transparent;color:var(--active);font-size:15px}
+#lf .substituteEntry button:active{background:var(--tag-soft)}
+.substituteEntry:has(button) .choice__control{padding-right:50px}
+#leavePicker .clubChoice[data-value=""] input[role=combobox]{opacity:1!important}
+.substitutePortal [data-choice=""]{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-weight:600}
+#lf .leaveHint{margin:8px 0 16px}
+#leavePicker .choice__value-container{min-width:0}
+#leavePicker .choice__input-container{min-width:0;max-width:100%}
+#leavePicker .choice__placeholder,#substituteContact::placeholder{color:var(--muted);opacity:1}
+.substituteContact{overflow:hidden;margin-inline:-5px;padding-inline:5px}
+#lf .substituteContact label{margin:0;padding:16px 0 6px}
+#substituteContact{display:block;margin-bottom:5px;font-size:16px}
+.lessonLeave .leaveStatus{overflow-wrap:anywhere}
+#leavePicker [role=alert],#leaveError{color:#a33b23}
+#leaveError:empty{display:none}
+.leaveDetail .leaveSubstitute{margin-top:12px;color:var(--active);font-weight:600}
+.coursePeople{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+dialog.memberDetail .coursePeople button{
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;
+ margin:0;min-height:44px;padding:8px 12px;background:var(--tag-soft);color:var(--tag-ink);
+ border:0;border-radius:12px;letter-spacing:normal;font-size:15px
+}
+.coursePeople button [aria-hidden]{font-size:19px;line-height:1}
+.coursePeople .rosterCount,.classRoster li strong{background:#ffeed8;color:#88411c;border-radius:8px;padding:3px 7px;font-size:14px}
+dialog.rosterDialog h2{margin:0;color:inherit}
+.rosterHeader,.classRoster li{display:flex;align-items:center;gap:10px}
+.rosterHeader{justify-content:space-between;color:var(--active);padding-bottom:12px}
+.rosterHeader span,.classRoster small{font-size:14px;color:var(--muted)}
+.classRoster{list-style:none;padding:0;margin:0}
+.classRoster li{min-height:52px;padding-block:6px;color:var(--ink);border-top:1px solid var(--hairline)}
+.classRoster .rosterName{flex:1;min-width:0;overflow-wrap:anywhere}
+.rosterName small{display:block}
+.classRoster .rosterSubstitute{color:var(--active);font-weight:600;margin-top:2px}
+.classRoster li>strong,.classRoster li>small{flex:none}
+.rosterAvatar{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;background:var(--tag-soft);color:var(--tag-ink)}
+.classRoster li>small{padding-inline:7px}
+@media(max-width:380px){
+ dialog.memberDetail .coursePeople button{padding-inline:8px;gap:4px;font-size:14px}
+ .coursePeople .rosterCount{font-size:13px;padding-inline:4px}
+}
 #leaveTable .sheet tr td button.leaveCheck{display:inline-grid;place-items:center;width:44px;height:44px;padding:0;vertical-align:middle;border:0;border-radius:12px;color:var(--active);background:var(--tag-soft)}
 #leaveTable .sheet tr td button.leaveCheck:disabled{color:#949994;background:transparent;opacity:1;cursor:default}
 @media(hover:hover) and (pointer:fine){
@@ -19,7 +79,7 @@
 @media(max-width:800px){
  #leaveTable .adminGrid .sheet tr[data-list="leaves"]{padding-right:12px;gap:0 8px}
  #leaveTable .adminGrid .sheet tr[data-list="leaves"]:has(.leaveCheck){padding-right:50px}
- #leaveTable tr[data-list] td:is([data-label="原因"],[data-label="狀態"],[data-label="操作"]:not(:has(.leaveCheck))){display:none}
+ #leaveTable tr[data-list] td:is([data-label="代上學員"],[data-label="原因"],[data-label="狀態"],[data-label="操作"]:not(:has(.leaveCheck))){display:none}
  #leaveTable tr[data-list] td[data-label="日期"]{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
  #leaveTable tr[data-list] td[data-label="課程"]{display:block;flex:1 1 0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;color:var(--muted)}
  #leaveTable .sheet tr td button.leaveCheck{width:44px;height:44px;background:transparent;outline-offset:-3px}

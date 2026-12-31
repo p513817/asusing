@@ -141,9 +141,11 @@ function ownClass(onBack=()=>profileMenu('group'),backLabel='返回個人資訊'
 }
 function leaveHistory(){
  const list=personalLeaves().sort((a,b)=>db.courses[b[1][1]][0].localeCompare(db.courses[a[1][1]][0]))
- profileDetail('請假紀錄',list.map(([k,[,i]])=>{
+ profileDetail('請假紀錄',list.map(([k,record])=>{
+  const i=record[1],substitute=substituteDetails(record)
   const [date,title]=db.courses[i]
-  const t='<strong><small>'+esc(date.replaceAll('-','/'))+'</small>'+esc(title)+'</strong><span>'+leaveStatusText(k)+'</span>'
+  const t='<strong><small>'+esc(date.replaceAll('-','/'))+'</small>'+esc(title)+
+   (substitute?'<small>'+substitute+'</small>':'')+'</strong><span>'+leaveStatusText(k)+'</span>'
   return k&&canCourse(i)?btn(t+profileIcon('next'),'course('+i+')','profileMember'):'<div class="profileMember">'+t+'</div>'
  }).join('')||'<p>目前沒有請假紀錄。</p>','返回個人資訊',()=>profileMenu('history'))
 }

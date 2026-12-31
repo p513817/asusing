@@ -12,7 +12,7 @@ export type Overview=Progress&{
   kind:'overview';term:string;start:string;end:string;today:string;edit:Action;openTerm:Action
   minutes:number;cancelled:number;months:Month[];groups:Group[];teachers:Teacher[]
   upcoming:{count:number;next:string;open:Action};students:{count:number;open:Action}
-  metrics:{title:string;value:number;note:string;open:Action}[]
+  metrics:{title:string;value:number;note:string;open:Action;attention?:boolean}[]
   issues:{label:string;count:number;open:Action}[];tasks:Task[]
 }
 const ratio=(n:number,total:number)=>total?Math.min(1,n/total):0
@@ -191,9 +191,9 @@ export function TermDashboard(d:Overview){
       <div><h2>{d.term}</h2><span>{d.start.replaceAll('-','/')} – {d.end.replaceAll('-','/')}</span></div>
       <button onClick={d.edit}><Settings2 size={17} aria-hidden="true"/>學期設定</button>
     </div>
-    <div className="metrics">{d.metrics.map(({title,value,note,open},i)=>{
+    <div className="metrics">{d.metrics.map(({title,value,note,open,attention},i)=>{
       const Icon=icons[i]
-      return <button key={title} onClick={open}>{title}<strong>{value}</strong><small>{note}</small><Icon size={20} aria-hidden="true"/></button>
+      return <button key={title} onClick={open} className={attention?'needsReview':undefined}>{title}<strong>{value}</strong><small>{note}</small><Icon size={20} aria-hidden="true"/></button>
     })}</div>
     <div className="termNav plotSwitch" role="group" aria-label="總覽圖表" style={{'--panel':panel} as CSSProperties}>
       {['日常追蹤','學期進度','班級師資'].map((name,i)=>

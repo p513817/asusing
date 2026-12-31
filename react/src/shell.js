@@ -26,7 +26,12 @@ function clearTrail(){
  for(const frame of detailTrail)frame.pager?.destroy()
  detailTrail.length=0
 }
-modal.addEventListener?.('close',()=>{if(!modal.open){clearPreviewToast();clearTrail()}})
+let disposeDialogPanel
+function clearDialogPanel(){
+ disposeDialogPanel?.()
+ disposeDialogPanel=undefined
+}
+modal.addEventListener?.('close',()=>{if(!modal.open){clearDialogPanel();clearPreviewToast();clearTrail()}})
 function followRelationClick(event){
  const link=event.target.closest('.relationLink[data-target]')
  if(auth||!link||!modal.contains(link)||event.defaultPrevented)return
@@ -75,6 +80,7 @@ function returnDetail(index=detailTrail.length-1){
  studioMotion.shiftDetail(frame.content,-1)
 }
 function pop(title,body,tags=null,{detail=''}={}){
+ clearDialogPanel()
  if(detailStep&&modal.open)rememberDetail()
  else clearTrail()
  studioMotion.cancelExit()
@@ -98,7 +104,9 @@ function pop(title,body,tags=null,{detail=''}={}){
  }
  if(previewDetail){
   // Keep scrolling and native disclosures available in read-only details.
-  for(const action of modal.querySelectorAll('.previewBody :is(button,a,input,select,textarea,[onclick])'))action.inert=true
+  for(const action of modal.querySelectorAll('.previewBody :is(button,a,input,select,textarea,[onclick])')){
+   if(!action.matches?.('.coursePeople > button[aria-haspopup="dialog"]'))action.inert=true
+  }
  }
  if(!modal.open)modal.showModal()
  else {
@@ -114,6 +122,7 @@ const menuPreference=matchMedia('(prefers-reduced-motion: reduce)')
 menuPreference.addEventListener?.('change',()=>{menuMotion?.revert();menuMotion=null})
 function toggleSide(open=!document.body.classList.contains('expanded'),restoreFocus=true){
  open=auth&&narrow.matches&&open
+ if(open)dismissLeaveNotice?.()
  document.body.classList.toggle('expanded',open)
  menuMotion?.revert()
  menuMotion=null
@@ -206,14 +215,33 @@ function restoreAdminView(){
  if(page===8&&!$('adminTable'))memberCount()
 
 }
+let managing=false,dismissLeaveNotice
+function syncLeaveReminder(count){
+ const entering=auth&&!managing&&!db.signedOut
+ // Returning from a member preview continues the same admin session.
+ managing=!db.signedOut&&(auth||!!staffPreview)
+ $('mobile').ariaDescription=count?count+' 筆請假待確認':null
+ dismissLeaveNotice?.()
+ dismissLeaveNotice=undefined
+ if(!entering||!count||page!==6||window.location?.hash==='#versions')return
+ dismissLeaveNotice=window.studio.showNotice?.('有 '+count+' 筆請假待確認','info',{
+  label:'查看',run:()=>{
+   if(!auth||db.signedOut||page!==6)return
+   openStatusList(10,'待確認')
+   $('leaveQueue')?.focus()
+  }
+ },'bottom-center')
+}
 function render(){
  if(!db.signedOut&&!auth&&(!db.user||db.off.includes(db.user)||db.retired.includes(db.user)))return signOut()
  if(db.signedOut){loginNotes.finish();modal.innerHTML=''}
  document.body.classList.toggle('signedOut',db.signedOut)
  document.body.classList.toggle('staffMode',auth)
  studioMotion.beforePaint()
- window.studio.paint(present(),editorStack.map(item=>item.node).concat(editor?.node))
+ const leaveCount=auth&&!db.signedOut?pendingLeaves().length:0
+ window.studio.paint(present(leaveCount),editorStack.map(item=>item.node).concat(editor?.node))
  restoreAdminView()
+ syncLeaveReminder(leaveCount)
  studioMotion.enter()
 }
 function heading(t){return '<h2>'+t+'</h2>'}

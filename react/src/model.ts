@@ -36,6 +36,6 @@ export type Screen = {
   play:Playground|null
   view:View; identity:string; admin:boolean
   header?:import('./AdminPage').AdminPageProps
-  links:{id:number;label:string;icon:string;active:boolean;open:Action}[]
+  links:{id:number;label:string;icon:string;active:boolean;open:Action;pending?:number}[]
 }
 

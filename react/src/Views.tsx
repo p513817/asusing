@@ -1,4 +1,6 @@
 import {BookOpen,CalendarDays,CalendarClock,CircleCheck,Music2} from 'lucide-react'
+import {Fade} from '@animate-ui/react/primitives/effects/fade'
+import {ReducedMotionConfig,useMotionTokens,useShouldReduceMotion} from '@animate-ui/react/utils/motion'
 import {showNotice} from './Notice'
 import {CourseFiles} from './CourseFiles'
 import {Choice} from './Choice'
@@ -36,12 +38,21 @@ export function Navigation({links,admin,view}:Screen){
 
   return <>{links.map(link=><NavButton key={link.id} {...link}/>)}</>
 }
+function LeaveBadge({count}:{count:number}){
+  const {transition}=useMotionTokens()
+  const reduce=useShouldReduceMotion()
+  return <Fade asChild transition={reduce?transition.instant:transition.fade}>
+    <b className="leaveBadge" aria-hidden="true">{count>99?'99+':count}</b>
+  </Fade>
+}
 const NavButton=memo(function NavButton(link:Screen['links'][number]){
   return <button aria-label={link.label} title={link.label} onClick={link.open}
+    aria-description={link.pending?link.pending+' 筆請假待確認':undefined}
     className={link.active?'on':''} aria-current={link.active?'page':undefined}>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
       <path d={link.icon}/>
     </svg><span>{link.label}</span>
+    {!!link.pending&&<ReducedMotionConfig><LeaveBadge count={link.pending}/></ReducedMotionConfig>}
   </button>
 })
 export const Profile=memo(function Profile({identity,admin}:Pick<Screen,'identity'|'admin'>){

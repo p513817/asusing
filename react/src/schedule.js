@@ -30,7 +30,7 @@ function teacherNames(ids=[]){
 }
 function teacherButton(ids=[]){
  const indices=ids.map(id=>db.teachers.findIndex(t=>t.id===id)).filter(i=>i>=0)
- return indices.length?'<button class="teacherLink" type="button" onclick="window.studio.showTeachers(['+indices.map(i=>'db.teachers['+i+']').join(',')+'])">查看師資介紹 ›</button>':''
+ return indices.length?'<button class="teacherLink" type="button" aria-haspopup="dialog" onclick="window.studio.showTeachers(['+indices.map(i=>'db.teachers['+i+']').join(',')+'])">查看師資介紹 <span aria-hidden="true">›</span></button>':''
 }
 function teacherAgenda(id,slots=activeSlots()){
  const now=clubNow(),upcoming=[],past=[]

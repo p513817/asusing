@@ -30,7 +30,7 @@ const searches={
   courses:{id:'query',fields:['課程'],placeholder:'搜尋課程名稱'},
   members:{id:'memberQuery',fields:['學員','帳號','分組'],placeholder:'搜尋姓名、帳號或班別'},
   teachers:{id:'teacherQuery',fields:['老師','專長'],placeholder:'搜尋姓名或專長'},
-  leaves:{id:'leaveQuery',fields:['學員','課程'],placeholder:'搜尋學員或課程'}
+  leaves:{id:'leaveQuery',fields:['學員','代上學員','課程'],placeholder:'搜尋學員、代上學員或課程'}
 }
 const normalize=(s:string)=>s.normalize('NFKC').replace(/\s+/g,'').toLowerCase()
 type Preferences={query?:string;filters?:{id:string;value:unknown}[];sorting?:{id:string;desc:boolean}[];columnVisibility?:Record<string,boolean>;pageSize?:number}
@@ -172,7 +172,7 @@ export function AdminDataTable({grid}:{grid:Grid}){
       }
     }))),[labels,facets,primary,input])
   const sameAccounts=member&&items.every(item=>item.values['帳號']===item.values[primary])
-  const defaultColumns:Record<string,boolean>=member&&matchMedia('(max-width:800px)').matches?{'帳號':false}:{}
+  const defaultColumns:Record<string,boolean>=member?{'帳號':false}:{}
   const table=useTable({
     features,columns,data:items,getRowId:item=>item.id,
     enableRowSelection:row=>row.original.pick!==undefined,

@@ -1,5 +1,8 @@
 function groupLabel(id){return !id||id==='all'?'全社':db.labels[db.codes.indexOf(id)]||'已刪除群組'}
-function memberName(u){return db.nick.find(x=>x[0]===u)?.[1]||u}
+function memberName(u){
+ const name=db.nick.find(x=>x[0]===u)?.[1]||u
+ return name===u&&u?.includes('@')?'未設定姓名':name
+}
 function groupOpts(v){return db.labels.map((n,i)=>'<option value="'+i+'" '+(v===i?'selected':'')+'>'+esc(n)+'</option>').join('')}
 function scopeOpts(v){return '<option value="all">全社</option>'+db.codes.map((g,j)=>'<option value="'+g+'" '+(g===v?'selected':'')+'>'+esc(db.labels[j])+'</option>').join('')}
 const flowTweens=new WeakMap()

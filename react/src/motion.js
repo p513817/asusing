@@ -77,7 +77,8 @@ const studioMotion=(()=>{
     intro('.eventEmpty',.045,.04)
    }else{
     intro(':scope > .barTop,:scope > h2,:scope > small,:scope > .flex,.monthBar',0)
-    if(auth&&page===6)clearMetrics=countUp(t,app.querySelectorAll('.metrics strong'),.55,.08)
+    // Keep actionable counts in sync with the navigation badge from the first frame.
+    if(auth&&page===6)clearMetrics=countUp(t,app.querySelectorAll('.metrics button:not(.needsReview) strong'),.55,.08)
     intro('.metrics > button,.roster article,.duet article,.lessons:first-of-type .lesson,.pollGroup',.065)
     intro(':scope > .sheet,:scope > .calendar,:scope > .pair,:scope > .row,:scope > .filters,.monthFrame',.04,.025,5)
    }

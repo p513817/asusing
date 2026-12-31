@@ -8,7 +8,9 @@ import {AdminPage} from './AdminPage'
 import {downloadCourses} from './courseWorkbook'
 import {Notices,showNotice} from './Notice'
 import {LessonSections,type Section} from './LessonSections'
+import {LeavePicker,type LeavePickerProps} from './LeavePicker'
 import {showTeachers} from './Teachers'
+import {showClassRoster} from './ClassRoster'
 import {showDeletion} from './DeletionDialog'
 import {bounceQuestionType,showFormResults} from './FormResults'
 import {mountPaginationDots} from './PaginationDots'
@@ -48,6 +50,13 @@ function mountSchedule(host:HTMLElement,props:ScheduleProps){
 function mountSections(host:HTMLElement,initial:Section[]){
   mountPanel(host,<LessonSections initial={initial}/>)
 }
+function mountLeavePicker(host:HTMLElement,props:LeavePickerProps){
+  mountPanel(host,<LeavePicker {...props}/>)
+  return ()=>{
+    panels.get(host)?.unmount()
+    panels.delete(host)
+  }
+}
 function paint(screen:Screen,retained:HTMLElement[]=[]){
   for(const [host,root] of panels){
     if(retained.some(node=>node?.contains(host)))continue
@@ -78,5 +87,5 @@ function paint(screen:Screen,retained:HTMLElement[]=[]){
   })
 }
 createRoot(document.body.appendChild(document.createElement("div"))).render(<Notices/>)
-Object.assign(window,{gsap,studio:{showVersions,enterDialog,dismissDialog,resetDialogMotion,mountGrid,gridActions,confirmAction,showNotice,paint,mountPaginationDots,mountSchedule,mountSections,showTeachers,showDeletion,bounceQuestionType,showFormResults,confirmConflicts,downloadCourses}})
+Object.assign(window,{gsap,studio:{showVersions,enterDialog,dismissDialog,resetDialogMotion,mountGrid,gridActions,confirmAction,showNotice,paint,mountPaginationDots,mountSchedule,mountSections,mountLeavePicker,showTeachers,showClassRoster,showDeletion,bounceQuestionType,showFormResults,confirmConflicts,downloadCourses}})
 

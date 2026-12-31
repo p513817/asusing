@@ -127,11 +127,11 @@ function syncVersionRoute(){
  if(document.querySelector('dialog[open]'))return
  showVersionHistory(()=>(app.querySelector('.versionInfo')||$('profile')).focus())
 }
-function currentView(){
+function currentView(leaveCount){
  if(db.signedOut)return {kind:'login',art:$('art').innerHTML,login:authenticate,versionHtml:versionInfo()}
  if(auth&&editor)return editor.courseFiles||{kind:'admin',html:editorHtml()}
  if(page===1)return calendarModel()
- if(auth&&page===6)return dashboard()
+ if(auth&&page===6)return dashboard(leaveCount)
  if(auth)return {kind:'admin',html:(adminPages[page]||formsPage)()}
  if(page===3)return eventModel()
  if(page===7)return {kind:'courses',
@@ -140,11 +140,12 @@ function currentView(){
 }
 const memberRoutes=[0,1,7,3],adminRoutes=[0,1,3,9,5,10,7,8,12,11]
 const routeActions=new Map(adminRoutes.map(i=>[i,()=>go(i,true)]))
-function present(){
+function present(leaveCount){
  const routes=db.signedOut?[]:auth?adminRoutes:memberRoutes
- return {play:playMode?playModel():null,view:currentView(),identity:db.signedOut?'':auth?'管理員':memberName(db.user),admin:auth,
+ return {play:playMode?playModel():null,view:currentView(leaveCount),identity:db.signedOut?'':auth?'管理員':memberName(db.user),admin:auth,
   header:auth&&!db.signedOut?adminHeader(page,editor):undefined,
   links:routes.map(i=>({id:i,label:auth?adminNames[i]:i===7?'課程':names[i],
+   pending:i===10?leaveCount:undefined,
    icon:i===7?'M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20':paths[i]||extraIcons[i],
    active:page===i||page===6&&i===0,open:routeActions.get(i)}))}
 }

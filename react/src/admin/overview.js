@@ -234,7 +234,7 @@ function openStatusList(section,status){
  adminFilters.tables[section]={pageSize,columnVisibility,fromOverview:true,filters:[{id:'狀態',value:[status]}]}
  go(section)
 }
-function dashboard(){
+function dashboard(leaveCount=pendingLeaves().length){
  if(!auth)return
  const {start,end}=db.termRange
  const now=clubNow(),today=taipeiDay(),all=ids()
@@ -303,7 +303,7 @@ function dashboard(){
   metrics:[
    {title:'開放報名場次',value:tasks.length-formCount,note:'累計 '+registrations+' 人次',open:()=>openStatusList(3,'開放報名')},
    {title:'表單未填人次',value:pending,note:pendingForms.length+' 份表單待填',open:()=>openStatusList(9,'待填寫')},
-   {title:'待確認請假',value:pendingLeaves().length,note:'查看待確認紀錄',open:()=>openStatusList(10,'待確認')},
+   {title:'待確認請假',value:leaveCount,attention:leaveCount>0,note:leaveCount?'查看待確認紀錄':'目前無待確認紀錄',open:()=>openStatusList(10,'待確認')},
    {title:'公告管理',value:db.news.length,note:db.news.filter(row=>row[4]).length+' 則置頂',open:()=>{adminFilters.tables[5]={};go(5)}}
   ]}
 }
@@ -326,7 +326,8 @@ function courseTable(list){
  return table([pickHead,...head],list.map(i=>{
  const [d,t]=db.courses[i],n=Object.values(db.leave).filter(r=>r[1]===i).length
  const when='<span class="courseWhen">'+scheduleDate(d,d.startsWith(year))+'<small>'+esc(lessonFrom(i)+'–'+lessonTo(i))+'</small></span>'
- const row=[when,esc(t)+(conflicts.has('course:'+i)?' <span class="statusPill conflictKey">排程衝突</span>':'')+(meta(i).cancel?' <span class="statusPill done">已取消</span>':''),courseTags(i),n,questions(i).length?btn(submissions(i).length+'/'+enrolled(i).length,'survey('+i+')'):'—',gridAction('編輯','build('+i+')')]
+ const leaves=n?'<button type="button" class="courseLeaveCount" aria-haspopup="dialog" aria-label="'+esc(t)+'，'+n+' 人請假，查看課程名單" onclick="openClassRoster('+i+')">'+n+'</button>':0
+ const row=[when,esc(t)+(conflicts.has('course:'+i)?' <span class="statusPill conflictKey">排程衝突</span>':'')+(meta(i).cancel?' <span class="statusPill done">已取消</span>':''),courseTags(i),leaves,questions(i).length?btn(submissions(i).length+'/'+enrolled(i).length,'survey('+i+')'):'—',gridAction('編輯','build('+i+')')]
  return [pickCell(t,i),...row]
  }),list.map(i=>openCall('course',i)),list.map((i,n)=>{
   const key=db.courses[i][0].slice(0,7)
@@ -576,18 +577,19 @@ function leaveAdmin(){
 }
 function leaveTable(){
  const pending=new Set(pendingLeaves())
- const entries=leaveRecords().map(([key,[user,i,why]],id)=>{
+ const entries=leaveRecords().map(([key,record],id)=>{
+  const [user,i,why]=record
   const [date,title]=db.courses[i]
-  return {id,key,user,name:memberName(user),date,title,why,state:leaveStatusText(key)}
+  return {id,key,user,name:memberName(user),date,title,why,substitute:substituteName(record),state:leaveStatusText(key)}
  })
  entries.sort((a,b)=>Number(pending.has(b.key))-Number(pending.has(a.key))||b.date.localeCompare(a.date))
  if(!entries.length)return '<p class="flowEmpty" role="status">沒有符合條件的請假紀錄。</p>'
  const selectable=entries.some(r=>pending.has(r.key))
- return table([...(selectable?[pickHead]:[]),'學員','日期','課程','原因','狀態','操作'],entries.map(({id,key,user,name,date,title,why,state})=>{
+ return table([...(selectable?[pickHead]:[]),'學員','日期','課程','代上學員','原因','狀態','操作'],entries.map(({id,key,user,name,date,title,why,substitute,state})=>{
   const active=pending.has(key),label=name+' '+date+' '+title
   const action=active||state==='已確認'?leaveCheck(active,label,key):''
   const badge=leaveBadge(state)
-  const row=['<span data-account="'+esc(user)+'">'+esc(name)+'</span>',esc(date),esc(title),esc(why.length>24?why.slice(0,24)+'…':why),badge,action]
+  const row=['<span data-account="'+esc(user)+'">'+esc(name)+'</span>',esc(date),esc(title),substitute?esc(substitute):"—",esc(why.length>24?why.slice(0,24)+'…':why),badge,action]
   return selectable?[active?pickCell(label,id):'',...row]:row
  }),entries.map(r=>'leaveDetail('+r.id+')'))
 }
@@ -603,12 +605,14 @@ function leaveBadge(state){
 }
 function leaveDetail(id){
  if(!auth)return
- const [key,[user,i,why]]=leaveRecords()[id]
+ const [key,record]=leaveRecords()[id]
+ const [user,i,why]=record,substitute=substituteDetails(record)
  const [date,title]=db.courses[i]
  pop('請假詳情','<section class="leaveDetail">'+
   '<div class="leaveIdentity"><h3>'+esc(memberName(user))+'</h3>'+leaveBadge(leaveStatusText(key))+'</div>'+
   '<p class="leaveCourse">'+esc(title)+'</p>'+
   '<p class="leaveWhen">'+scheduleDate(date)+'<span>'+esc(lessonFrom(i)+'–'+lessonTo(i))+'</span></p>'+
+  (substitute?'<p class="leaveSubstitute">'+substitute+'</p>':'')+
   '<div class="leaveReason"><h4>請假原因</h4><p>'+esc(why||'未填寫')+'</p></div></section>')
 }
 function reviewLeaves(ids){
