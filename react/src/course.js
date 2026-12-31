@@ -1,6 +1,11 @@
 function cardTitle(text){
  return '<span class="cardTitle">'+esc(text)+'</span>'
 }
+function courseDetailTitle(i){
+ const title=db.courses[i][1],{tentative,cancel}=meta(i)
+ if(!tentative||cancel)return title
+ return title.replace(/\s*（暫定）\s*$/,'')||title
+}
 function swapType(i){
  if(!auth)return
  const prior=db.courses[i][2]
@@ -34,7 +39,7 @@ function courseMeta(i){
 }
 function course(i,{leaveSubmitted=false}={}){
  if(!canCourse(i))return
- pop(cardTitle(db.courses[i][1]),courseDetails(i,leaveSubmitted,true),courseTags(i),{detail:'course'})
+ pop(cardTitle(courseDetailTitle(i)),courseDetails(i,leaveSubmitted,true),courseTags(i),{detail:'course'})
  if(leaveSubmitted)$('leaveConfirmation')?.focus()
 }
 function courseDetails(i,leaveSubmitted=false,standalone=false){

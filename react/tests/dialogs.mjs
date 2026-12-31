@@ -80,6 +80,18 @@ export async function checkDialogs(browser,url){
     await row.tap()
     await actions.waitFor({state:'detached'})
     await page.setViewportSize({width:390,height:844})
+    await page.locator('#courseTable .rowOpen').filter({hasText:'森光創藝團隊'}).tap()
+    const title=page.locator('#dialogTitle .cardTitle')
+    assert.equal(await title.innerText(),'森光創藝團隊 · 饒舌主題')
+    assert.equal(await page.locator('#modal .dayTags .tentativeTag').innerText(),'暫定')
+    for(const width of [320,390,414,1366]){
+      await page.setViewportSize({width,height:844})
+      assert.ok(await title.evaluate(el=>el.scrollWidth<=el.clientWidth&&
+        el.offsetHeight<=parseFloat(getComputedStyle(el).lineHeight)+1),'course title at '+width)
+    }
+    await page.keyboard.press('Escape')
+    await title.waitFor({state:'hidden'})
+    await page.setViewportSize({width:390,height:844})
     await page.evaluate(()=>go(1))
     await page.locator('.calendarActions .scheduleFab').click()
     const tools=await page.locator('.schedulePanel:popover-open').boundingBox()

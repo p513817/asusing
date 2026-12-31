@@ -180,7 +180,8 @@ dialog.scheduleDialog{position:fixed;inset:0;margin:auto;width:min(460px,calc(10
 .history .scheduleRow{background:var(--surface)}
 .scheduleRow small span:first-child{font-variant-numeric:tabular-nums;color:var(--tag-ink)}
 .scheduleRow small span{overflow-wrap:anywhere}
-.scheduleRow strong,.nextLesson strong,.featuredCard .cardTitle,#dialogTitle .cardTitle{text-wrap:balance}
+.scheduleRow strong,.nextLesson strong,.featuredCard .cardTitle{text-wrap:balance}
+#dialogTitle .cardTitle{word-break:keep-all}
 @media(max-width:480px){
  .timelineMonth{--axis:43px}
  .dayStamp{padding-right:9px}
