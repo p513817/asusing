@@ -34,10 +34,9 @@ const searches={
 }
 const normalize=(s:string)=>s.normalize('NFKC').replace(/\s+/g,'').toLowerCase()
 type Preferences={query?:string;filters?:{id:string;value:unknown}[];sorting?:{id:string;desc:boolean}[];columnVisibility?:Record<string,boolean>;pageSize?:number}
-const rowIcons={edit:Pencil,remove:Trash2,enable:UserCheck,disable:UserMinus,leader:Crown}
+const rowIcons={edit:Pencil,remove:Trash2,enable:UserCheck,disable:UserMinus,leader:Crown,download:Download}
 type RowAction={label:string;icon:keyof typeof rowIcons;run:()=>void}
 type Grid={
-  exportRows?:(indices:number[])=>void
   nearest?:()=>void
   extraActions?:(id:string)=>RowAction[]
   roster?:Roster
@@ -46,7 +45,6 @@ type Grid={
   kind?:ListKind; sync:()=>void
 }
 export type Sheet={
-  exportRows?:Grid['exportRows']
   nearest?:()=>void
   extraActions?:Grid['extraActions']
   roster?:Roster;attributes:Attributes[]
@@ -111,11 +109,12 @@ export function sheetModel(spec:Sheet):Grid{
   })
   if(preferences&&next.size)statusHistory.set(preferences,next)
   const facets=kind==='events'?['月份','對象','狀態']:kind==='courses'?['月份','群組','老師','狀態','類型']:kind==='leaves'?['月份','狀態']:['對象','狀態','角色','分類','置頂'].filter(k=>labels.includes(k))
-  return {nearest:spec.nearest,exportRows:spec.exportRows,extraActions:spec.extraActions,roster:spec.roster,items,labels,primary:labels[primary],kind,sync,facets,preferences}
+  return {nearest:spec.nearest,extraActions:spec.extraActions,roster:spec.roster,items,labels,primary:labels[primary],kind,sync,facets,preferences}
 }
 
 // Bridge the existing batch actions to the mounted table.
 export const gridActions:{
+  filteredCourseIds?:()=>number[]
   selectFiltered?:()=>void
   capture?:()=>void
   saved?:(label:string,keys:(string|number)[])=>boolean
@@ -149,10 +148,10 @@ export function AdminDataTable({grid}:{grid:Grid}){
   const [reveal,setReveal]=useState<string>()
   const [actions,setActions]=useState<{anchor:HTMLButtonElement;title:string;html:string;extra:RowAction[]}|null>(null)
   const closeActions=useCallback(()=>setActions(null),[])
-  const compact=useMemo(()=>matchMedia('(max-width:800px)'),[])
-  const [cards,setCards]=useState(compact.matches)
+  const compact=useMemo(()=>matchMedia(kind==='courses'?'(max-width:950px)':'(max-width:800px)'),[kind])
+  const [compactActions,setCompactActions]=useState(compact.matches)
   useLayoutEffect(()=>{
-    const resize=()=>{closeActions();setCards(compact.matches)}
+    const resize=()=>{closeActions();setCompactActions(compact.matches)}
     compact.addEventListener('change',resize)
     return ()=>compact.removeEventListener('change',resize)
   },[compact,closeActions])
@@ -206,6 +205,9 @@ export function AdminDataTable({grid}:{grid:Grid}){
     const boxes=()=>host.querySelectorAll<HTMLInputElement>('.pick,.pickRow')
     const id=(box:HTMLInputElement)=>'row:'+box.value
     for(const box of boxes())box.checked=!!rowSelection[id(box)]
+    if(kind==='courses'){
+      gridActions.filteredCourseIds=()=>table.getSortedRowModel().rows.map(row=>Number(row.original.pick))
+    }
     if(member){
       const matches=table.getFilteredRowModel().rows
       const all=document.getElementById('selectFiltered')
@@ -246,7 +248,7 @@ export function AdminDataTable({grid}:{grid:Grid}){
       return true
     }
     grid.sync()
-    return ()=>{delete gridActions.selectFiltered;delete gridActions.capture;delete gridActions.saved}
+    return ()=>{delete gridActions.filteredCourseIds;delete gridActions.selectFiltered;delete gridActions.capture;delete gridActions.saved}
   })
   useLayoutEffect(()=>{
     if(!reveal)return
@@ -327,11 +329,6 @@ export function AdminDataTable({grid}:{grid:Grid}){
       onClick={e=>setPanel({mode:'menu',label:menuTitle,anchor:e.currentTarget,mobile:true})}>
       <SlidersHorizontal size={19} aria-hidden="true"/>{filterCount>0&&<small aria-hidden="true">{filterCount}</small>}
     </button>
-    {grid.exportRows&&!current.some(row=>rowSelection[row.id])&&<button type="button" className="exportRows" disabled={!total}
-      aria-label="匯出全部篩選結果為 Excel" title="匯出全部篩選結果為 Excel（略過已取消課程）"
-      onClick={()=>grid.exportRows?.(table.getSortedRowModel().rows.map(row=>Number(row.original.pick)))}>
-      <Download size={17} aria-hidden="true"/>匯出
-    </button>}
   </div>
   const type=panel?.mode
   const finish=()=>{close();panel?.anchor.focus({preventScroll:true})}
@@ -414,22 +411,23 @@ export function AdminDataTable({grid}:{grid:Grid}){
       const pin=item.values['置頂']
       return <tr key={row.id} data-row={row.id} data-status-changed={item.statusChanged||undefined} data-pinned={pin?pin==='置頂':undefined} data-participation={form||undefined} data-list={kind||primary} hidden={!visible.has(row.id)} data-month={month||undefined} className={member?'':'openable'}
         onClick={e=>{if(!(e.target as Element).closest('button,a,input,select,textarea,label,summary'))e.currentTarget.querySelector<HTMLButtonElement>('.rowOpen')?.click()}}>
-        {(cards&&member?[...labels,'操作']:labels).map((label,j)=>label==='置頂'||(sameAccounts&&label==='帳號')||columnVisibility[label]===false?null:label===primary?
+        {(compactActions&&member?[...labels,'操作']:labels).map((label,j)=>label==='置頂'||(sameAccounts&&label==='帳號')||columnVisibility[label]===false?null:label===primary?
           <td key={label} className="primary" data-label={label} aria-description={pin}>
             <span className="rowTitle">
               <span dangerouslySetInnerHTML={{__html:item.html[j]}}/>
               {account&&<span className="accountLight" role="img" aria-label={account} title={account} data-state={account}>{kind==='events'||['停用','已撤回','未開放','已截止','課程已移除'].includes(account)?account:''}</span>}
             </span>
           </td>:
-          cards&&label==='操作'&&(item.multipleActions||grid.extraActions&&item.pick!==undefined)?
+          (compactActions||kind==='courses')&&label==='操作'&&(item.multipleActions||grid.extraActions&&item.pick!==undefined)?
           <td key={label} data-label={label}>
+            {!compactActions&&<span dangerouslySetInnerHTML={{__html:item.html[j]}}/>}
             <button type="button" className="gridAction rowMore" aria-label={item.values[primary]+'的更多操作'} aria-haspopup="dialog"
               aria-expanded={actions?.title===item.values[primary]&&actions.anchor.closest('tr')?.dataset.row===row.id}
               onClick={e=>{
                 const anchor=e.currentTarget
                 if(actions?.anchor===anchor){closeActions();return}
                 anchor.focus({preventScroll:true})
-                setActions({anchor,title:item.values[primary],html:item.html[j]||'',extra:grid.extraActions?.(item.pick!)||[]})
+                setActions({anchor,title:item.values[primary],html:compactActions?item.html[j]||'':'',extra:grid.extraActions?.(item.pick!)||[]})
               }}>
               <ChevronRight aria-hidden="true"/>
             </button>
@@ -443,7 +441,10 @@ export function AdminDataTable({grid}:{grid:Grid}){
         {actions.html&&<div className="rowOriginal" dangerouslySetInnerHTML={{__html:actions.html}}/>}
         {actions.extra.map(action=>{
           const Icon=rowIcons[action.icon]
-          return <button type="button" key={action.icon} className="gridAction" data-action={action.icon} onClick={action.run}>
+          return <button type="button" key={action.icon} className="gridAction" data-action={action.icon} onClick={()=>{
+            if(action.icon==='download')actions.anchor.focus({preventScroll:true})
+            action.run()
+          }}>
             <Icon size={18} aria-hidden="true"/><span>{action.label}</span>
           </button>
         })}

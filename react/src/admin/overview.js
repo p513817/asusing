@@ -25,8 +25,13 @@ function adminHeader(page,editor){
   case 3: actions=[action('新增活動',()=>eventEdit())];break
   case 5: actions=[action('發布公告',()=>edit())];break
   case 7:
-   menuLabel='新增或匯入課程'
    actions=[action('新增課程',()=>build()),action('匯入 Excel',openCourseFiles,'import')]
+   if(db.courses.some((_,i)=>canCourse(i)&&!meta(i).cancel))actions.push(action('匯出篩選結果',()=>{
+    const list=window.studio.gridActions.filteredCourseIds?.()
+    if(!list?.length)return flowNotice('沒有符合條件的課程可匯出。',true)
+    exportCourses(list)
+   },'export'))
+   menuLabel=actions.length===3?'新增、匯入或匯出課程':'新增或匯入課程'
    break
   case 8:
    if(!db.groups.length){
@@ -75,10 +80,10 @@ function table(head,rows,opens=null,months=[],attributes=[]){
   const kind=({3:'events',7:'courses',8:'members',10:'leaves',12:'teachers'})[page]
   const preferences=adminFilters.tables[page]??={}
   const roster=member?{groups:db.labels,active:activeGroup,change:filterGroup,manage:manageGroup}:undefined
-  const remove=({3:removeShows,5:removeNews,7:removeCourses,9:removeForms})[page]
-  const extraActions=member?studentActions:page===12?teacherActions:
+  const remove=({3:removeShows,5:removeNews,9:removeForms})[page]
+  const extraActions=member?studentActions:page===12?teacherActions:kind==='courses'?courseActions:
    remove?id=>[{label:'刪除',icon:'remove',run:()=>remove([Number(id)])}]:undefined
-  pendingSheet={nearest:kind==='courses'?openNearest:undefined,exportRows:kind==='courses'?exportCourses:undefined,
+  pendingSheet={nearest:kind==='courses'?openNearest:undefined,
    extraActions,roster,attributes,head,rows,opens,months,primary,kind,preferences,sync:member?memberCount:bulkChange}
   return '<div id="adminTable"></div>'
  }
@@ -91,11 +96,11 @@ function pickCell(name,id){
 }
 // Student table: the header box selects the rows currently shown (respects search and group filter).
 const pickHeadMembers='<label class="pickTarget"><input type="checkbox" class="pickAllMembers" aria-label="全選" onchange="selectMembers(this)"></label>'
-const pickHead='<label class="pickTarget"><input type="checkbox" class="pickAllRows" aria-label="全選" onchange="bulkAll(this.checked)"></label>'
+const pickHead='<label class="pickTarget"><input type="checkbox" class="pickAllRows" aria-label="全選本頁" onchange="bulkAll(this.checked)"></label>'
 // One bulk bar for every admin table. actions: [label, handler name, extra class, 'one' = needs exactly one selected row].
 function bulkBar(kind,actions=[]){
  return '<section id="bulkBar" class="bulkBar" data-kind="'+kind+'" hidden aria-label="已選項目操作"><div class="selectionHead"><strong id="bulkCount" role="status"></strong>'+
-  '<button type="button" id="bulkAll" onclick="bulkAll(true)">全選</button><button type="button" onclick="bulkAll(false)">取消選取</button></div><div class="bulkTools">'+
+  '<button type="button" id="bulkAll" onclick="bulkAll(true)">全選本頁</button><button type="button" onclick="bulkAll(false)">取消選取</button></div><div class="bulkTools">'+
   actions.map(([label,fn,cls,only])=>'<button type="button" class="bulkAct '+(cls||'')+'" data-fn="'+fn+'"'+(only?' data-only="'+only+'"':'')+' onclick="bulkRun(this)">'+label+'</button>').join('')+'</div></section>'
 }
 function bulkRun(button){
@@ -139,7 +144,7 @@ function bulkChange(){
  if(selectedAll&&document.activeElement===all)all.nextElementSibling.focus()
  all.hidden=selectedAll
  const actions={
-  cancelCourses:i=>!meta(i).cancel,restoreCourses:i=>meta(i).cancel,
+  exportCourses:i=>!meta(i).cancel,cancelCourses:i=>!meta(i).cancel,restoreCourses:i=>meta(i).cancel,
   enableTeachers:i=>!db.teachers[i].active,disableTeachers:i=>db.teachers[i].active,
   pinNews:i=>!db.news[i][4],unpinNews:i=>db.news[i][4]
  }
@@ -318,6 +323,13 @@ function openTermCourses(states){
  adminFilters.tables[7]={pageSize,columnVisibility,filters:[{id:'日期',value:{...db.termRange}},{id:'狀態',value:states}]}
  go(7)
 }
+function courseActions(id){
+ const i=Number(id)
+ const actions=[]
+ if(!meta(i).cancel)actions.push({label:'匯出',icon:'download',run:()=>exportCourses([i])})
+ actions.push({label:'刪除',icon:'remove',run:()=>removeCourses([i])})
+ return actions
+}
 function courseTable(list){
  if(!list.length)return '<p class="flowEmpty" role="status">尚未新增課程。點右下角「＋」新增課程或匯入 Excel。</p>'
  const conflicts=conflictIds()
@@ -340,7 +352,7 @@ function courseTable(list){
  }))
 }
 function lessonAdmin(){
- return '<div id="courseTable">'+courseTable(ids().filter(canCourse))+'</div>'+bulkBar('courses',[['複製','copyCourse','','one'],['匯出 Excel','exportCourses'],['取消課程','cancelCourses'],['恢復課程','restoreCourses'],['刪除所選','removeCourses','removeSelected']])
+ return '<div id="courseTable">'+courseTable(ids().filter(canCourse))+'</div>'+bulkBar('courses',[['複製','copyCourse','','one'],['匯出所選','exportCourses'],['取消課程','cancelCourses'],['恢復課程','restoreCourses'],['刪除所選','removeCourses','removeSelected']])
 }
 function courseState(i){
  cancelCourses([i],!!meta(i).cancel)

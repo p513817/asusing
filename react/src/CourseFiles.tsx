@@ -4,7 +4,7 @@ import {downloadCourses,readCourses,type CourseRecord} from './courseWorkbook'
 import type {Slot} from './services/scheduleConflictService'
 
 type CourseList={
-  lessons:{line:number;slot:Slot;group:string;teachers:string[];kind:string;tentative:boolean}[]
+  lessons:{line:number;slot:Slot;group:string;teachers:string[];kind:string;tentative:boolean;code:string;links:[string,string][]}[]
   skipped:string[]
 }
 type Preview={
@@ -104,13 +104,17 @@ function firstStep(review:Review){
   return 3
 }
 function LessonRows({lessons}:{lessons:CourseList['lessons']}){
-  return <>{lessons.map(({line,slot,group,teachers,kind,tentative})=>
+  return <>{lessons.map(({line,slot,group,teachers,kind,tentative,code,links})=>
           <div className="courseFileRow" key={line}>
             <span>第 {line} 列</span><div><strong>{slot.title}</strong>
               <div className="fileWhen"><span>{slot.date}</span><span>{slot.from}–{slot.to}</span>
                 {tentative&&<span className="fileTentative">暫定</span>}</div>
               <div className="fileMeta"><span>{group}</span><span>{kind}</span>
                 <span>{teachers.join('、')||'未指定老師'}</span><span>{slot.place||'地點待定'}</span></div>
+              {links.length>0&&<details className="fileResources">
+                <summary>{code} · 課程資源（{links.length} 筆）</summary>
+                <ul>{links.map(([name,url],i)=><li key={i}><b>{name}</b><span>{url}</span></li>)}</ul>
+              </details>}
             </div>
           </div>)}
   </>
@@ -123,10 +127,12 @@ export function CourseFiles({groups,teachers,range,preview,close}:CourseImport){
   const [step,setStep]=useState(0)
   const [review,setReview]=useState<Review>()
   const batch=review?.publish?review:undefined
+  const resourceCount=batch?.lessons.reduce((sum,lesson)=>sum+lesson.links.length,0)??0
   const [busy,setBusy]=useState('')
   const [failure,setFailure]=useState('')
   const [conflicts,setConflicts]=useState(false)
   const [name,setName]=useState('')
+  const [ignoredSheets,setIgnoredSheets]=useState<string[]>([])
   const limit=review?firstStep(review):0
   const pending=review?.corrections.filter(item=>!item.selected).length??0
   const pendingTeachers=review?.teacherChoices.filter(item=>!item.selected).length??0
@@ -170,13 +176,15 @@ export function CourseFiles({groups,teachers,range,preview,close}:CourseImport){
     setStep(0)
     setBusy('正在檢查課程…')
     setName(file.name)
+    setIgnoredSheets([])
     setFailure('')
     setReview(undefined)
     setConflicts(false)
     try{
-      const records=await readCourses(file)
+      const {records,ignoredSheets}=await readCourses(file)
       if(!input.current)return
       const next=preview(records)
+      setIgnoredSheets(ignoredSheets)
       setReview(next)
       setStep(firstStep(next))
     }catch(e){
@@ -193,9 +201,10 @@ export function CourseFiles({groups,teachers,range,preview,close}:CourseImport){
   async function downloadTemplate(){
     setBusy('正在準備檔案…')
     setFailure('')
-    const example=[
-      ['2027-07-03','夏日暖聲','全社','','19:00','21:00','','大班課','已確認','',''],
-      ['2027-07-10','雙人合唱',groups[0]?.label||'全社','林晴、許禾','18:30','20:00','201','小班課','暫定','二部和聲','練習副歌']
+    const example:Parameters<typeof downloadCourses>[0]=[
+      {values:['2027-07-03','夏日暖聲','全社','','19:00','21:00','','大班課','已確認',''],
+        links:[['暖聲示範','https://example.org/warmup'],['練習講義','https://example.org/notes']]},
+      {values:['2027-07-10','雙人合唱',groups[0]?.label||'全社','林晴、許禾','18:30','20:00','201','小班課','暫定','練習副歌'],links:[]}
     ]
     try{await downloadCourses(example,true)}
     catch{setFailure('下載失敗，請再試一次。')}
@@ -224,16 +233,20 @@ export function CourseFiles({groups,teachers,range,preview,close}:CourseImport){
     <div className="courseFileBody" role="region" ref={report} aria-label={steps[step]}>
       <h2 ref={heading} tabIndex={-1}>{steps[step]}</h2>
       {step===0&&!review&&<>
-        <p>每列填寫一堂課，上課日期與課程名稱為必填欄位。</p>
+        <p>在「課程」工作表每列填一堂課，必填上課日期與課程名稱。</p>
         <dl className="fileExample" aria-label="填寫範例">
           <div><dt>上課日期</dt><dd>2027-07-03</dd></div>
           <div><dt>課程名稱</dt><dd>夏日暖聲</dd></div>
         </dl>
+        <p>有教材或影片時，在「課程資源」每列填一個名稱和連結。同一堂課沿用相同的課程編號。</p>
         <button className="fileLink" disabled={!!busy} onClick={downloadTemplate}>
-          <Download size={17} aria-hidden="true"/>下載範本（含 2 堂課）
+          <Download size={17} aria-hidden="true"/>下載範本（2 堂課、2 筆資源）
         </button>
         <details className="fileHelp"><summary>填寫說明與檔案限制</summary>
-          <p>只讀第一張工作表，最多 200 堂、2 MB。沒有群組欄時預設全社，時間預設為 19:00–21:00。</p>
+          <p>例如「夏日暖聲」編號為 C001，暖聲示範與練習講義就各填一列 C001。請將範例換成自己的資料，沒有資源可刪除「課程資源」工作表，課程編號也可省略。</p>
+          <p>資源名稱最多 80 字，連結請貼完整的 HTTP 或 HTTPS 網址。每堂課的編號須唯一，只用於本次檔案配對。</p>
+          <p>工作表可改名。請保留「課程編號」、「資源名稱」和「資源連結」三個欄名，並把資源放在同一張工作表。</p>
+          <p>最多 200 堂、2 MB。沒有群組欄時預設全社，時間預設為 19:00–21:00。</p>
           <p>群組可填 {['全社',...groups.map(g=>g.label)].join('、')}。請逐列填寫，避免合併儲存格。群組留空或名稱有誤時須在預覽選擇。老師可留空，多位用「、」分隔，找不到時可改選或新增。</p>
           <p>上課日期限 {range.start} 至 {range.end}。自訂時段請一起填開始與結束時間。</p>
         </details>
@@ -243,6 +256,9 @@ export function CourseFiles({groups,teachers,range,preview,close}:CourseImport){
         {review&&<button className="fileLink" disabled={!!busy} onClick={()=>input.current?.click()}>重新選檔</button>}
       </div>}
       {step===0&&review&&<p>重新選檔會清除本次選擇。</p>}
+      {review&&ignoredSheets.length>0&&<p className="fileSheetNotice" role="status">
+        <strong>未匯入的工作表</strong>「{ignoredSheets.join('」、「')}」。若有課程資源，請確認欄名為「課程編號」、「資源名稱」和「資源連結」，再重新選檔。
+      </p>}
       <div>
         {!!errors.length&&<div role="alert" className="fileErrors" tabIndex={-1}>
           <strong>尚未匯入</strong><Messages items={errors}/>
@@ -282,7 +298,7 @@ export function CourseFiles({groups,teachers,range,preview,close}:CourseImport){
             <Messages items={batch.lessons.map(({slot,teachers})=>slot.title+' · '+(teachers.join('、')||'未指定老師'))}/>
           </details>
         </>}
-        {step===3&&batch&&<div role="status"><strong>新增 {batch.lessons.length} 堂</strong>{batch.skipped.length>0&&<>，略過重複 {batch.skipped.length} 堂</>}
+        {step===3&&batch&&<div role="status"><strong>新增 {batch.lessons.length} 堂</strong>{resourceCount>0&&<>，含 {resourceCount} 筆資源</>}{batch.skipped.length>0&&<>，略過重複 {batch.skipped.length} 堂</>}
           {batch.added.length>0&&<div>一併新增 {batch.added.length} 位老師（{batch.added.join('、')}）</div>}
         </div>}
       </div>

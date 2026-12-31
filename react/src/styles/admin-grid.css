@@ -53,7 +53,6 @@ dialog.gridDialog[open]{width:min(420px,100% - 28px);max-height:88dvh;padding:0;
 .gridPager{justify-content:flex-end;margin-block:14px;font-size:14px}
 .gridPager label{margin-right:auto}
 .gridPageSteps{display:flex;align-items:center;gap:8px;margin-left:auto;font-variant-numeric:tabular-nums}
-.gridTools button.exportRows{display:inline-flex;flex:none;align-items:center;gap:6px;min-height:44px;color:var(--active);background:var(--tag-soft);border-color:var(--field-line)}
 @media(min-width:1121px) and (max-width:1280px){
  .staffMode #app #courseTable .gridTools>input[type=search]{flex-basis:156px}
  #courseTable .gridTools .gridOptions{padding-inline:8px}
@@ -62,7 +61,6 @@ dialog.gridDialog[open]{width:min(420px,100% - 28px);max-height:88dvh;padding:0;
  .gridPager:has(.gridPageSteps) label{margin:0 0 0 auto}
  .gridPageSteps{flex-basis:100%;justify-content:space-between}
  .gridPageSteps button{flex:1}
- .gridTools button.exportRows{padding-inline:8px}
 }
 .gridPager button:disabled{opacity:.5}
 @media(max-width:1120px){
@@ -125,6 +123,12 @@ dialog.gridDialog[open]{width:min(420px,100% - 28px);max-height:88dvh;padding:0;
  }
 }
 .gridAction svg,.accountLight{display:none}
+.adminGrid .rowMore[aria-expanded=true] .lucide-chevron-right{transform:rotate(90deg)}
+@media(min-width:801px){
+ #courseTable td[data-label="操作"]{white-space:nowrap;width:1%}
+ #courseTable .rowMore{display:inline-grid;place-items:center;vertical-align:middle;border-radius:9px}
+ #courseTable .rowMore svg{display:block;width:17px;height:17px;color:var(--muted)}
+}
 .rowPopup{
  z-index:12;width:min(176px,calc(100vw - 88px));max-height:var(--radix-popover-content-available-height);
  overflow:auto;overscroll-behavior:contain;padding:6px;border:1px solid var(--line);border-radius:16px;
@@ -167,7 +171,6 @@ dialog.gridDialog[open]{width:min(420px,100% - 28px);max-height:88dvh;padding:0;
  .adminGrid .sheet tr[data-list] td:has(.rowMore){border-left:0}
  .adminGrid .sheet .rowMore svg{width:17px;height:17px;color:var(--muted)}
  .adminGrid .sheet .rowMore .lucide-chevron-right{width:15px;height:15px}
- .adminGrid .rowMore[aria-expanded=true] .lucide-chevron-right{transform:rotate(90deg)}
  .adminGrid .sheet tr[data-list] td:is([data-label="回覆"],[data-label="近期安排"]):before{display:inline;margin:0}
  .staffMode #app .adminGrid .sheet td[data-label="回覆"] button{padding:0 6px;background:transparent;border:0;text-decoration:underline;text-underline-offset:3px}
 }
@@ -292,6 +295,8 @@ body:has(:is(#memberActions,#bulkBar):not([hidden])) .adminFab{display:none}
 .courseFileBody :is(.fileErrors,.fileWarnings){padding:12px 14px;border-radius:var(--radius);margin-top:10px}
 .courseFileBody .fileErrors,.courseFileBody .fileErrors strong{background:var(--peach);color:var(--accent-hover)}
 .courseFileBody .fileWarnings{background:var(--gold);padding-block:2px}
+.courseFileBody .fileSheetNotice{padding:10px 14px;border-radius:var(--radius);background:var(--gold);color:var(--ink)}
+.courseFileBody .fileSheetNotice strong{display:block;color:inherit}
 .courseFileBody .fileWarnings[data-confirmed=true]{background:var(--tag-soft)}
 .fileWarnings summary{font-weight:600;scroll-margin:8px}
 .fileWarnings ul{padding-bottom:10px}
@@ -317,6 +322,12 @@ body:has(:is(#memberActions,#bulkBar):not([hidden])) .adminFab{display:none}
 .courseFileRow strong{font-size:16px}
 .courseFileRow .fileWhen,.courseFileRow .fileMeta{display:flex;flex-wrap:wrap;gap:0 10px}
 .courseFileRow .fileMeta span{max-width:100%}
+.courseFileRow .fileResources{grid-column:1/-1;min-width:0;overflow-wrap:anywhere}
+.courseFileRow .fileResources summary{min-height:44px;font-weight:600}
+.courseFileRow .fileResources ul{list-style:none;margin:0;padding:0 12px;background:var(--tag-soft);border-radius:10px}
+.fileResources li{padding:10px 0}
+.fileResources li+li{border-top:1px solid var(--line)}
+.fileResources b{display:block;color:var(--ink)}
 .courseFileRow .fileWhen .fileTentative{color:var(--accent-hover)}
 .courseFileBody .fileHint{margin-top:4px}
 .courseFilePage .fileActions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:none;margin:0;padding:12px var(--gutter) max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}
@@ -335,5 +346,5 @@ body:has(:is(#memberActions,#bulkBar):not([hidden])) .adminFab{display:none}
 }
 @media(hover:hover) and (pointer:fine){
  .courseFileBody :is(.fileLink,summary):hover{text-decoration:underline;text-underline-offset:4px}
- .fileActions button:not(.btn):hover,.gridTools .exportRows:hover{background:var(--tag-strong)}
+ .fileActions button:not(.btn):hover{background:var(--tag-strong)}
 }

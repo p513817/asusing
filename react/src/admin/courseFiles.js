@@ -5,9 +5,9 @@ function canManageCourseFiles(){
 function courseFileRows(indices){
  if(!canManageCourseFiles())return []
  return indices.filter(i=>canCourse(i)&&!meta(i).cancel).map(i=>{
-  const [date,title,,scope,plan]=db.courses[i],x=meta(i)
-  return [date,title,groupLabel(scope),teacherNames(x.teacherIds),lessonFrom(i),lessonTo(i),defaultRoom(i),
-   courseType(i),x.tentative?'暫定':'已確認',plan||'',x.practice||'']
+  const [date,title,,scope]=db.courses[i],x=meta(i)
+  return {values:[date,title,groupLabel(scope),teacherNames(x.teacherIds),lessonFrom(i),lessonTo(i),defaultRoom(i),
+   courseType(i),x.tentative?'暫定':'已確認',x.practice||''],links:(x.links||[]).filter(([,url])=>linkSafe(url))}
  })
 }
 function exportCourses(indices){
@@ -69,8 +69,8 @@ function previewCourseFile(records,choices=new Map(),assignments=new Map()){
  const identity=({date,title,scope,from,to})=>JSON.stringify([date,scheduleKey(title),scope,from,to])
  const known=new Set(ids().filter(canCourse).map(i=>identity(courseSlot(i))))
  const {start,end}=demoConfig.calendar
- for(const {line,values,hasGroupColumn} of records){
-  const [date,title,group,names,a,b,place,kind,status,plan,practice]=values
+ for(const {line,values,hasGroupColumn,resources=[],legacyOutline=''} of records){
+  const [date,title,group,names,a,b,place,kind,status,practice,code]=values
   const from=a||'19:00',to=b||'21:00'
   const target=resolveGroup(group,line,hasGroupColumn)
   const issue=message=>errors.push('第 '+line+' 列，'+message)
@@ -81,11 +81,18 @@ function previewCourseFile(records,choices=new Map(),assignments=new Map()){
   else if(!validTimes(from,to))issue(timeIssue(from,to))
   if(kind&&!lessonKinds.includes(kind))issue('課程類型請填 '+lessonKinds.join('、')+'。')
   if(status&&!['暫定','已確認'].includes(status))issue('日期狀態請填「暫定」或「已確認」。')
+  const links=[]
+  for(const {sheet,line:source,name,url} of resources){
+   const prefix='「'+sheet+'」第 '+source+' 列（'+code+'），'
+   if(!name||name.length>80||/[\r\n]/.test(name))errors.push(prefix+'資源名稱需為 1 到 80 個字，請勿換行。')
+   if(!linkSafe(url))errors.push(prefix+'請填寫完整的 HTTP 或 HTTPS 連結。')
+   links.push([name,url])
+  }
   if(errors.length>before||!target)continue
   const [scope,label]=target
   const slot={id:'import:'+line,date,title,scope,from,to,place,teacherIds:[]}
   const key=identity(slot)
-  if(known.has(key)){skipped.push('第 '+line+' 列「'+title+'」');continue}
+  if(known.has(key)){skipped.push('第 '+line+' 列「'+title+'」'+(links.length?'（含 '+links.length+' 筆資源）':''));continue}
   const assigned=[]
   for(const name of names.split(/[、,，;；\n]/).map(s=>s.trim()).filter(Boolean)){
    const teacherKey=scheduleKey(name)
@@ -114,7 +121,7 @@ function previewCourseFile(records,choices=new Map(),assignments=new Map()){
    }
   }
   known.add(key)
-  lessons.push({line,slot,group:label,teachers:assigned,kind:kind||'小班課',tentative:status==='暫定',plan,practice})
+  lessons.push({line,slot,group:label,teachers:assigned,kind:kind||'小班課',tentative:status==='暫定',legacyOutline,practice,code,links})
  }
  // Resolve by stable ID, then rebuild duplicates, assignments and conflicts from the original rows.
  const titles=new Map(records.map(({line,values})=>[line,values[1]]))
@@ -133,10 +140,10 @@ function previewCourseFile(records,choices=new Map(),assignments=new Map()){
   if(editor!==session||!canManageCourseFiles()||snapshot!==JSON.stringify(db))return '資料已變更，請重新選檔確認。'
   if(!lessons.length||warnings.length&&!approveConflicts)return '請先確認匯入內容。'
   const courses=db.courses.slice(),details={...db.details}
-  const keys=lessons.map(({slot,kind,plan,practice,tentative})=>{
+  const keys=lessons.map(({slot,kind,legacyOutline,practice,tentative,links})=>{
    const {date,title,scope,from,to,place,teacherIds}=slot
-   const i=courses.push([date,title,kind,scope,plan,[]])-1
-   details[i]={from,to,place,teacherIds,tentative,practice,sections:[],links:[]}
+   const i=courses.push([date,title,kind,scope,legacyOutline,[]])-1
+   details[i]={from,to,place,teacherIds,tentative,practice,sections:[],links}
    return i
   })
   const changes={courses,details,teachers:[...db.teachers,...added]}
