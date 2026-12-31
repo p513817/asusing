@@ -38,7 +38,6 @@ const data=JSON.parse(read('data/demo.json'))
 // Only the legacy walkthrough uses sample assignments.
 for(const course of data.courses){
  if(['en','jp'].includes(course.group))continue
- course.plan??=(settings.groupDefaults?.[course.group]?.outline||settings.outline).replaceAll('{title}',()=>course.title)
  course.practice??=settings.practice
 }
 const annual=annualProgram(data.groups)

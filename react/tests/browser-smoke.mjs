@@ -118,7 +118,7 @@ try {
           }))
           await page.waitForFunction(() => getComputedStyle(document.querySelector('dialog[open]')).opacity === '1')
         }
-        await checkVisibleOutline(page.locator('#modal'))
+        await checkCourseHeading(page.locator('#modal'))
         assert.ok(await page.getByRole('heading', {name:'回家作業',exact:true}).isVisible())
         await page.getByRole('button', {name:'申請請假',exact:true}).click()
         assert.equal(await page.locator('#lf [name]').count(),1)
@@ -397,8 +397,8 @@ try {
         await previewToast.getByRole('button',{name:'關閉提示'}).click()
         await previewToast.waitFor({state:'detached'})
         assert.equal(await coursePreview.locator(':scope > .flex').evaluate(el => getComputedStyle(el).display), 'grid')
-        await checkVisibleOutline(coursePreview)
-        assert.equal(await coursePreview.locator('a[download]').evaluate(el => el.inert), true)
+        await checkCourseHeading(coursePreview)
+        assert.equal(await coursePreview.locator('.lessonLinks a:not([inert])').count(),0)
         if(width===390)await coursePreview.locator(':scope > .flex button').first().tap()
         else await page.keyboard.press('Escape')
         await coursePreview.waitFor({state:'hidden'})
@@ -451,6 +451,7 @@ try {
         assert.equal(await kind.inputValue(),'成果發表')
         await kind.selectOption('大班課')
         const addResource = page.locator('#desk #resources + .addQ')
+        assert.equal(await page.locator('#desk [name=plan]').count(),0)
         await addResource.waitFor()
         await addResource.evaluate(el => el.scrollIntoView({block:'center',behavior:'instant'}))
         const footer = page.locator('#desk .editorFooter')
@@ -1811,13 +1812,12 @@ async function checkScheduling(browser,url){
   console.log('PASS teacher management, co-teaching, copy and event conflict overrides')
 }
 
-async function checkVisibleOutline(dialog){
-  const heading=dialog.getByRole('heading',{name:'上課大綱',exact:true})
-  assert.ok(await heading.isVisible())
-  const text=dialog.locator('.lessonPlan > h3:first-child + p')
-  assert.ok(await text.isVisible())
-  assert.ok((await text.innerText()).trim())
-  assert.equal(await dialog.locator('summary').filter({hasText:'上課大綱'}).count(),0)
+async function checkCourseHeading(dialog){
+  assert.ok((await dialog.locator('#dialogTitle .cardTitle').innerText()).trim())
+  assert.doesNotMatch(await dialog.innerText(),/課綱|上課大綱/)
+  const practice=await dialog.locator('.lessonPlan > h3:first-child + p').innerText()
+  assert.ok(practice.trim())
+  assert.equal(await dialog.locator('a[download]').count(),0)
 }
 
 async function checkLoginStats(browser,url){
@@ -2202,7 +2202,8 @@ async function checkAnnualProgram(browser,url){
   assert.equal(await page.locator('.monthYear').last().textContent(),'2026')
   assert.equal(await page.locator('.monthCode').last().textContent(),'DEC')
   await page.locator('.scheduleRow').filter({hasText:'歌唱社體驗課'}).click()
-  await checkVisibleOutline(page.locator('#modal'))
+  await checkCourseHeading(page.locator('#modal'))
+  assert.equal(await page.locator('.courseDetails .lessonLinks').count(),0)
   const sections=page.locator('.lessonOutline')
   assert.equal(await sections.count(),5)
   async function checkMaterials(section,duration){
@@ -2218,7 +2219,7 @@ async function checkAnnualProgram(browser,url){
   const desktop=await browser.newPage({viewport:{width:1366,height:844},reducedMotion:'no-preference'})
   await desktop.goto(url+'?demo=play&scene=term')
   await desktop.evaluate(()=>{switchPlayUser('Demo01');course(0)})
-  await checkVisibleOutline(desktop.locator('#modal'))
+  await checkCourseHeading(desktop.locator('#modal'))
   await checkMaterials(desktop.locator('.lessonOutline').first(),'0.16s')
   await desktop.keyboard.press('Escape')
   await desktop.locator('#modal').waitFor({state:'hidden'})

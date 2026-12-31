@@ -43,7 +43,7 @@ function course(i,{leaveSubmitted=false}={}){
  if(leaveSubmitted)$('leaveConfirmation')?.focus()
 }
 function courseDetails(i,leaveSubmitted=false,standalone=false){
- const [d,t]=db.courses[i],deadline=new Date(Date.parse(d)-86400000).toISOString().slice(0,10)
+ const [d]=db.courses[i],deadline=new Date(Date.parse(d)-86400000).toISOString().slice(0,10)
  const key=db.user+':'+i,absent=!auth&&db.leave[key]
  const substitute=substituteDetails(absent)
  const status=absent?'<p class="leaveStatus'+(leaveSubmitted?' flowSuccess':'')+'" role="status"'+
@@ -51,19 +51,16 @@ function courseDetails(i,leaveSubmitted=false,standalone=false){
   (substitute?'<br>'+substitute:'')+'</p>':''
  const action=auth?'':absent?'<button onclick="cancelLeave('+i+')">撤回請假</button>':
   leaveClosed(d)?'<span class="tag">請假已截止</span>':'<button onclick="leaveForm('+i+')">申請請假</button>'
- const plan=outline(i),{practice,sections=[]}=meta(i)
- const block=(title,text)=>text?'<h3>'+esc(title)+'</h3><p>'+esc(text)+'</p>':''
+ const {practice,sections=[]}=meta(i)
  const materials=sections.map(([title,text])=>
   '<details class="lessonOutline"><summary>'+esc(title)+'</summary><p>'+esc(text)+'</p></details>').join('')
- const content=block('上課大綱',plan)+block('回家作業',practice)+(materials?'<h3>補充教材</h3>'+materials:'')
+ const content=(practice?'<h3>回家作業</h3><p>'+esc(practice)+'</p>':'')+(materials?'<h3>補充教材</h3>'+materials:'')
  const resources=resourceList(i)
- const sheet=[t,plan,...sections.flat(),practice].filter(Boolean).join('\n\n')
- const download=content?'<a download="練習單.txt" href="data:text/plain;charset=utf-8,'+encodeURIComponent(sheet)+'">下載練習單</a>':''
  return '<section class="courseDetails'+(standalone?' dayContent':'')+'">'+
   (auth&&['小班課','大班課'].includes(courseType(i))?'<button onclick="swapType('+i+')">改為'+(courseType(i)==='大班課'?'小班課':'大班課')+'</button>':'')+
   courseMeta(i)+
   (content?'<div class="lessonPlan">'+content+'</div>':'')+
-  (resources||download?'<div class="lessonLinks">'+(resources||'<h3>課程資源</h3>')+download+'</div>':'')+
+  (resources?'<div class="lessonLinks">'+resources+'</div>':'')+
   relationSection('course',i)+surveyBtn(i)+'<div class="lessonLeave detailActions"><div><p>請假截止　'+deadline+' 12:00</p>'+status+'</div>'+action+'</div></section>'
 }
 function leaveSummary(i){

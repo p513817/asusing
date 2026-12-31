@@ -93,7 +93,7 @@ function syncQuestion(box){
 }
 function build(i=-1,copy=false,standalone=false,date=db.courses[i]?.[0]||taipeiDay(),source=null){
  if(!auth)return
- const [,t,kind,g,plan]=db.courses[i]||[date,source?.title||'','小班課',source?.scope||'all','']
+ const [,t,,g]=db.courses[i]||[date,source?.title||'','小班課',source?.scope||'all']
  const x=source?{once:true,anon:true,shareResults:true}:i<0?{}:meta(i)
  standalone=standalone||x.standalone||false
  const locked=!copy&&submissions(i).length>0
@@ -106,8 +106,7 @@ function build(i=-1,copy=false,standalone=false,date=db.courses[i]?.[0]||taipeiD
   (standalone?'':'<label>日期狀態<select name="tentative"><option value="">已確認</option><option value="1" '+(x.tentative?'selected':'')+'>暫定</option></select></label>')+'</div>'+
   (standalone?(locked?'':'<button type="button" class="addQ" id="firstChoice" onclick="addQ()">新增第一道單選題</button>'):
    '<div class="scheduleFields"></div><div id="lessonPreview" role="status"></div>'))
- const content=editorSection('課程內容','<label>課綱<textarea name="plan" rows="3" placeholder="選填，留空不顯示">'+esc(plan||'')+'</textarea></label>'+
-  '<label>回家作業<textarea name="practice" rows="3" placeholder="選填，留空不顯示">'+esc(x.practice||'')+'</textarea></label><div class="sectionEditor"></div>',{hide:standalone})
+ const content=editorSection('課程內容','<label>回家作業<textarea name="practice" rows="3" placeholder="選填，留空不顯示">'+esc(x.practice||'')+'</textarea></label><div class="sectionEditor"></div>',{hide:standalone})
  const resources=editorSection('課程資源','<div id="resources">'+links.map(resourceField).join('')+'</div><button type="button" class="addQ" onclick="addResource()">＋ 新增資源</button>',{hide:standalone,count:'<span id="resourceCount" class="count">'+links.length+' 筆</span>'})
  const related=standalone?'':editorSection('相關項目','<p>連結既有的活動或表單，取消連結只會移除關聯。連結既有表單會共用同一份回覆。</p>'+relationBox('course:'+(copy?-1:i),'courseRelation')+'<p id="relationSummary" aria-live="polite"></p>',{id:'courseRelations',count:'<span id="relationCount" class="count">'+(i<0||copy?0:peers(db.relations||[],'course:'+i).size)+' 項</span>'})
  const assessment=!standalone?'':editorSection('表單題目',formSettings({...x,lock:locked})+
@@ -137,7 +136,8 @@ function build(i=-1,copy=false,standalone=false,date=db.courses[i]?.[0]||taipeiD
  }
  qs.push({title,kind,must,opts,...(max?{max}:{})})
  }
- schedule(i,[f.get('day'),name,f.get('kind'),f.get('scope'),f.get('plan').trim(),qs],f,copy,standalone,locked)
+ const legacyOutline=copy?'':db.courses[i]?.[4]||''
+ schedule(i,[f.get('day'),name,f.get('kind'),f.get('scope'),legacyOutline,qs],f,copy,standalone,locked)
  },standalone?'儲存表單':i<0||copy?'發布課程':'儲存課程')
  if(!standalone){
   bindSchedule('course',i,copy)
@@ -235,11 +235,12 @@ function bindLessonDraft(i,copy,standalone,locked,source){
  const status=$('draftStatus'),hint=$('lessonPreview')
  // Keep the positional list compatible with drafts saved before the practice field.
  const practice=form.elements.practice
- // Preserve the old field order and serialize the radio group as one value.
+ // Keep the retired outline slot so existing drafts restore times and resources in order.
+ const outlineSlot={value:''}
  const controls=()=>{
   const fixed=['title','day','scope','kind','plan','place','a','b']
   const rest=Array.from(form.querySelectorAll('input,textarea,select')).filter(el=>el!==practice&&el.name!=='tentative'&&!el.closest?.('.relationBox,.relationPicker,[data-template-picker],.scheduleFields,.sectionEditor,.choiceLimit,[name=shareResults]')&&!fixed.includes(el.name))
-  return [...fixed.map(name=>form.elements[name]).filter(Boolean),...rest]
+  return [...fixed.map(name=>name==='plan'?outlineSlot:form.elements[name]).filter(Boolean),...rest]
  }
  const read=()=>JSON.stringify({
   questions:form.querySelectorAll('.qbox').length,resources:form.querySelectorAll('.resource').length,
