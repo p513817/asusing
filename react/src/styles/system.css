@@ -406,7 +406,16 @@ dialog.memberDetail .courseDetails>button{align-self:flex-start}
 .versionEntry svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .versionInfo svg:last-child{width:16px}
 .versionEntry span{margin-left:auto}
-.versionEntry span,.versionTag{padding:2px 8px;border-radius:6px;background:var(--tag-soft);color:var(--active);font:600 12px/1.6 system-ui,sans-serif;letter-spacing:0;font-variant-numeric:tabular-nums}
+.versionTag{display:inline-flex;align-items:center;gap:7px;letter-spacing:0;font-variant-numeric:tabular-nums}
+.versionInfo .versionTag,#dialogTitle .versionTag{color:var(--active);font:600 14px/1.5 system-ui,sans-serif}
+.betaPill{display:inline-flex;flex:none;white-space:nowrap;padding:2px 9px;border-radius:999px;background:var(--gold);color:#714714;font:650 12px/1.45 system-ui,sans-serif;letter-spacing:.02em}
+.profileLink .versionTag{max-width:none;white-space:nowrap}
+@media(max-width:360px){
+ .profileLink.versionInfo{gap:8px}
+ .profileLink.versionInfo svg:first-child{margin-right:4px}
+ .versionInfo .versionTag{font-size:13px;gap:5px}
+ .versionInfo .betaPill{padding-inline:7px}
+}
 .versionUnread{flex:none;width:7px;height:7px;border-radius:50%;background:#be4025;margin-left:-3px}
 @media(hover:hover) and (pointer:fine){.versionEntry:hover{color:var(--active)}}
 dialog[open]:has(.versionNotes){position:fixed;inset:0;margin:auto;width:min(450px,100% - 32px);max-height:90dvh;padding:0;border-radius:20px;background:var(--card);color:var(--ink)}
@@ -431,11 +440,9 @@ dialog[open]:has(.versionNotes) h2::before{display:none}
 .releaseHeading{display:flex;align-items:center;min-height:68px;gap:12px}
 .releaseBar h1{margin:0;color:var(--active);font-size:21px;letter-spacing:.04em;line-height:1.35}
 .releaseHeading button{display:grid;place-items:center;width:44px;height:44px;color:var(--active);margin-left:-10px;border-radius:50%}
-.releaseBar span{margin-left:auto;font-size:14px;color:var(--muted)}
-.releaseBar b{color:var(--active);font-variant-numeric:tabular-nums}
+.releaseToolbar{display:flex;align-items:center;justify-content:space-between;gap:16px}
 .releaseBar .releasePreview{background:var(--gold);color:#714714;font-size:13px;font-weight:600;padding:3px 10px;border-radius:8px}
-#versionPage:has(.releaseTools){scroll-padding-top:calc(140px + env(safe-area-inset-top))}
-.releaseTools{display:flex;gap:8px;align-items:center;padding-bottom:12px}
+.releaseTools{display:flex;gap:8px;align-items:center;flex:1;max-width:392px}
 .releaseTools select,.releaseTools button{min-height:44px;margin:0;font-weight:500;color:var(--active);letter-spacing:normal;border-radius:10px}
 .releasePicker{position:relative;min-width:0;max-width:220px;flex:1;margin-right:auto}
 .releasePicker svg{position:absolute;right:10px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--active)}
@@ -457,12 +464,26 @@ dialog[open]:has(.versionNotes) h2::before{display:none}
 .releaseItem h2 button[aria-expanded=true]{border-radius:16px 16px 0 0}
 .releaseItem:not(:first-child) h2 button{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto}
 .releaseSummary{grid-column:2;grid-row:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-weight:400;letter-spacing:normal;font-size:15px}
-.releaseNumber{font-size:23px;font-weight:700;letter-spacing:0;overflow-wrap:anywhere;line-height:1.4}
-.releaseLatest{font-weight:600;font-size:13px;padding:3px 9px;border-radius:7px;color:var(--tag-ink);background:var(--tag-soft);white-space:nowrap}
+.releaseNumber{font-weight:700;overflow-wrap:anywhere;line-height:1.4}
+.releaseItem .releaseNumber{font-size:23px}
+.releaseLatest{font-weight:600;font-size:13px;color:var(--tag-ink);white-space:nowrap}
 .releaseItem time{margin-left:auto;font-size:14px;letter-spacing:.025em;color:var(--muted);font-variant-numeric:tabular-nums}
-.releaseItem h2 svg{flex:none;transition:transform .35s cubic-bezier(.215,.61,.355,1)}
-.releaseItem [aria-expanded=true] svg{transform:rotate(180deg)}
-.releaseBody{height:0;overflow:hidden;background:var(--card);border-radius:0 0 16px 16px;box-shadow:inset 0 -1px var(--line),inset 1px 0 var(--line),inset -1px 0 var(--line)}
+.releaseItem button>svg{flex:none;transition:transform .35s cubic-bezier(.215,.61,.355,1)}
+.releaseItem [aria-expanded=true]>svg{transform:rotate(180deg)}
+.releasePanel{overflow:clip}
+.releaseBody{background:var(--card);border-radius:0 0 16px 16px;box-shadow:inset 0 -1px var(--line),inset 1px 0 var(--line),inset -1px 0 var(--line)}
+.betaHeading,.betaEarlier button{display:flex;align-items:center;gap:12px;color:var(--active)}
+.editionCount{font-size:14px;letter-spacing:normal;color:var(--muted);font-weight:400;white-space:nowrap}
+.releaseBody .betaPill{padding:3px 11px;font-size:13px;font-variant-numeric:tabular-nums}
+.betaEarlier .betaPill{color:#79531c;background:transparent;box-shadow:inset 0 0 0 1px #dcc590}
+.betaHeading{padding:20px 25px 0}
+.betaHeading::after{content:"";height:1px;flex:1;background:var(--hairline)}
+.betaEarlier{border-top:1px solid var(--line);margin-inline:1px}
+.betaEarlier button{min-height:56px;padding:8px 24px;width:100%;border-radius:0}
+.betaEarlier:last-child button[aria-expanded=false]{border-radius:0 0 15px 15px}
+#versionPage .betaEarlier button:focus-visible{outline-offset:-3px}
+.betaHeading+section,.betaEarlier section:first-of-type{padding-top:14px}
+.releaseBody section:has(+.betaEarlier){padding-bottom:8px}
 .releaseBody section{padding:24px 25px 0}
 .releaseBody section:last-child{padding-bottom:8px}
 .releaseBody h3{display:flex;gap:6px;width:fit-content;align-items:center;color:var(--active);background:var(--tag-soft);border-radius:7px;margin:0;padding:4px 10px;font-size:14px;line-height:1.5;letter-spacing:.04em}
@@ -476,32 +497,44 @@ dialog[open]:has(.versionNotes) h2::before{display:none}
 .releaseBody p:only-child{grid-column:1/-1}
 #versionPage :is(button,select):focus-visible{outline:2px solid var(--ring);outline-offset:2px}
 @media(hover:hover) and (pointer:fine){
- .releaseBar button:not([aria-disabled=true]):hover,.releaseItem h2 button:hover{background:var(--tag-soft)}
+ .releaseBar button:not([aria-disabled=true]):hover,.releaseItem button:hover{background:var(--tag-soft)}
 }
 @media(prefers-reduced-motion:no-preference){
  .releaseBar button:not([aria-disabled=true]):active{transform:scale(.97)}
  .releaseItem h2 button:active{transform:scale(.985)}
 }
-@media(prefers-reduced-motion:reduce){.releaseItem h2 svg{transition:none}}
+@media(prefers-reduced-motion:reduce){.releaseItem button>svg{transition:none}}
 @media(max-width:620px){
  #versionPage{--rail:20px}
+ #versionPage:has(.releaseTools){scroll-padding-top:calc(130px + env(safe-area-inset-top))}
+ .releaseToolbar{display:block}
+ .releaseTools{max-width:none;padding-bottom:12px}
  .releaseHeading{min-height:58px;gap:4px}
  .releaseTools button{padding-inline:8px;font-size:14px}
  .releaseTools select{padding-right:26px}
  .releaseBar h1{font-size:18px}
- .releaseBar span{font-size:13px}
+ .releaseHeading>span{margin-left:auto}
  .releaseTimeline{padding-top:20px}
  .releaseItem::after{width:10px;height:10px;top:30px}
  .releaseItem:not(:last-child)::before{left:4px}
  .releaseItem h2 button,.releaseItem:not(:first-child) h2 button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 8px;padding:12px 16px}
  .releaseSummary{grid-row:3;grid-column:1/-1;margin-top:4px;font-size:14px}
- .releaseNumber{font-size:20px}
- .releaseLatest{justify-self:start;font-size:12px;padding:2px 7px}
- .releaseItem time{grid-row:2;grid-column:1/3;margin:0;font-size:13px}
+ .releaseItem .releaseNumber{font-size:20px}
+ .releaseLatest{justify-self:start;font-size:12px}
+ .releaseItem time{font-size:13px}
+ .releaseItem h2 time{grid-row:2;grid-column:1/3;margin:0}
+ .betaHeading{padding:16px 17px 0}
+ .betaEarlier button{padding-inline:16px;gap:8px}
+ .editionCount{font-size:13px}
  .releaseItem h2 svg{grid-column:3;grid-row:1/3}
  .releaseBody section{padding:18px 17px 0}
  .releaseBody li{grid-template-columns:1fr;padding:15px 0;gap:4px}
  .releaseBody p{font-size:15px;line-height:1.75}
+}
+@media(max-width:374px){
+ .betaEarlier button{display:grid;grid-template-columns:auto 1fr auto;gap:4px 8px;padding-block:12px;justify-items:start}
+ .betaEarlier time{grid-row:2;grid-column:1/3;margin:0}
+ .betaEarlier button>svg{grid-column:3;grid-row:1/3}
 }
 
 /* Temporary demo workspace */

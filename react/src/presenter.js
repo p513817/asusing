@@ -58,11 +58,26 @@ function versionUser(){
  if(db.signedOut||staffPreview||versionPreview)return null
  return auth?services.state.reservedUser:db.user
 }
+function versionTag(tag){
+ const [number,beta]=tag.split('-beta.')
+ return '<span class="versionTag">'+esc(number)+(beta?'<b class="betaPill">Beta</b>':'')+'</span>'
+}
+function groupVersions(releases){
+ // Keep the most recent full tag as the navigation key, separate from the stable release.
+ const groups=new Map()
+ for(const release of releases){
+  const [number,beta]=release.tag.split('-beta.')
+  const key=beta?number+'-beta':number
+  if(!groups.has(key))groups.set(key,{tag:release.tag,number,editions:[]})
+  groups.get(key).editions.push({...release,beta})
+ }
+ return [...groups.values()]
+}
 function versionLabel(){
  const user=versionUser(),{tag}=demoConfig.release
  const unread=user&&services.state.seenVersion(user)!==tag
  return profileIcon('info')+'版本資訊'+(unread?'<i class="versionUnread" role="img" aria-label="未讀"></i>':'')+
-  '<span>'+(versionPreview?'多版本展示':esc(tag))+'</span>'+profileIcon('next')
+  (versionPreview?'<span>多版本展示</span>':versionTag(tag))+profileIcon('next')
 }
 function versionInfo(profile=false){
  return btn(versionLabel(),'openVersion('+profile+')','versionInfo '+(profile?'profileLink':'versionEntry'))
@@ -71,7 +86,7 @@ function openVersion(profile){
  const {tag,highlights}=demoConfig.release
  if(db.signedOut){
   const entries=highlights.map(({title,text})=>'<li>'+(title?'<strong>'+esc(title)+'</strong>':'')+esc(text)+'</li>')
-  return pop('版本資訊<span class="versionTag">'+esc(tag)+'</span>','<ul class="versionNotes">'+entries.join('')+'</ul>')
+  return pop('版本資訊'+versionTag(tag),'<ul class="versionNotes">'+entries.join('')+'</ul>')
  }
  if(profile)modal.close()
  showVersionHistory(profile?()=>profileMenu('versionInfo'):()=>app.querySelector('.versionInfo')?.focus())
@@ -87,7 +102,7 @@ function showVersionHistory(restore){
   app.querySelector('.versionUnread')?.remove()
  }
  const releases=versionPreview?previewReleases(auth):demoConfig.release.history.map(({tag,date,members,staff})=>({tag,date,items:auth?staff:members}))
- const unmount=window.studio.showVersions(releases,()=>{
+ const unmount=window.studio.showVersions(groupVersions(releases),()=>{
   if(history.state?.versions)history.back()
   else{
    history.replaceState(null,'',location.pathname+location.search)
